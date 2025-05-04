@@ -1,0 +1,12 @@
+[package]
+name = "project-ricochet"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["dev"]
+dev = ["bevy/bevy_remote", "bevy/dynamic_linking"]
+public_slice = []
+dev_stage = []
+perf_alloc = []
+

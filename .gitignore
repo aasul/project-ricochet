@@ -1,0 +1,30 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Release & packaging outputs
+/dist/
+/exports/
+
+# Video captures & large media recordings
+/captures/
+
+# Raw third-party source packs (extracted runtime assets live in assets/)
+/Helton Yan's Pixel Combat - Single Files/
+/DavidKBD - Eternity vol. 3-essential edition/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+
+# Private / agent / editor directories
+/.agents/
+/.aws/
+/.codex/
+.DS_Store
+*.swp
+*.swo
+*~
