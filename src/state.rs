@@ -262,3 +262,215 @@ pub enum CharacterId {
     Vulcan = 5,
 }
 
+impl CharacterId {
+    pub const ALL: [CharacterId; 6] = [
+        CharacterId::Vanguard,
+        CharacterId::Reaper,
+        CharacterId::Volt,
+        CharacterId::Colossus,
+        CharacterId::Bastion,
+        CharacterId::Vulcan,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Vanguard => "VANGUARD",
+            Self::Reaper => "REAPER",
+            Self::Volt => "VOLT",
+            Self::Colossus => "COLOSSUS",
+            Self::Bastion => "BASTION",
+            Self::Vulcan => "VULCAN",
+        }
+    }
+
+    pub fn role_tag(self) -> &'static str {
+        match self {
+            Self::Vanguard => "BALANCED STRIKER",
+            Self::Reaper => "BLOOD EXECUTIONER",
+            Self::Volt => "ARC GRAPPLER",
+            Self::Colossus => "HEAVY JUGGERNAUT",
+            Self::Bastion => "AEGIS COUNTER-BRAWLER",
+            Self::Vulcan => "THERMAL PILEBUNKER",
+        }
+    }
+
+    pub fn stats_summary(self) -> &'static str {
+        match self {
+            Self::Vanguard => "120 HP  •  2 DASHES  •  KINETIC NOVA [Q]",
+            Self::Reaper => "105 HP  •  +35% GK RANGE  •  BLOOD FRENZY & +12 GK HEAL",
+            Self::Volt => "110 HP  •  3 DASHES  •  -30% GRAPPLE CD  •  ARC CHAIN",
+            Self::Colossus => "155 HP  •  +18% KNOCKBACK/SLAM  •  GUARD BREAKER",
+            Self::Bastion => "145 HP  •  WIDE PARRY BUCKLER  •  AEGIS ARMOR + FORTIFY [Q]",
+            Self::Vulcan => "125 HP  •  ARMOR-PIERCING STAKES  •  MELTDOWN BARRAGE [Q]",
+        }
+    }
+
+    pub fn ability_name(self) -> &'static str {
+        match self {
+            Self::Vanguard => "KINETIC NOVA",
+            Self::Reaper => "BLOOD REND",
+            Self::Volt => "ARC SURGE",
+            Self::Colossus => "TITAN QUAKE",
+            Self::Bastion => "AEGIS SHOCKWAVE",
+            Self::Vulcan => "MELTDOWN BARRAGE",
+        }
+    }
+
+    pub fn ability_cooldown(self) -> f32 {
+        match self {
+            Self::Vanguard => 8.0,
+            Self::Reaper => 8.5,
+            Self::Volt => 7.0,
+            Self::Colossus => 9.5,
+            Self::Bastion => 7.5,
+            Self::Vulcan => 8.5,
+        }
+    }
+
+    pub fn base_hp(self) -> f32 {
+        match self {
+            Self::Vanguard => 120.0,
+            Self::Reaper => 105.0,
+            Self::Volt => 110.0,
+            Self::Colossus => 155.0,
+            Self::Bastion => 145.0,
+            Self::Vulcan => 125.0,
+        }
+    }
+
+    pub fn base_dash_charges(self) -> u8 {
+        match self {
+            Self::Volt => 3,
+            _ => 2,
+        }
+    }
+
+    pub fn glory_range_mult(self) -> f32 {
+        match self {
+            Self::Reaper => 1.35,
+            _ => 1.0,
+        }
+    }
+
+    pub fn grapple_cd_mult(self) -> f32 {
+        match self {
+            Self::Volt => 0.70,
+            _ => 1.0,
+        }
+    }
+
+    pub fn knockback_mult(self) -> f32 {
+        match self {
+            Self::Colossus => 1.18,
+            Self::Vulcan => 1.12,
+            Self::Bastion => 1.08,
+            _ => 1.0,
+        }
+    }
+
+    /// Additive knockback power bonus fed into `BalanceConfig::compute_power_mult`.
+    pub fn power_bonus(self) -> f32 {
+        (self.knockback_mult() - 1.0).max(0.0)
+    }
+
+    /// Additive Boss damage bonus fed into `BalanceConfig::compute_boss_damage_mult`.
+    pub fn boss_damage_bonus(self) -> f32 {
+        match self {
+            Self::Vulcan => 0.16,
+            Self::Colossus => 0.08,
+            Self::Bastion => 0.04,
+            _ => 0.0,
+        }
+    }
+
+    pub fn slam_radius_mult(self) -> f32 {
+        match self {
+            Self::Colossus => 1.22,
+            Self::Bastion => 1.12,
+            _ => 1.0,
+        }
+    }
+
+    /// Rebalanced Kinetic Core unlock costs for 12–18h full progression curve.
+    pub fn unlock_cost(self) -> u64 {
+        match self {
+            Self::Vanguard => 0,
+            Self::Reaper => 450,
+            Self::Volt => 650,
+            Self::Colossus => 850,
+            Self::Bastion => 1100,
+            Self::Vulcan => 1400,
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Default, Clone, Copy, Debug)]
+#[reflect(Resource)]
+pub struct SelectedCharacter(pub CharacterId);
+
+#[derive(Reflect, Serialize, Deserialize, Default, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum GauntletModId {
+    #[default]
+    Standard = 0,
+    PilebunkerLances = 1,
+    GravityPalms = 2,
+    ArcKnuckles = 3,
+}
+
+impl GauntletModId {
+    pub const ALL: [GauntletModId; 4] = [
+        GauntletModId::Standard,
+        GauntletModId::PilebunkerLances,
+        GauntletModId::GravityPalms,
+        GauntletModId::ArcKnuckles,
+    ];
+
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Self::Standard => "NATIVE",
+            Self::PilebunkerLances => "LANCES",
+            Self::GravityPalms => "GRAVITY",
+            Self::ArcKnuckles => "ARC",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::Standard => "Operative's standard kinetic gauntlets with balanced strike cone.",
+            Self::PilebunkerLances => {
+                "Piercing 7.0m stake thrust: shatters shields, +16% velocity & +15% Boss pierce."
+            }
+            Self::GravityPalms => {
+                "Wide 1.40x repulsion cone that pulls mid-range foes inward on alt-fire pulse."
+            }
+            Self::ArcKnuckles => {
+                "Primary strikes arc chain-lightning to 2 nearby foes, staggering into Glory-Ready."
+            }
+        }
+    }
+
+    /// Additive Boss damage bonus fed into `BalanceConfig::compute_boss_damage_mult`.
+    pub fn boss_damage_bonus(self) -> f32 {
+        match self {
+            Self::PilebunkerLances => 0.15,
+            _ => 0.0,
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Default, Clone, Copy, Debug)]
+#[reflect(Resource)]
+pub struct SelectedGauntletMod(pub GauntletModId);
+
+#[derive(Reflect, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ChallengeId {
+    PinballOnly = 0,
+    BossRush = 1,
+    GlassBlitz = 2,
+    ParryMaster = 3,
+    LowGSkybridge = 4,
+    BloodOath = 5,
+    OverclockGauntlet = 6,
+    DailySeeded = 7,
+}
+
