@@ -474,3 +474,203 @@ pub enum ChallengeId {
     DailySeeded = 7,
 }
 
+impl ChallengeId {
+    pub const ALL: &[Self] = &[
+        ChallengeId::PinballOnly,
+        #[cfg(not(feature = "public_slice"))]
+        ChallengeId::BossRush,
+        ChallengeId::GlassBlitz,
+        ChallengeId::ParryMaster,
+        #[cfg(not(feature = "public_slice"))]
+        ChallengeId::LowGSkybridge,
+        ChallengeId::BloodOath,
+        ChallengeId::OverclockGauntlet,
+        ChallengeId::DailySeeded,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::PinballOnly => "PINBALL ONLY",
+            Self::BossRush => "BOSS RUSH",
+            Self::GlassBlitz => "GLASS BLITZ (1 HP)",
+            Self::ParryMaster => "PARRY MASTER",
+            Self::LowGSkybridge => "LOW-G SKYBRIDGE MARATHON",
+            Self::BloodOath => "NO-HEAL BLOOD OATH",
+            Self::OverclockGauntlet => "OVERCLOCK GAUNTLET",
+            Self::DailySeeded => "DAILY SEEDED RUN",
+        }
+    }
+
+    pub fn rules(self) -> &'static str {
+        match self {
+            Self::PinballOnly => {
+                "Start with Super-Elasticity x3 & Pinball Nova. Double bumpers; wall-slams & dominoes deal 2x Boss damage."
+            }
+            Self::BossRush => {
+                "4 back-to-back Boss duels (Warden -> Cryo Archon -> Overlord -> Apex Dreadnought) with Forge breaks!"
+            }
+            Self::GlassBlitz => {
+                "1 Max HP + Glass Cannon active. +35% speed, -35% dash CD, 3.0x Score & +450 Core bounty."
+            }
+            Self::ParryMaster => {
+                "Start with Aegis Counter & Mirror Plating. +40% enemy aggro; parries obliterate foes & deal 2.5x Boss damage."
+            }
+            Self::LowGSkybridge => {
+                "Permanent Low-G on Cryo Skybridge Vault with +50% Jump Pad thrust & Meteor Slam radius."
+            }
+            Self::BloodOath => {
+                "Glory Kills are your ONLY healing. Vampiric Overclock active & +50% Glory Kill lunge range."
+            }
+            #[cfg(feature = "public_slice")]
+            Self::OverclockGauntlet => {
+                "Clear Act I with forced Overclock Tier 10 (+800 Core bounty)."
+            }
+            #[cfg(not(feature = "public_slice"))]
+            Self::OverclockGauntlet => {
+                "Forced Overclock Tier 10 ruleset across all 3 Acts. Ultimate skill test (+800 Core bounty)."
+            }
+            Self::DailySeeded => {
+                "Deterministic daily calendar seed shared across all players today. Compete for daily high score!"
+            }
+        }
+    }
+
+    pub fn core_reward(self) -> u64 {
+        match self {
+            Self::PinballOnly => 320,
+            Self::BossRush => 480,
+            Self::GlassBlitz => 520,
+            Self::ParryMaster => 380,
+            Self::LowGSkybridge => 340,
+            Self::BloodOath => 420,
+            Self::OverclockGauntlet => 800,
+            Self::DailySeeded => 300,
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Default, Clone, Copy, Debug)]
+#[reflect(Resource)]
+pub struct SelectedChallenge(pub Option<ChallengeId>);
+
+/// Deterministic daily seed derived from UTC epoch day (same seed all day).
+pub fn daily_seed_u64() -> u64 {
+    let day = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() / 86_400)
+        .unwrap_or(20_000);
+    let mut x = day.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x5249_434F_4348_4554;
+    x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (x ^ (x >> 31)).max(1)
+}
+
+#[derive(Reflect, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum MutatorKind {
+    PermanentLowG,
+    GloryKillsOnlyHealing,
+    VolatileSwarm,
+    DoubleBosses,
+}
+
+impl MutatorKind {
+    pub const ALL: [MutatorKind; 4] = [
+        MutatorKind::PermanentLowG,
+        MutatorKind::GloryKillsOnlyHealing,
+        MutatorKind::VolatileSwarm,
+        MutatorKind::DoubleBosses,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::PermanentLowG => "LOW-G ARENA",
+            Self::GloryKillsOnlyHealing => "BLOOD OATH",
+            Self::VolatileSwarm => "VOLATILE SWARM",
+            Self::DoubleBosses => "TWIN WARDENS",
+        }
+    }
+
+    pub fn score_bonus(self) -> f32 {
+        match self {
+            Self::PermanentLowG => 0.25,
+            Self::GloryKillsOnlyHealing => 0.35,
+            Self::VolatileSwarm => 0.35,
+            Self::DoubleBosses => 0.50,
+        }
+    }
+
+    pub fn core_bonus(self) -> f32 {
+        match self {
+            Self::PermanentLowG => 0.20,
+            Self::GloryKillsOnlyHealing => 0.35,
+            Self::VolatileSwarm => 0.30,
+            Self::DoubleBosses => 0.50,
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Default, Clone, Copy, Debug)]
+#[reflect(Resource)]
+pub struct RunMutators {
+    pub permanent_low_g: bool,
+    pub glory_kills_only_healing: bool,
+    pub volatile_swarm: bool,
+    pub double_bosses: bool,
+}
+
+impl RunMutators {
+    pub fn is_enabled(&self, kind: MutatorKind) -> bool {
+        match kind {
+            MutatorKind::PermanentLowG => self.permanent_low_g,
+            MutatorKind::GloryKillsOnlyHealing => self.glory_kills_only_healing,
+            MutatorKind::VolatileSwarm => self.volatile_swarm,
+            MutatorKind::DoubleBosses => self.double_bosses,
+        }
+    }
+
+    pub fn toggle(&mut self, kind: MutatorKind) {
+        match kind {
+            MutatorKind::PermanentLowG => self.permanent_low_g = !self.permanent_low_g,
+            MutatorKind::GloryKillsOnlyHealing => {
+                self.glory_kills_only_healing = !self.glory_kills_only_healing
+            }
+            MutatorKind::VolatileSwarm => self.volatile_swarm = !self.volatile_swarm,
+            MutatorKind::DoubleBosses => self.double_bosses = !self.double_bosses,
+        }
+    }
+
+    pub fn active_count(&self) -> u32 {
+        MutatorKind::ALL
+            .iter()
+            .filter(|&&m| self.is_enabled(m))
+            .count() as u32
+    }
+
+    pub fn score_multiplier(&self) -> f32 {
+        1.0 + MutatorKind::ALL
+            .iter()
+            .filter(|&&m| self.is_enabled(m))
+            .map(|m| m.score_bonus())
+            .sum::<f32>()
+    }
+
+    pub fn core_multiplier(&self) -> f32 {
+        1.0 + MutatorKind::ALL
+            .iter()
+            .filter(|&&m| self.is_enabled(m))
+            .map(|m| m.core_bonus())
+            .sum::<f32>()
+    }
+}
+
+#[derive(Reflect, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum StyleRank {
+    D = 0,
+    C = 1,
+    B = 2,
+    A = 3,
+    S = 4,
+    SS = 5,
+    Ricochet = 6,
+}
+
