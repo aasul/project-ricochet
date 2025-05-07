@@ -48,3 +48,40 @@ use bevy::{
     window::{MonitorSelection, WindowMode, WindowResolution},
 };
 
+fn resolve_assets_dir() -> String {
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        let candidate = dir.join("assets");
+        if cfg!(all(
+            target_os = "windows",
+            not(any(feature = "dev", feature = "dev_stage"))
+        )) || candidate.is_dir()
+        {
+            return candidate.to_string_lossy().into_owned();
+        }
+    }
+    "assets".into()
+}
+
+fn parse_resolution(args: &[String]) -> (u32, u32) {
+    let mut i = 1;
+    while i < args.len() {
+        let val = if args[i] == "--resolution" {
+            args.get(i + 1).map(String::as_str)
+        } else {
+            args[i].strip_prefix("--resolution=")
+        };
+        if let Some(spec) = val
+            && let Some((w_str, h_str)) = spec.split_once('x').or_else(|| spec.split_once('X'))
+            && let (Ok(w), Ok(h)) = (w_str.parse::<u32>(), h_str.parse::<u32>())
+            && w >= 640
+            && h >= 480
+        {
+            return (w, h);
+        }
+        i += 1;
+    }
+    (1600, 900)
+}
+
