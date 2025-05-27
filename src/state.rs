@@ -674,3 +674,237 @@ pub enum StyleRank {
     Ricochet = 6,
 }
 
+impl StyleRank {
+    pub fn from_points(points: f32) -> Self {
+        if points >= 980.0 {
+            Self::Ricochet
+        } else if points >= 740.0 {
+            Self::SS
+        } else if points >= 520.0 {
+            Self::S
+        } else if points >= 340.0 {
+            Self::A
+        } else if points >= 200.0 {
+            Self::B
+        } else if points >= 90.0 {
+            Self::C
+        } else {
+            Self::D
+        }
+    }
+
+    pub fn from_index(idx: u8) -> Self {
+        match idx {
+            0 => Self::D,
+            1 => Self::C,
+            2 => Self::B,
+            3 => Self::A,
+            4 => Self::S,
+            5 => Self::SS,
+            _ => Self::Ricochet,
+        }
+    }
+
+    pub fn index(self) -> u8 {
+        self as u8
+    }
+
+    pub fn badge(self) -> &'static str {
+        match self {
+            Self::D => "D",
+            Self::C => "C",
+            Self::B => "B",
+            Self::A => "A",
+            Self::S => "S",
+            Self::SS => "SS",
+            Self::Ricochet => "RICOCHET",
+        }
+    }
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::D => "DORMANT",
+            Self::C => "CHARGING",
+            Self::B => "BALLISTIC",
+            Self::A => "APEX",
+            Self::S => "SHATTERSTORM",
+            Self::SS => "SUPERSONIC",
+            Self::Ricochet => "RICOCHET GOD",
+        }
+    }
+
+    pub fn score_multiplier(self) -> f32 {
+        match self {
+            Self::D => 1.0,
+            Self::C => 1.25,
+            Self::B => 1.5,
+            Self::A => 2.0,
+            Self::S => 2.5,
+            Self::SS => 3.25,
+            Self::Ricochet => 4.5,
+        }
+    }
+
+    pub fn bounds(self) -> (f32, f32) {
+        match self {
+            Self::D => (0.0, 90.0),
+            Self::C => (90.0, 200.0),
+            Self::B => (200.0, 340.0),
+            Self::A => (340.0, 520.0),
+            Self::S => (520.0, 740.0),
+            Self::SS => (740.0, 980.0),
+            Self::Ricochet => (980.0, 1200.0),
+        }
+    }
+
+    pub fn decay_per_sec(self) -> f32 {
+        match self {
+            Self::D => 10.0,
+            Self::C => 16.0,
+            Self::B => 24.0,
+            Self::A => 34.0,
+            Self::S => 46.0,
+            Self::SS => 60.0,
+            Self::Ricochet => 78.0,
+        }
+    }
+
+    pub fn color(self) -> Color {
+        match self {
+            Self::D => Color::srgb(0.541, 0.565, 0.604),
+            Self::C => Color::srgb(0.957, 0.957, 0.941),
+            Self::B => Color::srgb(0.980, 0.800, 0.560),
+            Self::A => Color::srgb(1.0, 0.478, 0.094),
+            Self::S => Color::srgb(1.0, 0.824, 0.298),
+            Self::SS => Color::srgb(1.0, 0.200, 0.165),
+            Self::Ricochet => Color::srgb(1.0, 0.824, 0.298),
+        }
+    }
+}
+
+/// Marker on all run-scoped entities (player, enemies, debris, barrels, pickups, lootboxes, VFX, hazards, portals).
+/// Guarantees zero leaked entities across restarts, act transitions, and menu transitions.
+#[derive(Component, Reflect, Debug, Clone, Copy)]
+#[reflect(Component)]
+pub struct ArenaEntity {
+    pub run_id: u32,
+}
+
+/// Request a clean start or restart of a combat run from any state.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct StartRunRequest {
+    pub endless_continue: bool,
+}
+
+/// Request a clean biome transition to the next Act via the Act Portal.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct AdvanceActRequest {
+    pub target_act: BiomeAct,
+}
+
+#[derive(Resource, Reflect, Debug, Clone)]
+#[reflect(Resource)]
+pub struct RunStats {
+    pub run_id: u32,
+    pub difficulty: Difficulty,
+    pub character: CharacterId,
+    pub gauntlet_mod: GauntletModId,
+    pub overclock_tier: u8,
+    pub challenge: Option<ChallengeId>,
+    pub act: BiomeAct,
+    pub act_loop: u32,
+    pub scrap_cells: u32,
+    pub scrap_collected_total: u32,
+    pub forge_uses: u32,
+    pub elites_slain: u32,
+    pub glory_kills: u32,
+    pub pin_breaks: u32,
+    pub splitters_slain: u32,
+    pub phasers_slain: u32,
+    pub acts_cleared_this_run: u8,
+    pub second_wind_used: bool,
+    pub combo_decay_slow_mult: f32,
+    pub shatter_health_drop_cd: f32,
+    pub surge_refund_cd: f32,
+    pub last_surge_chain_tier: u32,
+    pub shatters_since_harvest: u32,
+    pub score: u64,
+    pub kills: u32,
+    pub parries: u32,
+    pub quests_completed: u32,
+    pub bosses_defeated: u32,
+    pub cores_earned: u64,
+    pub mutator_score_mult: f32,
+    pub mutator_core_mult: f32,
+    pub relic_score_mult: f32,
+    pub chain_kills: u32,
+    pub chain_timer: f32,
+    pub max_chain: u32,
+    pub style_points: f32,
+    pub best_style_rank: u8,
+    pub elapsed_secs: f32,
+    pub wave: u32,
+    pub endless_mode: bool,
+    pub level: u32,
+    pub xp: u32,
+    pub xp_to_next: u32,
+    pub new_best_score: bool,
+    pub new_best_chain: bool,
+    pub new_best_time: bool,
+    pub newly_unlocked_milestones: Vec<String>,
+}
+
+impl Default for RunStats {
+    fn default() -> Self {
+        Self {
+            run_id: 0,
+            difficulty: Difficulty::Standard,
+            character: CharacterId::Vanguard,
+            gauntlet_mod: GauntletModId::Standard,
+            overclock_tier: 0,
+            challenge: None,
+            act: BiomeAct::Act1Foundry,
+            act_loop: 0,
+            scrap_cells: 0,
+            scrap_collected_total: 0,
+            forge_uses: 0,
+            elites_slain: 0,
+            glory_kills: 0,
+            pin_breaks: 0,
+            splitters_slain: 0,
+            phasers_slain: 0,
+            acts_cleared_this_run: 0,
+            second_wind_used: false,
+            combo_decay_slow_mult: 1.0,
+            shatter_health_drop_cd: 0.0,
+            surge_refund_cd: 0.0,
+            last_surge_chain_tier: 0,
+            shatters_since_harvest: 0,
+            score: 0,
+            kills: 0,
+            parries: 0,
+            quests_completed: 0,
+            bosses_defeated: 0,
+            cores_earned: 0,
+            mutator_score_mult: 1.0,
+            mutator_core_mult: 1.0,
+            relic_score_mult: 1.0,
+            chain_kills: 0,
+            chain_timer: 0.0,
+            max_chain: 0,
+            style_points: 0.0,
+            best_style_rank: 0,
+            elapsed_secs: 0.0,
+            wave: 1,
+            endless_mode: false,
+            level: 1,
+            xp: 0,
+            xp_to_next: 100,
+            new_best_score: false,
+            new_best_chain: false,
+            new_best_time: false,
+            newly_unlocked_milestones: Vec::new(),
+        }
+    }
+}
+
