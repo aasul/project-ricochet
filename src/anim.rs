@@ -180,3 +180,85 @@ pub enum HitReactionDir {
     Right,
 }
 
+impl Default for EnemyAnimController {
+    fn default() -> Self {
+        Self {
+            current_yaw: 0.0,
+            yaw_initialized: false,
+            angular_vel: 0.0,
+            hit_react_timer: 0.0,
+            hit_react_dir: HitReactionDir::Front,
+            attack_recover_timer: 0.0,
+            replay_gen: 0,
+            last_played_gen: 0,
+            throttle_accum: 0.0,
+        }
+    }
+}
+
+impl EnemyAnimController {
+    pub fn trigger_hit_reaction(&mut self, incoming_dir: Vec3, enemy_forward: Vec3, duration: f32) {
+        let fwd = Vec3::new(enemy_forward.x, 0.0, enemy_forward.z).normalize_or_zero();
+        let right = Vec3::new(-fwd.z, 0.0, fwd.x);
+        let inc = Vec3::new(incoming_dir.x, 0.0, incoming_dir.z).normalize_or_zero();
+        let f_dot = fwd.dot(inc);
+        let r_dot = right.dot(inc);
+        self.hit_react_dir = if f_dot.abs() >= r_dot.abs() {
+            // incoming_dir is travel direction of the blow; hitting from front means inc points opposite fwd
+            if f_dot < 0.0 {
+                HitReactionDir::Front
+            } else {
+                HitReactionDir::Back
+            }
+        } else if r_dot > 0.0 {
+            HitReactionDir::Left
+        } else {
+            HitReactionDir::Right
+        };
+        self.hit_react_timer = duration;
+        self.replay_gen = self.replay_gen.wrapping_add(1);
+    }
+
+    #[allow(dead_code)]
+    pub fn bump_replay(&mut self) {
+        self.replay_gen = self.replay_gen.wrapping_add(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_cursor_crosses_once_and_respects_hitstop() {
+        let mut cursor = AnimEventCursor::default();
+        cursor.reset();
+        cursor.advance(0.10, false);
+        assert!(!cursor.crossed(0.166));
+        cursor.advance(0.10, true); // hit-stop paused
+        assert!(!cursor.crossed(0.166));
+        cursor.advance(0.10, false); // crosses 0.166 (0.10 -> 0.20)
+        assert!(cursor.crossed(0.166));
+        cursor.advance(0.05, false); // 0.20 -> 0.25 must not refire
+        assert!(!cursor.crossed(0.166));
+    }
+
+    #[test]
+    fn smooth_yaw_takes_shortest_arc_across_pi_boundary() {
+        let start = PI - 0.1;
+        let target = -PI + 0.1;
+        let (next, ang_vel) = smooth_yaw_toward(start, target, 10.0, 0.016);
+        assert!(ang_vel > 0.0, "must rotate positively across +PI/-PI seam");
+        assert!((next - start).abs() <= 0.17);
+    }
+
+    #[test]
+    fn locomotion_speed_scales_and_clamps_without_nan() {
+        let slow = locomotion_playback_speed(0.5, 0.4, 0.65, 2.2);
+        let fast = locomotion_playback_speed(22.0, 1.16, 0.65, 2.2);
+        let nan_safe = locomotion_playback_speed(f32::NAN, 1.0, 0.65, 2.2);
+        assert!(slow >= 0.65 && slow <= 2.2);
+        assert!(fast > slow && fast <= 2.2);
+        assert_eq!(nan_safe, 1.0);
+    }
+}
