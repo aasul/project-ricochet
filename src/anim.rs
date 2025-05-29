@@ -95,3 +95,88 @@ pub fn wrap_angle_delta(delta: f32) -> f32 {
     d
 }
 
+/// Smoothly rotates `current_yaw` toward `target_yaw` at up to `max_turn_rate_rad_s`,
+/// returning `(new_yaw, angular_velocity_rad_s)` so turn animations (`rc_turn_l`/`rc_turn_r`)
+/// trigger cleanly without instantaneous 180-degree snaps.
+#[inline]
+pub fn smooth_yaw_toward(
+    current_yaw: f32,
+    target_yaw: f32,
+    max_turn_rate_rad_s: f32,
+    dt: f32,
+) -> (f32, f32) {
+    if dt <= 1e-5 {
+        return (current_yaw, 0.0);
+    }
+    let delta = wrap_angle_delta(target_yaw - current_yaw);
+    let max_step = max_turn_rate_rad_s * dt;
+    let step = delta.clamp(-max_step, max_step);
+    let new_yaw = current_yaw + step;
+    (new_yaw, step / dt)
+}
+
+/// Extracts yaw angle in radians from a rotation quaternion (assuming game `-Z` forward, `+Y` up).
+#[inline]
+pub fn yaw_from_quat(rot: Quat) -> f32 {
+    let fwd = rot * Vec3::NEG_Z;
+    (-fwd.x).atan2(-fwd.z)
+}
+
+/// Tracks active first-person viewmodel animation state, priority, combo chain, and footsteps.
+#[derive(Component, Debug)]
+pub struct PlayerAnimMachine {
+    pub active_priority: AnimPriority,
+    pub action_timer: f32,
+    pub combo_count: u8,
+    pub combo_window: f32,
+    pub was_grapple_active: bool,
+    pub was_grounded: bool,
+    pub last_damage_flash: f32,
+    pub footstep_phase: f32,
+    pub trigger_gen: u32,
+    pub last_played_gen: u32,
+    pub cursor: AnimEventCursor,
+}
+
+impl Default for PlayerAnimMachine {
+    fn default() -> Self {
+        Self {
+            active_priority: AnimPriority::Locomotion,
+            action_timer: 0.0,
+            combo_count: 0,
+            combo_window: 0.0,
+            was_grapple_active: false,
+            was_grounded: true,
+            last_damage_flash: 0.0,
+            footstep_phase: 0.0,
+            trigger_gen: 0,
+            last_played_gen: 0,
+            cursor: AnimEventCursor::default(),
+        }
+    }
+}
+
+/// Tracks per-enemy animation smoothing, directional hit reactions, attack recovery,
+/// turn detection, and non-looping clip replay generations.
+#[derive(Component, Debug)]
+pub struct EnemyAnimController {
+    pub current_yaw: f32,
+    pub yaw_initialized: bool,
+    pub angular_vel: f32,
+    pub hit_react_timer: f32,
+    pub hit_react_dir: HitReactionDir,
+    pub attack_recover_timer: f32,
+    pub replay_gen: u32,
+    pub last_played_gen: u32,
+    pub throttle_accum: f32,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Reflect)]
+pub enum HitReactionDir {
+    #[default]
+    Front,
+    Back,
+    Left,
+    Right,
+}
+
