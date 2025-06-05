@@ -1613,3 +1613,620 @@ impl ArenaLayout {
             }
         }
 
+        // 6–8 Kinetic Jump Pads (distributed across inner & outer rings)
+        let pad_count = rng.usize(6..=8);
+        for _ in 0..pad_count {
+            if let Some(pt) = layout.try_pick_point(rng, 12.0, 62.0, 9.0, &occupied) {
+                layout.jump_pads.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 7.5));
+            }
+        }
+
+        // 2–3 Blood Altars (Shrines)
+        let shrine_count = rng.usize(2..=3);
+        for _ in 0..shrine_count {
+            if let Some(pt) = layout.try_pick_point(rng, 20.0, 58.0, 14.0, &occupied) {
+                layout.shrine_spawns.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 12.0));
+            }
+        }
+
+        // 14–18 Explosive Barrels
+        let barrel_count = rng.usize(14..=18);
+        for _ in 0..barrel_count {
+            if let Some(pt) = layout.try_pick_point(rng, 6.0, 68.0, 6.5, &occupied) {
+                layout.barrel_spawns.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 5.5));
+            }
+        }
+
+        // 10–12 Safe Lootbox Drop Points
+        let loot_count = rng.usize(10..=12);
+        let mut loot_occ = occupied.clone();
+        for _ in 0..loot_count {
+            if let Some(pt) = layout.try_pick_point(rng, 8.0, 62.0, 7.0, &loot_occ) {
+                layout.lootbox_drops.push(pt);
+                loot_occ.push((Vec2::new(pt.x, pt.z), 8.0));
+            }
+        }
+        // Fallback guarantee so lists are never empty
+        if layout.lootbox_drops.is_empty() {
+            layout.lootbox_drops.push(Vec3::new(0.0, layout.ground_y_at(0.0, 0.0), 0.0));
+        }
+
+        layout
+    }
+
+    fn try_pick_point(
+        &self,
+        rng: &mut fastrand::Rng,
+        min_r: f32,
+        max_r: f32,
+        min_clearance: f32,
+        occupied: &[(Vec2, f32)],
+    ) -> Option<Vec3> {
+        for _ in 0..72 {
+            let angle = rng.f32() * std::f32::consts::TAU;
+            let dist = min_r + rng.f32() * (max_r - min_r);
+            let x = (angle.cos() * dist).clamp(-(ARENA_HALF_SIZE - 8.0), ARENA_HALF_SIZE - 8.0);
+            let z = (angle.sin() * dist).clamp(-(ARENA_HALF_SIZE - 8.0), ARENA_HALF_SIZE - 8.0);
+            if !self.is_surface_flat_and_clear(x, z, 3.2) {
+                continue;
+            }
+            let p2 = Vec2::new(x, z);
+            if occupied
+                .iter()
+                .any(|&(o, r)| p2.distance(o) < r.max(min_clearance))
+            {
+                continue;
+            }
+            return Some(Vec3::new(x, self.ground_y_at(x, z), z));
+        }
+        None
+    }
+
+    fn pick_seeded_clear_point(
+        &self,
+        rng: &mut fastrand::Rng,
+        clearance: f32,
+        min_r: f32,
+        max_r: f32,
+        occupied: &[(Vec2, f32)],
+        fallback_z: f32,
+    ) -> Vec3 {
+        if let Some(pt) = self.try_pick_point(rng, min_r, max_r, clearance, occupied) {
+            return pt;
+        }
+        let y = self.ground_y_at(0.0, fallback_z);
+        Vec3::new(0.0, y, fallback_z)
+    }
+
+    /// Returns the solid base ground surface height at `(x, z)` (excluding overhead catwalks so entities walking underneath don't snap upward).
+    pub fn ground_y_at(&self, x: f32, z: f32) -> f32 {
+        for rz in &self.raised_zones {
+            if rz.contains_inset(x, z, 0.0) {
+                return rz.y;
+            }
+        }
+        for sz in &self.sunken_zones {
+            if sz.contains_inset(x, z, 0.35) {
+                return sz.y;
+            }
+        }
+        0.0
+    }
+
+    /// Returns the closest walkable surface height at or below `ref_y + 0.85` (including
+    /// authored balconies, bridges, terraces, and ramps).
+    #[allow(dead_code)]
+    pub fn surface_y_near(&self, x: f32, z: f32, ref_y: f32) -> f32 {
+        let mut best = self.ground_y_at(x, z);
+        let mut best_dist = (ref_y - best).abs();
+        for oz in &self.overhead_zones {
+            if oz.contains_inset(x, z, 0.0) && oz.y <= ref_y + 0.85 {
+                let d = (ref_y - oz.y).abs();
+                if d < best_dist {
+                    best = oz.y;
+                    best_dist = d;
+                }
+            }
+        }
+        for r in &self.ramps {
+            if r.footprint.contains_inset(x, z, 0.0) {
+                let horiz = Vec2::new(r.high_pt.x - r.low_pt.x, r.high_pt.z - r.low_pt.z);
+                let len_sq = horiz.length_squared().max(0.01);
+                let t = (Vec2::new(x - r.low_pt.x, z - r.low_pt.z).dot(horiz) / len_sq)
+                    .clamp(0.0, 1.0);
+                let ry = r.low_pt.y + (r.high_pt.y - r.low_pt.y) * t;
+                if ry <= ref_y + 1.0 {
+                    let d = (ref_y - ry).abs();
+                    if d < best_dist {
+                        best = ry;
+                        best_dist = d;
+                    }
+                }
+            }
+        }
+        best
+    }
+
+    pub fn min_floor_y(&self) -> f32 {
+        self.sunken_zones
+            .iter()
+            .map(|z| z.y)
+            .fold(0.0f32, f32::min)
+    }
+
+    /// Returns true if `(x, z)` is not on a ramp slope, not straddling an elevation step edge,
+    /// and clear of pillars, authored architecture obstacles, terminals, and portal sockets.
+    pub fn is_surface_flat_and_clear(&self, x: f32, z: f32, edge_margin: f32) -> bool {
+        if x.abs() > ARENA_HALF_SIZE - 5.5 || z.abs() > ARENA_HALF_SIZE - 5.5 {
+            return false;
+        }
+        for rz in &self.raised_zones {
+            if rz.near_edge(x, z, edge_margin) {
+                return false;
+            }
+        }
+        for sz in &self.sunken_zones {
+            if sz.near_edge(x, z, edge_margin) {
+                return false;
+            }
+        }
+        for r in &self.ramps {
+            if r.footprint.contains_inset(x, z, -1.5) {
+                return false;
+            }
+        }
+        for p in &self.pillars {
+            let d = Vec2::new(x - p.base_pos.x, z - p.base_pos.z).length();
+            if d < p.width * 0.5 + edge_margin {
+                return false;
+            }
+        }
+        for obs in &self.solid_obstacles {
+            if obs.contains_padded(x, z, edge_margin.min(2.2)) {
+                return false;
+            }
+        }
+        let p2 = Vec2::new(x, z);
+        for t in &self.terminals {
+            if Vec2::new(t.position.x, t.position.z).distance(p2) < edge_margin.min(2.0) + 1.4 {
+                return false;
+            }
+        }
+        if let Some(ps) = self.portal_socket
+            && Vec2::new(ps.x, ps.z).distance(p2) < edge_margin.min(2.0) + 2.5
+        {
+            return false;
+        }
+        true
+    }
+
+    /// Returns true if `(x, z)` is clear of structural pillars, spike pillars, jump pads, and pinball bumpers.
+    pub fn is_tactical_clear(&self, x: f32, z: f32, margin: f32) -> bool {
+        if !self.is_surface_flat_and_clear(x, z, margin) {
+            return false;
+        }
+        let p2 = Vec2::new(x, z);
+        if self
+            .spike_pillars
+            .iter()
+            .any(|s| Vec2::new(s.x, s.z).distance(p2) < margin + 1.8)
+        {
+            return false;
+        }
+        if self
+            .pinball_bumpers
+            .iter()
+            .any(|b| Vec2::new(b.x, b.z).distance(p2) < margin + 2.2)
+        {
+            return false;
+        }
+        if self
+            .jump_pads
+            .iter()
+            .any(|j| Vec2::new(j.x, j.z).distance(p2) < margin + 2.4)
+        {
+            return false;
+        }
+        if self
+            .crusher_pistons
+            .iter()
+            .any(|c| Vec2::new(c.x, c.z).distance(p2) < margin + 2.6)
+        {
+            return false;
+        }
+        if self
+            .laser_pylons
+            .iter()
+            .any(|l| Vec2::new(l.x, l.z).distance(p2) < margin + 2.2)
+        {
+            return false;
+        }
+        if self
+            .gravity_wells
+            .iter()
+            .any(|g| Vec2::new(g.x, g.z).distance(p2) < margin + 2.6)
+        {
+            return false;
+        }
+        true
+    }
+
+    /// Picks a validated tactical-clear point in a `(min_dist..=max_dist)` flanking ring around the
+    /// player, preferring matching elevation and never spawning on the opposite side of the 160m arena.
+    pub fn pick_flanking_ring_point(
+        &self,
+        player_pos: Vec3,
+        min_dist: f32,
+        max_dist: f32,
+    ) -> Vec3 {
+        let margin = ARENA_HALF_SIZE - 8.0;
+        let player_floor = self.ground_y_at(player_pos.x, player_pos.z);
+        let span = (max_dist - min_dist).max(1.0);
+
+        // Pass 1: Preferred flanking ring on the player's current elevation tier
+        for _ in 0..36 {
+            let angle = fastrand::f32() * std::f32::consts::TAU;
+            let dist = min_dist + fastrand::f32() * span;
+            let x = (player_pos.x + angle.cos() * dist).clamp(-margin, margin);
+            let z = (player_pos.z + angle.sin() * dist).clamp(-margin, margin);
+            if !self.is_tactical_clear(x, z, 2.8) {
+                continue;
+            }
+            let actual_dist = Vec2::new(x - player_pos.x, z - player_pos.z).length();
+            let gy = self.ground_y_at(x, z);
+            if (min_dist..=max_dist).contains(&actual_dist) && (gy - player_floor).abs() <= 1.2 {
+                return Vec3::new(x, gy, z);
+            }
+        }
+
+        // Pass 2: Any tactical-clear point inside the ring regardless of elevation tier
+        for _ in 0..36 {
+            let angle = fastrand::f32() * std::f32::consts::TAU;
+            let dist = min_dist + fastrand::f32() * span;
+            let x = (player_pos.x + angle.cos() * dist).clamp(-margin, margin);
+            let z = (player_pos.z + angle.sin() * dist).clamp(-margin, margin);
+            if !self.is_tactical_clear(x, z, 2.4) {
+                continue;
+            }
+            let actual_dist = Vec2::new(x - player_pos.x, z - player_pos.z).length();
+            if (min_dist..=max_dist).contains(&actual_dist) {
+                return Vec3::new(x, self.ground_y_at(x, z), z);
+            }
+        }
+
+        // Pass 3: Corner-escape inward arc toward arena center within the requested ring
+        let to_center = Vec2::new(-player_pos.x, -player_pos.z);
+        let base_angle = if to_center.length_squared() > 1.0 {
+            to_center.y.atan2(to_center.x)
+        } else {
+            fastrand::f32() * std::f32::consts::TAU
+        };
+        for _ in 0..24 {
+            let angle = base_angle + (fastrand::f32() * 2.0 - 1.0) * 1.15;
+            let dist = min_dist + fastrand::f32() * (span * 0.85);
+            let x = (player_pos.x + angle.cos() * dist).clamp(-margin, margin);
+            let z = (player_pos.z + angle.sin() * dist).clamp(-margin, margin);
+            if self.is_tactical_clear(x, z, 2.0) {
+                return Vec3::new(x, self.ground_y_at(x, z), z);
+            }
+        }
+
+        // Fallback: inward point at mid-ring distance from the player (never 120m across the map)
+        let dir = if to_center.length_squared() > 1.0 {
+            to_center.normalize()
+        } else {
+            Vec2::X
+        };
+        let fallback_dist = (min_dist + max_dist) * 0.5;
+        let fx = (player_pos.x + dir.x * fallback_dist).clamp(-margin, margin);
+        let fz = (player_pos.z + dir.y * fallback_dist).clamp(-margin, margin);
+        Vec3::new(fx, self.ground_y_at(fx, fz), fz)
+    }
+
+    /// Proximity-biased reinforcement spawn point in a 16m-38m flanking ring around the player
+    /// (outside immediate melee range, never 120m away on the opposite side of the 160m map).
+    pub fn pick_action_spawn_point(&self, player_pos: Vec3) -> Vec3 {
+        self.pick_flanking_ring_point(player_pos, 16.0, 38.0)
+    }
+
+    /// Picks a validated safe enemy/boss spawn point at tactical distance from the player,
+    /// strongly preferring active combat range (14..=36m) and matching elevation so enemies engage immediately.
+    pub fn pick_safe_spawn_point(&self, player_pos: Vec3) -> Vec3 {
+        let margin = ARENA_HALF_SIZE - 10.0;
+        let player_floor = self.ground_y_at(player_pos.x, player_pos.z);
+
+        // Pass 1: Prefer close-to-mid range (14..=36m) on the same elevation tier as the player
+        for _ in 0..32 {
+            let angle = fastrand::f32() * std::f32::consts::TAU;
+            let dist = 14.0 + fastrand::f32() * 22.0;
+            let x = (player_pos.x + angle.cos() * dist).clamp(-margin, margin);
+            let z = (player_pos.z + angle.sin() * dist).clamp(-margin, margin);
+            if !self.is_tactical_clear(x, z, 3.2) {
+                continue;
+            }
+            let actual_dist = Vec2::new(x - player_pos.x, z - player_pos.z).length();
+            let gy = self.ground_y_at(x, z);
+            if (14.0..=38.0).contains(&actual_dist) && (gy - player_floor).abs() <= 0.8 {
+                return Vec3::new(x, gy, z);
+            }
+        }
+
+        // Pass 2: Any clear flat point within 14..=48m
+        for _ in 0..36 {
+            let x = (fastrand::f32() * 2.0 - 1.0) * margin;
+            let z = (fastrand::f32() * 2.0 - 1.0) * margin;
+            if !self.is_tactical_clear(x, z, 3.2) {
+                continue;
+            }
+            let dist = Vec2::new(x - player_pos.x, z - player_pos.z).length();
+            if (14.0..=48.0).contains(&dist) {
+                return Vec3::new(x, self.ground_y_at(x, z), z);
+            }
+        }
+
+        // Fallback: pick opposite side at moderate 26m distance
+        let opp = Vec2::new(-player_pos.x, -player_pos.z).normalize_or_zero() * 26.0;
+        let fx = opp.x.clamp(-margin, margin);
+        let fz = opp.y.clamp(-margin, margin);
+        Vec3::new(fx, self.ground_y_at(fx, fz), fz)
+    }
+
+    /// Picks an authored encounter point matching `role` if clear and within tactical range,
+    /// falling back smoothly to `pick_safe_spawn_point` / `pick_action_spawn_point`.
+    pub fn pick_encounter_spawn_point(&self, role: &str, player_pos: Vec3) -> Vec3 {
+        if !self.encounter_zones.is_empty() {
+            let mut candidates: Vec<Vec3> = self
+                .encounter_zones
+                .iter()
+                .filter(|e| e.role == role)
+                .map(|e| e.position)
+                .filter(|p| {
+                    let d = Vec2::new(p.x - player_pos.x, p.z - player_pos.z).length();
+                    (10.0..=68.0).contains(&d)
+                })
+                .collect();
+            if !candidates.is_empty() {
+                let idx = fastrand::usize(..candidates.len());
+                let base = candidates.swap_remove(idx);
+                // Add slight jitter so multiple spawns on one encounter zone don't stack on identical XZ
+                let jx = (fastrand::f32() * 2.0 - 1.0) * 2.4;
+                let jz = (fastrand::f32() * 2.0 - 1.0) * 2.4;
+                let cand = Vec3::new(base.x + jx, base.y, base.z + jz);
+                if self.solid_obstacles.iter().all(|o| !o.contains_padded(cand.x, cand.z, 1.4)) {
+                    return cand;
+                }
+                return base;
+            }
+        }
+        if role == "boss" || role == "heavy" {
+            self.pick_safe_spawn_point(player_pos)
+        } else {
+            self.pick_action_spawn_point(player_pos)
+        }
+    }
+
+    /// Finds a flat, completely unobstructed straight lane of `length` meters heading along `-Z`
+    /// positioned close enough to the North perimeter wall (`z = -80m`) for domino wall-shatters.
+    #[allow(dead_code)]
+    pub fn pick_clear_north_lane(&self, length: f32) -> Vec3 {
+        let x_candidates = [
+            -56.0f32, 56.0, -32.0, 32.0, -24.0, 24.0, -14.0, 14.0, -48.0, 48.0, -60.0, 60.0,
+            -40.0, 40.0, -8.0, 8.0, 0.0,
+        ];
+        let z_candidates = [
+            -54.0f32, -50.0, -46.0, -58.0, 56.0, 50.0, 44.0, 36.0, -40.0, 28.0,
+        ];
+        for &z_start in &z_candidates {
+            for &x in &x_candidates {
+                let base_y = self.ground_y_at(x, z_start);
+                let mut ok = true;
+                let samples = (length / 1.5).ceil() as usize;
+                for s in 0..=samples {
+                    let z = z_start - (s as f32) * 1.5;
+                    if !self.is_tactical_clear(x, z, 2.0)
+                        || (self.ground_y_at(x, z) - base_y).abs() > 0.05
+                    {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok {
+                    return Vec3::new(x, base_y, z_start);
+                }
+            }
+        }
+        self.player_spawn
+    }
+
+    pub fn biome_primary_light_color(&self) -> Color {
+        match self.act {
+            BiomeAct::Act1Foundry => Color::srgb(1.0, 0.50, 0.16),
+            BiomeAct::Act2CryoVault => Color::srgb(0.24, 0.88, 1.0),
+            BiomeAct::Act3ReactorCore => Color::srgb(0.98, 0.20, 0.45),
+        }
+    }
+
+    pub fn biome_secondary_light_color(&self) -> Color {
+        match self.act {
+            BiomeAct::Act1Foundry => Color::srgb(1.0, 0.70, 0.30),
+            BiomeAct::Act2CryoVault => Color::srgb(0.68, 0.94, 1.0),
+            BiomeAct::Act3ReactorCore => Color::srgb(0.76, 0.28, 1.0),
+        }
+    }
+
+    pub fn biome_fog_color(&self) -> Color {
+        match self.act {
+            BiomeAct::Act1Foundry => Color::srgba(0.058, 0.044, 0.042, 1.0),
+            BiomeAct::Act2CryoVault => Color::srgba(0.032, 0.062, 0.095, 1.0),
+            BiomeAct::Act3ReactorCore => Color::srgba(0.072, 0.030, 0.068, 1.0),
+        }
+    }
+
+    pub fn is_on_ice(&self, x: f32, z: f32) -> bool {
+        self.ice_zones.iter().any(|z_rect| z_rect.contains_inset(x, z, 0.0))
+    }
+
+    /// Structural fingerprint used by automated verification to ensure two consecutive runs build distinct layouts.
+    #[allow(dead_code)]
+    pub fn layout_fingerprint(&self) -> (u64, ArenaArchetype, Vec3, Vec3) {
+        (
+            self.seed,
+            self.archetype,
+            self.player_spawn,
+            self.barrel_spawns.first().copied().unwrap_or(Vec3::ZERO),
+        )
+    }
+}
+
+#[derive(Reflect, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WaveEventKind {
+    LowGSurge,
+    BarrelRain,
+    OverchargedPads,
+    EliteHunt,
+}
+
+impl WaveEventKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::LowGSurge => "LOW-G SURGE",
+            Self::BarrelRain => "BARREL RAIN",
+            Self::OverchargedPads => "OVERCHARGED PADS",
+            Self::EliteHunt => "ELITE HUNT",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::LowGSurge => "REDUCED GRAVITY  /  EXTENDED AIRTIME",
+            Self::BarrelRain => "ORDNANCE AIRDROP  /  BONUS BARRELS DEPLOYED",
+            Self::OverchargedPads => "JUMP PADS AT +45% THRUST  /  PRIME METEOR SLAMS",
+            Self::EliteHunt => "ELITE BRUTE SURGE  /  DOUBLE SCORE BOUNTY",
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Default, Debug, Clone)]
+#[reflect(Resource)]
+pub struct ActiveWaveEvent {
+    pub current: Option<WaveEventKind>,
+    pub announce_timer: f32,
+    pub cycle_index: usize,
+}
+
+impl ActiveWaveEvent {
+    pub fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn is_low_g(&self) -> bool {
+        self.current == Some(WaveEventKind::LowGSurge)
+    }
+
+    pub fn is_overcharged_pads(&self) -> bool {
+        self.current == Some(WaveEventKind::OverchargedPads)
+    }
+
+    pub fn is_elite_hunt(&self) -> bool {
+        self.current == Some(WaveEventKind::EliteHunt)
+    }
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct SpikePillar;
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct GrappleAnchor;
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct JumpPad {
+    pub launch_velocity: f32,
+    pub radius: f32,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct PinballBumper {
+    pub radius: f32,
+    pub boost_mult: f32,
+    pub pulse_timer: f32,
+}
+
+#[derive(Reflect, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CrusherPhase {
+    Raised,
+    Windup,
+    SlamImpact,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct CrusherPistonHazard {
+    pub phase: CrusherPhase,
+    pub timer: f32,
+    pub impact_fired: bool,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct LaserPylonHazard {
+    pub angle: f32,
+    pub spin_speed: f32,
+    pub overcharge_timer: f32,
+    pub hit_cooldown: f32,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct CryoMineHazard {
+    pub armed: bool,
+    pub rearm_timer: f32,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct GravityWellHazard {
+    pub eject_timer: f32,
+    pub pulsing_eject: bool,
+    pub pulse_anim_timer: f32,
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct ExplosiveBarrel {
+    pub spawner_index: Option<usize>,
+    pub prev_velocity: Vec3,
+    pub armed: bool,
+    pub detonated: bool,
+}
+
+#[derive(Component)]
+pub struct BarrelRespawnFlash {
+    pub timer: f32,
+    pub max_timer: f32,
+}
+
+#[derive(Resource, Default)]
+pub struct BarrelRespawnSchedule {
+    /// Countdown timer per barrel spawner slot; `None` means a barrel is currently alive there.
+    pub timers: Vec<Option<f32>>,
+}
+
+#[derive(Component)]
+pub struct MenuCamera {
+    pub angle: f32,
+}
+
+/// Visual-only fallback arena backdrop shown only in MainMenu (zero physics colliders).
+#[derive(Component)]
+struct MenuBackdrop;
+
+#[derive(Resource, Default)]
+struct MenuStageInitialized(bool);
+
