@@ -2230,3 +2230,464 @@ struct MenuBackdrop;
 #[derive(Resource, Default)]
 struct MenuStageInitialized(bool);
 
+pub struct ArenaPlugin;
+
+impl Plugin for ArenaPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<MapSeed>()
+            .register_type::<ArenaArchetype>()
+            .register_type::<RectZone>()
+            .register_type::<SpikePillar>()
+            .register_type::<GrappleAnchor>()
+            .register_type::<JumpPad>()
+            .register_type::<PinballBumper>()
+            .register_type::<CrusherPhase>()
+            .register_type::<CrusherPistonHazard>()
+            .register_type::<LaserPylonHazard>()
+            .register_type::<CryoMineHazard>()
+            .register_type::<GravityWellHazard>()
+            .register_type::<ExplosiveBarrel>()
+            .register_type::<WaveEventKind>()
+            .register_type::<ActiveWaveEvent>()
+            .register_type::<RicochetSurface>()
+            .init_resource::<MapSeed>()
+            .init_resource::<ArenaLayout>()
+            .init_resource::<MenuStageInitialized>()
+            .init_resource::<BarrelRespawnSchedule>()
+            .init_resource::<ActiveWaveEvent>()
+            .insert_resource(DirectionalLightShadowMap { size: 2048 })
+            .insert_resource(ClearColor(Color::srgb(0.036, 0.032, 0.038)))
+            .insert_resource(GlobalAmbientLight {
+                color: Color::srgb(0.46, 0.44, 0.48),
+                brightness: 245.0,
+                affects_lightmapped_meshes: true,
+            })
+            .add_systems(
+                OnEnter(GameState::MainMenu),
+                (ensure_menu_stage_built, activate_menu_camera).chain(),
+            )
+            .add_systems(OnExit(GameState::MainMenu), despawn_menu_backdrop)
+            .add_systems(OnEnter(GameState::Playing), deactivate_menu_camera)
+            .add_systems(
+                Update,
+                (
+                    orbit_menu_camera.run_if(in_state(GameState::MainMenu)),
+                    animate_barrel_respawn_flashes.run_if(in_state(GameState::Playing)),
+                    animate_pinball_bumpers.run_if(in_state(GameState::Playing)),
+                    animate_industrial_lights.run_if(in_state(GameState::Playing)),
+                    cull_distant_point_lights.run_if(in_state(GameState::Playing)),
+                    sync_act_atmosphere_lighting.run_if(in_state(GameState::Playing)),
+                    sync_biome_hazard_animations.run_if(in_state(GameState::Playing)),
+                ),
+            )
+            .add_systems(
+                FixedUpdate,
+                (
+                    tick_biome_hazards,
+                    tick_arena_terminals,
+                    tick_barrel_respawns,
+                    tick_wave_event_timer,
+                )
+                    .in_set(SimSet::Cleanup),
+            );
+    }
+}
+
+fn tick_wave_event_timer(time: Res<Time>, mut event: ResMut<ActiveWaveEvent>) {
+    if event.announce_timer > 0.0 {
+        event.announce_timer = (event.announce_timer - time.delta_secs()).max(0.0);
+    }
+}
+
+/// Lightweight permanent sun/fill lights, orbiting `MenuCamera`, and visual-only menu floor/perimeter
+/// (hidden when entering `Playing` so procedural run geometry owns the space cleanly).
+fn ensure_menu_stage_built(
+    mut commands: Commands,
+    mut initialized: ResMut<MenuStageInitialized>,
+    assets: Option<Res<GameAssets>>,
+    existing_backdrop: Query<(), With<MenuBackdrop>>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    if !initialized.0 {
+        initialized.0 = true;
+
+        let both_layers = RenderLayers::from_layers(&[0, 1]);
+
+        // Primary high-contrast industrial sun (3 crisp cascades up to 85m on world layer 0)
+        commands.spawn((
+            Name::new("ArenaSunLight"),
+            ArenaSunLightMarker,
+            DirectionalLight {
+                color: Color::srgb(1.0, 0.89, 0.76),
+                illuminance: 12_800.0,
+                shadow_maps_enabled: true,
+                ..default()
+            },
+            CascadeShadowConfigBuilder {
+                num_cascades: 3,
+                first_cascade_far_bound: 18.0,
+                maximum_distance: 85.0,
+                ..default()
+            }
+            .build(),
+            Transform::from_xyz(-34.0, 62.0, 28.0)
+                .looking_at(Vec3::new(0.0, 2.0, -8.0), Vec3::Y),
+            RenderLayers::layer(0),
+        ));
+
+        // Shadowless key light for first-person viewmodel layer 1 (zero extra shadow passes)
+        commands.spawn((
+            Name::new("ViewmodelKeyLight"),
+            DirectionalLight {
+                color: Color::srgb(1.0, 0.94, 0.86),
+                illuminance: 13_500.0,
+                shadow_maps_enabled: false,
+                ..default()
+            },
+            Transform::from_xyz(42.0, 72.0, 38.0).looking_at(Vec3::ZERO, Vec3::Y),
+            RenderLayers::layer(1),
+        ));
+
+        // Cool industrial skylight rim fill
+        commands.spawn((
+            Name::new("ArenaFillLight"),
+            ArenaFillLightMarker,
+            DirectionalLight {
+                color: Color::srgb(0.42, 0.64, 0.96),
+                illuminance: 3_100.0,
+                shadow_maps_enabled: false,
+                ..default()
+            },
+            Transform::from_xyz(42.0, 40.0, -48.0).looking_at(Vec3::ZERO, Vec3::Y),
+            both_layers,
+        ));
+
+        // Orbiting Menu Camera over the authored 01 / SINK WORKS industrial arena
+        commands.spawn((
+            Name::new("MenuCamera"),
+            MenuCamera { angle: 0.45 },
+            Camera3d::default(),
+            Msaa::Off,
+            Camera {
+                order: -1,
+                is_active: true,
+                ..default()
+            },
+            Hdr,
+            Bloom {
+                intensity: 0.16,
+                low_frequency_boost: 0.42,
+                low_frequency_boost_curvature: 0.85,
+                ..Bloom::NATURAL
+            },
+            DistanceFog {
+                color: Color::srgba(0.052, 0.042, 0.044, 1.0),
+                falloff: FogFalloff::Linear {
+                    start: 70.0,
+                    end: 220.0,
+                },
+                ..default()
+            },
+            Projection::from(PerspectiveProjection {
+                near: 0.18,
+                ..default()
+            }),
+            Transform::from_xyz(58.0, 28.0, 58.0)
+                .looking_at(Vec3::new(0.0, 3.0, -12.0), Vec3::Y),
+        ));
+    }
+
+    // Visual-only MainMenu showcase backdrop using pre-batched 01 / SINK WORKS sector chunks.
+    // Despawned completely on exiting MainMenu so zero zombie menu entities/lights exist during play!
+    if existing_backdrop.is_empty() {
+        commands
+            .spawn((
+                Name::new("MenuBackdropRoot"),
+                MenuBackdrop,
+                Transform::IDENTITY,
+                Visibility::Visible,
+            ))
+            .with_children(|root| {
+                for chunk in &assets.map_sunken_foundry.batched_chunks {
+                    root.spawn((
+                        Mesh3d(chunk.mesh.clone()),
+                        MeshMaterial3d(chunk.material.clone()),
+                        StaticMeshTriCount(chunk.tri_count),
+                        Transform::IDENTITY,
+                    ));
+                }
+                // Combat shader & render-pipeline prewarm cluster (microscopic scale inside MenuCamera view;
+                // despawned immediately upon exiting MainMenu so zero shader compilation stutters hit combat!)
+                let prewarm_pos = Vec3::new(0.0, 2.5, 0.0);
+                let prewarm_mats: [Option<Handle<StandardMaterial>>; 7] = [
+                    assets.atlas_material.clone(),
+                    Some(assets.blood_decal_mat.clone()),
+                    Some(assets.scorch_decal_mat.clone()),
+                    Some(assets.shockwave_mat.clone()),
+                    Some(assets.blood_spark_mat.clone()),
+                    Some(assets.glory_glow_mat.clone()),
+                    Some(assets.hit_flash_mat.clone()),
+                ];
+                for mat in prewarm_mats.into_iter().flatten() {
+                    root.spawn((
+                        Mesh3d(assets.decal_quad_mesh.clone()),
+                        MeshMaterial3d(mat),
+                        NotShadowCaster,
+                        Transform::from_translation(prewarm_pos).with_scale(Vec3::splat(0.0001)),
+                    ));
+                }
+                for (pos, col, intensity, range) in [
+                    (
+                        Vec3::new(-24.0, 9.5, -40.0),
+                        Color::srgb(1.0, 0.36, 0.08),
+                        620_000.0,
+                        62.0,
+                    ),
+                    (
+                        Vec3::new(24.0, 9.5, -40.0),
+                        Color::srgb(1.0, 0.36, 0.08),
+                        620_000.0,
+                        62.0,
+                    ),
+                    (
+                        Vec3::new(0.0, 15.0, -34.0),
+                        Color::srgb(1.0, 0.56, 0.18),
+                        850_000.0,
+                        75.0,
+                    ),
+                    (
+                        Vec3::new(0.0, 16.0, 26.0),
+                        Color::srgb(0.45, 0.68, 1.0),
+                        420_000.0,
+                        72.0,
+                    ),
+                ] {
+                    root.spawn((
+                        PointLight {
+                            color: col,
+                            intensity,
+                            range,
+                            shadow_maps_enabled: false,
+                            ..default()
+                        },
+                        Transform::from_translation(pos),
+                    ));
+                }
+            });
+    }
+}
+
+fn despawn_menu_backdrop(mut commands: Commands, bg_q: Query<Entity, With<MenuBackdrop>>) {
+    for entity in &bg_q {
+        commands.entity(entity).try_despawn();
+    }
+}
+
+fn build_wedge_prism_mesh(pts: [Vec3; 8]) -> Mesh {
+    let [a0, a1, b0, b1, c0, c1, d0, d1] = pts;
+    let quads = [
+        ([a0, a1, c1, c0], Vec3::NEG_X),
+        ([b1, b0, d0, d1], Vec3::X),
+        ([a0, c0, d0, b0], Vec3::NEG_Z),
+        ([b1, d1, c1, a1], Vec3::Z),
+        ([a0, b0, b1, a1], Vec3::NEG_Y),
+        (
+            [c1, d1, d0, c0],
+            (d1 - c1).cross(c0 - c1).normalize_or_zero(),
+        ),
+    ];
+    let mut positions: Vec<[f32; 3]> = Vec::with_capacity(24);
+    let mut normals: Vec<[f32; 3]> = Vec::with_capacity(24);
+    let mut uvs: Vec<[f32; 2]> = Vec::with_capacity(24);
+    let mut indices: Vec<u32> = Vec::with_capacity(36);
+    for (q, n) in quads {
+        let base = positions.len() as u32;
+        for (i, p) in q.into_iter().enumerate() {
+            positions.push(p.to_array());
+            normals.push(n.to_array());
+            uvs.push(match i {
+                0 => [0.0, 0.0],
+                1 => [1.0, 0.0],
+                2 => [1.0, 1.0],
+                _ => [0.0, 1.0],
+            });
+        }
+        indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+    }
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
+}
+
+/// Builds a single watertight, zero-T-junction triangle mesh collider for the main arena deck
+/// (`y = 0.0` top surface with rectangular cutouts for every `sunken_zone`).
+/// Using `TrimeshFlags::FIX_INTERNAL_EDGES` welds every shared top-surface edge so dynamic
+/// capsules never hit ghost seam contacts when walking across deck boundaries!
+fn build_unified_deck_collider(layout: &ArenaLayout) -> Option<Collider> {
+    let outer = ARENA_HALF_SIZE + WALL_THICKNESS;
+    let y_top = 0.0f32;
+    let y_bot = layout.min_floor_y().min(-2.0);
+
+    let mut xs = vec![-outer, outer];
+    let mut zs = vec![-outer, outer];
+    for sz in &layout.sunken_zones {
+        xs.push(sz.min_x);
+        xs.push(sz.max_x);
+        zs.push(sz.min_z);
+        zs.push(sz.max_z);
+    }
+    xs.sort_by(|a, b| a.total_cmp(b));
+    xs.dedup_by(|a, b| (*a - *b).abs() < 1e-3);
+    zs.sort_by(|a, b| a.total_cmp(b));
+    zs.dedup_by(|a, b| (*a - *b).abs() < 1e-3);
+
+    let nx = xs.len().checked_sub(1)?;
+    let nz = zs.len().checked_sub(1)?;
+    if nx == 0 || nz == 0 {
+        return None;
+    }
+
+    let mut solid = vec![vec![true; nz]; nx];
+    for ix in 0..nx {
+        let cx = (xs[ix] + xs[ix + 1]) * 0.5;
+        for iz in 0..nz {
+            let cz = (zs[iz] + zs[iz + 1]) * 0.5;
+            if layout
+                .sunken_zones
+                .iter()
+                .any(|sz| sz.contains_inset(cx, cz, 0.01))
+            {
+                solid[ix][iz] = false;
+            }
+        }
+    }
+
+    let vx_len = xs.len();
+    let vz_len = zs.len();
+    let layer_stride = vx_len * vz_len;
+    let mut vertices: Vec<Vec3> = Vec::with_capacity(layer_stride * 2);
+    // Layer 0: top surface (y = y_top)
+    for &x in &xs {
+        for &z in &zs {
+            vertices.push(Vec3::new(x, y_top, z));
+        }
+    }
+    // Layer 1: bottom surface (y = y_bot)
+    for &x in &xs {
+        for &z in &zs {
+            vertices.push(Vec3::new(x, y_bot, z));
+        }
+    }
+
+    let top_idx = |ix: usize, iz: usize| -> u32 { (ix * vz_len + iz) as u32 };
+    let bot_idx = |ix: usize, iz: usize| -> u32 { (layer_stride + ix * vz_len + iz) as u32 };
+
+    let mut indices: Vec<[u32; 3]> = Vec::new();
+    for ix in 0..nx {
+        for iz in 0..nz {
+            if !solid[ix][iz] {
+                continue;
+            }
+            let t00 = top_idx(ix, iz);
+            let t10 = top_idx(ix + 1, iz);
+            let t11 = top_idx(ix + 1, iz + 1);
+            let t01 = top_idx(ix, iz + 1);
+            let b00 = bot_idx(ix, iz);
+            let b10 = bot_idx(ix + 1, iz);
+            let b11 = bot_idx(ix + 1, iz + 1);
+            let b01 = bot_idx(ix, iz + 1);
+
+            // Top face (+Y)
+            indices.push([t00, t01, t11]);
+            indices.push([t00, t11, t10]);
+
+            // Bottom face (-Y)
+            indices.push([b00, b11, b01]);
+            indices.push([b00, b10, b11]);
+
+            // -Z boundary face
+            if iz == 0 || !solid[ix][iz - 1] {
+                indices.push([t00, t10, b10]);
+                indices.push([t00, b10, b00]);
+            }
+            // +Z boundary face
+            if iz + 1 == nz || !solid[ix][iz + 1] {
+                indices.push([t01, b11, t11]);
+                indices.push([t01, b01, b11]);
+            }
+            // -X boundary face
+            if ix == 0 || !solid[ix - 1][iz] {
+                indices.push([t00, b00, b01]);
+                indices.push([t00, b01, t01]);
+            }
+            // +X boundary face
+            if ix + 1 == nx || !solid[ix + 1][iz] {
+                indices.push([t10, b11, b10]);
+                indices.push([t10, t11, b11]);
+            }
+        }
+    }
+
+    Collider::try_trimesh_with_config(
+        vertices,
+        indices,
+        TrimeshFlags::FIX_INTERNAL_EDGES | TrimeshFlags::DELETE_DEGENERATE_TRIANGLES,
+    )
+    .ok()
+}
+
+/// Builds a single seam-free visual deck mesh matching the multi-slab main deck with world-space
+/// planar UVs, eliminating all coplanar internal slab-to-slab faces and Z-fighting with walls/pits.
+fn build_unified_deck_visual_mesh(layout: &ArenaLayout) -> Option<Mesh> {
+    let outer = ARENA_HALF_SIZE + 0.5;
+    let y_top = LAYER_FLOOR_Y;
+    let y_bot = layout.min_floor_y().min(-2.0) - 0.16;
+
+    let mut xs = vec![-outer, outer];
+    let mut zs = vec![-outer, outer];
+    for sz in &layout.sunken_zones {
+        xs.push(sz.min_x);
+        xs.push(sz.max_x);
+        zs.push(sz.min_z);
+        zs.push(sz.max_z);
+    }
+    xs.sort_by(|a, b| a.total_cmp(b));
+    xs.dedup_by(|a, b| (*a - *b).abs() < 1e-3);
+    zs.sort_by(|a, b| a.total_cmp(b));
+    zs.dedup_by(|a, b| (*a - *b).abs() < 1e-3);
+
+    let nx = xs.len().checked_sub(1)?;
+    let nz = zs.len().checked_sub(1)?;
+    if nx == 0 || nz == 0 {
+        return None;
+    }
+
+    let mut solid = vec![vec![true; nz]; nx];
+    for ix in 0..nx {
+        let cx = (xs[ix] + xs[ix + 1]) * 0.5;
+        for iz in 0..nz {
+            let cz = (zs[iz] + zs[iz + 1]) * 0.5;
+            if layout
+                .sunken_zones
+                .iter()
+                .any(|sz| sz.contains_inset(cx, cz, 0.01))
+            {
+                solid[ix][iz] = false;
+            }
+        }
+    }
+
+    let uv_span = ARENA_HALF_SIZE * 2.0;
+    let mut positions: Vec<[f32; 3]> = Vec::new();
+    let mut normals: Vec<[f32; 3]> = Vec::new();
+    let mut uvs: Vec<[f32; 2]> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+
