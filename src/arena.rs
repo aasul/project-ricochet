@@ -994,3 +994,622 @@ impl ArenaLayout {
                     has_railings: true,
                 });
 
+                // 4 inner foundry grapple pillars around the killbox + 4 outer flank pillars
+                let p_dist = pit_half + 7.5;
+                for (sx, sz) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                    let bx = sx * p_dist;
+                    let bz = sz * p_dist;
+                    pillars.push(PillarSpec {
+                        base_pos: Vec3::new(bx, 0.0, bz),
+                        width: 2.8,
+                        height: 12.5,
+                        grapple_anchor: true,
+                    });
+                    grapple_anchors.push(Vec3::new(bx, 8.5, bz));
+
+                    let ox = sx * 44.0;
+                    let oz = sz * 44.0;
+                    pillars.push(PillarSpec {
+                        base_pos: Vec3::new(ox, 0.0, oz),
+                        width: 2.6,
+                        height: 13.0,
+                        grapple_anchor: true,
+                    });
+                    grapple_anchors.push(Vec3::new(ox, 9.5, oz));
+                }
+            }
+
+            ArenaArchetype::SkybridgeCitadel => {
+                // Full solid main deck at y = 0.0
+                deck_slabs.push((
+                    Vec3::new(0.0, -1.0, 0.0),
+                    Vec3::new(outer_edge * 2.0, 2.0, outer_edge * 2.0),
+                ));
+
+                // Central Elevated Citadel Dais (30..36m wide, y = 3.6m) + 4 wide radial ramps
+                let dais_half = 15.0 + rng.f32() * 3.0;
+                let dais_y = 3.6f32;
+                raised_zones.push(RectZone::from_center_size(
+                    0.0,
+                    0.0,
+                    dais_half * 2.0,
+                    dais_half * 2.0,
+                    dais_y,
+                ));
+                let dais_run = 10.5;
+                ramps.push(make_ramp(
+                    "CitadelRampNorth",
+                    Vec3::new(0.0, 0.0, -(dais_half + dais_run)),
+                    Vec3::new(0.0, dais_y, -dais_half),
+                    10.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "CitadelRampSouth",
+                    Vec3::new(0.0, 0.0, dais_half + dais_run),
+                    Vec3::new(0.0, dais_y, dais_half),
+                    10.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "CitadelRampWest",
+                    Vec3::new(-(dais_half + dais_run), 0.0, 0.0),
+                    Vec3::new(-dais_half, dais_y, 0.0),
+                    10.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "CitadelRampEast",
+                    Vec3::new(dais_half + dais_run, 0.0, 0.0),
+                    Vec3::new(dais_half, dais_y, 0.0),
+                    10.0,
+                    0.65,
+                ));
+
+                // 4 Corner Citadel Towers (18x18, y = 5.0m) + ramps + high skybridges
+                let t_size = 18.0f32;
+                let t_y = 5.0f32;
+                let t_center = ARENA_HALF_SIZE - t_size * 0.5; // 71.0
+                let t_inner = ARENA_HALF_SIZE - t_size; // 62.0
+                for (sx, sz) in [(-1.0f32, -1.0f32), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                    raised_zones.push(RectZone::from_center_size(
+                        sx * t_center,
+                        sz * t_center,
+                        t_size,
+                        t_size,
+                        t_y,
+                    ));
+                    ramps.push(make_ramp(
+                        "TowerRamp",
+                        Vec3::new(sx * (t_inner - 12.0), 0.0, sz * (t_inner + 3.5)),
+                        Vec3::new(sx * t_inner, t_y, sz * (t_inner + 3.5)),
+                        5.8,
+                        0.65,
+                    ));
+                }
+
+                let cw_span = t_inner * 2.0; // 124m
+                let cw_offset = 74.0;
+                catwalks.push(CatwalkSpec {
+                    name: "SkybridgeNorth",
+                    center_top: Vec3::new(0.0, t_y, -cw_offset),
+                    span: cw_span,
+                    width: 4.8,
+                    along_x: true,
+                    side_sign: -1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "SkybridgeSouth",
+                    center_top: Vec3::new(0.0, t_y, cw_offset),
+                    span: cw_span,
+                    width: 4.8,
+                    along_x: true,
+                    side_sign: 1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "SkybridgeWest",
+                    center_top: Vec3::new(-cw_offset, t_y, 0.0),
+                    span: cw_span,
+                    width: 4.8,
+                    along_x: false,
+                    side_sign: -1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "SkybridgeEast",
+                    center_top: Vec3::new(cw_offset, t_y, 0.0),
+                    span: cw_span,
+                    width: 4.8,
+                    along_x: false,
+                    side_sign: 1.0,
+                    has_railings: true,
+                });
+
+                // 2 Cross-Arena High Skybridges spanning over mid-sectors at y = 5.0m (open drop lanes!)
+                let cross_offset = if twin_rotated { 38.0 } else { 42.0 };
+                catwalks.push(CatwalkSpec {
+                    name: "CrossSkybridgeA",
+                    center_top: Vec3::new(0.0, t_y, -cross_offset),
+                    span: 90.0,
+                    width: 4.4,
+                    along_x: true,
+                    side_sign: -1.0,
+                    has_railings: false,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "CrossSkybridgeB",
+                    center_top: Vec3::new(0.0, t_y, cross_offset),
+                    span: 90.0,
+                    width: 4.4,
+                    along_x: true,
+                    side_sign: 1.0,
+                    has_railings: false,
+                });
+
+                // 8 Tall Citadel Grapple Pylons
+                for &(px, pz) in &[
+                    (-26.0, -26.0),
+                    (26.0, -26.0),
+                    (-26.0, 26.0),
+                    (26.0, 26.0),
+                    (-48.0, 0.0),
+                    (48.0, 0.0),
+                    (0.0, -48.0),
+                    (0.0, 48.0),
+                ] {
+                    pillars.push(PillarSpec {
+                        base_pos: Vec3::new(px, 0.0, pz),
+                        width: 2.6,
+                        height: 13.5,
+                        grapple_anchor: true,
+                    });
+                    grapple_anchors.push(Vec3::new(px, 10.0, pz));
+                }
+            }
+
+            ArenaArchetype::PillarColosseum => {
+                let pit_half = 27.0 + rng.f32() * 4.0; // 27..31m grand colosseum pit
+                let pit_y = -1.8;
+                sunken_zones.push(RectZone::from_center_size(
+                    0.0,
+                    0.0,
+                    pit_half * 2.0,
+                    pit_half * 2.0,
+                    pit_y,
+                ));
+
+                let deck_depth = outer_edge - pit_half;
+                let deck_center = pit_half + deck_depth * 0.5;
+                deck_slabs.push((
+                    Vec3::new(0.0, -1.0, -deck_center),
+                    Vec3::new(outer_edge * 2.0, 2.0, deck_depth),
+                ));
+                deck_slabs.push((
+                    Vec3::new(0.0, -1.0, deck_center),
+                    Vec3::new(outer_edge * 2.0, 2.0, deck_depth),
+                ));
+                deck_slabs.push((
+                    Vec3::new(-deck_center, -1.0, 0.0),
+                    Vec3::new(deck_depth, 2.0, pit_half * 2.0),
+                ));
+                deck_slabs.push((
+                    Vec3::new(deck_center, -1.0, 0.0),
+                    Vec3::new(deck_depth, 2.0, pit_half * 2.0),
+                ));
+
+                // 4 grand 14m colosseum ramps into the sunken pit
+                let pit_run = 7.0;
+                ramps.push(make_ramp(
+                    "ColosseumPitRampN",
+                    Vec3::new(0.0, pit_y, -(pit_half - pit_run)),
+                    Vec3::new(0.0, 0.0, -pit_half),
+                    14.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "ColosseumPitRampS",
+                    Vec3::new(0.0, pit_y, pit_half - pit_run),
+                    Vec3::new(0.0, 0.0, pit_half),
+                    14.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "ColosseumPitRampW",
+                    Vec3::new(-(pit_half - pit_run), pit_y, 0.0),
+                    Vec3::new(-pit_half, 0.0, 0.0),
+                    14.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "ColosseumPitRampE",
+                    Vec3::new(pit_half - pit_run, pit_y, 0.0),
+                    Vec3::new(pit_half, 0.0, 0.0),
+                    14.0,
+                    0.6,
+                ));
+
+                // 4 Raised Spectator Terrace Bastions along cardinal edges (y = 3.4m) + ramps
+                let ter_y = 3.4f32;
+                let ter_depth = 16.0f32;
+                let ter_len = 56.0f32;
+                let ter_center = ARENA_HALF_SIZE - ter_depth * 0.5; // 72.0
+                let ter_inner = ARENA_HALF_SIZE - ter_depth; // 64.0
+                raised_zones.push(RectZone::from_center_size(0.0, -ter_center, ter_len, ter_depth, ter_y));
+                raised_zones.push(RectZone::from_center_size(0.0, ter_center, ter_len, ter_depth, ter_y));
+                raised_zones.push(RectZone::from_center_size(-ter_center, 0.0, ter_depth, ter_len, ter_y));
+                raised_zones.push(RectZone::from_center_size(ter_center, 0.0, ter_depth, ter_len, ter_y));
+
+                ramps.push(make_ramp(
+                    "TerraceRampN",
+                    Vec3::new(0.0, 0.0, -(ter_inner - 9.5)),
+                    Vec3::new(0.0, ter_y, -ter_inner),
+                    9.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "TerraceRampS",
+                    Vec3::new(0.0, 0.0, ter_inner - 9.5),
+                    Vec3::new(0.0, ter_y, ter_inner),
+                    9.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "TerraceRampW",
+                    Vec3::new(-(ter_inner - 9.5), 0.0, 0.0),
+                    Vec3::new(-ter_inner, ter_y, 0.0),
+                    9.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "TerraceRampE",
+                    Vec3::new(ter_inner - 9.5, 0.0, 0.0),
+                    Vec3::new(ter_inner, ter_y, 0.0),
+                    9.0,
+                    0.65,
+                ));
+
+                // 2 Elevated Overlook Catwalks flanking the pit at y = 4.6m
+                catwalks.push(CatwalkSpec {
+                    name: "ColosseumCatwalkA",
+                    center_top: Vec3::new(-46.0, 4.6, 0.0),
+                    span: 84.0,
+                    width: 4.4,
+                    along_x: false,
+                    side_sign: -1.0,
+                    has_railings: false,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "ColosseumCatwalkB",
+                    center_top: Vec3::new(46.0, 4.6, 0.0),
+                    span: 84.0,
+                    width: 4.4,
+                    along_x: false,
+                    side_sign: 1.0,
+                    has_railings: false,
+                });
+
+                // Monumental 8-Pillar Colonnade ring around the pit rim
+                let ring_r = pit_half + 9.5;
+                let phase = rng.f32() * 0.25;
+                for i in 0..8 {
+                    let ang = (i as f32 / 8.0) * std::f32::consts::TAU + std::f32::consts::FRAC_PI_8 + phase;
+                    let px = ang.cos() * ring_r;
+                    let pz = ang.sin() * ring_r;
+                    pillars.push(PillarSpec {
+                        base_pos: Vec3::new(px, 0.0, pz),
+                        width: 3.0,
+                        height: 14.0,
+                        grapple_anchor: true,
+                    });
+                    grapple_anchors.push(Vec3::new(px, 10.0, pz));
+                }
+            }
+
+            ArenaArchetype::TwinCraterYard => {
+                // Dual Sunken Craters separated by a Raised Central Spine Causeway!
+                // Randomly oriented East/West (`!twin_rotated`) or North/South (`twin_rotated`)
+                let pit_y = PIT_FLOOR_Y;
+                let c_inner = 15.0f32;
+                let c_outer = 55.0f32;
+                let c_span_half = 26.0f32; // -26..+26
+
+                let orient = |x: f32, z: f32| -> (f32, f32) {
+                    if twin_rotated { (z, x) } else { (x, z) }
+                };
+                let orient_v3 = |v: Vec3| -> Vec3 {
+                    if twin_rotated {
+                        Vec3::new(v.z, v.y, v.x)
+                    } else {
+                        v
+                    }
+                };
+                let orient_rect = |min_x: f32, max_x: f32, min_z: f32, max_z: f32, y: f32| -> RectZone {
+                    if twin_rotated {
+                        RectZone {
+                            min_x: min_z,
+                            max_x: max_z,
+                            min_z: min_x,
+                            max_z: max_x,
+                            y,
+                        }
+                    } else {
+                        RectZone {
+                            min_x,
+                            max_x,
+                            min_z,
+                            max_z,
+                            y,
+                        }
+                    }
+                };
+
+                // Two craters
+                sunken_zones.push(orient_rect(-c_outer, -c_inner, -c_span_half, c_span_half, pit_y));
+                sunken_zones.push(orient_rect(c_inner, c_outer, -c_span_half, c_span_half, pit_y));
+
+                // 5 non-overlapping deck slabs at y = 0.0 framing the 2 craters cleanly
+                let ns_depth = outer_edge - c_span_half; // 56m
+                let ns_center = c_span_half + ns_depth * 0.5;
+                let outer_strip_w = outer_edge - c_outer; // 27m
+                let outer_strip_c = c_outer + outer_strip_w * 0.5;
+
+                let raw_decks = [
+                    (
+                        Vec3::new(0.0, -1.0, -ns_center),
+                        Vec3::new(outer_edge * 2.0, 2.0, ns_depth),
+                    ),
+                    (
+                        Vec3::new(0.0, -1.0, ns_center),
+                        Vec3::new(outer_edge * 2.0, 2.0, ns_depth),
+                    ),
+                    (
+                        Vec3::new(-outer_strip_c, -1.0, 0.0),
+                        Vec3::new(outer_strip_w, 2.0, c_span_half * 2.0),
+                    ),
+                    (
+                        Vec3::new(0.0, -1.0, 0.0),
+                        Vec3::new(c_inner * 2.0, 2.0, c_span_half * 2.0),
+                    ),
+                    (
+                        Vec3::new(outer_strip_c, -1.0, 0.0),
+                        Vec3::new(outer_strip_w, 2.0, c_span_half * 2.0),
+                    ),
+                ];
+                for (pos, size) in raw_decks {
+                    if twin_rotated {
+                        deck_slabs.push((
+                            Vec3::new(pos.z, pos.y, pos.x),
+                            Vec3::new(size.z, size.y, size.x),
+                        ));
+                    } else {
+                        deck_slabs.push((pos, size));
+                    }
+                }
+
+                // Ramps into both craters (North & South of each crater)
+                let crater_cx = (c_inner + c_outer) * 0.5; // 35.0
+                for sx in [-1.0f32, 1.0] {
+                    ramps.push(make_ramp(
+                        "CraterRampA",
+                        orient_v3(Vec3::new(sx * crater_cx, pit_y, -(c_span_half - 7.5))),
+                        orient_v3(Vec3::new(sx * crater_cx, 0.0, -c_span_half)),
+                        11.0,
+                        0.6,
+                    ));
+                    ramps.push(make_ramp(
+                        "CraterRampB",
+                        orient_v3(Vec3::new(sx * crater_cx, pit_y, c_span_half - 7.5)),
+                        orient_v3(Vec3::new(sx * crater_cx, 0.0, c_span_half)),
+                        11.0,
+                        0.6,
+                    ));
+                }
+
+                // Raised Central Spine Causeway dividing the two craters (y = 2.4m)
+                let spine_y = 2.4f32;
+                raised_zones.push(orient_rect(-9.0, 9.0, -32.0, 32.0, spine_y));
+                ramps.push(make_ramp(
+                    "SpineRampA",
+                    orient_v3(Vec3::new(0.0, 0.0, -41.0)),
+                    orient_v3(Vec3::new(0.0, spine_y, -32.0)),
+                    10.0,
+                    0.65,
+                ));
+                ramps.push(make_ramp(
+                    "SpineRampB",
+                    orient_v3(Vec3::new(0.0, 0.0, 41.0)),
+                    orient_v3(Vec3::new(0.0, spine_y, 32.0)),
+                    10.0,
+                    0.65,
+                ));
+
+                // 2 Elevated Industrial Overlooks at ends (y = 4.4m) + dual ramps
+                let ov_y = 4.4f32;
+                raised_zones.push(orient_rect(-38.0, 38.0, -80.0, -64.0, ov_y));
+                raised_zones.push(orient_rect(-38.0, 38.0, 64.0, 80.0, ov_y));
+                for sx in [-22.0f32, 22.0] {
+                    ramps.push(make_ramp(
+                        "OverlookRampN",
+                        orient_v3(Vec3::new(sx, 0.0, -52.5)),
+                        orient_v3(Vec3::new(sx, ov_y, -64.0)),
+                        6.5,
+                        0.65,
+                    ));
+                    ramps.push(make_ramp(
+                        "OverlookRampS",
+                        orient_v3(Vec3::new(sx, 0.0, 52.5)),
+                        orient_v3(Vec3::new(sx, ov_y, 64.0)),
+                        6.5,
+                        0.65,
+                    ));
+                }
+
+                // 2 Elevated Catwalk Bridges spanning straight across the Twin Craters!
+                for sx in [-1.0f32, 1.0] {
+                    let (cx, cz) = orient(sx * crater_cx, 0.0);
+                    catwalks.push(CatwalkSpec {
+                        name: "CraterCatwalk",
+                        center_top: Vec3::new(cx, ov_y, cz),
+                        span: 128.0,
+                        width: 4.6,
+                        along_x: twin_rotated,
+                        side_sign: sx,
+                        has_railings: true,
+                    });
+                }
+
+                // 8 Yard Grapple Pylons flanking the craters
+                for &(px, pz) in &[
+                    (-14.0, -30.0),
+                    (14.0, -30.0),
+                    (-14.0, 30.0),
+                    (14.0, 30.0),
+                    (-59.0, -28.0),
+                    (59.0, -28.0),
+                    (-59.0, 28.0),
+                    (59.0, 28.0),
+                ] {
+                    let (ox, oz) = orient(px, pz);
+                    pillars.push(PillarSpec {
+                        base_pos: Vec3::new(ox, 0.0, oz),
+                        width: 2.6,
+                        height: 13.0,
+                        grapple_anchor: true,
+                    });
+                    grapple_anchors.push(Vec3::new(ox, 9.5, oz));
+                }
+            }
+        }
+
+        // Add 2–4 additional seeded mid-arena grapple pylons (total 8–12 grapple anchors)
+        let extra_pylons = rng.usize(2..=4);
+        let mut layout = Self {
+            seed,
+            act,
+            archetype,
+            authored_map: None,
+            vertical_map: None,
+            climb_surfaces: Vec::new(),
+            ledges: Vec::new(),
+            stacking_zones: Vec::new(),
+            vertical_grapple_transfer: None,
+            sunken_zones,
+            raised_zones,
+            overhead_zones: Vec::new(),
+            solid_obstacles: Vec::new(),
+            encounter_zones: Vec::new(),
+            nav_lanes: Vec::new(),
+            portal_socket: None,
+            terminals: Vec::new(),
+            ice_zones: Vec::new(),
+            deck_slabs,
+            catwalks,
+            ramps,
+            pillars,
+            barrel_spawns: Vec::new(),
+            jump_pads: Vec::new(),
+            spike_pillars: Vec::new(),
+            grapple_anchors,
+            pinball_bumpers: Vec::new(),
+            crusher_pistons: Vec::new(),
+            laser_pylons: Vec::new(),
+            cryo_mines: Vec::new(),
+            gravity_wells: Vec::new(),
+            shrine_spawns: Vec::new(),
+            lootbox_drops: Vec::new(),
+            player_spawn: Vec3::new(0.0, 0.0, 48.0),
+            player_spawn_yaw: None,
+        };
+
+        // Pick guaranteed clear player spawn point first
+        layout.player_spawn = layout.pick_seeded_clear_point(rng, 10.0, 32.0, 56.0, &[], 0.0);
+
+        // Add extra grapple pylons (bringing total to 10-12)
+        let mut occupied: Vec<(Vec2, f32)> = vec![(
+            Vec2::new(layout.player_spawn.x, layout.player_spawn.z),
+            12.0,
+        )];
+        for p in &layout.pillars {
+            occupied.push((Vec2::new(p.base_pos.x, p.base_pos.z), 5.5));
+        }
+
+        for _ in 0..extra_pylons {
+            if layout.grapple_anchors.len() >= 12 {
+                break;
+            }
+            if let Some(pt) = layout.try_pick_point(rng, 14.0, 62.0, 8.0, &occupied) {
+                let h = 12.5 + rng.f32() * 2.5;
+                layout.pillars.push(PillarSpec {
+                    base_pos: pt,
+                    width: 2.4,
+                    height: h,
+                    grapple_anchor: true,
+                });
+                layout
+                    .grapple_anchors
+                    .push(Vec3::new(pt.x, pt.y + h * 0.72, pt.z));
+                occupied.push((Vec2::new(pt.x, pt.z), 8.0));
+            }
+        }
+
+        // 6–8 Spike Pillar hazards
+        let spike_count = rng.usize(6..=8);
+        for _ in 0..spike_count {
+            if let Some(pt) = layout.try_pick_point(rng, 8.0, 56.0, 9.5, &occupied) {
+                layout.spike_pillars.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 8.0));
+            }
+        }
+
+        // 4–6 Glowing Pinball Bumpers (animated hazard_bounce_bumper.glb!)
+        let bumper_count = rng.usize(4..=6);
+        for _ in 0..bumper_count {
+            if let Some(pt) = layout.try_pick_point(rng, 10.0, 54.0, 10.0, &occupied) {
+                layout.pinball_bumpers.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 8.5));
+            }
+        }
+
+        // Biome-specific signature hazards per Act!
+        match act {
+            BiomeAct::Act1Foundry => {
+                for _ in 0..3 {
+                    if let Some(pt) = layout.try_pick_point(rng, 14.0, 54.0, 12.0, &occupied) {
+                        layout.crusher_pistons.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 10.0));
+                    }
+                }
+            }
+            BiomeAct::Act2CryoVault => {
+                // Low-friction cryo ice zones flanking the central Skybridge dais (clear of ramps & pillars)
+                layout
+                    .ice_zones
+                    .push(RectZone::from_center_size(-38.0, 0.0, 16.0, 32.0, 0.0));
+                layout
+                    .ice_zones
+                    .push(RectZone::from_center_size(38.0, 0.0, 16.0, 32.0, 0.0));
+                for _ in 0..3 {
+                    if let Some(pt) = layout.try_pick_point(rng, 18.0, 56.0, 14.0, &occupied) {
+                        layout.laser_pylons.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 11.0));
+                    }
+                }
+                for _ in 0..5 {
+                    if let Some(pt) = layout.try_pick_point(rng, 12.0, 56.0, 9.0, &occupied) {
+                        layout.cryo_mines.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 7.5));
+                    }
+                }
+            }
+            BiomeAct::Act3ReactorCore => {
+                for _ in 0..4 {
+                    if let Some(pt) = layout.try_pick_point(rng, 14.0, 56.0, 13.0, &occupied) {
+                        layout.gravity_wells.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 10.5));
+                    }
+                }
+            }
+        }
+
