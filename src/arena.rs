@@ -497,3 +497,500 @@ impl ArenaLayout {
             }
         }
 
+        // 3. Extract solid ground-level architectural obstacle footprints from collision_meshes
+        for cm in &map.collision_meshes {
+            if cm.id.starts_with("COL_perimeter") || cm.id.starts_with("COL_grade") {
+                continue;
+            }
+            if cm.shape == "cuboid"
+                && let (Some(pos), Some(sz)) = (cm.position, cm.size_m)
+            {
+                let y_min = pos[1] - sz[1] * 0.5;
+                let y_max = pos[1] + sz[1] * 0.5;
+                // Any solid cuboid intersecting character height on grade [0.15, 2.3] or pit [-1.85, 0.3]
+                if y_min < 2.3 && y_max > 0.15 {
+                    solid_obstacles.push(ObstacleFootprint {
+                        center: Vec2::new(pos[0], pos[2]),
+                        half_extents: Vec2::new(sz[0] * 0.5, sz[2] * 0.5),
+                        yaw: cm.yaw_radians,
+                    });
+                }
+            } else if cm.id == "COL_crown_main" {
+                // Central reactor column trimesh in PillarColosseum (~9.56m half-extent)
+                solid_obstacles.push(ObstacleFootprint {
+                    center: Vec2::ZERO,
+                    half_extents: Vec2::splat(9.9),
+                    yaw: 0.0,
+                });
+            }
+        }
+
+        // 4. Authored spawns, encounters, grapple anchors, interactives & hazards
+        let (player_spawn, player_spawn_yaw) = map
+            .spawns
+            .iter()
+            .find(|s| s.kind == "player")
+            .map(|s| (Vec3::from_array(s.position), Some(s.yaw_radians)))
+            .unwrap_or((Vec3::new(0.0, 0.0, 47.0), Some(0.0)));
+
+        let encounter_zones: Vec<EncounterZoneSpec> = map
+            .encounters
+            .iter()
+            .map(|e| EncounterZoneSpec {
+                id: e.id.clone(),
+                position: Vec3::from_array(e.position),
+                role: e.role.clone(),
+            })
+            .collect();
+
+        let mut grapple_anchors: Vec<Vec3> = map
+            .grapple_anchors
+            .iter()
+            .map(|g| Vec3::from_array(g.position))
+            .collect();
+
+        // 4b. Vertical traversal overlay registration (climb surfaces, ledges, stacking zones,
+        //     PK_Grapple_Transfer, elevated support decks, nav route, and obstacle footprints)
+        let mut climb_surfaces = Vec::new();
+        let mut ledges = Vec::new();
+        let mut stacking_zones = Vec::new();
+        let mut vertical_grapple_transfer = None;
+        if let Some(ref vmap) = vertical_map {
+            let (s, l, st) = extract_world_vertical_geometry(vmap);
+            climb_surfaces = s;
+            ledges = l;
+            stacking_zones = st;
+
+            let transfer = Vec3::from_array(vmap.zone.grapple);
+            vertical_grapple_transfer = Some(transfer);
+            grapple_anchors.push(transfer);
+
+            if !vmap.zone.waypoints.is_empty() {
+                nav_lanes.push(NavLaneSpec {
+                    id: format!("vertical_{}", vmap.id),
+                    kind: "vertical_route".to_string(),
+                    waypoints: vmap
+                        .zone
+                        .waypoints
+                        .iter()
+                        .map(|w| Vec3::from_array(*w))
+                        .collect(),
+                    width: 3.5,
+                });
+            }
+
+            for vmod in &vmap.modules {
+                let origin = Vec3::from_array(vmod.origin);
+                if let Some(ref supp) = vmod.support_surface {
+                    let top_y = origin.y + supp.center[1];
+                    if top_y >= 2.0 {
+                        overhead_zones.push(RectZone::from_center_size(
+                            origin.x + supp.center[0],
+                            origin.z + supp.center[2],
+                            supp.size_m[0],
+                            supp.size_m[2],
+                            top_y,
+                        ));
+                    }
+                }
+                for cm in &vmod.collision {
+                    if cm.shape == "cuboid"
+                        && let (Some(pos), Some(sz)) = (cm.position, cm.size_m)
+                    {
+                        let y_min = pos[1] - sz[1] * 0.5;
+                        let y_max = pos[1] + sz[1] * 0.5;
+                        if y_min < 2.2 && y_max > 0.15 {
+                            solid_obstacles.push(ObstacleFootprint {
+                                center: Vec2::new(pos[0], pos[2]),
+                                half_extents: Vec2::new(sz[0] * 0.5, sz[2] * 0.5),
+                                yaw: 0.0,
+                            });
+                        }
+                    } else if cm.shape == "trimesh" {
+                        solid_obstacles.push(ObstacleFootprint {
+                            center: Vec2::new(origin.x, origin.z),
+                            half_extents: Vec2::new(vmod.size_m[0] * 0.5, vmod.size_m[2] * 0.5),
+                            yaw: 0.0,
+                        });
+                    }
+                }
+            }
+        }
+
+        let mut jump_pads = Vec::new();
+        let mut portal_socket = None;
+        let mut terminals = Vec::new();
+        for inter in &map.interactives {
+            let pos = Vec3::from_array(inter.position);
+            match inter.kind.as_str() {
+                "jump_pad" => jump_pads.push(pos),
+                "portal" => portal_socket = Some(pos),
+                "terminal" => terminals.push(InteractiveTerminalSpec {
+                    id: inter.id.clone(),
+                    position: pos,
+                }),
+                _ => {}
+            }
+        }
+
+        let mut ice_zones = Vec::new();
+        let mut crusher_pistons = Vec::new();
+        let mut gravity_wells = Vec::new();
+        let mut barrel_spawns = Vec::new();
+        let mut pinball_bumpers = Vec::new();
+        let mut laser_pylons = Vec::new();
+        let mut cryo_mines = Vec::new();
+        for hz in &map.hazards {
+            let pos = Vec3::from_array(hz.position);
+            match hz.kind.as_str() {
+                "ice_zone" => {
+                    let sz = hz.size_m.unwrap_or([14.0, 0.1, 25.0]);
+                    ice_zones.push(RectZone::from_center_size(pos.x, pos.z, sz[0], sz[2], pos.y));
+                }
+                "crusher_piston" => crusher_pistons.push(pos),
+                "gravity_well" => gravity_wells.push(pos),
+                "explosive_barrel" => barrel_spawns.push(pos),
+                "pinball_bumper" => pinball_bumpers.push(pos),
+                "laser_pylon" => laser_pylons.push(pos),
+                "cryo_mine" => cryo_mines.push(pos),
+                _ => {}
+            }
+        }
+
+        let mut layout = Self {
+            seed,
+            act,
+            archetype,
+            authored_map: Some(map),
+            vertical_map,
+            climb_surfaces,
+            ledges,
+            stacking_zones,
+            vertical_grapple_transfer,
+            sunken_zones,
+            raised_zones,
+            overhead_zones,
+            solid_obstacles,
+            encounter_zones,
+            nav_lanes,
+            portal_socket,
+            terminals,
+            ice_zones,
+            deck_slabs,
+            catwalks: Vec::new(),
+            ramps,
+            pillars: Vec::new(),
+            barrel_spawns,
+            jump_pads,
+            spike_pillars: Vec::new(),
+            grapple_anchors,
+            pinball_bumpers,
+            crusher_pistons,
+            laser_pylons,
+            cryo_mines,
+            gravity_wells,
+            shrine_spawns: Vec::new(),
+            lootbox_drops: Vec::new(),
+            player_spawn,
+            player_spawn_yaw,
+        };
+
+        // 5. Register all authored marker footprints before seeded combat-economy augmentation
+        let mut occupied: Vec<(Vec2, f32)> = vec![(
+            Vec2::new(layout.player_spawn.x, layout.player_spawn.z),
+            10.0,
+        )];
+        if let Some(ps) = layout.portal_socket {
+            occupied.push((Vec2::new(ps.x, ps.z), 9.0));
+        }
+        for t in &layout.terminals {
+            occupied.push((Vec2::new(t.position.x, t.position.z), 5.0));
+        }
+        for e in &layout.encounter_zones {
+            occupied.push((Vec2::new(e.position.x, e.position.z), 4.5));
+        }
+        for p in &layout.crusher_pistons {
+            occupied.push((Vec2::new(p.x, p.z), 8.0));
+        }
+        for p in &layout.gravity_wells {
+            occupied.push((Vec2::new(p.x, p.z), 8.5));
+        }
+        for p in &layout.pinball_bumpers {
+            occupied.push((Vec2::new(p.x, p.z), 7.5));
+        }
+        for p in &layout.jump_pads {
+            occupied.push((Vec2::new(p.x, p.z), 6.5));
+        }
+        for p in &layout.barrel_spawns {
+            occupied.push((Vec2::new(p.x, p.z), 5.0));
+        }
+        if let Some(ref vmap) = layout.vertical_map {
+            occupied.push((Vec2::new(vmap.zone.approach[0], vmap.zone.approach[2]), 5.5));
+            occupied.push((Vec2::new(vmap.zone.stacking[0], vmap.zone.stacking[2]), 5.5));
+            for vmod in &vmap.modules {
+                let rad = (vmod.size_m[0].max(vmod.size_m[2]) * 0.5 + 2.5).max(4.0);
+                occupied.push((Vec2::new(vmod.origin[0], vmod.origin[2]), rad));
+            }
+        }
+
+        // Seeded Spike Pillars (4-6 per authored arena)
+        let target_spikes = rng.usize(4..=6);
+        for _ in 0..target_spikes {
+            if let Some(pt) = layout.try_pick_point(rng, 12.0, 62.0, 9.5, &occupied) {
+                layout.spike_pillars.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 8.0));
+            }
+        }
+
+        // Augment Pinball Bumpers to 4-6 total (keeping authored bumpers first!)
+        let target_bumpers = rng.usize(4..=6);
+        while layout.pinball_bumpers.len() < target_bumpers {
+            if let Some(pt) = layout.try_pick_point(rng, 12.0, 58.0, 9.5, &occupied) {
+                layout.pinball_bumpers.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 8.0));
+            } else {
+                break;
+            }
+        }
+
+        // Act-specific signature hazard augmentation (preserving authored positions!)
+        match act {
+            BiomeAct::Act1Foundry => {
+                while layout.crusher_pistons.len() < 3 {
+                    if let Some(pt) = layout.try_pick_point(rng, 14.0, 56.0, 11.0, &occupied) {
+                        layout.crusher_pistons.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 9.5));
+                    } else {
+                        break;
+                    }
+                }
+            }
+            BiomeAct::Act2CryoVault => {
+                while layout.laser_pylons.len() < 3 {
+                    if let Some(pt) = layout.try_pick_point(rng, 16.0, 60.0, 12.0, &occupied) {
+                        layout.laser_pylons.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 10.5));
+                    } else {
+                        break;
+                    }
+                }
+                while layout.cryo_mines.len() < 5 {
+                    if let Some(pt) = layout.try_pick_point(rng, 12.0, 60.0, 8.5, &occupied) {
+                        layout.cryo_mines.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 7.0));
+                    } else {
+                        break;
+                    }
+                }
+            }
+            BiomeAct::Act3ReactorCore => {
+                while layout.gravity_wells.len() < 4 {
+                    if let Some(pt) = layout.try_pick_point(rng, 18.0, 60.0, 12.0, &occupied) {
+                        layout.gravity_wells.push(pt);
+                        occupied.push((Vec2::new(pt.x, pt.z), 10.0));
+                    } else {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Augment Jump Pads to 5-6 total (keeping authored jump pads first!)
+        let target_pads = rng.usize(5..=6);
+        while layout.jump_pads.len() < target_pads {
+            if let Some(pt) = layout.try_pick_point(rng, 14.0, 64.0, 9.0, &occupied) {
+                layout.jump_pads.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 7.5));
+            } else {
+                break;
+            }
+        }
+
+        // 2-3 Blood Altars (Shrines)
+        let shrine_count = rng.usize(2..=3);
+        for _ in 0..shrine_count {
+            if let Some(pt) = layout.try_pick_point(rng, 18.0, 62.0, 12.0, &occupied) {
+                layout.shrine_spawns.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 10.5));
+            }
+        }
+
+        // Augment Explosive Barrels to 14-18 total (preserving authored barrel positions first,
+        // while keeping index 0 seeded or rotated so consecutive runs have distinct layout fingerprints!)
+        let target_barrels = rng.usize(14..=18);
+        let mut seeded_barrels = Vec::new();
+        while layout.barrel_spawns.len() + seeded_barrels.len() < target_barrels {
+            if let Some(pt) = layout.try_pick_point(rng, 10.0, 68.0, 6.0, &occupied) {
+                seeded_barrels.push(pt);
+                occupied.push((Vec2::new(pt.x, pt.z), 5.2));
+            } else {
+                break;
+            }
+        }
+        // Put the first seeded barrel first so `layout_fingerprint` varies cleanly per run seed,
+        // while retaining every single authored barrel marker in the arena.
+        if let Some(first_seeded) = seeded_barrels.first().copied() {
+            layout.barrel_spawns.insert(0, first_seeded);
+            layout.barrel_spawns.extend(seeded_barrels.into_iter().skip(1));
+        }
+
+        // 10-12 Safe Lootbox Drop Points
+        let loot_count = rng.usize(10..=12);
+        let mut loot_occ = occupied.clone();
+        for _ in 0..loot_count {
+            if let Some(pt) = layout.try_pick_point(rng, 10.0, 64.0, 6.5, &loot_occ) {
+                layout.lootbox_drops.push(pt);
+                loot_occ.push((Vec2::new(pt.x, pt.z), 7.5));
+            }
+        }
+        if layout.lootbox_drops.is_empty() {
+            layout.lootbox_drops.push(layout.player_spawn);
+        }
+
+        layout
+    }
+
+    fn build_procedural_layout(
+        seed: u64,
+        act: BiomeAct,
+        archetype: ArenaArchetype,
+        rng: &mut fastrand::Rng,
+    ) -> Self {
+        let twin_rotated = rng.bool();
+        let outer_edge = ARENA_HALF_SIZE + WALL_THICKNESS; // 82.0
+
+        let mut sunken_zones = Vec::new();
+        let mut raised_zones = Vec::new();
+        let mut deck_slabs: Vec<(Vec3, Vec3)> = Vec::new();
+        let mut catwalks = Vec::new();
+        let mut ramps = Vec::new();
+        let mut pillars = Vec::new();
+        let mut grapple_anchors = Vec::new();
+
+        let make_ramp = build_ramp_spec;
+
+        match archetype {
+            ArenaArchetype::SunkenFoundry => {
+                let pit_half = 22.0 + rng.f32() * 4.0; // 22..26m central killbox
+                let pit_y = PIT_FLOOR_Y;
+                sunken_zones.push(RectZone::from_center_size(
+                    0.0,
+                    0.0,
+                    pit_half * 2.0,
+                    pit_half * 2.0,
+                    pit_y,
+                ));
+
+                // 4 non-overlapping deck slabs framing the central pit
+                let deck_depth = outer_edge - pit_half;
+                let deck_center = pit_half + deck_depth * 0.5;
+                deck_slabs.push((
+                    Vec3::new(0.0, -1.0, -deck_center),
+                    Vec3::new(outer_edge * 2.0, 2.0, deck_depth),
+                ));
+                deck_slabs.push((
+                    Vec3::new(0.0, -1.0, deck_center),
+                    Vec3::new(outer_edge * 2.0, 2.0, deck_depth),
+                ));
+                deck_slabs.push((
+                    Vec3::new(-deck_center, -1.0, 0.0),
+                    Vec3::new(deck_depth, 2.0, pit_half * 2.0),
+                ));
+                deck_slabs.push((
+                    Vec3::new(deck_center, -1.0, 0.0),
+                    Vec3::new(deck_depth, 2.0, pit_half * 2.0),
+                ));
+
+                // 4 wide smooth-slope pit ramps (12m wide)
+                let pit_run = 7.5;
+                ramps.push(make_ramp(
+                    "PitRampNorth",
+                    Vec3::new(0.0, pit_y, -(pit_half - pit_run)),
+                    Vec3::new(0.0, 0.0, -pit_half),
+                    12.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "PitRampSouth",
+                    Vec3::new(0.0, pit_y, pit_half - pit_run),
+                    Vec3::new(0.0, 0.0, pit_half),
+                    12.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "PitRampWest",
+                    Vec3::new(-(pit_half - pit_run), pit_y, 0.0),
+                    Vec3::new(-pit_half, 0.0, 0.0),
+                    12.0,
+                    0.6,
+                ));
+                ramps.push(make_ramp(
+                    "PitRampEast",
+                    Vec3::new(pit_half - pit_run, pit_y, 0.0),
+                    Vec3::new(pit_half, 0.0, 0.0),
+                    12.0,
+                    0.6,
+                ));
+
+                // 4 Corner Bastions (20x20, y = 4.6m) + ramps + perimeter catwalks
+                let b_size = 20.0f32;
+                let b_y = 4.6f32;
+                let b_center = ARENA_HALF_SIZE - b_size * 0.5; // 70.0
+                let b_inner = ARENA_HALF_SIZE - b_size; // 60.0
+                for (sx, sz) in [(-1.0f32, -1.0f32), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                    raised_zones.push(RectZone::from_center_size(
+                        sx * b_center,
+                        sz * b_center,
+                        b_size,
+                        b_size,
+                        b_y,
+                    ));
+                    ramps.push(make_ramp(
+                        "BastionRamp",
+                        Vec3::new(sx * (b_inner - 11.5), 0.0, sz * (b_inner + 4.0)),
+                        Vec3::new(sx * b_inner, b_y, sz * (b_inner + 4.0)),
+                        6.0,
+                        0.65,
+                    ));
+                }
+
+                // 4 Perimeter Catwalk Bridges connecting corner bastions (cleanly offset from BastionRamps!)
+                let cw_span = b_inner * 2.0; // 120m
+                let cw_offset = 73.0;
+                catwalks.push(CatwalkSpec {
+                    name: "CatwalkNorth",
+                    center_top: Vec3::new(0.0, b_y, -cw_offset),
+                    span: cw_span,
+                    width: 5.0,
+                    along_x: true,
+                    side_sign: -1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "CatwalkSouth",
+                    center_top: Vec3::new(0.0, b_y, cw_offset),
+                    span: cw_span,
+                    width: 5.0,
+                    along_x: true,
+                    side_sign: 1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "CatwalkWest",
+                    center_top: Vec3::new(-cw_offset, b_y, 0.0),
+                    span: cw_span,
+                    width: 5.0,
+                    along_x: false,
+                    side_sign: -1.0,
+                    has_railings: true,
+                });
+                catwalks.push(CatwalkSpec {
+                    name: "CatwalkEast",
+                    center_top: Vec3::new(cw_offset, b_y, 0.0),
+                    span: cw_span,
+                    width: 5.0,
+                    along_x: false,
+                    side_sign: 1.0,
+                    has_railings: true,
+                });
+
