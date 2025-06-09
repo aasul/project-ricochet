@@ -250,3 +250,230 @@ pub struct MusicController {
     skip_seek_once: bool,
 }
 
+impl Default for MusicController {
+    fn default() -> Self {
+        Self {
+            current_track: None,
+            last_combat_wave: 0,
+            last_combat_track: None,
+            combat_rotation_idx: 0,
+            combat_intensity: 0.0,
+            duck_factor: 1.0,
+            impact_duck_timer: 0.0,
+            now_playing_text: String::new(),
+            now_playing_timer: 0.0,
+            skip_seek_once: false,
+        }
+    }
+}
+
+/// Curated real pixel-combat SFX pools loaded from `assets/sfx/` via `AssetServer`,
+/// plus procedural fallbacks only for low-HP heartbeat and industrial ambient bed.
+#[derive(Resource)]
+pub struct GameAudio {
+    pub pools: [Vec<Handle<AudioSource>>; SFX_COUNT],
+    pub ambient_bed: Handle<AudioSource>,
+    pub ambient_cryo: Handle<AudioSource>,
+    pub ambient_reactor: Handle<AudioSource>,
+    pub pack_handles: Vec<Handle<AudioSource>>,
+}
+
+impl GameAudio {
+    pub fn ambient_for_act(&self, act: BiomeAct) -> Handle<AudioSource> {
+        match act {
+            BiomeAct::Act1Foundry => self.ambient_bed.clone(),
+            BiomeAct::Act2CryoVault => self.ambient_cryo.clone(),
+            BiomeAct::Act3ReactorCore => self.ambient_reactor.clone(),
+        }
+    }
+    /// Picks a random variation from the multi-variation pool for `kind`.
+    pub fn pick_handle(&self, kind: SfxKind) -> Handle<AudioSource> {
+        let pool = &self.pools[kind as usize];
+        if pool.len() <= 1 {
+            pool[0].clone()
+        } else {
+            pool[fastrand::usize(0..pool.len())].clone()
+        }
+    }
+
+    pub fn pack_handles(&self) -> &[Handle<AudioSource>] {
+        &self.pack_handles
+    }
+
+    #[allow(dead_code)]
+    pub fn all_handles(&self) -> Vec<&Handle<AudioSource>> {
+        let mut out = Vec::with_capacity(self.pack_handles.len() + 2);
+        for pool in &self.pools {
+            for h in pool {
+                out.push(h);
+            }
+        }
+        out.push(&self.ambient_bed);
+        out.push(&self.ambient_cryo);
+        out.push(&self.ambient_reactor);
+        out
+    }
+}
+
+pub struct GameAudioPlugin;
+
+impl Plugin for GameAudioPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<MusicTrackId>()
+            .init_resource::<MusicController>()
+            .add_message::<PlaySfx>()
+            .add_systems(Startup, (load_sfx_pack_and_fallbacks, preload_music_tracks))
+            .add_systems(OnEnter(GameState::Playing), ensure_ambient_bed_playing)
+            .add_systems(OnExit(GameState::Playing), stop_ambient_bed)
+            .add_systems(
+                Update,
+                (
+                    dispatch_sfx,
+                    sync_ambient_bed_volume,
+                    update_music_controller,
+                ),
+            );
+    }
+}
+
+fn preload_music_tracks(mut commands: Commands, asset_server: Res<AssetServer>) {
+    let handles = std::array::from_fn(|i| {
+        asset_server.load::<AudioSource>(MusicTrackId::ALL[i].asset_path())
+    });
+    commands.insert_resource(MusicAssets { handles });
+}
+
+fn load_sfx_pack_and_fallbacks(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    mut sources: ResMut<Assets<AudioSource>>,
+) {
+    let mut pack_handles: Vec<Handle<AudioSource>> = Vec::with_capacity(67);
+    let mut load_pool = |paths: &[&'static str]| -> Vec<Handle<AudioSource>> {
+        paths
+            .iter()
+            .map(|&p| {
+                let h = asset_server.load::<AudioSource>(p);
+                pack_handles.push(h.clone());
+                h
+            })
+            .collect()
+    };
+
+    let mut add_proc_wav = |samples: Vec<f32>| -> Handle<AudioSource> {
+        let wav = encode_wav_pcm16(&samples);
+        sources.add(AudioSource {
+            bytes: Arc::from(wav),
+        })
+    };
+
+    let mut pools: [Vec<Handle<AudioSource>>; SFX_COUNT] = std::array::from_fn(|_| Vec::new());
+
+    pools[SfxKind::HeavyStrike as usize] = load_pool(&[
+        "sfx/punch_01.wav",
+        "sfx/punch_02.wav",
+        "sfx/punch_03.wav",
+        "sfx/punch_04.wav",
+    ]);
+    pools[SfxKind::OverdriveSlam as usize] =
+        load_pool(&["sfx/slam_01.wav", "sfx/slam_02.wav", "sfx/slam_03.wav"]);
+    pools[SfxKind::Parry as usize] =
+        load_pool(&["sfx/parry_01.wav", "sfx/parry_02.wav", "sfx/parry_03.wav"]);
+    pools[SfxKind::Shatter as usize] = load_pool(&[
+        "sfx/shatter_01.wav",
+        "sfx/shatter_02.wav",
+        "sfx/shatter_03.wav",
+        "sfx/shatter_04.wav",
+    ]);
+    pools[SfxKind::Dash as usize] =
+        load_pool(&["sfx/dash_01.wav", "sfx/dash_02.wav", "sfx/dash_03.wav"]);
+    pools[SfxKind::Grapple as usize] = load_pool(&["sfx/grapple_01.wav", "sfx/grapple_02.wav"]);
+    pools[SfxKind::Explosion as usize] = load_pool(&[
+        "sfx/explosion_01.wav",
+        "sfx/explosion_02.wav",
+        "sfx/explosion_03.wav",
+    ]);
+    pools[SfxKind::BruteTelegraph as usize] =
+        load_pool(&["sfx/brute_telegraph_01.wav", "sfx/brute_telegraph_02.wav"]);
+    pools[SfxKind::SpawnTelegraph as usize] = load_pool(&["sfx/spawn_01.wav", "sfx/spawn_02.wav"]);
+    pools[SfxKind::JumpPad as usize] = load_pool(&["sfx/jumppad_01.wav", "sfx/jumppad_02.wav"]);
+    pools[SfxKind::Pickup as usize] = load_pool(&[
+        "sfx/pickup_01.wav",
+        "sfx/pickup_02.wav",
+        "sfx/pickup_03.wav",
+    ]);
+    pools[SfxKind::PlayerHurt as usize] =
+        load_pool(&["sfx/hurt_01.wav", "sfx/hurt_02.wav", "sfx/hurt_03.wav"]);
+    // Procedural fallback: warm heartbeat pulse not present in pixel combat pack
+    pools[SfxKind::LowHpPulse as usize] = vec![add_proc_wav(gen_low_hp_pulse())];
+    pools[SfxKind::LevelUp as usize] = load_pool(&["sfx/levelup_01.wav", "sfx/levelup_02.wav"]);
+    pools[SfxKind::LootboxDrop as usize] =
+        load_pool(&["sfx/lootbox_drop_01.wav", "sfx/lootbox_drop_02.wav"]);
+    pools[SfxKind::LootboxOpen as usize] =
+        load_pool(&["sfx/lootbox_open_01.wav", "sfx/lootbox_open_02.wav"]);
+    pools[SfxKind::QuestComplete as usize] = load_pool(&["sfx/quest_01.wav", "sfx/quest_02.wav"]);
+    pools[SfxKind::UiClick as usize] = load_pool(&["sfx/ui_click_01.wav", "sfx/ui_click_02.wav"]);
+    pools[SfxKind::GlorySnap as usize] =
+        load_pool(&["sfx/glory_01.wav", "sfx/glory_02.wav", "sfx/glory_03.wav"]);
+    pools[SfxKind::GloryReadyPing as usize] =
+        load_pool(&["sfx/glory_ping_01.wav", "sfx/glory_ping_02.wav"]);
+    pools[SfxKind::BossRoar as usize] =
+        load_pool(&["sfx/boss_roar_01.wav", "sfx/boss_roar_02.wav"]);
+    pools[SfxKind::ShrineActivate as usize] =
+        load_pool(&["sfx/shrine_01.wav", "sfx/shrine_02.wav"]);
+    pools[SfxKind::RelicClaim as usize] = load_pool(&["sfx/relic_01.wav", "sfx/relic_02.wav"]);
+    pools[SfxKind::ShieldBlock as usize] =
+        load_pool(&["sfx/shield_block_01.wav", "sfx/shield_block_02.wav"]);
+    pools[SfxKind::AbilitySpecial as usize] =
+        load_pool(&["sfx/ability_01.wav", "sfx/ability_02.wav"]);
+    pools[SfxKind::UiHover as usize] = load_pool(&["sfx/ui_hover_01.wav", "sfx/ui_hover_02.wav"]);
+    pools[SfxKind::ForgeHammer as usize] = load_pool(&["sfx/forge_01.wav", "sfx/forge_02.wav"]);
+    pools[SfxKind::PortalActivate as usize] =
+        load_pool(&["sfx/portal_01.wav", "sfx/portal_02.wav"]);
+    pools[SfxKind::PhaseBlink as usize] = load_pool(&["sfx/blink_01.wav", "sfx/blink_02.wav"]);
+    pools[SfxKind::Footstep as usize] = vec![add_proc_wav(gen_industrial_footstep())];
+
+    let ambient_bed = add_proc_wav(gen_ambient_bed());
+    let ambient_cryo = add_proc_wav(gen_cryo_ambient_bed());
+    let ambient_reactor = add_proc_wav(gen_reactor_ambient_bed());
+
+    commands.insert_resource(GameAudio {
+        pools,
+        ambient_bed,
+        ambient_cryo,
+        ambient_reactor,
+        pack_handles,
+    });
+}
+
+fn ensure_ambient_bed_playing(
+    mut commands: Commands,
+    audio: Option<Res<GameAudio>>,
+    layout: Res<ArenaLayout>,
+    settings: Res<UserSettings>,
+    existing: Query<(Entity, &AmbientBedPlayer)>,
+) {
+    let Some(audio) = audio else {
+        return;
+    };
+    let target_act = layout.act;
+    let mut already_matching = false;
+    for (e, bed) in &existing {
+        if bed.act == target_act && !already_matching {
+            already_matching = true;
+        } else {
+            commands.entity(e).try_despawn();
+        }
+    }
+    if already_matching {
+        return;
+    }
+    let vol = settings.effective_ambience_volume();
+    commands.spawn((
+        Name::new("AmbientBedAudio"),
+        AmbientBedPlayer { act: target_act },
+        AudioPlayer::new(audio.ambient_for_act(target_act)),
+        PlaybackSettings::LOOP.with_volume(Volume::Linear(vol)),
+    ));
+}
+
