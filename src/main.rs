@@ -85,3 +85,36 @@ fn parse_resolution(args: &[String]) -> (u32, u32) {
     (1600, 900)
 }
 
+fn main() -> AppExit {
+    let startup_instant = std::time::Instant::now();
+    let args: Vec<String> = std::env::args().collect();
+    #[cfg(feature = "dev")]
+    if args.iter().any(|a| a == "--balance-sim") {
+        let report = balance_sim::run_deterministic_balance_sim();
+        balance_sim::print_balance_sim_report(&report);
+        if let Ok(json) = serde_json::to_string_pretty(&report) {
+            let _ = std::fs::create_dir_all("dev_captures");
+            let _ = std::fs::write("dev_captures/balance_sim_report.json", json);
+        }
+        return AppExit::Success;
+    }
+    #[cfg(feature = "dev")]
+    let verify_mode = args.iter().any(|a| a == "--verify");
+    #[cfg(feature = "dev")]
+    let playtest_balance_mode = args.iter().any(|a| a == "--playtest-balance");
+    let (win_w, win_h) = parse_resolution(&args);
+    let fullscreen = args.iter().any(|a| a == "--fullscreen");
+    let showcase_cfg = showcase::ShowcaseLaunchConfig::from_args(&args);
+    let bench_cfg = bench::BenchLaunchConfig::from_args(&args, (win_w, win_h), startup_instant);
+
+    let assets_dir = resolve_assets_dir();
+    let milestone_registry = milestone::MilestoneRegistry::load_from_assets_dir(&assets_dir);
+    let vertical_registry = vertical::VerticalRegistry::load_from_assets_dir(&assets_dir);
+    let roadmap_manifest = roadmap::RoadmapManifest::load(&assets_dir);
+    let roadmap_modules = roadmap::modules::ModulePlugin::from_args(&args, &assets_dir);
+
+    let mut app = App::new();
+
+    app.insert_resource(milestone_registry);
+    app.insert_resource(vertical_registry);
+
