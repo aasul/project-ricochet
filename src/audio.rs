@@ -477,3 +477,266 @@ fn ensure_ambient_bed_playing(
     ));
 }
 
+fn stop_ambient_bed(mut commands: Commands, q: Query<Entity, With<AmbientBedPlayer>>) {
+    for e in &q {
+        commands.entity(e).try_despawn();
+    }
+}
+
+fn sync_ambient_bed_volume(
+    mut commands: Commands,
+    audio: Option<Res<GameAudio>>,
+    layout: Res<ArenaLayout>,
+    settings: Res<UserSettings>,
+    state: Res<State<GameState>>,
+    mut q: Query<(Entity, &AmbientBedPlayer, &mut AudioSink)>,
+) {
+    let vol = settings.effective_ambience_volume();
+    let mut needs_swap = false;
+    for (e, bed, mut sink) in &mut q {
+        if *state.get() == GameState::Playing && bed.act != layout.act {
+            commands.entity(e).try_despawn();
+            needs_swap = true;
+            continue;
+        }
+        if sink.is_paused() {
+            sink.play();
+        }
+        if settings.is_changed() {
+            sink.set_volume(Volume::Linear(vol));
+        }
+    }
+    if needs_swap && let Some(audio) = audio {
+        commands.spawn((
+            Name::new("AmbientBedAudio"),
+            AmbientBedPlayer { act: layout.act },
+            AudioPlayer::new(audio.ambient_for_act(layout.act)),
+            PlaybackSettings::LOOP.with_volume(Volume::Linear(vol)),
+        ));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn dispatch_sfx(
+    mut commands: Commands,
+    real_time: Res<Time<Real>>,
+    mut reader: MessageReader<PlaySfx>,
+    audio: Option<Res<GameAudio>>,
+    settings: Res<UserSettings>,
+    mut music: ResMut<MusicController>,
+    mut active_voices_q: Query<(Entity, &mut ActiveSfxVoice, Option<&AudioSink>)>,
+    mut cooldowns: Local<[f32; SFX_COUNT]>,
+) {
+    let dt = real_time.delta_secs().min(0.1);
+    for cd in cooldowns.iter_mut() {
+        if *cd > 0.0 {
+            *cd = (*cd - dt).max(0.0);
+        }
+    }
+
+    // Track live SFX voices and sweep any finished/stale entities so the mixer never accumulates voices
+    let mut live_count = 0usize;
+    let mut steal_candidate: Option<(Entity, u8, f32)> = None;
+    for (entity, mut voice, sink_opt) in &mut active_voices_q {
+        voice.age += dt;
+        let finished = sink_opt.is_some_and(|s| s.empty()) || voice.age > 3.5;
+        if finished {
+            commands.entity(entity).try_despawn();
+            continue;
+        }
+        live_count += 1;
+        let better_victim = match steal_candidate {
+            None => true,
+            Some((_, best_prio, best_age)) => {
+                voice.priority < best_prio
+                    || (voice.priority == best_prio && voice.age > best_age)
+            }
+        };
+        if better_victim {
+            steal_candidate = Some((entity, voice.priority, voice.age));
+        }
+    }
+
+    let Some(audio) = audio else {
+        reader.clear();
+        return;
+    };
+
+    let base_vol = settings.effective_sfx_volume();
+    let mut played_counts = [0u8; SFX_COUNT];
+    let mut total_played = 0u8;
+    for ev in reader.read() {
+        // Duck soundtrack cleanly on dramatic finishers, boss roars, level-ups, and heavy impacts
+        match ev.kind {
+            SfxKind::GlorySnap | SfxKind::BossRoar | SfxKind::LevelUp | SfxKind::PortalActivate => {
+                music.impact_duck_timer = music.impact_duck_timer.max(0.85);
+            }
+            SfxKind::OverdriveSlam | SfxKind::Parry | SfxKind::Explosion | SfxKind::ForgeHammer => {
+                music.impact_duck_timer = music.impact_duck_timer.max(0.32);
+            }
+            _ => {}
+        }
+
+        if base_vol <= 0.001 {
+            continue;
+        }
+        let slot = ev.kind as usize;
+        if slot >= SFX_COUNT
+            || played_counts[slot] >= 1
+            || total_played >= 4
+            || cooldowns[slot] > 0.0
+        {
+            continue;
+        }
+
+        let prio = sfx_priority(ev.kind);
+        if live_count >= MAX_ACTIVE_SFX_VOICES {
+            if let Some((victim_e, victim_prio, _)) = steal_candidate
+                && prio > victim_prio
+            {
+                commands.entity(victim_e).try_despawn();
+                steal_candidate = None;
+                live_count = live_count.saturating_sub(1);
+            } else {
+                continue;
+            }
+        }
+
+        played_counts[slot] += 1;
+        total_played += 1;
+        live_count += 1;
+        cooldowns[slot] = sfx_cooldown_secs(ev.kind);
+
+        // Subtle organic pitch & volume jitter per trigger across multi-variation pools
+        let pitch_jitter = match ev.kind {
+            SfxKind::Shatter => 0.92 + fastrand::f32() * 0.16,
+            SfxKind::HeavyStrike | SfxKind::GlorySnap | SfxKind::Explosion => {
+                0.95 + fastrand::f32() * 0.10
+            }
+            SfxKind::Pickup | SfxKind::Dash | SfxKind::Parry | SfxKind::PhaseBlink => {
+                0.96 + fastrand::f32() * 0.08
+            }
+            SfxKind::UiHover | SfxKind::UiClick => 0.98 + fastrand::f32() * 0.04,
+            _ => 0.97 + fastrand::f32() * 0.06,
+        };
+        let vol_jitter = 0.94 + fastrand::f32() * 0.10;
+        let kind_trim = match ev.kind {
+            SfxKind::UiHover => 0.34,
+            SfxKind::UiClick => 0.58,
+            SfxKind::Pickup => 0.65,
+            _ => 0.86,
+        };
+        // Dynamic voice-density headroom trim prevents master bus clipping / PipeWire limiter dropouts
+        let density_trim = if live_count > 5 {
+            1.0 / (1.0 + (live_count - 5) as f32 * 0.08)
+        } else {
+            1.0
+        };
+        let pitch = (ev.pitch * pitch_jitter).clamp(0.45, 2.25);
+        let vol =
+            (base_vol * ev.volume_scale * kind_trim * vol_jitter * density_trim).clamp(0.0, 0.85);
+        let mut playback = PlaybackSettings::DESPAWN
+            .with_speed(pitch)
+            .with_volume(Volume::Linear(vol));
+        if let Some(world_pos) = ev.world_pos {
+            playback = playback
+                .with_spatial(true)
+                .with_spatial_scale(SpatialScale::new(1.0 / 18.0));
+            commands.spawn((
+                ActiveSfxVoice {
+                    age: 0.0,
+                    priority: prio,
+                },
+                AudioPlayer::new(audio.pick_handle(ev.kind)),
+                playback,
+                Transform::from_translation(world_pos),
+            ));
+        } else {
+            commands.spawn((
+                ActiveSfxVoice {
+                    age: 0.0,
+                    priority: prio,
+                },
+                AudioPlayer::new(audio.pick_handle(ev.kind)),
+                playback,
+            ));
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_music_controller(
+    mut commands: Commands,
+    real_time: Res<Time<Real>>,
+    state: Res<State<GameState>>,
+    settings: Res<UserSettings>,
+    director: Res<WaveDirector>,
+    stats: Res<RunStats>,
+    music_assets: Option<Res<MusicAssets>>,
+    mut controller: ResMut<MusicController>,
+    player_q: Query<&Transform, With<Player>>,
+    enemy_q: Query<(&Transform, &Enemy, Option<&BossHealth>)>,
+    mut track_q: Query<(Entity, &mut MusicTrackPlayer, Option<&mut AudioSink>)>,
+) {
+    let Some(music_assets) = music_assets else {
+        return;
+    };
+    let dt = real_time.delta_secs().min(0.1);
+    let game_state = *state.get();
+
+    if controller.now_playing_timer > 0.0 {
+        controller.now_playing_timer = (controller.now_playing_timer - dt).max(0.0);
+    }
+    if controller.impact_duck_timer > 0.0 {
+        controller.impact_duck_timer = (controller.impact_duck_timer - dt).max(0.0);
+    }
+
+    if game_state == GameState::Loading {
+        return;
+    }
+
+    let player_pos = player_q.single().map(|tf| tf.translation).ok();
+    let mut nearby_enemies = 0usize;
+    let mut active_final_boss = false;
+    let mut active_mid_boss = false;
+    for (tf, enemy, boss_opt) in &enemy_q {
+        if let Some(boss) = boss_opt
+            && !boss.dying
+        {
+            if matches!(
+                enemy.kind,
+                EnemyKind::RicochetOverlord | EnemyKind::ApexColossus
+            ) {
+                active_final_boss = true;
+            } else if matches!(enemy.kind, EnemyKind::IronWarden | EnemyKind::CryoArchon) {
+                active_mid_boss = true;
+            }
+        }
+        if let Some(pp) = player_pos
+            && tf.translation.distance(pp) <= 28.0
+        {
+            nearby_enemies += 1;
+        }
+    }
+
+    let raw_intensity = if game_state == GameState::Playing {
+        let enemy_heat = (nearby_enemies as f32 / 6.0).clamp(0.0, 1.0);
+        let chain_heat = if stats.chain_kills >= 2 { 0.45 } else { 0.0 };
+        let style_heat = (stats.style_points / 450.0).clamp(0.0, 0.45);
+        let boss_heat = if active_final_boss || active_mid_boss {
+            0.75
+        } else {
+            0.0
+        };
+        (enemy_heat + chain_heat + style_heat + boss_heat).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let intensity_rate = if raw_intensity > controller.combat_intensity {
+        3.5
+    } else {
+        0.45
+    };
+    controller.combat_intensity +=
+        (raw_intensity - controller.combat_intensity) * (dt * intensity_rate).min(1.0);
+
