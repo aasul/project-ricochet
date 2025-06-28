@@ -740,3 +740,390 @@ fn update_music_controller(
     controller.combat_intensity +=
         (raw_intensity - controller.combat_intensity) * (dt * intensity_rate).min(1.0);
 
+    let active_combat_rot_finished = track_q.iter().any(|(_, player, sink_opt)| {
+        !player.fading_out
+            && Some(player.track) == controller.current_track
+            && MusicTrackId::COMBAT_ROTATION.contains(&player.track)
+            && sink_opt.as_ref().is_some_and(|s| s.empty())
+    });
+
+    let desired_track = match game_state {
+        GameState::MainMenu | GameState::GameOver | GameState::Victory => {
+            controller.last_combat_wave = 0;
+            controller.last_combat_track = None;
+            MusicTrackId::VoidSynchronization
+        }
+        GameState::Playing | GameState::Paused | GameState::LevelUp | GameState::Forge => {
+            let wave = director.wave.max(1);
+            controller.last_combat_wave = wave;
+            if active_final_boss {
+                MusicTrackId::GoreDrenchedReactor
+            } else if active_mid_boss {
+                MusicTrackId::TitanCascade
+            } else {
+                if controller.last_combat_track.is_none() || active_combat_rot_finished {
+                    let rot = MusicTrackId::COMBAT_ROTATION;
+                    let mut candidate = rot[controller.combat_rotation_idx % rot.len()];
+                    controller.combat_rotation_idx =
+                        (controller.combat_rotation_idx + 1) % rot.len();
+                    if Some(candidate) == controller.last_combat_track {
+                        candidate = rot[controller.combat_rotation_idx % rot.len()];
+                        controller.combat_rotation_idx =
+                            (controller.combat_rotation_idx + 1) % rot.len();
+                    }
+                    controller.last_combat_track = Some(candidate);
+                }
+                controller
+                    .last_combat_track
+                    .unwrap_or(MusicTrackId::VisceralCore)
+            }
+        }
+        GameState::Loading => return,
+    };
+
+    // Self-heal check: ensure there is ALWAYS a healthy, non-empty, non-fading sink for `desired_track`
+    let has_healthy_desired = track_q.iter().any(|(_, player, sink_opt)| {
+        !player.fading_out
+            && player.track == desired_track
+            && sink_opt.as_ref().is_none_or(|s| !s.empty())
+    });
+
+    if controller.current_track != Some(desired_track)
+        || active_combat_rot_finished
+        || !has_healthy_desired
+    {
+        let track_changed = controller.current_track != Some(desired_track);
+        controller.current_track = Some(desired_track);
+        if track_changed || active_combat_rot_finished {
+            controller.now_playing_text = format!("NOW PLAYING // {}", desired_track.display_name());
+            controller.now_playing_timer = 4.4;
+        }
+
+        let mut already_playing = false;
+        for (_, mut player, sink_opt) in &mut track_q {
+            let still_alive = sink_opt.as_ref().is_none_or(|s| !s.empty());
+            if player.track == desired_track && !already_playing && still_alive {
+                player.fading_out = false;
+                already_playing = true;
+            } else {
+                player.fading_out = true;
+            }
+        }
+
+        if !already_playing {
+            let is_combat_rot = MusicTrackId::COMBAT_ROTATION.contains(&desired_track);
+            let playback = if is_combat_rot {
+                PlaybackSettings::ONCE.with_volume(Volume::Linear(0.0))
+            } else {
+                PlaybackSettings::LOOP.with_volume(Volume::Linear(0.0))
+            };
+            let drop_offset = if controller.skip_seek_once {
+                controller.skip_seek_once = false;
+                None
+            } else if desired_track != MusicTrackId::VoidSynchronization {
+                Some(desired_track.heavy_drop_secs())
+            } else {
+                None
+            };
+            commands.spawn((
+                Name::new(format!("MusicTrack_{}", desired_track.display_name())),
+                MusicTrackPlayer {
+                    track: desired_track,
+                    fade: 0.0,
+                    fading_out: false,
+                    pending_seek_secs: drop_offset,
+                    last_volume: -1.0,
+                    spawn_age: 0.0,
+                },
+                AudioPlayer::new(music_assets.handle(desired_track)),
+                playback,
+            ));
+        }
+    }
+
+    let target_duck = if matches!(
+        game_state,
+        GameState::Paused | GameState::LevelUp | GameState::Forge
+    ) || controller.impact_duck_timer > 0.0
+    {
+        0.35
+    } else if matches!(game_state, GameState::GameOver | GameState::Victory) {
+        0.58
+    } else {
+        0.86 + controller.combat_intensity * 0.14
+    };
+    let duck_speed = if target_duck < controller.duck_factor {
+        9.0
+    } else {
+        3.2
+    };
+    controller.duck_factor += (target_duck - controller.duck_factor) * (dt * duck_speed).min(1.0);
+
+    let base_music_vol = (settings.effective_music_volume() * controller.duck_factor).clamp(0.0, 0.85);
+    let fade_rate = 1.0 / 1.35;
+
+    for (entity, mut player, sink_opt) in &mut track_q {
+        player.spawn_age += dt;
+        if let Some(mut sink) = sink_opt {
+            if let Some(seek_secs) = player.pending_seek_secs.take() {
+                if seek_secs > 0.1
+                    && (sink.try_seek(Duration::from_secs_f32(seek_secs)).is_err() || sink.empty())
+                {
+                    // Vorbis seek failed or emptied the sink: respawn cleanly from 0:00 next frame
+                    controller.skip_seek_once = true;
+                    commands.entity(entity).try_despawn();
+                    continue;
+                }
+                player.fade = 0.0;
+            }
+
+            if player.fading_out {
+                player.fade = (player.fade - dt * fade_rate).max(0.0);
+                if player.fade <= 0.001 || sink.empty() {
+                    commands.entity(entity).try_despawn();
+                    continue;
+                }
+            } else {
+                if sink.is_paused() {
+                    sink.play();
+                }
+                player.fade = (player.fade + dt * fade_rate).min(1.0);
+            }
+
+            let target_vol = (base_music_vol * player.fade).clamp(0.0, 0.85);
+            if (target_vol - player.last_volume).abs() > 0.002 {
+                sink.set_volume(Volume::Linear(target_vol));
+                player.last_volume = target_vol;
+            }
+        } else if player.fading_out {
+            player.fade = (player.fade - dt * fade_rate).max(0.0);
+            if player.fade <= 0.001 {
+                commands.entity(entity).try_despawn();
+            }
+        } else if player.spawn_age > 4.0 {
+            // Sink failed to attach after 4s: despawn so the self-healer respawns it cleanly
+            commands.entity(entity).try_despawn();
+        }
+    }
+}
+
+fn encode_wav_pcm16(samples: &[f32]) -> Vec<u8> {
+    let num_samples = samples.len() as u32;
+    let data_bytes = num_samples * 2;
+    let riff_size = 36 + data_bytes;
+
+    let mut buf = Vec::with_capacity((44 + data_bytes) as usize);
+    buf.extend_from_slice(b"RIFF");
+    buf.extend_from_slice(&riff_size.to_le_bytes());
+    buf.extend_from_slice(b"WAVE");
+    buf.extend_from_slice(b"fmt ");
+    buf.extend_from_slice(&16u32.to_le_bytes());
+    buf.extend_from_slice(&1u16.to_le_bytes());
+    buf.extend_from_slice(&1u16.to_le_bytes());
+    buf.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    buf.extend_from_slice(&(SAMPLE_RATE * 2).to_le_bytes());
+    buf.extend_from_slice(&2u16.to_le_bytes());
+    buf.extend_from_slice(&16u16.to_le_bytes());
+    buf.extend_from_slice(b"data");
+    buf.extend_from_slice(&data_bytes.to_le_bytes());
+
+    for &s in samples {
+        let clamped = s.clamp(-1.0, 1.0);
+        let v = (clamped * 32767.0) as i16;
+        buf.extend_from_slice(&v.to_le_bytes());
+    }
+    buf
+}
+
+struct Svf {
+    ic1eq: f32,
+    ic2eq: f32,
+}
+
+impl Svf {
+    fn new() -> Self {
+        Self {
+            ic1eq: 0.0,
+            ic2eq: 0.0,
+        }
+    }
+
+    fn process(&mut self, v0: f32, cutoff_hz: f32, q: f32) -> (f32, f32, f32) {
+        let fc = cutoff_hz.clamp(28.0, SAMPLE_RATE as f32 * 0.43);
+        let g = (PI * fc / SAMPLE_RATE as f32).tan();
+        let k = 1.0 / q.clamp(0.5, 16.0);
+        let a1 = 1.0 / (1.0 + g * (g + k));
+        let a2 = g * a1;
+        let a3 = g * a2;
+        let v3 = v0 - self.ic2eq;
+        let v1 = a1 * self.ic1eq + a2 * v3;
+        let v2 = self.ic2eq + a2 * self.ic1eq + a3 * v3;
+        self.ic1eq = 2.0 * v1 - self.ic1eq;
+        self.ic2eq = 2.0 * v2 - self.ic2eq;
+        let lp = v2;
+        let bp = v1;
+        let hp = v0 - k * v1 - v2;
+        (lp, bp, hp)
+    }
+}
+
+fn lcg_noise(seed: &mut u32) -> f32 {
+    *seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+    ((*seed >> 8) as f32 / 8_388_608.0) - 1.0
+}
+
+fn soft_sat(x: f32) -> f32 {
+    x.tanh()
+}
+
+fn declick_fade(i: usize, total: usize, fade_in: usize, fade_out: usize) -> f32 {
+    let fi = if fade_in > 0 && i < fade_in {
+        i as f32 / fade_in as f32
+    } else {
+        1.0
+    };
+    let fo = if fade_out > 0 && i + fade_out >= total {
+        (total.saturating_sub(i)) as f32 / fade_out as f32
+    } else {
+        1.0
+    };
+    fi * fo
+}
+
+/// Low HP Pulse: warm muted double heartbeat (procedural fallback).
+fn gen_low_hp_pulse() -> Vec<f32> {
+    let dur = 0.36;
+    let n = (dur * SAMPLE_RATE as f32) as usize;
+    let mut out = Vec::with_capacity(n);
+    let mut svf = Svf::new();
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        let b1 = (TAU * 56.0 * t).sin() * (-t * 22.0).exp();
+        let b2 = if t > 0.14 {
+            let t2 = t - 0.14;
+            (TAU * 46.0 * t2).sin() * (-t2 * 24.0).exp() * 0.68
+        } else {
+            0.0
+        };
+        let (lp, _, _) = svf.process(b1 + b2, 160.0, 0.8);
+        out.push(lp * 0.65 * declick_fade(i, n, 24, 300));
+    }
+    out
+}
+
+/// Subtle Ambient Bed: seamless 4.0s warm low-pass filtered industrial room-tone drone.
+fn gen_ambient_bed() -> Vec<f32> {
+    let dur = 4.0f32;
+    let n = (dur * SAMPLE_RATE as f32) as usize;
+    let mut raw_air = vec![0.0f32; n];
+    let mut seed = 0x414D_B1E7u32;
+    let mut svf = Svf::new();
+
+    for _ in 0..4096 {
+        let _ = svf.process(lcg_noise(&mut seed), 175.0, 0.75);
+    }
+    for s in &mut raw_air {
+        let (lp, _, _) = svf.process(lcg_noise(&mut seed), 175.0, 0.75);
+        *s = lp;
+    }
+
+    let xf = (0.25 * SAMPLE_RATE as f32) as usize;
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        let lfo = 0.85 + 0.15 * (TAU * 0.25 * t).sin();
+        let drone = ((TAU * 55.0 * t).sin() * 0.42 + (TAU * 110.0 * t).sin() * 0.14) * lfo;
+
+        let air = if i < xf {
+            let w = i as f32 / xf as f32;
+            raw_air[i] * w + raw_air[n - xf + i] * (1.0 - w)
+        } else {
+            raw_air[i]
+        };
+
+        out.push(soft_sat((drone + air * 0.65) * 0.62));
+    }
+    out
+}
+
+/// Crisp metallic boot footstep used with surface-dependent pitch modulation (grade/ice/pit).
+fn gen_industrial_footstep() -> Vec<f32> {
+    let dur = 0.095f32;
+    let n = (dur * SAMPLE_RATE as f32) as usize;
+    let mut seed = 0xF007_57E9u32;
+    let mut svf = Svf::new();
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        let thump = (TAU * (115.0 - t * 480.0).max(50.0) * t).sin() * (-t * 44.0).exp();
+        let (_, bp, _) = svf.process(lcg_noise(&mut seed), 920.0, 1.4);
+        let scrape = bp * (-t * 58.0).exp() * 0.55;
+        out.push(soft_sat((thump * 0.65 + scrape) * 0.72) * declick_fade(i, n, 12, 120));
+    }
+    out
+}
+
+/// Act II Cryo Vault: frigid ventilation draft + cold chiller harmonic hum (4.0s seamless loop).
+fn gen_cryo_ambient_bed() -> Vec<f32> {
+    let dur = 4.0f32;
+    let n = (dur * SAMPLE_RATE as f32) as usize;
+    let mut raw_air = vec![0.0f32; n];
+    let mut seed = 0xC270_A121u32;
+    let mut svf = Svf::new();
+    for _ in 0..4096 {
+        let _ = svf.process(lcg_noise(&mut seed), 480.0, 1.2);
+    }
+    for s in &mut raw_air {
+        let (_, bp, _) = svf.process(lcg_noise(&mut seed), 480.0, 1.2);
+        *s = bp;
+    }
+    let xf = (0.25 * SAMPLE_RATE as f32) as usize;
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        let lfo = 0.80 + 0.20 * (TAU * 0.25 * t).sin();
+        let chiller = ((TAU * 73.4 * t).sin() * 0.28 + (TAU * 146.8 * t).sin() * 0.08) * lfo;
+        let air = if i < xf {
+            let w = i as f32 / xf as f32;
+            raw_air[i] * w + raw_air[n - xf + i] * (1.0 - w)
+        } else {
+            raw_air[i]
+        };
+        out.push(soft_sat((chiller + air * 0.72) * 0.58));
+    }
+    out
+}
+
+/// Act III Reactor Core: deep resonant plasma column hum + subtle electrical modulation (4.0s loop).
+fn gen_reactor_ambient_bed() -> Vec<f32> {
+    let dur = 4.0f32;
+    let n = (dur * SAMPLE_RATE as f32) as usize;
+    let mut raw_hum = vec![0.0f32; n];
+    let mut seed = 0x9EAC_7091u32;
+    let mut svf = Svf::new();
+    for _ in 0..4096 {
+        let _ = svf.process(lcg_noise(&mut seed), 240.0, 1.0);
+    }
+    for s in &mut raw_hum {
+        let (lp, _, _) = svf.process(lcg_noise(&mut seed), 240.0, 1.0);
+        *s = lp;
+    }
+    let xf = (0.25 * SAMPLE_RATE as f32) as usize;
+    let mut out = Vec::with_capacity(n);
+    for i in 0..n {
+        let t = i as f32 / SAMPLE_RATE as f32;
+        let pulse = 0.78 + 0.22 * (TAU * 0.5 * t).sin();
+        let core = ((TAU * 60.0 * t).sin() * 0.36
+            + (TAU * 120.0 * t).sin() * 0.18
+            + (TAU * 180.0 * t).sin() * 0.07)
+            * pulse;
+        let air = if i < xf {
+            let w = i as f32 / xf as f32;
+            raw_hum[i] * w + raw_hum[n - xf + i] * (1.0 - w)
+        } else {
+            raw_hum[i]
+        };
+        out.push(soft_sat((core + air * 0.50) * 0.60));
+    }
+    out
+}
