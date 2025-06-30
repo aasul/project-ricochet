@@ -1345,3 +1345,357 @@ impl PlayerRecords {
 
 pub struct SavePlugin;
 
+impl Plugin for SavePlugin {
+    fn build(&self, app: &mut App) {
+        let mut settings = load_settings();
+        settings.clamp_valid();
+        let records = load_records();
+
+        app.register_type::<UserSettings>()
+            .register_type::<ShadowQuality>()
+            .register_type::<AntiAliasingMode>()
+            .register_type::<ParticleDensity>()
+            .register_type::<LightingQuality>()
+            .register_type::<TextureQuality>()
+            .register_type::<CharacterRecord>()
+            .register_type::<CodexMilestoneId>()
+            .register_type::<PlayerRecords>()
+            .init_resource::<ScaledRenderState>()
+            .insert_resource(settings)
+            .insert_resource(records)
+            .add_systems(Startup, apply_window_settings)
+            .add_systems(
+                Update,
+                (
+                    apply_and_persist_settings.run_if(resource_changed::<UserSettings>),
+                    sync_render_scale_target,
+                ),
+            )
+            .add_systems(OnEnter(GameState::GameOver), commit_run_records)
+            .add_systems(OnEnter(GameState::Victory), commit_run_records);
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn windows_save_dir() -> PathBuf {
+    std::env::var_os("LOCALAPPDATA")
+        .filter(|path| !path.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("USERPROFILE")
+                .filter(|path| !path.is_empty())
+                .map(|path| PathBuf::from(path).join("AppData").join("Local"))
+        })
+        .unwrap_or_else(std::env::temp_dir)
+        .join(APP_DIR)
+}
+
+fn config_path() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    return windows_save_dir().join("settings.json");
+
+    #[cfg(not(target_os = "windows"))]
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+        .unwrap_or_else(|| PathBuf::from("."));
+    #[cfg(not(target_os = "windows"))]
+    base.join(APP_DIR).join("settings.json")
+}
+
+fn data_path() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    return windows_save_dir().join("records.json");
+
+    #[cfg(not(target_os = "windows"))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| !p.as_os_str().is_empty())
+        .or_else(|| {
+            std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share"))
+        })
+        .unwrap_or_else(|| PathBuf::from("."));
+    #[cfg(not(target_os = "windows"))]
+    base.join(APP_DIR).join("records.json")
+}
+
+pub fn load_settings() -> UserSettings {
+    let path = config_path();
+    fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<UserSettings>(&s).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_settings(settings: &UserSettings) {
+    let path = config_path();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(settings) {
+        let _ = fs::write(path, json);
+    }
+}
+
+pub fn load_records() -> PlayerRecords {
+    let path = data_path();
+    let mut r = fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<PlayerRecords>(&s).ok())
+        .unwrap_or_default();
+    r.normalize();
+    r
+}
+
+pub fn save_records(records: &PlayerRecords) {
+    let path = data_path();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(records) {
+        let _ = fs::write(path, json);
+    }
+}
+
+fn apply_window_settings(
+    settings: Res<UserSettings>,
+    mut window_q: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    let Ok(mut window) = window_q.single_mut() else {
+        return;
+    };
+    let target_mode = if settings.borderless_fullscreen {
+        WindowMode::BorderlessFullscreen(MonitorSelection::Current)
+    } else {
+        WindowMode::Windowed
+    };
+    if window.mode != target_mode {
+        window.mode = target_mode;
+    }
+    let target_present = if settings.vsync {
+        PresentMode::AutoVsync
+    } else {
+        PresentMode::AutoNoVsync
+    };
+    if window.present_mode != target_present {
+        window.present_mode = target_present;
+    }
+}
+
+/// Tracks the optional offscreen scaled 3D render target when `render_scale_pct < 100`.
+/// At native 100% scale, no offscreen target or blit camera is allocated (zero overhead).
+#[derive(Resource, Default)]
+struct ScaledRenderState {
+    image: Option<Handle<Image>>,
+    size: UVec2,
+}
+
+#[derive(Component)]
+struct RenderScaleBlitCamera;
+
+#[derive(Component)]
+struct RenderScaleBlitNode;
+
+/// When inserted by `--bench`, suppresses writing benchmark overrides back to the user's save file.
+#[derive(Resource, Default)]
+pub struct BenchSettingsGuard;
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn apply_and_persist_settings(
+    mut commands: Commands,
+    mut settings: ResMut<UserSettings>,
+    bench_guard: Option<Res<BenchSettingsGuard>>,
+    layout: Option<Res<crate::arena::ArenaLayout>>,
+    mut window_q: Query<&mut Window, With<PrimaryWindow>>,
+    mut shadow_map: Option<ResMut<bevy::light::DirectionalLightShadowMap>>,
+    mut sun_q: Query<
+        (&mut DirectionalLight, &mut bevy::light::CascadeShadowConfig),
+        With<crate::arena::ArenaSunLightMarker>,
+    >,
+    mut cam_q: Query<
+        (
+            Entity,
+            Option<&mut bevy::post_process::bloom::Bloom>,
+            Has<bevy::anti_alias::fxaa::Fxaa>,
+            Has<bevy::pbr::DistanceFog>,
+        ),
+        With<crate::player::PlayerCamera>,
+    >,
+    mut images: ResMut<Assets<Image>>,
+) {
+    settings.bypass_change_detection().clamp_valid();
+    if let Ok(mut window) = window_q.single_mut() {
+        let target_mode = if settings.borderless_fullscreen {
+            WindowMode::BorderlessFullscreen(MonitorSelection::Current)
+        } else {
+            WindowMode::Windowed
+        };
+        if window.mode != target_mode {
+            window.mode = target_mode;
+        }
+        let target_present = if settings.vsync {
+            PresentMode::AutoVsync
+        } else {
+            PresentMode::AutoNoVsync
+        };
+        if window.present_mode != target_present {
+            window.present_mode = target_present;
+        }
+    }
+
+    let target_shadow = settings.shadow_quality.map_size();
+    if let Some(ref mut sm) = shadow_map
+        && sm.size != target_shadow
+    {
+        sm.size = target_shadow;
+    }
+
+    let shadows_on = settings.shadow_quality != ShadowQuality::Off;
+    let (num_cascades, first_far, max_dist) = settings.shadow_quality.cascade_config();
+    for (mut sun, mut cascade_cfg) in &mut sun_q {
+        if sun.shadow_maps_enabled != shadows_on {
+            sun.shadow_maps_enabled = shadows_on;
+        }
+        let desired = bevy::light::CascadeShadowConfigBuilder {
+            num_cascades,
+            first_cascade_far_bound: first_far,
+            maximum_distance: max_dist,
+            ..default()
+        }
+        .build();
+        if cascade_cfg.bounds != desired.bounds {
+            *cascade_cfg = desired;
+        }
+    }
+
+    let target_bloom = settings.graphics_quality.bloom_intensity();
+    for (cam_ent, bloom_opt, has_fxaa, has_fog) in &mut cam_q {
+        if settings.bloom_enabled {
+            if let Some(mut bloom) = bloom_opt {
+                bloom.intensity = target_bloom;
+            } else {
+                commands.entity(cam_ent).try_insert(bevy::post_process::bloom::Bloom {
+                    intensity: target_bloom,
+                    low_frequency_boost: 0.45,
+                    low_frequency_boost_curvature: 0.85,
+                    ..bevy::post_process::bloom::Bloom::NATURAL
+                });
+            }
+        } else if bloom_opt.is_some() {
+            commands
+                .entity(cam_ent)
+                .try_remove::<bevy::post_process::bloom::Bloom>();
+        }
+
+        let want_fxaa = settings.anti_aliasing == AntiAliasingMode::Fxaa;
+        if want_fxaa && !has_fxaa {
+            commands
+                .entity(cam_ent)
+                .try_insert(bevy::anti_alias::fxaa::Fxaa::default());
+        } else if !want_fxaa && has_fxaa {
+            commands
+                .entity(cam_ent)
+                .try_remove::<bevy::anti_alias::fxaa::Fxaa>();
+        }
+
+        if settings.atmospheric_fog && !has_fog {
+            let color = layout
+                .as_ref()
+                .map(|l| l.biome_fog_color())
+                .unwrap_or_else(|| Color::srgb(0.036, 0.028, 0.030));
+            commands.entity(cam_ent).try_insert(bevy::pbr::DistanceFog {
+                color,
+                falloff: bevy::pbr::FogFalloff::Linear {
+                    start: 72.0,
+                    end: 225.0,
+                },
+                ..default()
+            });
+        } else if !settings.atmospheric_fog && has_fog {
+            commands
+                .entity(cam_ent)
+                .try_remove::<bevy::pbr::DistanceFog>();
+        }
+    }
+
+    let target_aniso = settings.texture_quality.anisotropy();
+    for (_, img) in images.iter_mut() {
+        if let bevy::image::ImageSampler::Descriptor(ref mut desc) = img.sampler
+            && desc.mag_filter == bevy::image::ImageFilterMode::Linear
+            && desc.anisotropy_clamp != target_aniso
+        {
+            desc.anisotropy_clamp = target_aniso;
+        }
+    }
+
+    if bench_guard.is_none() {
+        save_settings(&settings);
+    }
+}
+
+/// Manages internal 3D render-resolution scaling when `UserSettings::render_scale_pct < 100`.
+/// At native 100% scale, returns immediately on a single branch with zero runtime or VRAM cost.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn sync_render_scale_target(
+    mut commands: Commands,
+    settings: Res<UserSettings>,
+    mut scaled: ResMut<ScaledRenderState>,
+    mut images: ResMut<Assets<Image>>,
+    window_q: Query<&Window, With<PrimaryWindow>>,
+    mut player_cam_q: Query<
+        (Entity, &mut Camera, Option<&bevy::camera::RenderTarget>),
+        (
+            With<crate::player::PlayerCamera>,
+            Without<crate::player::ViewmodelCamera>,
+        ),
+    >,
+    mut vm_cam_q: Query<
+        (Entity, &mut Camera, Option<&bevy::camera::RenderTarget>),
+        (
+            With<crate::player::ViewmodelCamera>,
+            Without<crate::player::PlayerCamera>,
+        ),
+    >,
+    blit_cam_q: Query<Entity, With<RenderScaleBlitCamera>>,
+    mut blit_node_q: Query<(Entity, &mut ImageNode), With<RenderScaleBlitNode>>,
+) {
+    let pct = settings.render_scale_pct;
+    let has_player_cam = !player_cam_q.is_empty();
+    let want_scaled = pct < 100 && has_player_cam;
+
+    if !want_scaled {
+        if scaled.image.is_none() && blit_cam_q.is_empty() && blit_node_q.is_empty() {
+            return;
+        }
+        for (ent, mut cam, rt) in &mut player_cam_q {
+            if cam.order != 0 {
+                cam.order = 0;
+            }
+            if rt.is_some_and(|r| r.as_image().is_some()) {
+                commands
+                    .entity(ent)
+                    .try_insert(bevy::camera::RenderTarget::default());
+            }
+        }
+        for (ent, mut cam, rt) in &mut vm_cam_q {
+            if cam.order != 1 {
+                cam.order = 1;
+            }
+            if rt.is_some_and(|r| r.as_image().is_some()) {
+                commands
+                    .entity(ent)
+                    .try_insert(bevy::camera::RenderTarget::default());
+            }
+        }
+        for ent in &blit_cam_q {
+            commands.entity(ent).try_despawn();
+        }
+        for (ent, _) in &blit_node_q {
+            commands.entity(ent).try_despawn();
+        }
+        scaled.image = None;
+        scaled.size = UVec2::ZERO;
+        return;
+    }
+
