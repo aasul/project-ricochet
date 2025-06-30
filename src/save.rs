@@ -463,3 +463,492 @@ pub enum MetaUpgradeId {
     PinEscapeBoost = 13,
 }
 
+impl MetaUpgradeId {
+    pub const COUNT: usize = 14;
+    pub const ALL: [MetaUpgradeId; 14] = [
+        MetaUpgradeId::MaxHp,
+        MetaUpgradeId::StartingReroll,
+        MetaUpgradeId::CoreGain,
+        MetaUpgradeId::GloryWindow,
+        MetaUpgradeId::StartingBanishes,
+        MetaUpgradeId::ExtraDraftSlot,
+        MetaUpgradeId::ForgeDiscount,
+        MetaUpgradeId::EliteCoreBounty,
+        MetaUpgradeId::ComboDecaySlow,
+        MetaUpgradeId::SecondWind,
+        MetaUpgradeId::HazardMastery,
+        MetaUpgradeId::OverdriveEfficiency,
+        MetaUpgradeId::RelicAttunement,
+        MetaUpgradeId::PinEscapeBoost,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::MaxHp => "REINFORCED CHASSIS",
+            Self::StartingReroll => "TACTICAL REROLLS",
+            Self::CoreGain => "CORE HARVESTER",
+            Self::GloryWindow => "EXECUTION SENSOR",
+            Self::StartingBanishes => "PROTOCOL BANISH",
+            Self::ExtraDraftSlot => "EXPANDED DRAFT MATRIX",
+            Self::ForgeDiscount => "FORGE SALVAGE REBATE",
+            Self::EliteCoreBounty => "ELITE CORE BOUNTY",
+            Self::ComboDecaySlow => "MOMENTUM CAPACITOR",
+            Self::SecondWind => "SECOND WIND PROTOCOL",
+            Self::HazardMastery => "HAZARD MASTERY",
+            Self::OverdriveEfficiency => "OVERDRIVE CAPACITORS",
+            Self::RelicAttunement => "RELIC ATTUNEMENT",
+            Self::PinEscapeBoost => "HYDRAULIC ESCAPE",
+        }
+    }
+
+    pub fn bonus_desc(self) -> &'static str {
+        match self {
+            Self::MaxHp => "+4/4/3/3/2 Max HP (up to +16 HP, diminishing)",
+            Self::StartingReroll => "+1 Draft Reroll per rank (base 1 -> 4 max)",
+            Self::CoreGain => "+10% Kinetic Core payout per rank",
+            Self::GloryWindow => "+0.20s -> +0.64s Glory-Ready window (diminishing)",
+            Self::StartingBanishes => "+1 Banish charge per rank (base 1 -> 4 max)",
+            Self::ExtraDraftSlot => "+1 Card choice in every Upgrade Draft (3 -> 4)",
+            Self::ForgeDiscount => "-6/5/5/4% Mid-Run Forge prices (up to -20%)",
+            Self::EliteCoreBounty => "+5 Kinetic Cores per Elite slain per rank",
+            Self::ComboDecaySlow => "-6/5/5/4% Chain/Style decay (up to -20%)",
+            Self::SecondWind => "1x Lethal Save per run: 20% HP + 15 Armor + pulse",
+            Self::HazardMastery => "+7/6/5/4% Bumper & Hazard force (up to +22%)",
+            Self::OverdriveEfficiency => "-1 Kill needed for Overdrive (10 -> 8)",
+            Self::RelicAttunement => "+5/4/3/3% Relic & Synergy scaling (up to +15%)",
+            Self::PinEscapeBoost => "+10/8/7% Pin-Down struggle mash (up to +25%)",
+        }
+    }
+
+    pub fn max_rank(self) -> u8 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        match self {
+            Self::MaxHp => 5,
+            Self::StartingReroll => meta.max_reroll_ranks,
+            Self::CoreGain => 5,
+            Self::GloryWindow => 4,
+            Self::StartingBanishes => meta.max_banish_ranks,
+            Self::ExtraDraftSlot => 1,
+            Self::ForgeDiscount => 4,
+            Self::EliteCoreBounty => 5,
+            Self::ComboDecaySlow => 4,
+            Self::SecondWind => 1,
+            Self::HazardMastery => 4,
+            Self::OverdriveEfficiency => 2,
+            Self::RelicAttunement => 4,
+            Self::PinEscapeBoost => 3,
+        }
+    }
+
+    /// Legacy v1 cost curve preserved solely for fair Kinetic Core refunds during save migration.
+    pub fn legacy_v1_cost_for_rank(self, rank_index: u8) -> u64 {
+        let r = rank_index as u64;
+        match self {
+            Self::MaxHp => 110 + r * 140 + r * r * 55,
+            Self::StartingReroll => 160 + r * 180 + r * r * 70,
+            Self::CoreGain => 150 + r * 170 + r * r * 65,
+            Self::GloryWindow => 130 + r * 150 + r * r * 60,
+            Self::StartingBanishes => 140 + r * 165 + r * r * 60,
+            Self::ExtraDraftSlot => 2200,
+            Self::ForgeDiscount => 180 + r * 190 + r * r * 75,
+            Self::EliteCoreBounty => 170 + r * 175 + r * r * 70,
+            Self::ComboDecaySlow => 160 + r * 180 + r * r * 65,
+            Self::SecondWind => 1900,
+            Self::HazardMastery => 145 + r * 165 + r * r * 60,
+            Self::OverdriveEfficiency => 850 + r * 1150,
+            Self::RelicAttunement => 220 + r * 230 + r * r * 95,
+            Self::PinEscapeBoost => 150 + r * 195 + r * r * 80,
+        }
+    }
+
+    /// Rebalanced exponential-linear cost curves for long-term build-option progression.
+    pub fn cost_for_rank(self, current_rank: u8) -> u64 {
+        self.legacy_v1_cost_for_rank(current_rank)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 40 CODEX MILESTONES / ACHIEVEMENT UNLOCK WALL
+// ---------------------------------------------------------------------------
+
+#[derive(Reflect, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CodexMilestoneId {
+    // Combat & Kill milestones
+    FirstShatters = 0,
+    CenturySlayer = 1,
+    FoundryReaper = 2,
+    DominoChain6 = 3,
+    DominoChain12 = 4,
+    StyleRankA = 5,
+    StyleRankS = 6,
+    StyleRankRicochet = 7,
+    // Parry & Execution milestones
+    ParryApprentice = 8,
+    ParryVirtuoso = 9,
+    ParryLegend = 10,
+    Executioner10 = 11,
+    Executioner35 = 12,
+    PinBreakSurvivor = 13,
+    PinBreakMaster = 14,
+    // Enemy & Elite milestones
+    EliteHunter = 15,
+    EliteBane = 16,
+    SplitterShatterer = 17,
+    PhaserHunter = 18,
+    // Act & Boss milestones (unlock Gauntlet Mods + top Relics!)
+    WardenSlayer = 19,
+    CryoArchonBreaker = 20,
+    ApexColossusBane = 21,
+    BossHunter5 = 22,
+    BossHunter15 = 23,
+    // Economy & Forge milestones
+    ScrapCollector = 24,
+    ScrapMagnate = 25,
+    ForgeApprentice = 26,
+    ForgeMaster = 27,
+    ArmoryInvestor = 28,
+    // Overclock Ladder milestones
+    OverclockTier1 = 29,
+    OverclockTier3 = 30,
+    OverclockTier5 = 31,
+    OverclockTier8 = 32,
+    OverclockTier10 = 33,
+    // Challenge & Roster milestones
+    ChallengeInitiate = 34,
+    ChallengeVeteran = 35,
+    ChallengeConqueror = 36,
+    FullRosterUnlock = 37,
+    HighScore50k = 38,
+    HighScore200k = 39,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CodexCategory {
+    Upgrades,
+    Relics,
+    ModsAndMutators,
+    Mastery,
+}
+
+impl CodexMilestoneId {
+    pub const COUNT: usize = 40;
+    pub const ALL: [CodexMilestoneId; 40] = [
+        Self::FirstShatters,
+        Self::CenturySlayer,
+        Self::FoundryReaper,
+        Self::DominoChain6,
+        Self::DominoChain12,
+        Self::StyleRankA,
+        Self::StyleRankS,
+        Self::StyleRankRicochet,
+        Self::ParryApprentice,
+        Self::ParryVirtuoso,
+        Self::ParryLegend,
+        Self::Executioner10,
+        Self::Executioner35,
+        Self::PinBreakSurvivor,
+        Self::PinBreakMaster,
+        Self::EliteHunter,
+        Self::EliteBane,
+        Self::SplitterShatterer,
+        Self::PhaserHunter,
+        Self::WardenSlayer,
+        Self::CryoArchonBreaker,
+        Self::ApexColossusBane,
+        Self::BossHunter5,
+        Self::BossHunter15,
+        Self::ScrapCollector,
+        Self::ScrapMagnate,
+        Self::ForgeApprentice,
+        Self::ForgeMaster,
+        Self::ArmoryInvestor,
+        Self::OverclockTier1,
+        Self::OverclockTier3,
+        Self::OverclockTier5,
+        Self::OverclockTier8,
+        Self::OverclockTier10,
+        Self::ChallengeInitiate,
+        Self::ChallengeVeteran,
+        Self::ChallengeConqueror,
+        Self::FullRosterUnlock,
+        Self::HighScore50k,
+        Self::HighScore200k,
+    ];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::FirstShatters => "FIRST SHATTERS",
+            Self::CenturySlayer => "CENTURY SLAYER",
+            Self::FoundryReaper => "FOUNDRY REAPER",
+            Self::DominoChain6 => "DOMINO MAESTRO",
+            Self::DominoChain12 => "APOCALYPSE CHAIN",
+            Self::StyleRankA => "APEX VELOCITY",
+            Self::StyleRankS => "SHATTERSTORM",
+            Self::StyleRankRicochet => "RICOCHET GOD",
+            Self::ParryApprentice => "IRON PARRY",
+            Self::ParryVirtuoso => "COUNTER VIRTUOSO",
+            Self::ParryLegend => "AEGIS LEGEND",
+            Self::Executioner10 => "EXECUTIONER",
+            Self::Executioner35 => "FOUNDRY BUTCHER",
+            Self::PinBreakSurvivor => "PIN-BREAK SURVIVOR",
+            Self::PinBreakMaster => "HYDRAULIC BREAKER",
+            Self::EliteHunter => "ELITE HUNTER",
+            Self::EliteBane => "ELITE BANE",
+            Self::SplitterShatterer => "SPLITTER SHATTERER",
+            Self::PhaserHunter => "BLINK HUNTER",
+            Self::WardenSlayer => "WARDEN SLAYER",
+            Self::CryoArchonBreaker => "ARCHON BREAKER",
+            Self::ApexColossusBane => "DREADNOUGHT BANE",
+            Self::BossHunter5 => "TITAN HUNTER",
+            Self::BossHunter15 => "BOSS ANNIHILATOR",
+            Self::ScrapCollector => "SCRAP SCAVENGER",
+            Self::ScrapMagnate => "SCRAP BARON",
+            Self::ForgeApprentice => "FORGE ARTISAN",
+            Self::ForgeMaster => "MASTER SMITH",
+            Self::ArmoryInvestor => "ARMORY ARCHITECT",
+            Self::OverclockTier1 => "OVERCLOCK INITIATE",
+            Self::OverclockTier3 => "OVERCLOCK SURGE",
+            Self::OverclockTier5 => "TWIN TITAN CLEAR",
+            Self::OverclockTier8 => "OVERLOAD VETERAN",
+            Self::OverclockTier10 => "APEX OVERCLOCK",
+            Self::ChallengeInitiate => "TRIAL INITIATE",
+            Self::ChallengeVeteran => "TRIAL VETERAN",
+            Self::ChallengeConqueror => "TRIAL CONQUEROR",
+            Self::FullRosterUnlock => "FULL SQUADRON",
+            Self::HighScore50k => "BALLISTIC SCORE",
+            Self::HighScore200k => "SUPERSONIC SCORE",
+        }
+    }
+
+    pub fn condition_desc(self) -> &'static str {
+        match self {
+            Self::FirstShatters => "Shatter 25 enemies total",
+            Self::CenturySlayer => "Shatter 150 enemies total",
+            Self::FoundryReaper => "Shatter 600 enemies total",
+            Self::DominoChain6 => "Reach a x6 Domino Chain in a run",
+            Self::DominoChain12 => "Reach a x12 Domino Chain in a run",
+            Self::StyleRankA => "Reach Style Rank A in combat",
+            Self::StyleRankS => "Reach Style Rank S in combat",
+            Self::StyleRankRicochet => "Reach Style Rank RICOCHET",
+            Self::ParryApprentice => "Land 5 Parries total",
+            Self::ParryVirtuoso => "Land 20 Parries total",
+            Self::ParryLegend => "Land 50 Parries total",
+            Self::Executioner10 => "Perform 10 Glory Kills total",
+            Self::Executioner35 => "Perform 35 Glory Kills total",
+            Self::PinBreakSurvivor => "Break free from 3 Pin-Downs",
+            Self::PinBreakMaster => "Break free from 10 Pin-Downs",
+            Self::EliteHunter => "Slay 10 Elite enemies total",
+            Self::EliteBane => "Slay 40 Elite enemies total",
+            Self::SplitterShatterer => "Slay 12 Splitters total",
+            Self::PhaserHunter => "Slay 12 Phasers total",
+            Self::WardenSlayer => "Clear Act I (Defeat Iron Warden)",
+            Self::CryoArchonBreaker => "Clear Act II (Defeat Cryo Archon)",
+            Self::ApexColossusBane => "Clear Act III (Defeat Apex Dreadnought)",
+            Self::BossHunter5 => "Defeat 5 Bosses total",
+            Self::BossHunter15 => "Defeat 15 Bosses total",
+            Self::ScrapCollector => "Collect 80 Scrap Cells total",
+            Self::ScrapMagnate => "Collect 350 Scrap Cells total",
+            Self::ForgeApprentice => "Use the Mid-Run Forge 3 times",
+            Self::ForgeMaster => "Use the Mid-Run Forge 12 times",
+            Self::ArmoryInvestor => "Purchase 10 Armory Meta-Ranks",
+            Self::OverclockTier1 => "Clear a run on Overclock Tier 1+",
+            Self::OverclockTier3 => "Clear a run on Overclock Tier 3+",
+            Self::OverclockTier5 => "Clear a run on Overclock Tier 5+",
+            Self::OverclockTier8 => "Clear a run on Overclock Tier 8+",
+            Self::OverclockTier10 => "Clear a run on Overclock Tier 10",
+            Self::ChallengeInitiate => "Complete 1 Challenge Run",
+            Self::ChallengeVeteran => "Complete 4 Challenge Runs",
+            Self::ChallengeConqueror => "Complete all Challenge Runs",
+            Self::FullRosterUnlock => "Unlock all 6 Operative Rigs",
+            Self::HighScore50k => "Score 50,000+ in a single run",
+            Self::HighScore200k => "Score 200,000+ in a single run",
+        }
+    }
+
+    pub fn reward_label(self) -> &'static str {
+        match self {
+            Self::FirstShatters => "AUGMENT: Ricochet Accelerator",
+            Self::CenturySlayer => "AUGMENT: Seismic Tremor",
+            Self::FoundryReaper => "SYNERGY: Hyper Ricochet",
+            Self::DominoChain6 => "AUGMENT: Crater Quake",
+            Self::DominoChain12 => "SYNERGY: Tectonic Cataclysm",
+            Self::StyleRankA => "AUGMENT: Slipstream Boost",
+            Self::StyleRankS => "SYNERGY: Phantom Velocity",
+            Self::StyleRankRicochet => "RELIC: Berserker Engine",
+            Self::ParryApprentice => "AUGMENT: Aegis Counter",
+            Self::ParryVirtuoso => "AUGMENT: Mirror Plating",
+            Self::ParryLegend => "SYNERGY: Aegis Tempest",
+            Self::Executioner10 => "AUGMENT: Executioner Rush",
+            Self::Executioner35 => "SYNERGY: Blood Engine",
+            Self::PinBreakSurvivor => "AUGMENT: Kinetic Charge",
+            Self::PinBreakMaster => "RELIC: Titan Shackles",
+            Self::EliteHunter => "AUGMENT: Sanguine Burst",
+            Self::EliteBane => "RELIC: Overclocked Core",
+            Self::SplitterShatterer => "AUGMENT: Vortex Pull",
+            Self::PhaserHunter => "SYNERGY: Event Horizon",
+            Self::WardenSlayer => "MOD: Pilebunker Lances",
+            Self::CryoArchonBreaker => "MOD: Gravity Palms",
+            Self::ApexColossusBane => "MOD: Arc Knuckles",
+            Self::BossHunter5 => "MUTATOR: Twin Wardens",
+            Self::BossHunter15 => "RELIC: Shatter Curse",
+            Self::ScrapCollector => "AUGMENT: Merciless Harvest",
+            Self::ScrapMagnate => "SYNERGY: Reaper Harvest",
+            Self::ForgeApprentice => "AUGMENT: Magnetic Tether",
+            Self::ForgeMaster => "SYNERGY: Orbital Hook",
+            Self::ArmoryInvestor => "AUGMENT: Skyhook Momentum",
+            Self::OverclockTier1 => "AUGMENT: Riposte Overcharge",
+            Self::OverclockTier3 => "AUGMENT: Deflector Field",
+            Self::OverclockTier5 => "SYNERGY: Reflector Nova",
+            Self::OverclockTier8 => "RELIC: Gravity Inverter",
+            Self::OverclockTier10 => "RELIC: Blood Contract + APEX BADGE",
+            Self::ChallengeInitiate => "MUTATOR: Volatile Swarm",
+            Self::ChallengeVeteran => "BONUS: +400 Kinetic Cores",
+            Self::ChallengeConqueror => "TITLE: GRANDMASTER CHALLENGER",
+            Self::FullRosterUnlock => "BONUS: +600 Kinetic Cores",
+            Self::HighScore50k => "MUTATOR: Blood Oath",
+            Self::HighScore200k => "BONUS: +500 Kinetic Cores",
+        }
+    }
+
+    pub fn category(self) -> CodexCategory {
+        match self {
+            Self::FirstShatters
+            | Self::CenturySlayer
+            | Self::FoundryReaper
+            | Self::DominoChain6
+            | Self::DominoChain12
+            | Self::StyleRankA
+            | Self::StyleRankS
+            | Self::ParryApprentice
+            | Self::ParryVirtuoso
+            | Self::ParryLegend
+            | Self::Executioner10
+            | Self::Executioner35
+            | Self::PinBreakSurvivor
+            | Self::EliteHunter
+            | Self::SplitterShatterer
+            | Self::PhaserHunter
+            | Self::ScrapCollector
+            | Self::ScrapMagnate
+            | Self::ForgeApprentice
+            | Self::ForgeMaster
+            | Self::ArmoryInvestor
+            | Self::OverclockTier1
+            | Self::OverclockTier3
+            | Self::OverclockTier5 => CodexCategory::Upgrades,
+
+            Self::StyleRankRicochet
+            | Self::PinBreakMaster
+            | Self::EliteBane
+            | Self::BossHunter15
+            | Self::OverclockTier8
+            | Self::OverclockTier10 => CodexCategory::Relics,
+
+            Self::WardenSlayer
+            | Self::CryoArchonBreaker
+            | Self::ApexColossusBane
+            | Self::BossHunter5
+            | Self::ChallengeInitiate
+            | Self::HighScore50k => CodexCategory::ModsAndMutators,
+
+            Self::ChallengeVeteran
+            | Self::ChallengeConqueror
+            | Self::FullRosterUnlock
+            | Self::HighScore200k => CodexCategory::Mastery,
+        }
+    }
+
+    pub fn core_bonus(self) -> u64 {
+        match self {
+            Self::ChallengeVeteran => 400,
+            Self::FullRosterUnlock => 600,
+            Self::HighScore200k => 500,
+            Self::OverclockTier10 => 500,
+            Self::ChallengeConqueror => 800,
+            _ => 45,
+        }
+    }
+}
+
+#[derive(Reflect, Serialize, Deserialize, Default, Clone, Copy, Debug)]
+pub struct CharacterRecord {
+    pub best_score: u64,
+    pub highest_wave: u32,
+    /// Highest Overclock tier cleared with this character (-1 = none, 0..=10 = OC tier).
+    #[serde(default = "default_neg_one")]
+    pub highest_overclock_cleared: i8,
+}
+
+fn default_neg_one() -> i8 {
+    -1
+}
+
+#[derive(Resource, Reflect, Serialize, Deserialize, Clone, Debug)]
+#[reflect(Resource)]
+pub struct PlayerRecords {
+    pub best_score: u64,
+    pub max_chain: u32,
+    pub best_time_secs: f32,
+    pub total_kills: u64,
+    pub runs_completed: u32,
+    #[serde(default)]
+    pub best_style_rank: u8,
+    #[serde(default)]
+    pub kinetic_cores: u64,
+    #[serde(default)]
+    pub unlocked_characters: Vec<CharacterId>,
+    // Legacy meta fields kept for backward-compatible JSON migration
+    #[serde(default)]
+    pub meta_max_hp: u8,
+    #[serde(default)]
+    pub meta_starting_rerolls: u8,
+    #[serde(default)]
+    pub meta_core_gain: u8,
+    #[serde(default)]
+    pub meta_glory_window: u8,
+    /// Full 14-node Armory ranks (indexed by `MetaUpgradeId as usize`).
+    #[serde(default)]
+    pub meta_ranks: Vec<u8>,
+    #[serde(default)]
+    pub bosses_defeated: u32,
+    /// Per-character records (length 6, indexed by `CharacterId as usize`).
+    #[serde(default)]
+    pub char_records: Vec<CharacterRecord>,
+    /// Highest Overclock Tier unlocked (0..=10). Clearing Tier N unlocks N+1.
+    #[serde(default)]
+    pub highest_overclock_unlocked: u8,
+    /// Lifetime stats for Codex milestone tracking
+    #[serde(default)]
+    pub total_parries: u64,
+    #[serde(default)]
+    pub total_glory_kills: u64,
+    #[serde(default)]
+    pub total_pin_breaks: u64,
+    #[serde(default)]
+    pub total_elites_slain: u64,
+    #[serde(default)]
+    pub total_splitters_slain: u64,
+    #[serde(default)]
+    pub total_phasers_slain: u64,
+    #[serde(default)]
+    pub total_scrap_collected: u64,
+    #[serde(default)]
+    pub total_forge_uses: u64,
+    #[serde(default)]
+    pub act1_clears: u32,
+    #[serde(default)]
+    pub act2_clears: u32,
+    #[serde(default)]
+    pub act3_clears: u32,
+    #[serde(default)]
+    pub unlocked_milestones: Vec<CodexMilestoneId>,
+    #[serde(default)]
+    pub completed_challenges: Vec<ChallengeId>,
+    /// Balance & progression schema version for non-destructive save migration and refunds.
+    #[serde(default)]
+    pub balance_schema_version: u32,
+    /// Total Kinetic Cores fairly refunded during the most recent balance schema migration.
+    #[serde(default)]
+    pub last_migration_refund: u64,
+}
+
