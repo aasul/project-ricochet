@@ -952,3 +952,396 @@ pub struct PlayerRecords {
     pub last_migration_refund: u64,
 }
 
+impl Default for PlayerRecords {
+    fn default() -> Self {
+        let mut r = Self {
+            best_score: 0,
+            max_chain: 0,
+            best_time_secs: 0.0,
+            total_kills: 0,
+            runs_completed: 0,
+            best_style_rank: 0,
+            kinetic_cores: 0,
+            unlocked_characters: Vec::new(),
+            meta_max_hp: 0,
+            meta_starting_rerolls: 0,
+            meta_core_gain: 0,
+            meta_glory_window: 0,
+            meta_ranks: vec![0; MetaUpgradeId::COUNT],
+            bosses_defeated: 0,
+            char_records: vec![
+                CharacterRecord {
+                    best_score: 0,
+                    highest_wave: 0,
+                    highest_overclock_cleared: -1,
+                };
+                CharacterId::ALL.len()
+            ],
+            highest_overclock_unlocked: 0,
+            total_parries: 0,
+            total_glory_kills: 0,
+            total_pin_breaks: 0,
+            total_elites_slain: 0,
+            total_splitters_slain: 0,
+            total_phasers_slain: 0,
+            total_scrap_collected: 0,
+            total_forge_uses: 0,
+            act1_clears: 0,
+            act2_clears: 0,
+            act3_clears: 0,
+            unlocked_milestones: Vec::new(),
+            completed_challenges: Vec::new(),
+            balance_schema_version: crate::balance::BALANCE_SCHEMA_VERSION,
+            last_migration_refund: 0,
+        };
+        r.normalize();
+        r
+    }
+}
+
+impl PlayerRecords {
+    /// Normalizes legacy fields, enforces updated meta-rank caps, and performs a fair Kinetic Core
+    /// refund for any excess ranks purchased under older save schemas without erasing progression.
+    pub fn normalize(&mut self) {
+        if self.meta_ranks.len() < MetaUpgradeId::COUNT {
+            self.meta_ranks.resize(MetaUpgradeId::COUNT, 0);
+        }
+        // Migrate legacy 4 fields if newer vector slots are 0
+        self.meta_ranks[0] = self.meta_ranks[0].max(self.meta_max_hp);
+        self.meta_ranks[1] = self.meta_ranks[1].max(self.meta_starting_rerolls);
+        self.meta_ranks[2] = self.meta_ranks[2].max(self.meta_core_gain);
+        self.meta_ranks[3] = self.meta_ranks[3].max(self.meta_glory_window);
+
+        if self.balance_schema_version < crate::balance::BALANCE_SCHEMA_VERSION {
+            let mut refunded: u64 = 0;
+            for id in MetaUpgradeId::ALL {
+                let idx = id as usize;
+                let max_r = id.max_rank();
+                if self.meta_ranks[idx] > max_r {
+                    for r in max_r..self.meta_ranks[idx] {
+                        refunded = refunded.saturating_add(id.legacy_v1_cost_for_rank(r));
+                    }
+                    self.meta_ranks[idx] = max_r;
+                }
+            }
+            if refunded > 0 {
+                self.kinetic_cores = self.kinetic_cores.saturating_add(refunded);
+                self.last_migration_refund = refunded;
+            }
+            self.balance_schema_version = crate::balance::BALANCE_SCHEMA_VERSION;
+        } else {
+            for id in MetaUpgradeId::ALL {
+                let idx = id as usize;
+                self.meta_ranks[idx] = self.meta_ranks[idx].min(id.max_rank());
+            }
+        }
+
+        // Keep legacy mirrored fields synchronized
+        self.meta_max_hp = self.meta_ranks[0];
+        self.meta_starting_rerolls = self.meta_ranks[1];
+        self.meta_core_gain = self.meta_ranks[2];
+        self.meta_glory_window = self.meta_ranks[3];
+
+        if self.char_records.len() < CharacterId::ALL.len() {
+            self.char_records.resize(
+                CharacterId::ALL.len(),
+                CharacterRecord {
+                    best_score: 0,
+                    highest_wave: 0,
+                    highest_overclock_cleared: -1,
+                },
+            );
+        }
+        self.highest_overclock_unlocked = self.highest_overclock_unlocked.min(MAX_OVERCLOCK_TIER);
+    }
+
+    pub fn character_record(&self, ch: CharacterId) -> CharacterRecord {
+        self.char_records
+            .get(ch as usize)
+            .copied()
+            .unwrap_or(CharacterRecord {
+                best_score: 0,
+                highest_wave: 0,
+                highest_overclock_cleared: -1,
+            })
+    }
+
+    #[cfg(feature = "dev")]
+    pub fn character_record_mut(&mut self, ch: CharacterId) -> &mut CharacterRecord {
+        self.normalize();
+        &mut self.char_records[ch as usize]
+    }
+
+    pub fn unlocked_milestone_count(&self) -> usize {
+        self.unlocked_milestones.len()
+    }
+
+    pub fn completed_challenge_count(&self) -> usize {
+        ChallengeId::ALL
+            .iter()
+            .filter(|ch| self.is_challenge_completed(**ch))
+            .count()
+    }
+
+    #[cfg(feature = "dev")]
+    pub fn mark_challenge_completed(&mut self, c: ChallengeId) {
+        if !self.completed_challenges.contains(&c) {
+            self.completed_challenges.push(c);
+        }
+    }
+
+    pub fn is_gauntlet_mod_unlocked(&self, m: GauntletModId) -> bool {
+        self.is_mod_unlocked(m)
+    }
+
+    pub fn is_character_unlocked(&self, ch: CharacterId) -> bool {
+        ch == CharacterId::Vanguard || self.unlocked_characters.contains(&ch)
+    }
+
+    pub fn unlock_character(&mut self, ch: CharacterId) -> bool {
+        if self.is_character_unlocked(ch) {
+            return false;
+        }
+        let cost = ch.unlock_cost();
+        if self.kinetic_cores < cost {
+            return false;
+        }
+        self.kinetic_cores -= cost;
+        self.unlocked_characters.push(ch);
+        self.evaluate_milestones(None);
+        save_records(self);
+        true
+    }
+
+    pub fn is_milestone_unlocked(&self, id: CodexMilestoneId) -> bool {
+        self.unlocked_milestones.contains(&id)
+    }
+
+    pub fn is_mod_unlocked(&self, m: GauntletModId) -> bool {
+        match m {
+            GauntletModId::Standard => true,
+            GauntletModId::PilebunkerLances => {
+                self.is_milestone_unlocked(CodexMilestoneId::WardenSlayer)
+            }
+            GauntletModId::GravityPalms => {
+                self.is_milestone_unlocked(CodexMilestoneId::CryoArchonBreaker)
+            }
+            GauntletModId::ArcKnuckles => {
+                self.is_milestone_unlocked(CodexMilestoneId::ApexColossusBane)
+            }
+        }
+    }
+
+    pub fn is_mutator_unlocked(&self, m: MutatorKind) -> bool {
+        match m {
+            MutatorKind::PermanentLowG => true,
+            MutatorKind::GloryKillsOnlyHealing => {
+                self.is_milestone_unlocked(CodexMilestoneId::HighScore50k)
+            }
+            MutatorKind::VolatileSwarm => {
+                self.is_milestone_unlocked(CodexMilestoneId::ChallengeInitiate)
+            }
+            MutatorKind::DoubleBosses => self.is_milestone_unlocked(CodexMilestoneId::BossHunter5),
+        }
+    }
+
+    pub fn is_challenge_completed(&self, c: ChallengeId) -> bool {
+        self.completed_challenges.contains(&c)
+    }
+
+    pub fn meta_rank(&self, id: MetaUpgradeId) -> u8 {
+        self.meta_ranks.get(id as usize).copied().unwrap_or(0)
+    }
+
+    pub fn total_meta_ranks(&self) -> u32 {
+        self.meta_ranks.iter().map(|&r| r as u32).sum()
+    }
+
+    pub fn buy_meta_upgrade(&mut self, id: MetaUpgradeId) -> bool {
+        self.normalize();
+        let rank = self.meta_rank(id);
+        if rank >= id.max_rank() {
+            return false;
+        }
+        let cost = id.cost_for_rank(rank);
+        if self.kinetic_cores < cost {
+            return false;
+        }
+        self.kinetic_cores -= cost;
+        self.meta_ranks[id as usize] += 1;
+        // Mirror legacy fields
+        self.meta_max_hp = self.meta_ranks[0];
+        self.meta_starting_rerolls = self.meta_ranks[1];
+        self.meta_core_gain = self.meta_ranks[2];
+        self.meta_glory_window = self.meta_ranks[3];
+        self.evaluate_milestones(None);
+        save_records(self);
+        true
+    }
+
+    pub fn bonus_max_hp(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        crate::balance::sum_rank_table(&meta.max_hp_per_rank, self.meta_rank(MetaUpgradeId::MaxHp))
+    }
+
+    pub fn starting_rerolls(&self) -> u8 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        meta.base_rerolls
+            .saturating_add(self.meta_rank(MetaUpgradeId::StartingReroll).min(meta.max_reroll_ranks))
+    }
+
+    pub fn starting_banishes(&self) -> u8 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        meta.base_banishes
+            .saturating_add(self.meta_rank(MetaUpgradeId::StartingBanishes).min(meta.max_banish_ranks))
+    }
+
+    pub fn draft_card_slots(&self) -> usize {
+        3 + self.meta_rank(MetaUpgradeId::ExtraDraftSlot).min(1) as usize
+    }
+
+    pub fn core_gain_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        1.0 + self.meta_rank(MetaUpgradeId::CoreGain) as f32 * meta.core_gain_per_rank
+    }
+
+    pub fn bonus_glory_window_secs(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        crate::balance::sum_rank_table(
+            &meta.glory_window_per_rank,
+            self.meta_rank(MetaUpgradeId::GloryWindow),
+        )
+    }
+
+    pub fn forge_cost_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        let disc = crate::balance::sum_rank_table(
+            &meta.forge_discount_per_rank,
+            self.meta_rank(MetaUpgradeId::ForgeDiscount),
+        );
+        (1.0 - disc).clamp(0.75, 1.0)
+    }
+
+    pub fn elite_core_bounty(&self) -> u64 {
+        self.meta_rank(MetaUpgradeId::EliteCoreBounty) as u64 * 5
+    }
+
+    pub fn combo_decay_slow_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        let slow = crate::balance::sum_rank_table(
+            &meta.combo_decay_slow_per_rank,
+            self.meta_rank(MetaUpgradeId::ComboDecaySlow),
+        );
+        (1.0 - slow).clamp(0.75, 1.0)
+    }
+
+    pub fn has_second_wind(&self) -> bool {
+        self.meta_rank(MetaUpgradeId::SecondWind) > 0
+    }
+
+    pub fn hazard_mastery_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        1.0 + crate::balance::sum_rank_table(
+            &meta.hazard_mastery_per_rank,
+            self.meta_rank(MetaUpgradeId::HazardMastery),
+        )
+    }
+
+    pub fn overdrive_kills_required(&self) -> u32 {
+        let p = crate::balance::PlayerBalance::default();
+        p.base_overdrive_kills
+            .saturating_sub(self.meta_rank(MetaUpgradeId::OverdriveEfficiency) as u32)
+            .max(p.min_overdrive_kills)
+    }
+
+    pub fn relic_attunement_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        1.0 + crate::balance::sum_rank_table(
+            &meta.relic_attunement_per_rank,
+            self.meta_rank(MetaUpgradeId::RelicAttunement),
+        )
+    }
+
+    pub fn pin_escape_boost_mult(&self) -> f32 {
+        let meta = crate::balance::PermanentMetaBalance::default();
+        1.0 + crate::balance::sum_rank_table(
+            &meta.pin_escape_per_rank,
+            self.meta_rank(MetaUpgradeId::PinEscapeBoost),
+        )
+    }
+
+    /// Evaluates all 40 Codex milestones against current lifetime & run stats.
+    /// Returns list of newly unlocked milestone titles.
+    pub fn evaluate_milestones(&mut self, run_opt: Option<&RunStats>) -> Vec<String> {
+        let mut newly = Vec::new();
+        let all_chars_unlocked = CharacterId::ALL
+            .iter()
+            .all(|&c| self.is_character_unlocked(c));
+        let highest_oc_cleared = self
+            .char_records
+            .iter()
+            .map(|r| r.highest_overclock_cleared)
+            .max()
+            .unwrap_or(-1);
+        let run_score = run_opt.map(|s| s.score).unwrap_or(0).max(self.best_score);
+
+        for m in CodexMilestoneId::ALL {
+            if self.unlocked_milestones.contains(&m) {
+                continue;
+            }
+            let met = match m {
+                CodexMilestoneId::FirstShatters => self.total_kills >= 25,
+                CodexMilestoneId::CenturySlayer => self.total_kills >= 150,
+                CodexMilestoneId::FoundryReaper => self.total_kills >= 600,
+                CodexMilestoneId::DominoChain6 => self.max_chain >= 6,
+                CodexMilestoneId::DominoChain12 => self.max_chain >= 12,
+                CodexMilestoneId::StyleRankA => self.best_style_rank >= 3,
+                CodexMilestoneId::StyleRankS => self.best_style_rank >= 4,
+                CodexMilestoneId::StyleRankRicochet => self.best_style_rank >= 6,
+                CodexMilestoneId::ParryApprentice => self.total_parries >= 5,
+                CodexMilestoneId::ParryVirtuoso => self.total_parries >= 20,
+                CodexMilestoneId::ParryLegend => self.total_parries >= 50,
+                CodexMilestoneId::Executioner10 => self.total_glory_kills >= 10,
+                CodexMilestoneId::Executioner35 => self.total_glory_kills >= 35,
+                CodexMilestoneId::PinBreakSurvivor => self.total_pin_breaks >= 3,
+                CodexMilestoneId::PinBreakMaster => self.total_pin_breaks >= 10,
+                CodexMilestoneId::EliteHunter => self.total_elites_slain >= 10,
+                CodexMilestoneId::EliteBane => self.total_elites_slain >= 40,
+                CodexMilestoneId::SplitterShatterer => self.total_splitters_slain >= 12,
+                CodexMilestoneId::PhaserHunter => self.total_phasers_slain >= 12,
+                CodexMilestoneId::WardenSlayer => self.act1_clears >= 1,
+                CodexMilestoneId::CryoArchonBreaker => self.act2_clears >= 1,
+                CodexMilestoneId::ApexColossusBane => self.act3_clears >= 1,
+                CodexMilestoneId::BossHunter5 => self.bosses_defeated >= 5,
+                CodexMilestoneId::BossHunter15 => self.bosses_defeated >= 15,
+                CodexMilestoneId::ScrapCollector => self.total_scrap_collected >= 80,
+                CodexMilestoneId::ScrapMagnate => self.total_scrap_collected >= 350,
+                CodexMilestoneId::ForgeApprentice => self.total_forge_uses >= 3,
+                CodexMilestoneId::ForgeMaster => self.total_forge_uses >= 12,
+                CodexMilestoneId::ArmoryInvestor => self.total_meta_ranks() >= 10,
+                CodexMilestoneId::OverclockTier1 => highest_oc_cleared >= 1,
+                CodexMilestoneId::OverclockTier3 => highest_oc_cleared >= 3,
+                CodexMilestoneId::OverclockTier5 => highest_oc_cleared >= 5,
+                CodexMilestoneId::OverclockTier8 => highest_oc_cleared >= 8,
+                CodexMilestoneId::OverclockTier10 => highest_oc_cleared >= 10,
+                CodexMilestoneId::ChallengeInitiate => !self.completed_challenges.is_empty(),
+                CodexMilestoneId::ChallengeVeteran => self.completed_challenges.len() >= 4,
+                CodexMilestoneId::ChallengeConqueror => {
+                    self.completed_challenge_count() == ChallengeId::ALL.len()
+                }
+                CodexMilestoneId::FullRosterUnlock => all_chars_unlocked,
+                CodexMilestoneId::HighScore50k => run_score >= 50_000,
+                CodexMilestoneId::HighScore200k => run_score >= 200_000,
+            };
+            if met {
+                self.unlocked_milestones.push(m);
+                self.kinetic_cores = self.kinetic_cores.saturating_add(m.core_bonus());
+                newly.push(format!("{} -> {}", m.title(), m.reward_label()));
+            }
+        }
+        newly
+    }
+}
+
+pub struct SavePlugin;
+
