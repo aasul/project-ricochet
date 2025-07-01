@@ -523,3 +523,136 @@ fn spawn_requested_enemies(
     );
 }
 
+fn nearby_floor(physics: &SpatialQuery, arena: &SpatialQueryFilter, point: Vec3) -> Option<Vec3> {
+    let origin = point + Vec3::Y * 1.25;
+    let hit = physics.cast_ray(origin, Dir3::NEG_Y, 2.75, true, arena)?;
+    (hit.normal.y >= 0.65).then(|| origin - Vec3::Y * hit.distance)
+}
+
+fn update_overlay(
+    mut commands: Commands,
+    stage: Res<Stage>,
+    time: Res<Time<Real>>,
+    showcase: Res<ShowcaseState>,
+    bodies: Query<&RigidBody, Without<Sleeping>>,
+    camera: Query<Entity, With<PlayerCamera>>,
+    mut overlay: Query<(Entity, &UiTargetCamera, &mut Text, &mut StageOverlay)>,
+) {
+    let Ok(camera) = camera.single() else {
+        return;
+    };
+    let visible = stage.overlay && !showcase.is_showcase_active();
+    if let Ok((entity, target, mut text, mut overlay)) = overlay.single_mut() {
+        if !visible || target.0 != camera {
+            commands.entity(entity).try_despawn();
+        } else if time.elapsed_secs_f64() >= overlay.next_sample {
+            overlay.next_sample = time.elapsed_secs_f64() + 0.2;
+            let active = bodies.iter().filter(|body| body.is_dynamic()).count();
+            text.0 = format!(
+                "{:.1} ms  •  {} active bodies",
+                time.delta_secs() * 1000.0,
+                active
+            );
+        }
+    } else if visible {
+        commands.spawn((
+            StageOverlay::default(),
+            UiTargetCamera(camera),
+            Text::new(""),
+            TextFont::from_font_size(FontSize::VMin(2.1)),
+            TextLayout::new(Justify::Center, LineBreak::NoWrap),
+            GlobalZIndex(100),
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Vh(3.0),
+                left: Val::Percent(50.0),
+                width: Val::VMin(56.25),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            UiTransform::from_translation(Val2::percent(-50.0, 0.0)),
+        ));
+    }
+}
+
+fn skip_staged_records(mut stage: ResMut<Stage>, mut stats: ResMut<RunStats>) {
+    if stage.staged_run {
+        // SavePlugin treats a zero run ID as a summary without a record to commit.
+        stage.summary_run_id = Some(std::mem::take(&mut stats.run_id));
+    }
+}
+
+fn restore_summary_run_id(mut stage: ResMut<Stage>, mut stats: ResMut<RunStats>) {
+    if let Some(run_id) = stage.summary_run_id.take()
+        && stats.run_id == 0
+    {
+        stats.run_id = run_id;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::save::PlayerRecords;
+
+    #[test]
+    fn preset_waits_for_the_new_player_and_applies_a_legal_loadout() {
+        let mut app = App::new();
+        app.add_plugins((bevy::state::app::StatesPlugin, DevStagePlugin))
+            .insert_state(GameState::Playing)
+            .configure_sets(
+                FixedUpdate,
+                (
+                    SimSet::Input,
+                    SimSet::Combat,
+                    SimSet::Ai,
+                    SimSet::KineticDamage,
+                )
+                    .chain(),
+            )
+            .init_resource::<ShowcaseState>()
+            .init_resource::<RunStats>()
+            .init_resource::<WaveDirector>()
+            .init_resource::<ActiveUpgrades>()
+            .init_resource::<SelectedChallenge>();
+        let world = app.world_mut();
+        let old_player = world
+            .spawn((Player::default(), PlayerHealth::default()))
+            .id();
+        world.resource_mut::<Stage>().preset = Some(WavePreset {
+            wave: 40,
+            previous_player: Some(old_player),
+            challenge: None,
+        });
+        world.run_schedule(FixedUpdate);
+        assert_eq!(world.resource::<WaveDirector>().wave, 1);
+
+        world.despawn(old_player);
+        world.spawn((Player::default(), PlayerHealth::default()));
+        world.run_schedule(FixedUpdate);
+
+        assert_eq!(world.resource::<WaveDirector>().wave, 40);
+        assert_eq!(world.resource::<RunStats>().wave, 40);
+        assert_eq!(world.resource::<RunStats>().level, 11);
+        assert!(world.resource::<RunStats>().endless_mode);
+
+        let mut legal = ActiveUpgrades::default();
+        for &id in RICOCHET_LOADOUT.iter().chain(&ENDLESS_LOADOUT) {
+            assert!(id.is_unlocked(&PlayerRecords::default()));
+            assert!(legal.count(id) < id.max_stacks());
+            if id.synergy_parents().is_some() {
+                assert!(legal.is_synergy_unlocked(id));
+            }
+            legal.apply(id, None, None);
+        }
+        let actual = world.resource::<ActiveUpgrades>();
+        for id in [
+            SuperElasticity,
+            PinballNova,
+            FrictionlessAvalanche,
+            SonicBoom,
+        ] {
+            assert_eq!(actual.count(id), legal.count(id));
+        }
+    }
+}
