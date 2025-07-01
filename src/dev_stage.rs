@@ -264,3 +264,262 @@ fn apply_preset(
     info!("Stage Wave {} ready", preset.wave);
 }
 
+fn protect_player(
+    mut stage: ResMut<Stage>,
+    mut player: Query<(Entity, &mut PlayerHealth), With<Player>>,
+) {
+    let Ok((entity, mut health)) = player.single_mut() else {
+        return;
+    };
+    if stage.god_mode {
+        // Direct HP costs bypass damage i-frames. Restore those at the simulation boundaries.
+        if let Some((_, previous)) = stage.protected_hp.filter(|(player, _)| *player == entity)
+            && health.current < previous.min(health.max)
+        {
+            health.current = previous.min(health.max);
+            health.damage_flash = 0.0;
+        }
+        health.invuln_timer = f32::INFINITY;
+        stage.protected_hp = Some((entity, health.current));
+    } else if stage.protected_hp.take().is_some() && health.invuln_timer == f32::INFINITY {
+        health.invuln_timer = 0.0;
+    }
+}
+
+fn ai_frozen(stage: Res<Stage>) -> bool {
+    stage.frozen
+}
+
+fn hold_idle_enemies(
+    mut stage: ResMut<Stage>,
+    mut enemies: Query<(Entity, &mut Enemy, &mut LinearVelocity)>,
+) {
+    stage.holding = true;
+    for (entity, mut enemy, mut velocity) in &mut enemies {
+        if enemy.launched || enemy.pinning_player || enemy.being_glory_killed {
+            continue;
+        }
+        velocity.x = 0.0;
+        velocity.z = 0.0;
+        if enemy.kind.is_hovering() {
+            velocity.y = 0.0;
+        }
+        hold_enemy(&mut stage, entity, &mut enemy);
+    }
+}
+
+fn hold_new_enemy(add: On<Add<Enemy>>, mut stage: ResMut<Stage>, mut enemies: Query<&mut Enemy>) {
+    if stage.holding
+        && let Ok(mut enemy) = enemies.get_mut(add.entity)
+    {
+        hold_enemy(&mut stage, add.entity, &mut enemy);
+    }
+}
+
+fn hold_enemy(stage: &mut Stage, entity: Entity, enemy: &mut Enemy) {
+    // Use the AI's stagger branch for this tick. Its launch timers and boss lifecycle still run.
+    if enemy.stagger_timer != f32::INFINITY {
+        stage
+            .held
+            .push((entity, enemy.stagger_timer, enemy.anim_state));
+        enemy.stagger_timer = f32::INFINITY;
+    }
+}
+
+fn release_idle_enemies(
+    mut stage: ResMut<Stage>,
+    mut enemies: Query<(&mut Enemy, &mut LinearVelocity)>,
+) {
+    stage.holding = false;
+    for (entity, stagger, animation) in stage.held.drain(..) {
+        if let Ok((mut enemy, mut velocity)) = enemies.get_mut(entity)
+            && enemy.stagger_timer == f32::INFINITY
+        {
+            enemy.stagger_timer = stagger;
+            if enemy.kind.is_hovering() && !enemy.launched {
+                velocity.y = 0.0;
+            }
+            if enemy.glory_ready_timer <= 0.0
+                && !enemy.launched
+                && matches!(
+                    enemy.anim_state,
+                    EnemyAnimState::Stagger | EnemyAnimState::GloryReady
+                )
+            {
+                enemy.anim_state = animation;
+            }
+        }
+    }
+}
+
+fn clear_scene(world: &mut World) {
+    let mut transient = world.query_filtered::<Entity, Or<(
+        With<Enemy>,
+        With<SpawnTelegraph>,
+        With<MortarShell>,
+        With<MortarTelegraphRing>,
+        With<SiphonTetherBeam>,
+        With<Debris>,
+        With<PendingImplosion>,
+        With<VfxParticle>,
+        With<ShockwaveRing>,
+        With<BarrelRespawnFlash>,
+    )>>();
+    let removed: Vec<_> = transient.iter(world).collect();
+    for entity in removed {
+        if let Ok(entity) = world.get_entity_mut(entity) {
+            entity.despawn();
+        }
+    }
+
+    let mut flashes = world.query::<(Entity, &mut HitFlashState)>();
+    let saved: Vec<_> = flashes
+        .iter_mut(world)
+        .map(|(entity, mut flash)| (entity, std::mem::take(&mut flash.saved)))
+        .collect();
+    for (entity, materials) in saved {
+        world.entity_mut(entity).remove::<HitFlashState>();
+        for (mesh, original) in materials {
+            if let Some(mut material) = world.get_mut::<MeshMaterial3d<StandardMaterial>>(mesh) {
+                material.0 = original;
+            }
+        }
+    }
+
+    world.resource_mut::<DebrisPool>().entities.clear();
+    world.resource_mut::<VfxParticlePool>().entities.clear();
+    clear_queued_effects(world);
+    world.resource_mut::<WaveDirector>().paused_spawning = true;
+    info!("Stage arena cleared. Wave spawning paused until F5–F7.");
+}
+
+fn clear_queued_effects(world: &mut World) {
+    world.resource_mut::<Messages<RadialBlastMessage>>().clear();
+    world
+        .resource_mut::<Messages<StartPinDownRequest>>()
+        .clear();
+    world.resource_mut::<Messages<SpawnSparks>>().clear();
+    world.resource_mut::<Messages<SpawnShockwave>>().clear();
+    world.resource_mut::<Messages<TriggerHitFlash>>().clear();
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spawn_requested_enemies(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut stage: ResMut<Stage>,
+    stats: Res<RunStats>,
+    director: Res<WaveDirector>,
+    layout: Res<ArenaLayout>,
+    assets: Res<GameAssets>,
+    showcase: Res<ShowcaseState>,
+    physics: SpatialQuery,
+    camera: Query<&GlobalTransform, With<PlayerCamera>>,
+    player: Query<&Position, With<Player>>,
+    active: Query<Entity, WavePopulation>,
+) {
+    if showcase.is_showcase_active()
+        || keys.just_pressed(KeyCode::F2)
+        || PRESETS.iter().any(|&(key, _)| keys.just_pressed(key))
+    {
+        return;
+    }
+    let count = if keys.just_pressed(KeyCode::Numpad3) {
+        18
+    } else if keys.just_pressed(KeyCode::Numpad2) {
+        6
+    } else if keys.just_pressed(KeyCode::Numpad1) {
+        1
+    } else {
+        return;
+    };
+    let (Ok(camera), Ok(player)) = (camera.single(), player.single()) else {
+        return;
+    };
+    let kind = ARCHETYPES[stage.archetype];
+    let capacity = director.active_cap.saturating_sub(active.iter().count());
+    let target = count.min(capacity);
+    let arena = SpatialQueryFilter::from_mask(GameLayer::Arena);
+    let radius = if kind.is_boss() { 1.4 } else { 1.0 };
+    let height = if kind.is_boss() || kind.is_hovering() {
+        5.5
+    } else {
+        3.0
+    };
+    let clearance = Collider::capsule(radius, height - 2.0 * radius);
+    let solid = SpatialQueryFilter::from_mask([
+        GameLayer::Arena,
+        GameLayer::Player,
+        GameLayer::Enemy,
+        GameLayer::Hazard,
+    ]);
+
+    let mut positions = Vec::with_capacity(target);
+    let crosshair = if count == 18 {
+        None
+    } else {
+        let origin = camera.translation();
+        let aim = camera.forward();
+        physics
+            .cast_ray(origin, aim, 180.0, true, &arena)
+            .filter(|hit| hit.normal.y >= 0.65)
+            .map(|hit| origin + aim * hit.distance)
+    };
+    let attempts = if count == 18 { count * 12 } else { count };
+    for i in 0..attempts {
+        if positions.len() == target {
+            break;
+        }
+        let ground = if count == 18 {
+            let point = layout.pick_safe_spawn_point(player.0);
+            if !layout.is_tactical_clear(point.x, point.z, radius) {
+                continue;
+            }
+            nearby_floor(&physics, &arena, point)
+        } else if let Some(center) = crosshair {
+            if i == 0 {
+                Some(center)
+            } else {
+                let angle = (i - 1) as f32 * std::f32::consts::TAU / 5.0;
+                let offset = Vec3::new(angle.cos(), 0.0, angle.sin()) * (2.0 * radius + 0.65);
+                nearby_floor(&physics, &arena, center + offset)
+            }
+        } else {
+            break;
+        };
+        if let Some(ground) = ground
+            && positions
+                .iter()
+                .all(|p: &Vec3| p.xz().distance_squared(ground.xz()) >= (2.0 * radius).powi(2))
+            && physics
+                .shape_intersections(
+                    &clearance,
+                    ground + Vec3::Y * (height * 0.5 + 0.2),
+                    Quat::IDENTITY,
+                    &solid,
+                )
+                .is_empty()
+        {
+            positions.push(ground);
+        }
+    }
+    for &pos in &positions {
+        spawn_enemy(
+            &mut commands,
+            &assets,
+            kind,
+            false,
+            pos + Vec3::Y * 0.2,
+            stats.run_id,
+        );
+    }
+    stage.staged_run |= !positions.is_empty();
+    info!(
+        "Stage spawned {}/{} {:?} (available wave slots: {})",
+        positions.len(),
+        count,
+        kind,
+        capacity
+    );
+}
+
