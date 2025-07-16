@@ -2691,3 +2691,470 @@ fn build_unified_deck_visual_mesh(layout: &ArenaLayout) -> Option<Mesh> {
     let mut uvs: Vec<[f32; 2]> = Vec::new();
     let mut indices: Vec<u32> = Vec::new();
 
+    let mut push_quad = |q: [Vec3; 4], n: Vec3, q_uv: [[f32; 2]; 4]| {
+        let base = positions.len() as u32;
+        for i in 0..4 {
+            positions.push(q[i].to_array());
+            normals.push(n.to_array());
+            uvs.push(q_uv[i]);
+        }
+        indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+    };
+
+    for ix in 0..nx {
+        let x0 = xs[ix];
+        let x1 = xs[ix + 1];
+        for iz in 0..nz {
+            if !solid[ix][iz] {
+                continue;
+            }
+            let z0 = zs[iz];
+            let z1 = zs[iz + 1];
+
+            let t00 = Vec3::new(x0, y_top, z0);
+            let t10 = Vec3::new(x1, y_top, z0);
+            let t11 = Vec3::new(x1, y_top, z1);
+            let t01 = Vec3::new(x0, y_top, z1);
+            let b00 = Vec3::new(x0, y_bot, z0);
+            let b10 = Vec3::new(x1, y_bot, z0);
+            let b11 = Vec3::new(x1, y_bot, z1);
+            let b01 = Vec3::new(x0, y_bot, z1);
+
+            let top_uv = |p: Vec3| [p.x / uv_span + 0.5, p.z / uv_span + 0.5];
+            // Top face (+Y)
+            push_quad(
+                [t00, t01, t11, t10],
+                Vec3::Y,
+                [top_uv(t00), top_uv(t01), top_uv(t11), top_uv(t10)],
+            );
+
+            // -Z boundary face (pit wall facing -Z)
+            if iz == 0 || !solid[ix][iz - 1] {
+                let u0 = x0 / uv_span + 0.5;
+                let u1 = x1 / uv_span + 0.5;
+                let v0 = y_top / uv_span;
+                let v1 = y_bot / uv_span;
+                push_quad(
+                    [t00, t10, b10, b00],
+                    Vec3::NEG_Z,
+                    [[u0, v0], [u1, v0], [u1, v1], [u0, v1]],
+                );
+            }
+            // +Z boundary face
+            if iz + 1 == nz || !solid[ix][iz + 1] {
+                let u0 = x0 / uv_span + 0.5;
+                let u1 = x1 / uv_span + 0.5;
+                let v0 = y_top / uv_span;
+                let v1 = y_bot / uv_span;
+                push_quad(
+                    [t11, t01, b01, b11],
+                    Vec3::Z,
+                    [[u1, v0], [u0, v0], [u0, v1], [u1, v1]],
+                );
+            }
+            // -X boundary face
+            if ix == 0 || !solid[ix - 1][iz] {
+                let u0 = z0 / uv_span + 0.5;
+                let u1 = z1 / uv_span + 0.5;
+                let v0 = y_top / uv_span;
+                let v1 = y_bot / uv_span;
+                push_quad(
+                    [t01, t00, b00, b01],
+                    Vec3::NEG_X,
+                    [[u1, v0], [u0, v0], [u0, v1], [u1, v1]],
+                );
+            }
+            // +X boundary face
+            if ix + 1 == nx || !solid[ix + 1][iz] {
+                let u0 = z0 / uv_span + 0.5;
+                let u1 = z1 / uv_span + 0.5;
+                let v0 = y_top / uv_span;
+                let v1 = y_bot / uv_span;
+                push_quad(
+                    [t10, t11, b11, b10],
+                    Vec3::X,
+                    [[u0, v0], [u1, v0], [u1, v1], [u0, v1]],
+                );
+            }
+        }
+    }
+
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_indices(Indices::U32(indices));
+    Some(mesh)
+}
+
+fn spawn_ramp(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    mat: Handle<StandardMaterial>,
+    foundation_mat: Handle<StandardMaterial>,
+    arena_layers: CollisionLayers,
+    run_id: u32,
+    spec: &RampSpec,
+) {
+    // Single watertight solid convex-hull wedge prism handles BOTH smooth ramp traversal AND
+    // solid foundation underneath (zero overlapping colliders, zero hollow under-ramp traps!).
+    let horiz = Vec3::new(
+        spec.high_pt.x - spec.low_pt.x,
+        0.0,
+        spec.high_pt.z - spec.low_pt.z,
+    );
+    let run = horiz.length();
+    let rise = spec.high_pt.y - spec.low_pt.y;
+    let mut spawned_solid_wedge = false;
+
+    if run > 0.2 && rise > 0.1 {
+        let u = horiz / run;
+        let w = u.cross(Vec3::Y).normalize_or_zero();
+        let basis_rot = Quat::from_mat3(&Mat3::from_cols(u, Vec3::Y, w));
+        let hw = (spec.width * 0.5).max(0.2);
+        let y_bot = -0.55f32;
+        let pts = [
+            Vec3::new(0.0, y_bot, -hw),
+            Vec3::new(0.0, y_bot, hw),
+            Vec3::new(run, y_bot, -hw),
+            Vec3::new(run, y_bot, hw),
+            Vec3::new(0.0, 0.0, -hw),
+            Vec3::new(0.0, 0.0, hw),
+            Vec3::new(run, rise, -hw),
+            Vec3::new(run, rise, hw),
+        ];
+        if let Some(wedge_col) = Collider::convex_hull(&pts) {
+            // Inset visual foundation slightly on sides, high-end wall seam, and top (-0.03m)
+            // so it NEVER Z-fights RampDeckVisual or abutting platform/pit walls while keeping
+            // the physics convex hull 100% exact for smooth Gate 13 traversal!
+            let hw_vis = (hw - 0.035).max(0.12);
+            let run_vis = (run - 0.03).max(0.15);
+            let vis_pts = [
+                Vec3::new(0.02, y_bot, -hw_vis),
+                Vec3::new(0.02, y_bot, hw_vis),
+                Vec3::new(run_vis, y_bot, -hw_vis),
+                Vec3::new(run_vis, y_bot, hw_vis),
+                Vec3::new(0.02, -0.03, -hw_vis),
+                Vec3::new(0.02, -0.03, hw_vis),
+                Vec3::new(run_vis, rise - 0.03, -hw_vis),
+                Vec3::new(run_vis, rise - 0.03, hw_vis),
+            ];
+            let wedge_mesh = meshes.add(build_wedge_prism_mesh(vis_pts));
+            commands.spawn((
+                Name::new(spec.name),
+                ArenaEntity { run_id },
+                Mesh3d(wedge_mesh),
+                MeshMaterial3d(foundation_mat),
+                Transform::from_translation(spec.low_pt).with_rotation(basis_rot),
+                RigidBody::Static,
+                wedge_col,
+                Friction::new(0.50),
+                Restitution::new(0.10),
+                arena_layers,
+            ));
+            spawned_solid_wedge = true;
+        }
+    }
+
+    // Visual-only textured ramp deck surface (top aligned with exact collider plane, 30mm proud
+    // of the inset visual foundation and trimmed 25mm at the high seam for zero Z-fighting).
+    let normal = spec.rot * Vec3::Y;
+    let deck_thick = 0.07f32;
+    let along_x = (spec.high_pt.x - spec.low_pt.x).abs() > (spec.high_pt.z - spec.low_pt.z).abs();
+    let slope_dir = (spec.high_pt - spec.low_pt).normalize_or_zero();
+    let trim_high = 0.025f32;
+    let deck_size = if along_x {
+        Vec3::new(
+            (spec.size.x - trim_high).max(0.2),
+            deck_thick,
+            (spec.size.z - 0.02).max(0.2),
+        )
+    } else {
+        Vec3::new(
+            (spec.size.x - 0.02).max(0.2),
+            deck_thick,
+            (spec.size.z - trim_high).max(0.2),
+        )
+    };
+    let deck_center = spec.mid_top - slope_dir * (trim_high * 0.5) - normal * (deck_thick * 0.5);
+    if spawned_solid_wedge {
+        commands.spawn((
+            Name::new("RampDeckVisual"),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::from_size(deck_size))),
+            MeshMaterial3d(mat),
+            NotShadowCaster,
+            Transform::from_translation(deck_center).with_rotation(spec.rot),
+        ));
+    } else {
+        let center = spec.mid_top - normal * (spec.size.y * 0.5);
+        commands.spawn((
+            Name::new(spec.name),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::from_size(spec.size))),
+            MeshMaterial3d(mat),
+            Transform::from_translation(center).with_rotation(spec.rot),
+            RigidBody::Static,
+            Collider::cuboid(spec.size.x, spec.size.y, spec.size.z),
+            Friction::new(0.50),
+            Restitution::new(0.10),
+            arena_layers,
+        ));
+    }
+}
+
+/// Unified arena entry point: spawns the authored Blender milestone environment when present
+/// in `ArenaLayout::authored_map`, falling back cleanly to `spawn_procedural_arena` otherwise.
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_arena(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    meshes: &mut Assets<Mesh>,
+    gltfs: &Assets<Gltf>,
+    gltf_nodes: &Assets<GltfNode>,
+    gltf_meshes: &Assets<GltfMesh>,
+    layout: &ArenaLayout,
+    run_id: u32,
+) {
+    if let Some(ref map_spec) = layout.authored_map {
+        spawn_authored_arena(
+            commands,
+            assets,
+            meshes,
+            gltfs,
+            gltf_nodes,
+            gltf_meshes,
+            layout,
+            map_spec,
+            run_id,
+        );
+    } else {
+        spawn_procedural_arena(commands, assets, meshes, layout, run_id);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spawn_authored_arena(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    meshes: &mut Assets<Mesh>,
+    gltfs: &Assets<Gltf>,
+    gltf_nodes: &Assets<GltfNode>,
+    gltf_meshes: &Assets<GltfMesh>,
+    layout: &ArenaLayout,
+    map_spec: &ManifestMap,
+    run_id: u32,
+) {
+    let arena_layers = CollisionLayers::new(
+        GameLayer::Arena,
+        [
+            GameLayer::Player,
+            GameLayer::Enemy,
+            GameLayer::Debris,
+            GameLayer::Hazard,
+        ],
+    );
+    let hazard_layers = CollisionLayers::new(
+        GameLayer::Hazard,
+        [GameLayer::Player, GameLayer::Enemy, GameLayer::Arena],
+    );
+
+    let map_assets = assets.authored_map(layout.archetype);
+
+    // -------------------------------------------------------------------------
+    // 1. AUTHORED BLENDER VISUAL ENVIRONMENT (PRE-BATCHED 4x4 SPATIAL SECTORS)
+    // -------------------------------------------------------------------------
+    if !map_assets.batched_chunks.is_empty() {
+        for chunk in &map_assets.batched_chunks {
+            commands.spawn((
+                ArenaEntity { run_id },
+                Mesh3d(chunk.mesh.clone()),
+                MeshMaterial3d(chunk.material.clone()),
+                StaticMeshTriCount(chunk.tri_count),
+                Transform::IDENTITY,
+            ));
+        }
+    } else {
+        commands.spawn((
+            Name::new(format!("AuthoredMapVisual_{}", map_spec.id)),
+            ArenaEntity { run_id },
+            WorldAssetRoot(map_assets.visual_scene.clone()),
+            Transform::IDENTITY,
+            Visibility::default(),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. STATIC PHYSICS COLLIDERS (WATERTIGHT GRADE DECK + PIT FLOORS + CUBOIDS + TRIMESHES)
+    // -------------------------------------------------------------------------
+    // Weld all y = 0 grade slabs into one seam-free watertight trimesh collider so high-speed
+    // sliding capsules NEVER snag on internal slab-to-slab edges!
+    if let Some(deck_collider) = build_unified_deck_collider(layout) {
+        commands.spawn((
+            Name::new("AuthoredDeckUnifiedCollider"),
+            ArenaEntity { run_id },
+            Transform::IDENTITY,
+            RigidBody::Static,
+            deck_collider,
+            Friction::new(0.50),
+            Restitution::new(0.15),
+            RicochetSurface {
+                kind: RicochetSurfaceKind::Ricochet,
+            },
+            arena_layers,
+        ));
+    } else {
+        commands.spawn((
+            Name::new("AuthoredGradeFallbackCollider"),
+            ArenaEntity { run_id },
+            Transform::from_xyz(0.0, -1.5, 0.0),
+            RigidBody::Static,
+            Collider::cuboid(ARENA_HALF_SIZE * 2.0 + 4.0, 3.0, ARENA_HALF_SIZE * 2.0 + 4.0),
+            Friction::new(0.50),
+            Restitution::new(0.15),
+            RicochetSurface {
+                kind: RicochetSurfaceKind::Ricochet,
+            },
+            arena_layers,
+        ));
+    }
+
+    // Sunken pit floor cuboids (slightly overlapped under pit rims to prevent hairline cracks)
+    for sz in &layout.sunken_zones {
+        let c = sz.center();
+        let s = sz.size() + Vec2::splat(2.4);
+        commands.spawn((
+            Name::new("AuthoredPitFloorCollider"),
+            ArenaEntity { run_id },
+            Transform::from_xyz(c.x, sz.y - 1.0, c.y),
+            RigidBody::Static,
+            Collider::cuboid(s.x, 2.0, s.y),
+            Friction::new(0.52),
+            Restitution::new(0.15),
+            RicochetSurface {
+                kind: RicochetSurfaceKind::Ricochet,
+            },
+            arena_layers,
+        ));
+    }
+
+    let coll_gltf = gltfs.get(&map_assets.collision_gltf);
+    let mut trimesh_count = 0usize;
+    let mut cuboid_count = 0usize;
+
+    for cm in &map_spec.collision_meshes {
+        // Grade floor cuboids are already represented by the welded unified deck + pit floors above
+        if cm.id.starts_with("COL_grade") {
+            continue;
+        }
+        let surface_kind = if cm.surface == "guard" {
+            RicochetSurfaceKind::Guard
+        } else {
+            RicochetSurfaceKind::Ricochet
+        };
+        let (friction, restitution) = match surface_kind {
+            RicochetSurfaceKind::Guard => (0.12, 0.25),
+            RicochetSurfaceKind::Ricochet => (0.40, 0.35),
+        };
+
+        if cm.shape == "cuboid" {
+            if let (Some(pos), Some(sz)) = (cm.position, cm.size_m) {
+                cuboid_count += 1;
+                commands.spawn((
+                    Name::new(cm.id.clone()),
+                    ArenaEntity { run_id },
+                    Transform::from_translation(Vec3::from_array(pos))
+                        .with_rotation(Quat::from_rotation_y(cm.yaw_radians)),
+                    RigidBody::Static,
+                    Collider::cuboid(sz[0], sz[1], sz[2]),
+                    Friction::new(friction),
+                    Restitution::new(restitution),
+                    RicochetSurface { kind: surface_kind },
+                    AuthoredColliderDebug {
+                        kind: surface_kind,
+                        size: Vec3::from_array(sz),
+                        is_trimesh: false,
+                    },
+                    arena_layers,
+                ));
+            }
+        } else if cm.shape == "trimesh" {
+            let mut spawned_tm = false;
+            if let Some(cg) = coll_gltf
+                && let Some(node_h) = cg.named_nodes.get(cm.id.as_str())
+                && let Some(node) = gltf_nodes.get(node_h)
+                && let Some(mesh_h) = &node.mesh
+                && let Some(gmesh) = gltf_meshes.get(mesh_h)
+            {
+                for prim in &gmesh.primitives {
+                    if let Some(mesh) = meshes.get(&prim.mesh)
+                        && let Some(collider) = Collider::trimesh_from_mesh_with_config(
+                            mesh,
+                            TrimeshFlags::FIX_INTERNAL_EDGES
+                                | TrimeshFlags::DELETE_DEGENERATE_TRIANGLES,
+                        )
+                    {
+                        trimesh_count += 1;
+                        commands.spawn((
+                            Name::new(cm.id.clone()),
+                            ArenaEntity { run_id },
+                            node.transform,
+                            RigidBody::Static,
+                            collider,
+                            Friction::new(0.45),
+                            Restitution::new(0.15),
+                            RicochetSurface { kind: surface_kind },
+                            AuthoredColliderDebug {
+                                kind: surface_kind,
+                                size: Vec3::new(6.0, 2.0, 10.0),
+                                is_trimesh: true,
+                            },
+                            arena_layers,
+                        ));
+                        spawned_tm = true;
+                    }
+                }
+            }
+            if !spawned_tm {
+                warn!(
+                    "Authored trimesh collider `{}` could not be extracted from `{}`",
+                    cm.id, map_spec.collision_file
+                );
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2b. VERTICAL COMBAT OVERLAY VISUALS & COLLIDERS (UNDER SAME ARENA ROOT)
+    // -------------------------------------------------------------------------
+    let mut vert_cuboid_count = 0usize;
+    let mut vert_trimesh_count = 0usize;
+    if let Some(ref vmap) = layout.vertical_map {
+        if !map_assets.vertical_batched_chunks.is_empty() {
+            for chunk in &map_assets.vertical_batched_chunks {
+                commands.spawn((
+                    ArenaEntity { run_id },
+                    Mesh3d(chunk.mesh.clone()),
+                    MeshMaterial3d(chunk.material.clone()),
+                    StaticMeshTriCount(chunk.tri_count),
+                    Transform::IDENTITY,
+                ));
+            }
+        } else if let Some(ref vscene) = map_assets.vertical_visual_scene {
+            commands.spawn((
+                Name::new(format!("VerticalMapVisual_{}", vmap.id)),
+                ArenaEntity { run_id },
+                WorldAssetRoot(vscene.clone()),
+                Transform::IDENTITY,
+                Visibility::default(),
+            ));
+        }
+
+        let vcoll_gltf = map_assets
+            .vertical_collision_gltf
+            .as_ref()
+            .and_then(|h| gltfs.get(h));
+
