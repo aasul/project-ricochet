@@ -908,3 +908,171 @@ impl Default for RunStats {
     }
 }
 
+impl RunStats {
+    #[allow(clippy::too_many_arguments)]
+    pub fn reset_for_new_run(
+        &mut self,
+        difficulty: Difficulty,
+        character: CharacterId,
+        gauntlet_mod: GauntletModId,
+        overclock_tier: u8,
+        challenge: Option<ChallengeId>,
+        mutators: &RunMutators,
+        combo_decay_slow_mult: f32,
+    ) {
+        self.run_id = self.run_id.wrapping_add(1).max(1);
+        self.difficulty = difficulty;
+        self.character = character;
+        self.gauntlet_mod = gauntlet_mod;
+        self.overclock_tier = if challenge == Some(ChallengeId::OverclockGauntlet) {
+            MAX_OVERCLOCK_TIER
+        } else {
+            overclock_tier.min(MAX_OVERCLOCK_TIER)
+        };
+        self.challenge = challenge;
+        self.act = if challenge == Some(ChallengeId::LowGSkybridge) {
+            BiomeAct::Act2CryoVault
+        } else {
+            BiomeAct::Act1Foundry
+        };
+        self.act_loop = 0;
+        self.scrap_cells = 0;
+        self.scrap_collected_total = 0;
+        self.forge_uses = 0;
+        self.elites_slain = 0;
+        self.glory_kills = 0;
+        self.pin_breaks = 0;
+        self.splitters_slain = 0;
+        self.phasers_slain = 0;
+        self.acts_cleared_this_run = 0;
+        self.second_wind_used = false;
+        self.combo_decay_slow_mult = combo_decay_slow_mult.clamp(0.75, 1.0);
+        self.shatter_health_drop_cd = 0.0;
+        self.surge_refund_cd = 0.0;
+        self.last_surge_chain_tier = 0;
+        self.shatters_since_harvest = 0;
+        self.score = 0;
+        self.kills = 0;
+        self.parries = 0;
+        self.quests_completed = 0;
+        self.bosses_defeated = 0;
+        self.cores_earned = 0;
+        self.mutator_score_mult = mutators.score_multiplier()
+            * SelectedOverclock::score_mult(self.overclock_tier)
+            * if challenge == Some(ChallengeId::GlassBlitz) {
+                2.0
+            } else {
+                1.0
+            };
+        self.mutator_core_mult =
+            mutators.core_multiplier() * SelectedOverclock::core_mult(self.overclock_tier);
+        self.relic_score_mult = 1.0;
+        self.chain_kills = 0;
+        self.chain_timer = 0.0;
+        self.max_chain = 0;
+        self.style_points = 0.0;
+        self.best_style_rank = 0;
+        self.elapsed_secs = 0.0;
+        self.wave = 1;
+        self.endless_mode = false;
+        self.level = 1;
+        self.xp = 0;
+        self.xp_to_next = 100;
+        self.new_best_score = false;
+        self.new_best_chain = false;
+        self.new_best_time = false;
+        self.newly_unlocked_milestones.clear();
+    }
+
+    pub fn style_rank(&self) -> StyleRank {
+        StyleRank::from_points(self.style_points)
+    }
+
+    pub fn style_rank_progress(&self) -> f32 {
+        let rank = self.style_rank();
+        let (lo, hi) = rank.bounds();
+        ((self.style_points - lo) / (hi - lo).max(1.0)).clamp(0.0, 1.0)
+    }
+
+    pub fn add_style(&mut self, delta: f32) {
+        self.style_points = (self.style_points + delta).clamp(0.0, 1200.0);
+        let rank_idx = self.style_rank().index();
+        if rank_idx > self.best_style_rank {
+            self.best_style_rank = rank_idx;
+        }
+    }
+
+    pub fn penalize_style_on_hit(&mut self) {
+        self.style_points = (self.style_points - 180.0).max(0.0);
+    }
+
+    pub fn style_callout(&self) -> &'static str {
+        match self.chain_kills {
+            0..=1 => "",
+            2..=4 => "RICOCHET!",
+            5..=9 => "OVERKILL!",
+            10..=14 => "KINETIC GOD!",
+            15..=19 => "UNSTOPPABLE!",
+            20..=24 => "DOPAMINE OVERLOAD!",
+            _ => "REALITY SHATTERED!",
+        }
+    }
+
+    pub fn register_kill(&mut self, base_score: u64, chain_depth: u32) -> u64 {
+        self.kills += 1;
+        let bump = chain_depth.max(1);
+        if self.chain_timer > 0.0 {
+            self.chain_kills = self.chain_kills.saturating_add(1).max(bump);
+        } else {
+            self.chain_kills = bump;
+        }
+        let base_chain_window = if self.chain_kills >= 5 { 3.6 } else { 3.0 };
+        self.chain_timer = base_chain_window / self.combo_decay_slow_mult.max(0.45);
+        if self.chain_kills > self.max_chain {
+            self.max_chain = self.chain_kills;
+        }
+
+        self.add_style(36.0 + (chain_depth.saturating_sub(1) as f32) * 24.0);
+        let mult = self.style_rank().score_multiplier()
+            * self.difficulty.score_mult()
+            * self.mutator_score_mult
+            * self.relic_score_mult;
+        let gained = ((base_score as f32)
+            * mult
+            * (1.0 + (chain_depth.saturating_sub(1) as f32) * 0.25))
+            .round() as u64;
+        self.score = self.score.saturating_add(gained);
+        gained
+    }
+
+    pub fn award_bonus_score(&mut self, base_score: u64) -> u64 {
+        let gained = ((base_score as f32)
+            * self.difficulty.score_mult()
+            * self.mutator_score_mult
+            * self.relic_score_mult)
+            .round() as u64;
+        self.score = self.score.saturating_add(gained);
+        gained
+    }
+
+    /// Adds XP and returns true if a level-up threshold was crossed.
+    pub fn add_xp(&mut self, amount: u32) -> bool {
+        self.xp = self.xp.saturating_add(amount);
+        if self.xp >= self.xp_to_next {
+            self.xp -= self.xp_to_next;
+            self.level += 1;
+            self.xp_to_next = ((self.xp_to_next as f32) * 1.28) as u32 + 45;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+/// Physics-only impact freeze timer driven strictly by `Time<Real>` and guarded against pause deadlocks.
+#[derive(Resource, Reflect, Default, Debug)]
+#[reflect(Resource)]
+pub struct HitStopState {
+    pub remaining: f32,
+}
+
