@@ -915,3 +915,475 @@ pub struct BoundAnimationPlayer {
     pub current_clip: Option<AnimationNodeIndex>,
 }
 
+pub struct GameAssetsPlugin;
+
+impl Plugin for GameAssetsPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<AssetAuditStats>()
+            .init_resource::<AssetAuditStats>()
+            .add_systems(Startup, start_loading_glbs)
+            .add_systems(
+                Update,
+                poll_and_finalize_assets.run_if(in_state(GameState::Loading)),
+            )
+            .add_observer(on_world_instance_ready);
+    }
+}
+
+fn start_loading_glbs(
+    mut commands: Commands,
+    asset_server: Res<AssetServer>,
+    vertical_reg: Res<VerticalRegistry>,
+    mut audit: ResMut<AssetAuditStats>,
+) {
+    let use_vertical = vertical_reg.is_available();
+    let expected = if use_vertical {
+        TOTAL_EXPECTED_GLBS_WITH_VERTICAL
+    } else {
+        TOTAL_EXPECTED_GLBS
+    };
+    let mut handles: Vec<(&'static str, Handle<Gltf>)> = Vec::with_capacity(expected);
+    for &file in &GLB_FILES {
+        let resolved = if use_vertical {
+            vertical_actor_path_for_milestone(file).unwrap_or(file)
+        } else {
+            file
+        };
+        handles.push((resolved, asset_server.load::<Gltf>(resolved)));
+    }
+    for &(_, file) in &MAP_VISUAL_GLBS {
+        handles.push((file, asset_server.load::<Gltf>(file)));
+    }
+    for &(_, file) in &MAP_COLLISION_GLBS {
+        handles.push((file, asset_server.load::<Gltf>(file)));
+    }
+    for staged in &STAGED_EXECUTIONS {
+        handles.push((staged.player_glb, asset_server.load::<Gltf>(staged.player_glb)));
+        handles.push((staged.victim_glb, asset_server.load::<Gltf>(staged.victim_glb)));
+    }
+    if use_vertical {
+        handles.push((
+            VERTICAL_CONTACT_GAUNTLET_GLB,
+            asset_server.load::<Gltf>(VERTICAL_CONTACT_GAUNTLET_GLB),
+        ));
+        for &(_, file) in &VERTICAL_LOD_GLBS {
+            handles.push((file, asset_server.load::<Gltf>(file)));
+        }
+        for &(_, file) in &VERTICAL_MAP_VISUAL_GLBS {
+            handles.push((file, asset_server.load::<Gltf>(file)));
+        }
+        for &(_, file) in &VERTICAL_MAP_COLLISION_GLBS {
+            handles.push((file, asset_server.load::<Gltf>(file)));
+        }
+    }
+    audit.vertical_enabled = use_vertical;
+    audit.glbs_expected = handles.len();
+    commands.insert_resource(PendingGltfLoads { handles });
+}
+
+#[derive(Default)]
+struct ClipBuildCounters {
+    clip_fallbacks: usize,
+    pin_clips_bound: usize,
+    rc_clips_bound: usize,
+    staged_exec_clips_bound: usize,
+    pk_clips_bound: usize,
+}
+
+fn add_named_clips(
+    graph: &mut AnimationGraph,
+    gltf: &Gltf,
+    names: &[&str],
+    counters: &mut ClipBuildCounters,
+) -> Vec<AnimationNodeIndex> {
+    let mut indices = Vec::with_capacity(names.len());
+    for &clip_name in names {
+        let clip_handle = gltf
+            .named_animations
+            .get(clip_name)
+            .cloned()
+            .inspect(|_h| {
+                if clip_name.starts_with("pin_") {
+                    counters.pin_clips_bound += 1;
+                } else if clip_name.starts_with("rc_gk_") {
+                    counters.staged_exec_clips_bound += 1;
+                } else if clip_name.starts_with("rc_") {
+                    counters.rc_clips_bound += 1;
+                } else if clip_name.starts_with("pk_") {
+                    counters.pk_clips_bound += 1;
+                }
+            })
+            .or_else(|| {
+                counters.clip_fallbacks += 1;
+                warn!(
+                    "Animation clip `{clip_name}` not found by name, falling back to clip 0"
+                );
+                gltf.animations.first().cloned()
+            })
+            .expect("GLB expected at least one animation clip");
+        let idx = graph.add_clip(clip_handle, 1.0, graph.root);
+        indices.push(idx);
+    }
+    indices
+}
+
+const VIEWMODEL_RC_NAMES: [&str; 27] = [
+    "rc_breathe",
+    "rc_walk",
+    "rc_sprint",
+    "rc_strafe_l",
+    "rc_strafe_r",
+    "rc_backpedal",
+    "rc_jump",
+    "rc_fall",
+    "rc_land_light",
+    "rc_land_heavy",
+    "rc_punch_l",
+    "rc_punch_r",
+    "rc_punch_combo",
+    "rc_parry_l",
+    "rc_parry_r",
+    "rc_dash_l",
+    "rc_dash_r",
+    "rc_dash_forward",
+    "rc_dash_back",
+    "rc_grapple_deploy",
+    "rc_grapple_pull",
+    "rc_grapple_release",
+    "rc_meteor_slam",
+    "rc_hurt_l",
+    "rc_hurt_r",
+    "rc_ability",
+    "rc_recovery",
+];
+
+const GROUND_ENEMY_RC_NAMES: [&str; 18] = [
+    "rc_walk",
+    "rc_run",
+    "rc_idle",
+    "rc_turn_l",
+    "rc_turn_r",
+    "rc_attack_windup",
+    "rc_attack_strike",
+    "rc_attack_recover",
+    "rc_hit_l",
+    "rc_hit_r",
+    "rc_hit_front",
+    "rc_hit_back",
+    "rc_heavy_stagger",
+    "rc_glory_ready",
+    "rc_airborne",
+    "rc_knockback",
+    "rc_death",
+    "rc_ragdoll_entry",
+];
+
+const HOVER_ENEMY_RC_NAMES: [&str; 18] = [
+    "rc_hover_walk",
+    "rc_hover_run",
+    "rc_idle",
+    "rc_turn_l",
+    "rc_turn_r",
+    "rc_attack_windup",
+    "rc_attack_strike",
+    "rc_attack_recover",
+    "rc_hit_l",
+    "rc_hit_r",
+    "rc_hit_front",
+    "rc_hit_back",
+    "rc_heavy_stagger",
+    "rc_glory_ready",
+    "rc_airborne",
+    "rc_knockback",
+    "rc_death",
+    "rc_ragdoll_entry",
+];
+
+fn build_viewmodel_graph(
+    graphs: &mut Assets<AnimationGraph>,
+    gltf: &Gltf,
+    legacy_names: &[&str],
+    staged_player_clip_handles: &[Handle<AnimationClip>],
+    bind_pk: bool,
+    counters: &mut ClipBuildCounters,
+) -> (Handle<AnimationGraph>, Vec<AnimationNodeIndex>, GauntletRcClips) {
+    let mut graph = AnimationGraph::new();
+    let leg_idx = add_named_clips(&mut graph, gltf, legacy_names, counters);
+    let rc_idx = add_named_clips(&mut graph, gltf, &VIEWMODEL_RC_NAMES, counters);
+    let mut staged_arr = [rc_idx[0]; 14];
+    for (slot, clip_h) in staged_arr.iter_mut().zip(staged_player_clip_handles.iter()) {
+        *slot = graph.add_clip(clip_h.clone(), 1.0, graph.root);
+        counters.staged_exec_clips_bound += 1;
+    }
+    let pk = if bind_pk {
+        let pk_idx = add_named_clips(&mut graph, gltf, &FP_PK_CLIP_NAMES, counters);
+        let mut nodes = [rc_idx[0]; 101];
+        for (dst, &src) in nodes.iter_mut().zip(pk_idx.iter()) {
+            *dst = src;
+        }
+        Some(GauntletPkClips { nodes })
+    } else {
+        None
+    };
+    let rc = GauntletRcClips {
+        breathe: rc_idx[0],
+        walk: rc_idx[1],
+        sprint: rc_idx[2],
+        strafe_l: rc_idx[3],
+        strafe_r: rc_idx[4],
+        backpedal: rc_idx[5],
+        jump: rc_idx[6],
+        fall: rc_idx[7],
+        land_light: rc_idx[8],
+        land_heavy: rc_idx[9],
+        punch_l: rc_idx[10],
+        punch_r: rc_idx[11],
+        punch_combo: rc_idx[12],
+        parry_l: rc_idx[13],
+        parry_r: rc_idx[14],
+        dash_l: rc_idx[15],
+        dash_r: rc_idx[16],
+        dash_forward: rc_idx[17],
+        dash_back: rc_idx[18],
+        grapple_deploy: rc_idx[19],
+        grapple_pull: rc_idx[20],
+        grapple_release: rc_idx[21],
+        meteor_slam: rc_idx[22],
+        hurt_l: rc_idx[23],
+        hurt_r: rc_idx[24],
+        ability: rc_idx[25],
+        recovery: rc_idx[26],
+        staged_executions: staged_arr,
+        pk,
+    };
+    (graphs.add(graph), leg_idx, rc)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_enemy_graph(
+    graphs: &mut Assets<AnimationGraph>,
+    gltf: &Gltf,
+    legacy_names: &[&str],
+    hovering: bool,
+    staged_primary: Option<&Handle<AnimationClip>>,
+    staged_secondary: Option<&Handle<AnimationClip>>,
+    pk_tier: Option<EnemyPkTier>,
+    counters: &mut ClipBuildCounters,
+) -> (Handle<AnimationGraph>, Vec<AnimationNodeIndex>, EnemyRcClips) {
+    let mut graph = AnimationGraph::new();
+    let leg_idx = add_named_clips(&mut graph, gltf, legacy_names, counters);
+    let rc_names = if hovering {
+        &HOVER_ENEMY_RC_NAMES
+    } else {
+        &GROUND_ENEMY_RC_NAMES
+    };
+    let rc_idx = add_named_clips(&mut graph, gltf, rc_names, counters);
+    let staged_gk_primary = staged_primary.map(|h| {
+        counters.staged_exec_clips_bound += 1;
+        graph.add_clip(h.clone(), 1.0, graph.root)
+    });
+    let staged_gk_secondary = staged_secondary.map(|h| {
+        counters.staged_exec_clips_bound += 1;
+        graph.add_clip(h.clone(), 1.0, graph.root)
+    });
+    let pk = pk_tier.map(|tier| {
+        let core_idx = add_named_clips(&mut graph, gltf, &ENEMY_CORE_PK_CLIP_NAMES, counters);
+        let mut core = [rc_idx[0]; 14];
+        for (dst, &src) in core.iter_mut().zip(core_idx.iter()) {
+            *dst = src;
+        }
+        let support = if matches!(tier, EnemyPkTier::CoreAndSupport | EnemyPkTier::FullFormation) {
+            let supp_idx =
+                add_named_clips(&mut graph, gltf, &ENEMY_SUPPORT_PK_CLIP_NAMES, counters);
+            let mut arr = [rc_idx[0]; 21];
+            for (dst, &src) in arr.iter_mut().zip(supp_idx.iter()) {
+                *dst = src;
+            }
+            Some(arr)
+        } else {
+            None
+        };
+        let stack = if matches!(tier, EnemyPkTier::FullFormation) {
+            let stk_idx = add_named_clips(&mut graph, gltf, &ENEMY_STACK_PK_CLIP_NAMES, counters);
+            let mut arr = [rc_idx[0]; 19];
+            for (dst, &src) in arr.iter_mut().zip(stk_idx.iter()) {
+                *dst = src;
+            }
+            Some(arr)
+        } else {
+            None
+        };
+        EnemyPkClips {
+            core,
+            support,
+            stack,
+        }
+    });
+    let rc = EnemyRcClips {
+        walk: rc_idx[0],
+        run: rc_idx[1],
+        idle: rc_idx[2],
+        turn_l: rc_idx[3],
+        turn_r: rc_idx[4],
+        attack_windup: rc_idx[5],
+        attack_strike: rc_idx[6],
+        attack_recover: rc_idx[7],
+        hit_l: rc_idx[8],
+        hit_r: rc_idx[9],
+        hit_front: rc_idx[10],
+        hit_back: rc_idx[11],
+        heavy_stagger: rc_idx[12],
+        glory_ready: rc_idx[13],
+        airborne: rc_idx[14],
+        knockback: rc_idx[15],
+        death: rc_idx[16],
+        ragdoll_entry: rc_idx[17],
+        staged_gk_primary,
+        staged_gk_secondary,
+        pk,
+    };
+    (graphs.add(graph), leg_idx, rc)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn poll_and_finalize_assets(
+    mut commands: Commands,
+    pending: Option<Res<PendingGltfLoads>>,
+    vertical_reg: Res<VerticalRegistry>,
+    music_assets: Option<Res<MusicAssets>>,
+    game_audio: Option<Res<GameAudio>>,
+    asset_server: Res<AssetServer>,
+    gltfs: Res<Assets<Gltf>>,
+    mut worlds: ResMut<Assets<WorldAsset>>,
+    mut graphs: ResMut<Assets<AnimationGraph>>,
+    mut images: ResMut<Assets<Image>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut audit: ResMut<AssetAuditStats>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    let Some(pending) = pending else {
+        return;
+    };
+
+    let mut loaded_count = 0usize;
+    let mut failed_count = 0usize;
+    for (file, handle) in &pending.handles {
+        match asset_server.get_load_state(handle.id()) {
+            Some(LoadState::Loaded) => loaded_count += 1,
+            Some(LoadState::Failed(err)) => {
+                error!("Failed to load GLB `{file}`: {err}");
+                failed_count += 1;
+            }
+            _ => {}
+        }
+    }
+
+    audit.glbs_loaded = loaded_count;
+    audit.glbs_failed = failed_count;
+
+    let mut music_loaded = 0usize;
+    let mut music_failed = 0usize;
+    let mut music_expected = 0usize;
+    if let Some(music) = music_assets.as_deref() {
+        let handles = music.all_handles();
+        music_expected = handles.len();
+        for (idx, h) in handles.iter().enumerate() {
+            match asset_server.get_load_state(h.id()) {
+                Some(LoadState::Loaded) => music_loaded += 1,
+                Some(LoadState::Failed(err)) => {
+                    error!("Failed to load music track #{idx}: {err}");
+                    music_failed += 1;
+                }
+                _ => {}
+            }
+        }
+    }
+    audit.music_expected = music_expected;
+    audit.music_loaded = music_loaded;
+    audit.music_failed = music_failed;
+
+    let mut sfx_loaded = 0usize;
+    let mut sfx_failed = 0usize;
+    let mut sfx_expected = 0usize;
+    if let Some(audio) = game_audio.as_deref() {
+        let handles = audio.pack_handles();
+        sfx_expected = handles.len();
+        for (idx, h) in handles.iter().enumerate() {
+            match asset_server.get_load_state(h.id()) {
+                Some(LoadState::Loaded) => sfx_loaded += 1,
+                Some(LoadState::Failed(err)) => {
+                    error!("Failed to load SFX pack asset #{idx}: {err}");
+                    sfx_failed += 1;
+                }
+                _ => {}
+            }
+        }
+    }
+    audit.sfx_expected = sfx_expected;
+    audit.sfx_loaded = sfx_loaded;
+    audit.sfx_failed = sfx_failed;
+
+    if loaded_count + failed_count < pending.handles.len()
+        || (music_expected > 0 && music_loaded + music_failed < music_expected)
+        || (sfx_expected > 0 && sfx_loaded + sfx_failed < sfx_expected)
+    {
+        return;
+    }
+
+    let get_gltf_handle = |name: &str| -> Handle<Gltf> {
+        pending
+            .handles
+            .iter()
+            .find(|(f, _)| *f == name)
+            .map(|(_, h)| h.clone())
+            .unwrap_or_else(|| panic!("Missing handle for {name}"))
+    };
+    // Upgrade embedded high-res (>= 128px) PBR textures from milestone maps (base color & normal maps)
+    // to linear + anisotropic repeat filtering so industrial architecture & normal maps render cleanly
+    // without nearest-neighbor aliasing while preserving crisp 32x32 procedural pixel-art textures.
+    for (_, img) in images.iter_mut() {
+        let sz = img.size();
+        if sz.x >= 128 && sz.y >= 128 {
+            img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+                address_mode_u: ImageAddressMode::Repeat,
+                address_mode_v: ImageAddressMode::Repeat,
+                mag_filter: ImageFilterMode::Linear,
+                min_filter: ImageFilterMode::Linear,
+                mipmap_filter: ImageFilterMode::Linear,
+                anisotropy_clamp: 8,
+                ..default()
+            });
+        }
+    }
+
+    // Drop the 28 unused staged-execution WorldAssets and 4 collision WorldAssets BEFORE
+    // material dedup / PBR atlas merging — we only need their AnimationClips & collision GltfNodes,
+    // freeing ~297 redundant meshes & ~186 redundant textures immediately!
+    for staged in &STAGED_EXECUTIONS {
+        for p in [staged.player_glb, staged.victim_glb] {
+            if let Some(g) = gltfs.get(&get_gltf_handle(p)) {
+                for sc in &g.scenes {
+                    worlds.remove(sc.id());
+                }
+            }
+        }
+    }
+    let use_vertical = vertical_reg.is_available();
+    for &(_, col_path) in &MAP_COLLISION_GLBS {
+        if let Some(g) = gltfs.get(&get_gltf_handle(col_path)) {
+            for sc in &g.scenes {
+                worlds.remove(sc.id());
+            }
+        }
+    }
+    if use_vertical {
+        for &(_, col_path) in &VERTICAL_MAP_COLLISION_GLBS {
+            if let Some(g) = gltfs.get(&get_gltf_handle(col_path)) {
+                for sc in &g.scenes {
+                    worlds.remove(sc.id());
+                }
+            }
+        }
+    }
+
