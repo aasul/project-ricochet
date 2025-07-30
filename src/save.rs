@@ -1699,3 +1699,231 @@ fn sync_render_scale_target(
         return;
     }
 
+    let Ok(window) = window_q.single() else {
+        return;
+    };
+    let phys_w = window.physical_width().max(320);
+    let phys_h = window.physical_height().max(180);
+    let target_size = UVec2::new(
+        ((phys_w * pct as u32) / 100).max(320),
+        ((phys_h * pct as u32) / 100).max(180),
+    );
+
+    let handle = if scaled.size == target_size
+        && let Some(ref existing) = scaled.image
+    {
+        existing.clone()
+    } else {
+        use bevy::render::render_resource::{
+            Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
+        };
+        let mut img = Image {
+            texture_descriptor: TextureDescriptor {
+                label: Some("scaled_3d_render_target"),
+                size: Extent3d {
+                    width: target_size.x,
+                    height: target_size.y,
+                    depth_or_array_layers: 1,
+                },
+                dimension: TextureDimension::D2,
+                format: TextureFormat::Bgra8UnormSrgb,
+                mip_level_count: 1,
+                sample_count: 1,
+                usage: TextureUsages::TEXTURE_BINDING
+                    | TextureUsages::COPY_DST
+                    | TextureUsages::RENDER_ATTACHMENT,
+                view_formats: &[],
+            },
+            sampler: bevy::image::ImageSampler::linear(),
+            ..default()
+        };
+        img.resize(Extent3d {
+            width: target_size.x,
+            height: target_size.y,
+            depth_or_array_layers: 1,
+        });
+        let h = images.add(img);
+        scaled.image = Some(h.clone());
+        scaled.size = target_size;
+        h
+    };
+
+    for (ent, mut cam, rt) in &mut player_cam_q {
+        if cam.order != -2 {
+            cam.order = -2;
+        }
+        if rt.and_then(|r| r.as_image()) != Some(&handle) {
+            commands
+                .entity(ent)
+                .try_insert(bevy::camera::RenderTarget::Image(handle.clone().into()));
+        }
+    }
+    for (ent, mut cam, rt) in &mut vm_cam_q {
+        if cam.order != -1 {
+            cam.order = -1;
+        }
+        if rt.and_then(|r| r.as_image()) != Some(&handle) {
+            commands
+                .entity(ent)
+                .try_insert(bevy::camera::RenderTarget::Image(handle.clone().into()));
+        }
+    }
+
+    if blit_cam_q.is_empty() {
+        commands.spawn((
+            Name::new("RenderScaleBlitCamera"),
+            RenderScaleBlitCamera,
+            Camera2d,
+            Camera {
+                order: 10,
+                clear_color: ClearColorConfig::Custom(Color::BLACK),
+                ..default()
+            },
+            IsDefaultUiCamera,
+        ));
+    }
+
+    if let Ok((_, mut node_img)) = blit_node_q.single_mut() {
+        if node_img.image != handle {
+            node_img.image = handle;
+        }
+    } else {
+        commands.spawn((
+            Name::new("RenderScaleBlitNode"),
+            RenderScaleBlitNode,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(0.0),
+                top: Val::Px(0.0),
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            ImageNode::new(handle),
+            GlobalZIndex(-1000),
+            Pickable::IGNORE,
+        ));
+    }
+}
+
+fn commit_run_records(
+    state: Res<State<GameState>>,
+    mut stats: ResMut<RunStats>,
+    mut records: ResMut<PlayerRecords>,
+) {
+    if stats.run_id == 0 {
+        return;
+    }
+    records.normalize();
+    stats.new_best_score = false;
+    stats.new_best_chain = false;
+    stats.new_best_time = false;
+
+    if stats.score > records.best_score {
+        records.best_score = stats.score;
+        stats.new_best_score = true;
+    }
+    if stats.max_chain > records.max_chain {
+        records.max_chain = stats.max_chain;
+        stats.new_best_chain = true;
+    }
+    if stats.elapsed_secs > records.best_time_secs {
+        records.best_time_secs = stats.elapsed_secs;
+        stats.new_best_time = true;
+    }
+    if stats.best_style_rank > records.best_style_rank {
+        records.best_style_rank = stats.best_style_rank;
+    }
+
+    let is_victory = *state.get() == GameState::Victory;
+
+    if let Some(ch_rec) = records.char_records.get_mut(stats.character as usize) {
+        if stats.score > ch_rec.best_score {
+            ch_rec.best_score = stats.score;
+        }
+        if stats.wave > ch_rec.highest_wave {
+            ch_rec.highest_wave = stats.wave;
+        }
+        if is_victory && (stats.overclock_tier as i8) > ch_rec.highest_overclock_cleared {
+            ch_rec.highest_overclock_cleared = stats.overclock_tier as i8;
+        }
+    }
+
+    records.total_kills = records.total_kills.saturating_add(stats.kills as u64);
+    records.bosses_defeated = records.bosses_defeated.saturating_add(stats.bosses_defeated);
+    records.total_parries = records.total_parries.saturating_add(stats.parries as u64);
+    records.total_glory_kills = records
+        .total_glory_kills
+        .saturating_add(stats.glory_kills as u64);
+    records.total_pin_breaks = records
+        .total_pin_breaks
+        .saturating_add(stats.pin_breaks as u64);
+    records.total_elites_slain = records
+        .total_elites_slain
+        .saturating_add(stats.elites_slain as u64);
+    records.total_splitters_slain = records
+        .total_splitters_slain
+        .saturating_add(stats.splitters_slain as u64);
+    records.total_phasers_slain = records
+        .total_phasers_slain
+        .saturating_add(stats.phasers_slain as u64);
+    records.total_scrap_collected = records
+        .total_scrap_collected
+        .saturating_add(stats.scrap_collected_total as u64);
+    records.total_forge_uses = records
+        .total_forge_uses
+        .saturating_add(stats.forge_uses as u64);
+
+    if stats.acts_cleared_this_run >= 1 && (!cfg!(feature = "public_slice") || !stats.endless_mode)
+    {
+        records.act1_clears = records.act1_clears.saturating_add(1);
+    }
+    if stats.acts_cleared_this_run >= 2 {
+        records.act2_clears = records.act2_clears.saturating_add(1);
+    }
+
+    let mut challenge_bonus = 0u64;
+    let victory_bonus = if is_victory {
+        records.runs_completed = records.runs_completed.saturating_add(1);
+        #[cfg(not(feature = "public_slice"))]
+        {
+            records.act3_clears = records.act3_clears.saturating_add(1);
+        }
+        // Unlock next Overclock tier (clearing Tier N unlocks N+1, up to 10)
+        if stats.overclock_tier >= records.highest_overclock_unlocked
+            && records.highest_overclock_unlocked < MAX_OVERCLOCK_TIER
+        {
+            records.highest_overclock_unlocked =
+                (stats.overclock_tier + 1).min(MAX_OVERCLOCK_TIER);
+        }
+        if let Some(ch) = stats.challenge
+            && !records.completed_challenges.contains(&ch)
+        {
+            records.completed_challenges.push(ch);
+            challenge_bonus = ch.core_reward();
+        }
+        95u64
+    } else {
+        0u64
+    };
+
+    // Rebalanced Kinetic Core payout (~140–380 Cores per full run, scaling with Overclock & Heat)
+    let elite_bounty = (stats.elites_slain as u64) * records.elite_core_bounty();
+    let base_cores = (stats.score / 550)
+        + (stats.wave as u64 * 12)
+        + (stats.bosses_defeated as u64 * 40)
+        + elite_bounty
+        + victory_bonus;
+    let total_mult = stats.difficulty.score_mult().sqrt()
+        * stats.mutator_core_mult
+        * records.core_gain_mult();
+    let earned = (((base_cores as f32) * total_mult).round() as u64).saturating_add(challenge_bonus);
+    stats.cores_earned = earned;
+    records.kinetic_cores = records.kinetic_cores.saturating_add(earned);
+
+    // Evaluate 40 Codex milestones & record newly unlocked notifications
+    let newly = records.evaluate_milestones(Some(&stats));
+    stats.newly_unlocked_milestones = newly;
+
+    save_records(&records);
+}
