@@ -674,3 +674,357 @@ fn release_cursor(mut cursor_q: Query<&mut CursorOptions, With<PrimaryWindow>>) 
     }
 }
 
+fn capture_player_inputs(
+    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+    mut cursor_q: Query<&mut CursorOptions, With<PrimaryWindow>>,
+    mut action: ResMut<ActionInput>,
+) {
+    if action.external_control {
+        return;
+    }
+
+    let mut move_axis = Vec2::ZERO;
+    if keys.pressed(KeyCode::KeyW) {
+        move_axis.y += 1.0;
+    }
+    if keys.pressed(KeyCode::KeyS) {
+        move_axis.y -= 1.0;
+    }
+    if keys.pressed(KeyCode::KeyD) {
+        move_axis.x += 1.0;
+    }
+    if keys.pressed(KeyCode::KeyA) {
+        move_axis.x -= 1.0;
+    }
+    action.move_axis = move_axis;
+    action.target_yaw_pitch = None;
+    action.camera_shake_scale = 1.0;
+
+    let mut locked = true;
+    if let Ok(mut cursor) = cursor_q.single_mut()
+        && cursor.grab_mode == CursorGrabMode::None
+    {
+        locked = false;
+        if mouse.just_pressed(MouseButton::Left) {
+            cursor.visible = false;
+            cursor.grab_mode = CursorGrabMode::Locked;
+            return;
+        }
+    }
+
+    if keys.just_pressed(KeyCode::Space) {
+        action.jump = true;
+    }
+    if keys.just_pressed(KeyCode::ShiftLeft) || keys.just_pressed(KeyCode::ShiftRight) {
+        action.dash = true;
+    }
+    if keys.just_pressed(KeyCode::ControlLeft) || keys.just_pressed(KeyCode::KeyC) {
+        action.slam = true;
+    }
+    if keys.just_pressed(KeyCode::KeyE) {
+        action.interact = true;
+        action.finisher = true;
+    }
+    if keys.just_pressed(KeyCode::KeyG) {
+        action.shrine_alt = true;
+    }
+    if keys.just_pressed(KeyCode::KeyQ) {
+        action.signature = true;
+    }
+    if keys.just_pressed(KeyCode::KeyF) {
+        action.finisher = true;
+    }
+    if locked && mouse.just_pressed(MouseButton::Left) {
+        action.strike = true;
+    }
+    if locked && mouse.just_pressed(MouseButton::Right) {
+        action.grapple = true;
+    }
+    if mouse.just_released(MouseButton::Right) {
+        action.grapple_release = true;
+    }
+}
+
+fn mouse_look(
+    motion: Res<AccumulatedMouseMotion>,
+    settings: Res<UserSettings>,
+    cursor_q: Query<&CursorOptions, With<PrimaryWindow>>,
+    mut action: ResMut<ActionInput>,
+    mut player_q: Query<&mut Player>,
+    mut cam_q: Query<&mut CameraFeel, With<PlayerCamera>>,
+) {
+    let Ok(mut player) = player_q.single_mut() else {
+        return;
+    };
+    if player.glory_kill_active || player.pin_active {
+        action.look_delta = Vec2::ZERO;
+        return;
+    }
+
+    if action.external_control {
+        let prev_yaw = player.yaw;
+        let prev_pitch = player.pitch;
+        if let Some(target) = action.target_yaw_pitch {
+            player.yaw = target.x;
+            player.pitch = target.y.clamp(-1.48, 1.48);
+        } else if action.look_delta != Vec2::ZERO {
+            player.yaw += action.look_delta.x;
+            player.pitch = (player.pitch + action.look_delta.y).clamp(-1.48, 1.48);
+            action.look_delta = Vec2::ZERO;
+        }
+        let dyaw = player.yaw - prev_yaw;
+        let dpitch = player.pitch - prev_pitch;
+        if let Ok(mut feel) = cam_q.single_mut() {
+            feel.sway.x = (feel.sway.x + dyaw * 0.22).clamp(-0.035, 0.035);
+            feel.sway.y = (feel.sway.y - dpitch * 0.18).clamp(-0.025, 0.025);
+        }
+        return;
+    }
+
+    if let Ok(cursor) = cursor_q.single()
+        && cursor.grab_mode == CursorGrabMode::None
+    {
+        return;
+    }
+    if motion.delta == Vec2::ZERO {
+        return;
+    }
+
+    let dyaw = -motion.delta.x * settings.mouse_sensitivity;
+    let dpitch = -motion.delta.y * settings.mouse_sensitivity;
+    action.look_delta = Vec2::new(dyaw, dpitch);
+
+    // Never mutate the Player physics entity's Transform here — yaw & pitch are applied directly
+    // to the child PlayerCamera in `update_camera_feel`, keeping `TransformInterpolation` 100% pure!
+    player.yaw += dyaw;
+    player.pitch = (player.pitch + dpitch).clamp(-1.48, 1.48);
+
+    if let Ok(mut feel) = cam_q.single_mut() {
+        feel.sway.x = (feel.sway.x - motion.delta.x * 0.00055).clamp(-0.045, 0.045);
+        feel.sway.y = (feel.sway.y + motion.delta.y * 0.00045).clamp(-0.035, 0.035);
+    }
+}
+
+fn sync_action_input_to_buffer(
+    mut action: ResMut<ActionInput>,
+    mut buf: ResMut<PlayerInputBuffer>,
+) {
+    if action.jump {
+        buf.jump_pressed = true;
+    }
+    if action.dash {
+        buf.dash_pressed = true;
+    }
+    if action.slam {
+        buf.slam_pressed = true;
+    }
+    if action.interact {
+        buf.interact_pressed = true;
+    }
+    if action.shrine_alt {
+        buf.shrine_alt_pressed = true;
+    }
+    if action.signature {
+        buf.ability_pressed = true;
+    }
+    if action.finisher {
+        buf.glory_kill_pressed = true;
+    }
+    if action.strike || action.parry {
+        buf.primary_fire_pressed = true;
+    }
+    if action.grapple {
+        buf.secondary_fire_pressed = true;
+    }
+    if action.grapple_release {
+        buf.secondary_fire_released = true;
+    }
+    action.clear_edges();
+}
+
+#[allow(clippy::too_many_arguments)]
+fn process_dash_and_jump_inputs(
+    time: Res<Time>,
+    action: Res<ActionInput>,
+    mut buf: ResMut<PlayerInputBuffer>,
+    mut player_q: Query<(&mut Player, &Position)>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut cam_impulses: MessageWriter<CameraImpulse>,
+    mut dashed_writer: MessageWriter<PlayerDashed>,
+    mut vm_anim: MessageWriter<ViewmodelAnimRequest>,
+) {
+    let Ok((mut player, pos)) = player_q.single_mut() else {
+        return;
+    };
+    let dt = time.delta_secs();
+
+    if player.dash_charges < player.max_dash_charges {
+        player.dash_recharge_timer += dt;
+        if player.dash_recharge_timer >= player.dash_cooldown {
+            player.dash_recharge_timer = 0.0;
+            player.dash_charges += 1;
+        }
+    } else {
+        player.dash_recharge_timer = 0.0;
+    }
+
+    if player.wall_kick_cooldown > 0.0 {
+        player.wall_kick_cooldown = (player.wall_kick_cooldown - dt).max(0.0);
+    }
+    if player.jump_pad_cooldown > 0.0 {
+        player.jump_pad_cooldown = (player.jump_pad_cooldown - dt).max(0.0);
+    }
+    if player.grapple_cooldown > 0.0 {
+        player.grapple_cooldown = (player.grapple_cooldown - dt).max(0.0);
+    }
+    if player.ability_cooldown > 0.0 {
+        player.ability_cooldown = (player.ability_cooldown - dt).max(0.0);
+    }
+    if player.blood_frenzy_timer > 0.0 {
+        player.blood_frenzy_timer = (player.blood_frenzy_timer - dt).max(0.0);
+    }
+    if player.fortify_timer > 0.0 {
+        player.fortify_timer = (player.fortify_timer - dt).max(0.0);
+    }
+    if player.kinetic_charge_timer > 0.0 {
+        player.kinetic_charge_timer = (player.kinetic_charge_timer - dt).max(0.0);
+    }
+
+    if player.glory_kill_active || player.pin_active {
+        buf.jump_pressed = false;
+        buf.dash_pressed = false;
+        return;
+    }
+
+    if buf.jump_pressed {
+        player.jump_buffer_timer = JUMP_BUFFER_TIME;
+        buf.jump_pressed = false;
+    } else if player.jump_buffer_timer > 0.0 {
+        player.jump_buffer_timer = (player.jump_buffer_timer - dt).max(0.0);
+    }
+
+    if buf.dash_pressed {
+        buf.dash_pressed = false;
+        if player.dash_charges > 0 && player.dash_active_timer <= 0.0 {
+            let yaw_rot = Quat::from_rotation_y(player.yaw);
+            let fwd = yaw_rot * Vec3::NEG_Z;
+            let right = yaw_rot * Vec3::X;
+            let mut dir = fwd * action.move_axis.y + right * action.move_axis.x;
+            dir.y = 0.0;
+            player.dash_dir = dir.normalize_or_zero();
+            if player.dash_dir == Vec3::ZERO {
+                player.dash_dir = Vec3::new(fwd.x, 0.0, fwd.z).normalize_or_zero();
+            }
+            player.dash_charges -= 1;
+            player.dash_active_timer = DASH_DURATION;
+            player.kinetic_charge_timer = 2.6;
+            player.slam_active = false;
+            player.grapple_active = false;
+            player.grapple_target = None;
+
+            sfx.write(PlaySfx::simple(SfxKind::Dash));
+            dashed_writer.write(PlayerDashed {
+                origin: pos.0,
+                dir: player.dash_dir,
+            });
+            // Select directional dash viewmodel clip matched to dash vector in camera basis
+            let fwd_dot = player.dash_dir.dot(Vec3::new(fwd.x, 0.0, fwd.z).normalize_or_zero());
+            let right_dot =
+                player.dash_dir.dot(Vec3::new(right.x, 0.0, right.z).normalize_or_zero());
+            let dash_req = if right_dot.abs() > fwd_dot.abs() {
+                if right_dot >= 0.0 {
+                    ViewmodelAnimRequest::DashRight
+                } else {
+                    ViewmodelAnimRequest::DashLeft
+                }
+            } else if fwd_dot >= 0.0 {
+                ViewmodelAnimRequest::DashForward
+            } else {
+                ViewmodelAnimRequest::DashBack
+            };
+            vm_anim.write(dash_req);
+            cam_impulses.write(CameraImpulse {
+                recoil_pitch: -0.025,
+                recoil_roll: -right_dot * 0.032,
+                landing_dip: 0.0,
+                trauma: 0.14,
+            });
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub(crate) fn player_movement(
+    action: Res<ActionInput>,
+    time: Res<Time>,
+    spatial_query: SpatialQuery,
+    layout: Res<ArenaLayout>,
+    wave_event: Res<ActiveWaveEvent>,
+    mutators: Res<RunMutators>,
+    upgrades: Res<ActiveUpgrades>,
+    mut stats: ResMut<RunStats>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut player_q: Query<(
+        Entity,
+        &mut Player,
+        Option<&PlayerParkourState>,
+        &Position,
+        &mut LinearVelocity,
+        &mut GravityScale,
+    )>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut cam_impulses: MessageWriter<CameraImpulse>,
+    mut ground_probe: Local<Option<Collider>>,
+) {
+    let Ok((entity, mut player, parkour_opt, pos, mut velocity, mut gravity)) =
+        player_q.single_mut()
+    else {
+        return;
+    };
+    let dt = time.delta_secs();
+
+    // Locked during synced Glory Kill or Pin-Down struggle/counter
+    if player.glory_kill_active || player.pin_active {
+        velocity.0 = Vec3::ZERO;
+        gravity.0 = 0.0;
+        player.prev_vertical_speed = 0.0;
+        return;
+    }
+
+    // Active parkour state (climb, pillar, mantle, vault, wall-run, slide) owns physics velocity
+    if parkour_opt.map(|p| p.owns_movement()).unwrap_or(false) {
+        player.prev_vertical_speed = velocity.y;
+        return;
+    }
+
+    // Dynamic Low-G Surge, Permanent Low-G mutator, Gravity Inverter relic, or Low-G Skybridge challenge
+    let low_g = wave_event.is_low_g()
+        || mutators.permanent_low_g
+        || upgrades.has(UpgradeId::GravityInverter)
+        || stats.challenge == Some(ChallengeId::LowGSkybridge);
+    let target_grav = if low_g { 1.50 } else { 2.85 };
+    if (gravity.0 - target_grav).abs() > 0.01 {
+        gravity.0 = target_grav;
+    }
+
+    // Grounded check filtered strictly to GameLayer::Arena using a zero-alloc cached sphere cast
+    // (radius 0.40 < capsule radius 0.45 so side walls never trigger false hits) + ray fallback.
+    let probe = ground_probe.get_or_insert_with(|| Collider::sphere(0.40));
+    let filter = SpatialQueryFilter::from_excluded_entities([entity]).with_mask(GameLayer::Arena);
+    let shape_cfg = ShapeCastConfig::from_max_distance(0.75);
+    let shape_hit = spatial_query
+        .cast_shape(probe, pos.0, Quat::IDENTITY, Dir3::NEG_Y, &shape_cfg, &filter)
+        .filter(|h| h.normal1.y > 0.55);
+    let (grounded, ground_normal) = if let Some(hit) = shape_hit {
+        (true, hit.normal1)
+    } else if let Some(ray_hit) = spatial_query.cast_ray(pos.0, Dir3::NEG_Y, 1.22, true, &filter) {
+        if ray_hit.normal.y > 0.55 {
+            (true, ray_hit.normal)
+        } else {
+            (false, Vec3::Y)
+        }
+    } else {
+        (false, Vec3::Y)
+    };
+
