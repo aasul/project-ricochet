@@ -1028,3 +1028,345 @@ pub(crate) fn player_movement(
         (false, Vec3::Y)
     };
 
+    // Landing dip impulse when hitting ground from significant fall speed
+    if grounded && !player.was_grounded && player.prev_vertical_speed < -7.5 {
+        let impact = ((-player.prev_vertical_speed - 6.0) * 0.022).clamp(0.05, 0.35);
+        cam_impulses.write(CameraImpulse {
+            recoil_pitch: -impact * 0.15,
+            recoil_roll: 0.0,
+            landing_dip: -impact,
+            trauma: (impact * 0.6).min(0.35),
+        });
+    }
+
+    player.was_grounded = grounded;
+    player.grounded = grounded;
+    if grounded {
+        player.coyote_timer = COYOTE_TIME;
+    } else {
+        player.coyote_timer = (player.coyote_timer - dt).max(0.0);
+    }
+
+    // Reward aerial & high-velocity play in the Style Rank meter
+    let horiz_speed = Vec2::new(velocity.x, velocity.z).length();
+    if stats.style_points > 10.0 {
+        if !grounded {
+            stats.add_style(14.0 * dt);
+        }
+        if horiz_speed > 20.0 {
+            stats.add_style(10.0 * dt);
+        }
+    }
+
+    // Active Meteor Slam dive
+    if player.slam_active {
+        velocity.x *= 0.85;
+        velocity.z *= 0.85;
+        velocity.y = -SLAM_DOWN_SPEED;
+        player.prev_vertical_speed = velocity.y;
+        return;
+    }
+
+    // Active Kinetic Grapple pull
+    if player.grapple_active {
+        player.grapple_timer -= dt;
+        let to_anchor = player.grapple_anchor_pos - pos.0;
+        let dist = to_anchor.length();
+        if dist > 0.1 {
+            velocity.0 = (to_anchor / dist) * GRAPPLE_PULL_SPEED;
+        }
+        player.prev_vertical_speed = velocity.y;
+        return;
+    }
+
+    // Active directional Dash
+    if player.dash_active_timer > 0.0 {
+        player.dash_active_timer = (player.dash_active_timer - dt).max(0.0);
+        let dash_spd = DASH_SPEED * upgrades.dash_speed_mult();
+        velocity.x = player.dash_dir.x * dash_spd;
+        velocity.z = player.dash_dir.z * dash_spd;
+        velocity.y = 0.0;
+        player.prev_vertical_speed = 0.0;
+        return;
+    }
+
+    // Zero-inertia DOOM ground movement + strong responsive air control
+    // Compute facing basis directly from `player.yaw` (immune to physics TransformInterpolation lag)
+    let fwd = player.horizontal_forward();
+    let right = player.horizontal_right();
+    let mut wish_dir = fwd * action.move_axis.y + right * action.move_axis.x;
+    wish_dir.y = 0.0;
+    let frenzy_mult = if player.blood_frenzy_timer > 0.0 { 1.35 } else { 1.0 };
+    let glass_mult = if stats.challenge == Some(ChallengeId::GlassBlitz) {
+        1.35
+    } else {
+        1.0
+    };
+    let move_speed = MOVE_SPEED * frenzy_mult * glass_mult * upgrades.move_speed_mult();
+    let wish_vel = wish_dir.normalize_or_zero() * move_speed;
+
+    let on_ice = grounded && layout.is_on_ice(pos.0.x, pos.0.z);
+    let accel = if on_ice {
+        42.0
+    } else if grounded {
+        GROUND_ACCEL
+    } else {
+        AIR_ACCEL
+    };
+    let current_horiz = Vec3::new(velocity.x, 0.0, velocity.z);
+    let delta = wish_vel - current_horiz;
+    let max_step = accel * dt;
+    let new_horiz = if delta.length() <= max_step {
+        wish_vel
+    } else {
+        current_horiz + delta.normalize_or_zero() * max_step
+    };
+    velocity.x = new_horiz.x;
+    velocity.z = new_horiz.z;
+
+    // Smooth ramp traversal: project horizontal velocity cleanly onto the slope plane (both uphill
+    // and downhill) so heavy gravity (2.85x) never drags uphill or bounces downhill!
+    if grounded && ground_normal.y < 0.995 && ground_normal.y > 0.55 {
+        if wish_vel.length_squared() > 0.25 {
+            let slope_y =
+                -(new_horiz.x * ground_normal.x + new_horiz.z * ground_normal.z) / ground_normal.y;
+            if slope_y > 0.0 && velocity.y < slope_y {
+                velocity.y = slope_y.min(12.5);
+            } else if slope_y < 0.0 && velocity.y > slope_y && player.jump_buffer_timer <= 0.0 {
+                velocity.y = slope_y.max(-10.0);
+            }
+        } else if velocity.y < 0.0 {
+            // Prevent sliding backward down a ramp when standing still
+            velocity.y = 0.0;
+        }
+    }
+
+    // Coyote time + Jump input buffer + Airborne Wall-Kick off perimeter walls!
+    if player.jump_buffer_timer > 0.0 && player.coyote_timer > 0.0 {
+        velocity.y = if low_g {
+            JUMP_VELOCITY * 1.15
+        } else {
+            JUMP_VELOCITY
+        };
+        player.jump_buffer_timer = 0.0;
+        player.coyote_timer = 0.0;
+        player.grounded = false;
+    } else if player.jump_buffer_timer > 0.0
+        && !player.grounded
+        && player.wall_kick_cooldown <= 0.0
+    {
+        // Detect adjacency to perimeter walls (or nearby vertical arena walls via raycast)
+        let wall_margin = 2.4f32;
+        let mut wall_normal = Vec3::ZERO;
+        if pos.0.x >= ARENA_HALF_SIZE - wall_margin {
+            wall_normal.x = -1.0;
+        } else if pos.0.x <= -(ARENA_HALF_SIZE - wall_margin) {
+            wall_normal.x = 1.0;
+        }
+        if pos.0.z >= ARENA_HALF_SIZE - wall_margin {
+            wall_normal.z = -1.0;
+        } else if pos.0.z <= -(ARENA_HALF_SIZE - wall_margin) {
+            wall_normal.z = 1.0;
+        }
+        if wall_normal == Vec3::ZERO {
+            for dir in [Dir3::X, Dir3::NEG_X, Dir3::Z, Dir3::NEG_Z] {
+                if let Some(hit) = spatial_query.cast_ray(pos.0, dir, 1.55, true, &filter)
+                    && hit.normal.y.abs() < 0.35 {
+                        wall_normal += Vec3::new(hit.normal.x, 0.0, hit.normal.z);
+                    }
+            }
+        }
+        wall_normal = wall_normal.normalize_or_zero();
+        if wall_normal.length_squared() > 0.5 {
+            let kick_dir = (wall_normal + wish_dir.normalize_or_zero() * 0.45).normalize_or_zero();
+            velocity.x = kick_dir.x * 24.5;
+            velocity.z = kick_dir.z * 24.5;
+            velocity.y = if low_g {
+                JUMP_VELOCITY * 1.38
+            } else {
+                JUMP_VELOCITY * 1.24
+            };
+            player.jump_buffer_timer = 0.0;
+            player.wall_kick_cooldown = 0.32;
+            player.slam_active = false;
+            player.slam_start_y = pos.0.y;
+
+            let side_roll = right.dot(wall_normal) * 0.055;
+            sfx.write(PlaySfx::pitched(SfxKind::JumpPad, 1.28, 0.72));
+            sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.38, 0.55));
+            cam_impulses.write(CameraImpulse {
+                recoil_pitch: 0.045,
+                recoil_roll: side_roll,
+                landing_dip: -0.06,
+                trauma: 0.16,
+            });
+            stats.add_style(35.0);
+            hud_feedback.push_style_event("+WALL KICK", StyleFeedAccent::Cyan);
+        }
+    }
+
+    player.prev_vertical_speed = velocity.y;
+}
+
+/// Emergency anti-tunneling bounds guard operating strictly on Avian `Position`.
+/// Only writes `Position` when truly out-of-bounds or non-finite, and never snaps `y` to
+/// `ground_y_at` during normal traversal over deck seams, pit rims, ramps, or catwalks.
+fn clamp_player_bounds_system(
+    layout: Res<ArenaLayout>,
+    mut player_q: Query<(&mut Position, &mut LinearVelocity), With<Player>>,
+) {
+    let Ok((mut pos, mut vel)) = player_q.single_mut() else {
+        return;
+    };
+    let p = pos.0;
+    if !p.is_finite() {
+        pos.0 = layout.player_spawn + Vec3::Y * 1.4;
+        vel.0 = Vec3::ZERO;
+        return;
+    }
+    let limit = ARENA_HALF_SIZE - 0.65;
+    let emergency_min_y = layout.min_floor_y() - 0.5;
+    let out_x = p.x.abs() > limit;
+    let out_z = p.z.abs() > limit;
+    let fell_through = p.y < emergency_min_y;
+    if out_x || out_z || fell_through {
+        let mut fixed = p;
+        if out_x {
+            fixed.x = fixed.x.clamp(-limit, limit);
+            vel.x = 0.0;
+        }
+        if out_z {
+            fixed.z = fixed.z.clamp(-limit, limit);
+            vel.z = 0.0;
+        }
+        if fell_through {
+            fixed.y = layout.ground_y_at(fixed.x, fixed.z) + 1.15;
+            vel.y = vel.y.max(0.0);
+        }
+        pos.0 = fixed;
+    }
+}
+
+fn check_jump_pads(
+    wave_event: Res<ActiveWaveEvent>,
+    stats: Res<RunStats>,
+    pad_q: Query<(&Transform, &JumpPad), Without<Player>>,
+    mut player_q: Query<(&Position, &mut Player, &mut LinearVelocity)>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut cam_impulses: MessageWriter<CameraImpulse>,
+) {
+    let Ok((player_pos, mut player, mut vel)) = player_q.single_mut() else {
+        return;
+    };
+    if player.jump_pad_cooldown > 0.0 || player.glory_kill_active || player.pin_active {
+        return;
+    }
+
+    let boost_mult = if wave_event.is_overcharged_pads() {
+        1.42
+    } else if stats.challenge == Some(ChallengeId::LowGSkybridge) {
+        1.50
+    } else {
+        1.0
+    };
+
+    for (pad_tf, pad) in &pad_q {
+        let horiz_dist = Vec2::new(
+            player_pos.0.x - pad_tf.translation.x,
+            player_pos.0.z - pad_tf.translation.z,
+        )
+        .length();
+        let vert_diff = (player_pos.0.y - pad_tf.translation.y).abs();
+        if horiz_dist <= pad.radius && vert_diff <= 1.7 {
+            vel.y = pad.launch_velocity * boost_mult;
+            player.grounded = false;
+            player.coyote_timer = 0.0;
+            player.slam_active = false;
+            player.jump_pad_cooldown = 0.45;
+            sfx.write(PlaySfx::pitched(
+                SfxKind::JumpPad,
+                if wave_event.is_overcharged_pads() { 1.18 } else { 1.0 },
+                1.0,
+            ));
+            cam_impulses.write(CameraImpulse {
+                recoil_pitch: 0.055,
+                recoil_roll: 0.0,
+                landing_dip: -0.14,
+                trauma: 0.2,
+            });
+            break;
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tick_player_health(
+    time: Res<Time>,
+    records: Res<PlayerRecords>,
+    mut stats: ResMut<RunStats>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut q: Query<(&Position, &mut PlayerHealth)>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut next_state: ResMut<NextState<GameState>>,
+) {
+    let Ok((pos, mut hp)) = q.single_mut() else {
+        return;
+    };
+    let dt = time.delta_secs();
+    hp.invuln_timer = (hp.invuln_timer - dt).max(0.0);
+    hp.damage_flash = (hp.damage_flash - dt * 2.6).max(0.0);
+    hp.heal_flash = (hp.heal_flash - dt * 2.4).max(0.0);
+    hp.mirror_plating_cd = (hp.mirror_plating_cd - dt).max(0.0);
+    hp.juggernaut_heal_cd = (hp.juggernaut_heal_cd - dt).max(0.0);
+    if hp.recent_heal_pool > 0.0 {
+        let heal_cfg = crate::balance::HealingBalance::default();
+        let decay_rate = (hp.max * heal_cfg.heal_dr_threshold_fraction)
+            / heal_cfg.heal_dr_window_secs.max(1.0);
+        hp.recent_heal_pool = (hp.recent_heal_pool - decay_rate * dt).max(0.0);
+    }
+
+    if hp.current <= 0.0 {
+        if records.has_second_wind()
+            && !stats.second_wind_used
+            && stats.challenge != Some(ChallengeId::GlassBlitz)
+        {
+            let meta = crate::balance::PermanentMetaBalance::default();
+            stats.second_wind_used = true;
+            hp.current = (hp.max * meta.second_wind_hp_fraction).max(20.0);
+            hp.add_armor(meta.second_wind_armor);
+            hp.invuln_timer = meta.second_wind_iframes_secs;
+            hp.heal_flash = 1.0;
+            sfx.write(PlaySfx::simple(SfxKind::AbilitySpecial));
+            blasts.write(RadialBlastMessage {
+                origin: pos.0,
+                radius: 9.5,
+                speed: 36.0,
+                launches_brutes: false,
+                style: ShockwaveStyle::GoldRelic,
+                play_explosion_sfx: true,
+                chain_depth: 1,
+                source: BlastSource::Aftershock,
+                is_overdrive: false,
+            });
+            hud_feedback.lootbox_banner_timer = 3.0;
+            hud_feedback.lootbox_banner_text =
+                "SECOND WIND PROTOCOL  •  20% HP + 15 ARMOR RESTORED!".into();
+            hud_feedback.push_style_event("+SECOND WIND", StyleFeedAccent::Gold);
+            return;
+        }
+        next_state.set(GameState::GameOver);
+        return;
+    }
+
+    if hp.current <= hp.max * 0.28 {
+        hp.low_hp_pulse_timer -= dt;
+        if hp.low_hp_pulse_timer <= 0.0 {
+            hp.low_hp_pulse_timer = 1.15;
+            sfx.write(PlaySfx::pitched(SfxKind::LowHpPulse, 1.0, 0.55));
+        }
+    } else {
+        hp.low_hp_pulse_timer = 0.0;
+    }
+}
+
