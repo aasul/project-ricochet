@@ -1370,3 +1370,309 @@ fn tick_player_health(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn update_camera_feel(
+    time: Res<Time>,
+    action: Res<ActionInput>,
+    settings: Res<UserSettings>,
+    active_gk: Res<ActiveGloryKill>,
+    mut impulses: MessageReader<CameraImpulse>,
+    player_q: Query<(&Player, Option<&PlayerParkourState>, &LinearVelocity), Without<PlayerCamera>>,
+    mut cam_q: Query<(&mut Transform, &mut Projection, &mut CameraFeel), With<PlayerCamera>>,
+    mut rig_q: Query<&mut Transform, (With<ViewmodelRig>, Without<PlayerCamera>)>,
+) {
+    let Ok((player, parkour_opt, vel)) = player_q.single() else {
+        return;
+    };
+    let Ok((mut cam_tf, mut projection, mut feel)) = cam_q.single_mut() else {
+        return;
+    };
+    let dt = time.delta_secs().min(0.05);
+    let shake_scale = if action.camera_shake_scale > 0.0 {
+        action.camera_shake_scale
+    } else {
+        1.0
+    };
+
+    for imp in impulses.read() {
+        feel.recoil_pitch_vel += imp.recoil_pitch * 18.0 * shake_scale;
+        feel.recoil_roll_vel += imp.recoil_roll * 18.0 * shake_scale;
+        feel.landing_dip_vel += imp.landing_dip * 14.0 * shake_scale;
+        feel.trauma = (feel.trauma + imp.trauma * shake_scale).min(1.0);
+    }
+
+    let feel = &mut *feel;
+    let spring_step = |val: &mut f32, v: &mut f32, k: f32, d: f32| {
+        let accel = -k * (*val) - d * (*v);
+        *v += accel * dt;
+        *val += *v * dt;
+    };
+    spring_step(&mut feel.landing_dip, &mut feel.landing_dip_vel, 180.0, 18.0);
+    spring_step(&mut feel.recoil_pitch, &mut feel.recoil_pitch_vel, 220.0, 20.0);
+    spring_step(&mut feel.recoil_roll, &mut feel.recoil_roll_vel, 200.0, 19.0);
+    feel.trauma = (feel.trauma - dt * 2.2).max(0.0);
+
+    let speed = Vec2::new(vel.x, vel.z).length();
+    let boost = if player.pin_active {
+        -7.0
+    } else if player.glory_kill_active && active_gk.active {
+        let choreo = choreography_for_variant(active_gk.variant);
+        choreo.camera.fov_zoom_delta * active_gk.fov_blend.clamp(0.0, 1.0)
+    } else if player.glory_kill_active {
+        -6.0
+    } else if player.is_dashing() || player.grapple_active {
+        11.0
+    } else if player.slam_active {
+        7.5
+    } else {
+        ((speed - MOVE_SPEED).max(0.0) * 0.25).min(6.0)
+    };
+    let target_fov = (settings.base_fov_deg + boost).clamp(85.0, 134.0);
+    feel.current_fov_deg += (target_fov - feel.current_fov_deg) * (dt * 14.0).min(1.0);
+    if let Projection::Perspective(ref mut persp) = *projection {
+        persp.fov = feel.current_fov_deg.to_radians();
+    }
+
+    let parkour_roll = parkour_opt.map(|p| p.camera_roll_rad).unwrap_or(0.0);
+    let parkour_eye_y = parkour_opt.map(|p| p.camera_eye_offset_y).unwrap_or(0.0);
+    let target_roll = if player.glory_kill_active || player.pin_active {
+        0.0
+    } else {
+        (-action.move_axis.x).clamp(-1.0, 1.0) * 2.2f32.to_radians() + parkour_roll
+    };
+    feel.current_roll += (target_roll - feel.current_roll) * (dt * 12.0).min(1.0);
+
+    let shake_mag = feel.trauma * feel.trauma * 0.028;
+    let t = time.elapsed_secs();
+    let shake_pitch = (t * 53.0).sin() * shake_mag;
+    let shake_roll = (t * 47.0).cos() * shake_mag * 1.4;
+
+    let gk_euler = if player.glory_kill_active && active_gk.active {
+        active_gk.camera_euler_offset
+    } else {
+        Vec3::ZERO
+    };
+    let cam_rot = Quat::from_euler(
+        EulerRot::YXZ,
+        player.yaw + gk_euler.y,
+        (player.pitch + gk_euler.x + feel.recoil_pitch + shake_pitch).clamp(-1.52, 1.52),
+        feel.current_roll + gk_euler.z + feel.recoil_roll + shake_roll,
+    );
+    let gk_pos_offset = if player.glory_kill_active && active_gk.active {
+        cam_rot * active_gk.camera_offset_local
+    } else {
+        Vec3::ZERO
+    };
+    cam_tf.translation = Vec3::new(
+        0.0,
+        EYE_HEIGHT + parkour_eye_y + feel.landing_dip.clamp(-0.35, 0.2),
+        0.0,
+    ) + gk_pos_offset;
+    cam_tf.rotation = cam_rot;
+
+    if player.glory_kill_active || player.pin_active {
+        feel.sway = Vec2::ZERO;
+    } else {
+        feel.sway *= (1.0 - dt * 10.0).max(0.0);
+    }
+    if player.grounded && speed > 1.5 {
+        feel.bob_phase += dt * (speed * 0.62);
+    } else {
+        feel.bob_phase += dt * 1.5;
+    }
+    let bob_amp = if player.grounded {
+        (speed / MOVE_SPEED).min(1.0) * 0.018
+    } else {
+        0.004
+    };
+    let bob_x = feel.bob_phase.cos() * bob_amp;
+    let bob_y = (feel.bob_phase * 2.0).sin().abs() * bob_amp - (vel.y * 0.0025).clamp(-0.04, 0.04);
+
+    if let Ok(mut rig_tf) = rig_q.single_mut() {
+        if player.glory_kill_active || player.pin_active {
+            rig_tf.translation = Vec3::ZERO;
+            rig_tf.rotation = Quat::from_rotation_y(PI);
+        } else {
+            // Subtle, restrained procedural weapon inertia, grapple tension, and recoil kick
+            // that enhance responsiveness without ever degrading crosshair aiming stability.
+            let grapple_tension_z = if player.grapple_active { 0.042 } else { 0.0 };
+            let dash_lean_z = if player.is_dashing() { -0.028 } else { 0.0 };
+            let slam_lift_y = if player.slam_active { 0.024 } else { 0.0 };
+            let recoil_z = (feel.recoil_pitch * 0.18).clamp(-0.035, 0.045);
+            rig_tf.translation = Vec3::new(
+                feel.sway.x + bob_x,
+                feel.sway.y + bob_y + feel.landing_dip * 0.12 + slam_lift_y,
+                grapple_tension_z + dash_lean_z + recoil_z,
+            );
+            rig_tf.rotation = Quat::from_rotation_y(PI)
+                * Quat::from_rotation_z(-feel.sway.x * 1.45 - feel.current_roll * 0.35)
+                * Quat::from_rotation_x((feel.recoil_pitch * 0.45).clamp(-0.08, 0.08));
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn drive_viewmodel_animations(
+    time: Res<Time>,
+    assets: Option<Res<GameAssets>>,
+    layout: Res<ArenaLayout>,
+    hit_stop: Res<HitStopState>,
+    active_pin: Res<ActivePinStruggle>,
+    active_gk: Res<ActiveGloryKill>,
+    mut requests: MessageReader<ViewmodelAnimRequest>,
+    player_q: Query<(
+        &Player,
+        Option<&PlayerParkourState>,
+        &PlayerHealth,
+        &Position,
+        &LinearVelocity,
+    )>,
+    mut rig_q: Query<(
+        &mut ViewmodelRig,
+        &mut PlayerAnimMachine,
+        &mut BoundAnimationPlayer,
+    )>,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut was_pin_paused: Local<bool>,
+) {
+    let Some(assets) = assets else {
+        requests.clear();
+        return;
+    };
+    let Ok((mut rig, mut machine, mut bound)) = rig_q.single_mut() else {
+        requests.clear();
+        return;
+    };
+    let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) else {
+        requests.clear();
+        return;
+    };
+
+    let dt = time.delta_secs();
+    let clips = assets.viewmodel_clips(rig.character, rig.gauntlet_mod);
+    machine.cursor.advance(dt, hit_stop.remaining > 0.0);
+    if machine.combo_window > 0.0 {
+        machine.combo_window = (machine.combo_window - dt).max(0.0);
+        if machine.combo_window <= 0.0 {
+            machine.combo_count = 0;
+        }
+    }
+
+    // Pick highest-priority request emitted this frame so high-priority combat reactions
+    // (Parry, GloryKill, PinClip) are never overwritten by a same-frame Punch or Dash!
+    let request_priority = |req: ViewmodelAnimRequest| -> AnimPriority {
+        match req {
+            ViewmodelAnimRequest::Idle => AnimPriority::Locomotion,
+            ViewmodelAnimRequest::Recovery => AnimPriority::Turn,
+            ViewmodelAnimRequest::HurtLeft | ViewmodelAnimRequest::HurtRight => {
+                AnimPriority::Flinch
+            }
+            ViewmodelAnimRequest::PunchLeft
+            | ViewmodelAnimRequest::PunchRight
+            | ViewmodelAnimRequest::PunchCombo
+            | ViewmodelAnimRequest::DashLeft
+            | ViewmodelAnimRequest::DashRight
+            | ViewmodelAnimRequest::DashForward
+            | ViewmodelAnimRequest::DashBack
+            | ViewmodelAnimRequest::GrappleFire
+            | ViewmodelAnimRequest::GrappleRelease => AnimPriority::Action,
+            ViewmodelAnimRequest::ParryLeft | ViewmodelAnimRequest::ParryRight => {
+                AnimPriority::Stagger
+            }
+            ViewmodelAnimRequest::ParkourCombat(pk_c) => {
+                if pk_c == FpPkClip::AirParry {
+                    AnimPriority::Stagger
+                } else {
+                    AnimPriority::Action
+                }
+            }
+            ViewmodelAnimRequest::SlamDown | ViewmodelAnimRequest::AbilitySpecial => {
+                AnimPriority::Special
+            }
+            ViewmodelAnimRequest::GloryKill(_)
+            | ViewmodelAnimRequest::StagedGloryKill(_, _)
+            | ViewmodelAnimRequest::PinClip(_) => AnimPriority::Execution,
+        }
+    };
+
+    let mut chosen_req: Option<ViewmodelAnimRequest> = None;
+    let mut chosen_prio = AnimPriority::Locomotion;
+    for req in requests.read() {
+        let pr = request_priority(*req);
+        if chosen_req.is_none() || pr >= chosen_prio {
+            chosen_req = Some(*req);
+            chosen_prio = pr;
+        }
+    }
+
+    // Detect automatic state-driven events (damage flinch, grapple release, heavy/light landing)
+    // when no explicit combat request was sent.
+    if chosen_req.is_none() && !active_gk.active && !active_pin.active {
+        if let Ok((player, _pk_opt, hp, _pos, _vel)) = player_q.single() {
+            // Damage reaction clip on fresh hit
+            if hp.damage_flash > 0.85
+                && machine.last_damage_flash <= 0.85
+                && machine.active_priority <= AnimPriority::Flinch
+            {
+                chosen_req = Some(if hp.damage_dir_rad >= 0.0 {
+                    ViewmodelAnimRequest::HurtRight
+                } else {
+                    ViewmodelAnimRequest::HurtLeft
+                });
+                chosen_prio = AnimPriority::Flinch;
+            }
+            // Grapple release transition
+            if machine.was_grapple_active && !player.grapple_active && machine.action_timer <= 0.05
+            {
+                chosen_req = Some(ViewmodelAnimRequest::GrappleRelease);
+                chosen_prio = AnimPriority::Action;
+            }
+            // Landing reaction (light or heavy) on touchdown
+            if player.grounded
+                && !machine.was_grounded
+                && player.prev_vertical_speed < -6.5
+                && machine.active_priority <= AnimPriority::Turn
+            {
+                let heavy = player.prev_vertical_speed < -16.0;
+                let (clip, dur) = if heavy {
+                    (clips.rc.land_heavy, 0.34)
+                } else {
+                    (clips.rc.land_light, 0.24)
+                };
+                if *was_pin_paused {
+                    anim_player.resume_all();
+                    *was_pin_paused = false;
+                }
+                anim_player.stop(clip);
+                transitions.play(&mut anim_player, clip, Duration::from_millis(35));
+                bound.current_clip = Some(clip);
+                rig.action_timer = dur;
+                machine.action_timer = dur;
+                machine.active_priority = AnimPriority::Turn;
+                machine.cursor.reset();
+                // Surface-aware landing thud
+                let on_ice = layout.is_on_ice(_pos.0.x, _pos.0.z);
+                let pitch = if on_ice {
+                    1.32
+                } else if heavy {
+                    0.68
+                } else {
+                    0.92
+                };
+                sfx.write(PlaySfx::pitched(
+                    SfxKind::Dash,
+                    pitch,
+                    if heavy { 0.48 } else { 0.28 },
+                ));
+            }
+            machine.was_grapple_active = player.grapple_active;
+            machine.was_grounded = player.grounded;
+            machine.last_damage_flash = hp.damage_flash;
+        }
+    } else if let Ok((player, _pk_opt, hp, _, _)) = player_q.single() {
+        machine.was_grapple_active = player.grapple_active;
+        machine.was_grounded = player.grounded;
+        machine.last_damage_flash = hp.damage_flash;
+    }
+
