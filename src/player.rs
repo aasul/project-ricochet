@@ -367,3 +367,310 @@ pub struct ActionInput {
     pub shrine_alt: bool,
 }
 
+impl ActionInput {
+    pub fn clear_edges(&mut self) {
+        self.look_delta = Vec2::ZERO;
+        self.strike = false;
+        self.grapple = false;
+        self.grapple_release = false;
+        self.dash = false;
+        self.slam = false;
+        self.jump = false;
+        self.signature = false;
+        self.parry = false;
+        self.finisher = false;
+        self.interact = false;
+        self.shrine_alt = false;
+    }
+
+    pub fn reset_all(&mut self) {
+        *self = Self {
+            camera_shake_scale: 1.0,
+            ..Default::default()
+        };
+    }
+}
+
+/// Captures edge-triggered inputs in `Update` and drains them deterministically in `FixedUpdate`.
+#[derive(Resource, Default)]
+pub struct PlayerInputBuffer {
+    pub jump_pressed: bool,
+    pub dash_pressed: bool,
+    pub slam_pressed: bool,
+    pub interact_pressed: bool,
+    pub shrine_alt_pressed: bool,
+    pub ability_pressed: bool,
+    pub glory_kill_pressed: bool,
+    pub primary_fire_pressed: bool,
+    pub secondary_fire_pressed: bool,
+    pub secondary_fire_released: bool,
+}
+
+pub struct PlayerPlugin;
+
+impl Plugin for PlayerPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<Player>()
+            .register_type::<PlayerHealth>()
+            .register_type::<ActionInput>()
+            .insert_resource(ActionInput {
+                camera_shake_scale: 1.0,
+                ..default()
+            })
+            .init_resource::<PlayerInputBuffer>()
+            .add_message::<ViewmodelAnimRequest>()
+            .add_message::<CameraImpulse>()
+            .add_message::<PlayerDashed>()
+            .add_systems(OnEnter(GameState::Playing), grab_cursor_on_play)
+            .add_systems(OnEnter(GameState::Paused), release_cursor)
+            .add_systems(OnEnter(GameState::LevelUp), release_cursor)
+            .add_systems(OnEnter(GameState::Forge), release_cursor)
+            .add_systems(OnEnter(GameState::GameOver), release_cursor)
+            .add_systems(OnEnter(GameState::Victory), release_cursor)
+            .add_systems(OnEnter(GameState::MainMenu), release_cursor)
+            .add_systems(
+                Update,
+                (
+                    capture_player_inputs,
+                    mouse_look,
+                    update_camera_feel,
+                    drive_viewmodel_animations,
+                )
+                    .chain()
+                    .run_if(in_state(GameState::Playing)),
+            )
+            .add_systems(
+                FixedUpdate,
+                (
+                    sync_action_input_to_buffer.in_set(SimSet::Input),
+                    process_dash_and_jump_inputs
+                        .in_set(SimSet::Input)
+                        .after(sync_action_input_to_buffer),
+                    player_movement.in_set(SimSet::Movement),
+                    clamp_player_bounds_system
+                        .in_set(SimSet::Movement)
+                        .after(player_movement),
+                    check_jump_pads
+                        .in_set(SimSet::Movement)
+                        .after(clamp_player_bounds_system),
+                    tick_player_health.in_set(SimSet::Cleanup),
+                ),
+            );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_player_entity(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    settings: &UserSettings,
+    layout: &ArenaLayout,
+    character: CharacterId,
+    gauntlet_mod: GauntletModId,
+    records: &PlayerRecords,
+    preserved_hp: Option<(f32, f32)>,
+    run_id: u32,
+) -> Entity {
+    let default_max_hp = character.base_hp() + records.bonus_max_hp();
+    let (cur_hp, max_hp) = preserved_hp.unwrap_or((default_max_hp, default_max_hp));
+    let spawn_pos = layout.player_spawn + Vec3::Y * 1.4;
+    let to_center = Vec3::new(-spawn_pos.x, 0.0, -spawn_pos.z).normalize_or_zero();
+    let init_yaw = if let Some(authored_yaw) = layout.player_spawn_yaw {
+        authored_yaw
+    } else if to_center.length_squared() > 0.01 {
+        (-to_center.x).atan2(-to_center.z)
+    } else {
+        0.0
+    };
+    let mut player_comp = Player::for_character(character, gauntlet_mod);
+    player_comp.yaw = init_yaw;
+    let player_entity = commands
+        .spawn((
+            (
+                Name::new("Player"),
+                ArenaEntity { run_id },
+                player_comp,
+                PlayerParkourState::default(),
+                PlayerHealth {
+                    current: cur_hp.min(max_hp),
+                    max: max_hp,
+                    ..default()
+                },
+                Transform::from_translation(spawn_pos),
+                Position(spawn_pos),
+                Rotation::IDENTITY,
+                Visibility::default(),
+                TransformInterpolation,
+            ),
+            (
+                RigidBody::Dynamic,
+                Collider::capsule(0.45, 1.0),
+                Mass(18.0),
+                Dominance(10),
+                LockedAxes::ROTATION_LOCKED,
+                Friction::ZERO.with_combine_rule(CoefficientCombine::Min),
+                Restitution::ZERO.with_combine_rule(CoefficientCombine::Min),
+                GravityScale(2.85),
+                MaxLinearSpeed(60.0),
+                MaxAngularSpeed(10.0),
+                CollisionEventsEnabled,
+                CollisionLayers::new(
+                    GameLayer::Player,
+                    [GameLayer::Arena, GameLayer::Enemy, GameLayer::Hazard],
+                ),
+            ),
+        ))
+        .id();
+
+    let cam_entity = commands
+        .spawn((
+            Name::new("PlayerCamera"),
+            PlayerCamera,
+            bevy::audio::SpatialListener::new(0.45),
+            CameraFeel {
+                current_fov_deg: settings.base_fov_deg,
+                ..default()
+            },
+            Camera3d::default(),
+            Msaa::Off,
+            Camera {
+                order: 0,
+                is_active: true,
+                ..default()
+            },
+            RenderLayers::layer(0),
+            Hdr,
+            Projection::from(PerspectiveProjection {
+                fov: settings.base_fov_deg.to_radians(),
+                near: 0.18,
+                ..default()
+            }),
+            Transform::from_xyz(0.0, EYE_HEIGHT, 0.0)
+                .with_rotation(Quat::from_rotation_y(init_yaw)),
+        ))
+        .id();
+
+    if settings.atmospheric_fog {
+        commands.entity(cam_entity).insert(DistanceFog {
+            color: layout.biome_fog_color(),
+            falloff: FogFalloff::Linear {
+                start: 95.0,
+                end: 250.0,
+            },
+            ..default()
+        });
+    }
+    if settings.bloom_enabled {
+        commands.entity(cam_entity).insert(Bloom {
+            intensity: settings.graphics_quality.bloom_intensity(),
+            low_frequency_boost: 0.45,
+            low_frequency_boost_curvature: 0.85,
+            ..Bloom::NATURAL
+        });
+    }
+    if settings.anti_aliasing == crate::save::AntiAliasingMode::Fxaa {
+        commands
+            .entity(cam_entity)
+            .insert(bevy::anti_alias::fxaa::Fxaa::default());
+    }
+
+    let vm_cam = commands
+        .spawn((
+            Name::new("ViewmodelCamera"),
+            ViewmodelCamera,
+            Camera3d::default(),
+            Msaa::Off,
+            Camera {
+                order: 1,
+                clear_color: ClearColorConfig::None,
+                is_active: true,
+                ..default()
+            },
+            RenderLayers::layer(1),
+            Hdr,
+            Projection::from(PerspectiveProjection {
+                fov: VIEWMODEL_FOV_DEG.to_radians(),
+                near: 0.03,
+                far: 15.0,
+                ..default()
+            }),
+            Transform::IDENTITY,
+        ))
+        .id();
+
+    let clips = assets.viewmodel_clips(character, gauntlet_mod);
+    let vm_rig = commands
+        .spawn((
+            Name::new("PlayerViewmodelRig"),
+            ViewmodelRig {
+                character,
+                gauntlet_mod,
+                action_timer: 0.0,
+            },
+            PlayerAnimMachine::default(),
+            WorldAssetRoot(assets.viewmodel_scene(character, gauntlet_mod)),
+            Transform::from_rotation(Quat::from_rotation_y(PI)),
+            Visibility::default(),
+        ))
+        .id();
+
+    commands.entity(vm_rig).insert(RigAnimationBinding {
+        graph: Some(assets.viewmodel_graph(character, gauntlet_mod)),
+        initial_clip: Some(clips.rc.breathe),
+        loop_initial: true,
+        render_layer: Some(1),
+        disable_shadows: true,
+        owner_entity: Some(vm_rig),
+    });
+
+    commands.entity(cam_entity).add_children(&[vm_cam, vm_rig]);
+
+    // Optional articulated traversal-only viewmodel for stock Vanguard gauntlets (`player_gauntlets_contact.glb`).
+    // Trades visibility cleanly at traversal state boundaries while preserving combat/execution on `vm_rig`.
+    if character == CharacterId::Vanguard
+        && gauntlet_mod == GauntletModId::Standard
+        && let (Some(c_scene), Some(c_graph), Some(c_clips)) = (
+            assets.contact_gauntlets_scene.clone(),
+            assets.contact_gauntlets_graph.clone(),
+            assets.contact_gauntlets_clips,
+        )
+    {
+        let contact_rig = commands
+            .spawn((
+                Name::new("PlayerContactViewmodelRig"),
+                ContactViewmodelRig { current_clip: None },
+                WorldAssetRoot(c_scene),
+                Transform::from_rotation(Quat::from_rotation_y(PI)),
+                Visibility::Hidden,
+            ))
+            .id();
+        commands.entity(contact_rig).insert(RigAnimationBinding {
+            graph: Some(c_graph),
+            initial_clip: Some(c_clips.get(FpPkClip::ClimbUp)),
+            loop_initial: true,
+            render_layer: Some(1),
+            disable_shadows: true,
+            owner_entity: Some(contact_rig),
+        });
+        commands.entity(cam_entity).add_child(contact_rig);
+    }
+
+    commands.entity(player_entity).add_child(cam_entity);
+
+    player_entity
+}
+
+fn grab_cursor_on_play(mut cursor_q: Query<&mut CursorOptions, With<PrimaryWindow>>) {
+    if let Ok(mut cursor) = cursor_q.single_mut() {
+        cursor.visible = false;
+        cursor.grab_mode = CursorGrabMode::Locked;
+    }
+}
+
+fn release_cursor(mut cursor_q: Query<&mut CursorOptions, With<PrimaryWindow>>) {
+    if let Ok(mut cursor) = cursor_q.single_mut() {
+        cursor.visible = true;
+        cursor.grab_mode = CursorGrabMode::None;
+    }
+}
+
