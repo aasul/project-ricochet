@@ -2334,3 +2334,600 @@ fn process_combat_abilities(
         });
         p.hud_feedback.crosshair_bloom = 1.0;
 
+        let impl_stacks = p.upgrades.count(UpgradeId::ImplosionSlam);
+        if impl_stacks > 0 || p.upgrades.has(UpgradeId::TectonicCataclysm) {
+            let eh = p.upgrades.has(UpgradeId::EventHorizon);
+            commands.spawn((
+                Name::new("PendingImplosion"),
+                ArenaEntity {
+                    run_id: p.stats.run_id,
+                },
+                PendingImplosion {
+                    origin: slam_origin,
+                    radius: (radius + impl_stacks as f32 * 1.5) * if eh { 1.35 } else { 1.0 },
+                    blast_speed: speed + 5.0,
+                    timer: 0.35,
+                    from_meteor_slam: true,
+                    event_horizon: eh,
+                },
+            ));
+            out.shockwaves.write(SpawnShockwave {
+                origin: slam_origin + Vec3::Y * 0.2,
+                max_radius: radius * 0.7,
+                duration: 0.32,
+                style: ShockwaveStyle::Normal,
+            });
+        } else {
+            out.blasts.write(RadialBlastMessage {
+                origin: slam_origin,
+                radius,
+                speed,
+                launches_brutes: true,
+                style: ShockwaveStyle::Overdrive,
+                play_explosion_sfx: false,
+                chain_depth: 1,
+                source: BlastSource::MeteorSlam,
+                is_overdrive: false,
+            });
+        }
+        // CraterQuake: secondary delayed ring shockwave!
+        if p.upgrades.has(UpgradeId::CraterQuake) {
+            out.blasts.write(RadialBlastMessage {
+                origin: slam_origin,
+                radius: radius * 1.25,
+                speed: speed * 0.85,
+                launches_brutes: true,
+                style: ShockwaveStyle::Explosion,
+                play_explosion_sfx: false,
+                chain_depth: 2,
+                source: BlastSource::Aftershock,
+                is_overdrive: false,
+            });
+        }
+        p.hit_stop.trigger(HIT_STOP_NORMAL, &mut p.physics_time);
+    }
+
+    // 2. Kinetic Grapple (RMB)
+    if p.buf.secondary_fire_released {
+        p.buf.secondary_fire_released = false;
+        if player.grapple_active {
+            player.grapple_active = false;
+            player.grapple_target = None;
+            player.grapple_support = None;
+            player_vel.0 *= 0.85;
+        }
+    }
+
+    if p.buf.secondary_fire_pressed {
+        p.buf.secondary_fire_pressed = false;
+        let max_grapple_r = GRAPPLE_MAX_RANGE + p.upgrades.grapple_range_bonus();
+        if !player.grapple_active && player.grapple_cooldown <= 0.0 {
+            let mut best: Option<(Entity, Vec3, f32)> = None;
+            for (e, e_pos, _, _, _, _, _, _) in &enemy_q {
+                let pos = e_pos.0;
+                let to = pos - origin;
+                let dist = to.length();
+                if dist < 2.2 || dist > max_grapple_r {
+                    continue;
+                }
+                let dot = forward.dot(to / dist);
+                if dot >= 0.88 {
+                    let score = dot * 2.0 - (dist / max_grapple_r) * 0.45;
+                    if best.map(|b| score > b.2).unwrap_or(true) {
+                        best = Some((e, pos, score));
+                    }
+                }
+            }
+            for (e, tf) in &anchor_q {
+                let pos = tf.translation() + Vec3::Y * 0.8;
+                let to = pos - origin;
+                let dist = to.length();
+                if dist < 3.0 || dist > max_grapple_r {
+                    continue;
+                }
+                let dot = forward.dot(to / dist);
+                if dot >= 0.88 {
+                    let score = dot * 1.9 - (dist / max_grapple_r) * 0.5;
+                    if best.map(|b| score > b.2).unwrap_or(true) {
+                        best = Some((e, pos, score));
+                    }
+                }
+            }
+
+            // A reserved contact is only eligible if the animated socket is in reach and visible.
+            let mut support = None;
+            for edge in support_contacts.graph.iter_reservations() {
+                let Ok((_, _, _, _, enemy, _, _, _)) = enemy_q.get(edge.support) else {
+                    continue;
+                };
+                if enemy.launched || enemy.being_glory_killed || enemy.pinning_player {
+                    continue;
+                }
+                let Some(point) = support_contacts.point(edge, origin) else {
+                    continue;
+                };
+                let offset = point - origin;
+                let dist = offset.length();
+                if !(2.2..=max_grapple_r).contains(&dist) {
+                    continue;
+                }
+                let dot = forward.dot(offset / dist);
+                let score = dot * 2.0 - (dist / max_grapple_r) * 0.45;
+                if dot >= 0.88 && best.is_none_or(|best| score > best.2) {
+                    best = Some((edge.support, point, score));
+                    support = Some((edge.climber, edge.generation));
+                }
+            }
+
+            if let Some((target_ent, anchor_pos, _)) = best {
+                player.grapple_active = true;
+                player.grapple_target = Some(target_ent);
+                player.grapple_support = support;
+                player.grapple_anchor_pos = anchor_pos;
+                player.grapple_timer = 1.25;
+                player.grapple_cooldown = GRAPPLE_COOLDOWN * player.grapple_cd_mult;
+                player.slam_active = false;
+                out.vm_anim.write(ViewmodelAnimRequest::GrappleFire);
+                out.sfx.write(PlaySfx::simple(SfxKind::Grapple));
+                out.cam_impulses.write(CameraImpulse {
+                    recoil_pitch: 0.035,
+                    recoil_roll: -0.025,
+                    landing_dip: 0.0,
+                    trauma: 0.16,
+                });
+            } else if player.gauntlet_mod == GauntletModId::GravityPalms {
+                // GRAVITY PALMS Alt-Fire: cone gravity pull wave yanking mid-range foes into punch range!
+                player.grapple_cooldown = 0.75;
+                out.vm_anim.write(ViewmodelAnimRequest::GrappleFire);
+                out.sfx.write(PlaySfx::pitched(SfxKind::Grapple, 0.82, 0.85));
+                out.shockwaves.write(SpawnShockwave {
+                    origin: origin + forward * 4.0,
+                    max_radius: 7.5,
+                    duration: 0.30,
+                    style: ShockwaveStyle::VioletSiphon,
+                });
+                let pull_pt = origin + forward * 3.0;
+                for (e, e_pos, _, mut vel, mut enemy, _, _, _) in &mut enemy_q {
+                    if enemy.kind.is_boss() || enemy.being_glory_killed || enemy.pinning_player {
+                        continue;
+                    }
+                    let to = e_pos.0 - origin;
+                    let dist = to.length();
+                    if (3.5..=16.0).contains(&dist) && forward.dot(to / dist) >= 0.45 {
+                        let pull_dir = (pull_pt - e_pos.0).normalize_or_zero();
+                        vel.0 = pull_dir * 26.0 + Vec3::Y * 4.0;
+                        enemy.stagger_timer = enemy.stagger_timer.max(0.55);
+                        out.flashes.write(TriggerHitFlash {
+                            entity: e,
+                            duration: 0.10,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    if player.grapple_active
+        && let Some((climber, generation)) = player.grapple_support
+    {
+        let live = support_contacts.live(climber, generation, player.grapple_target, origin);
+        if let Some((target, point)) = live
+            && let Ok((_, _, _, mut velocity, mut enemy, mut friction, mut gravity, _)) =
+                enemy_q.get_mut(target)
+            && !enemy.launched
+            && !enemy.being_glory_killed
+            && !enemy.pinning_player
+        {
+            player.grapple_anchor_pos = point;
+            // The ordinary grapple pulls the player until the tether is under tension.
+            if player.grapple_timer <= 1.03
+                || (player.grapple_timer <= 1.15 && point.distance(player_pos.0) <= 3.5)
+            {
+                let pull = (player_pos.0 - point).with_y(0.0).normalize_or_zero();
+                velocity.0 = pull * 21.0 + Vec3::Y * 2.5;
+                launch_enemy_state(
+                    &mut enemy,
+                    &mut friction,
+                    &mut gravity,
+                    velocity.0,
+                    &p.upgrades,
+                    1,
+                    false,
+                );
+                player.grapple_active = false;
+                player.grapple_target = None;
+                player.grapple_support = None;
+                player_vel.0 *= 0.85;
+            }
+        } else {
+            player.grapple_active = false;
+            player.grapple_target = None;
+            player.grapple_support = None;
+            player_vel.0 *= 0.85;
+        }
+    }
+
+    // Track moving grapple target and check arrival.
+    if player.grapple_active && player.grapple_support.is_none() {
+        let mut target_is_enemy = false;
+        let grappled_ent = player.grapple_target;
+        if let Some(target_ent) = grappled_ent
+            && let Ok((_, e_pos, _, _, _, _, _, _)) = enemy_q.get(target_ent)
+        {
+            player.grapple_anchor_pos = e_pos.0;
+            target_is_enemy = true;
+        }
+        let dist = player.grapple_anchor_pos.distance(player_pos.0);
+        if dist <= 2.6 || player.grapple_timer <= 0.0 {
+            let arrived = dist <= 2.9;
+            let impact_pos = player.grapple_anchor_pos;
+            player.grapple_active = false;
+            player.grapple_target = None;
+            player_vel.y = player_vel.y.max(7.0);
+
+            // SkyhookMomentum / OrbitalHook: Grapple arrival restores +1 Dash charge & boosts lift!
+            if arrived
+                && (p.upgrades.has(UpgradeId::SkyhookMomentum)
+                    || p.upgrades.has(UpgradeId::OrbitalHook))
+            {
+                if player.dash_charges < player.max_dash_charges {
+                    player.dash_charges =
+                        (player.dash_charges + 1).min(player.max_dash_charges);
+                }
+            }
+            // OrbitalHook: Grappling an enemy slams them downward into a crater shockwave!
+            if arrived && target_is_enemy && p.upgrades.has(UpgradeId::OrbitalHook) {
+                if let Some(te) = grappled_ent
+                    && let Ok((_, _, _, mut e_vel, mut e_comp, mut e_fric, mut e_grav, _)) =
+                        enemy_q.get_mut(te)
+                    && !e_comp.kind.is_boss()
+                {
+                    e_vel.0 = Vec3::NEG_Y * 54.0;
+                    launch_enemy_state(
+                        &mut e_comp,
+                        &mut e_fric,
+                        &mut e_grav,
+                        e_vel.0,
+                        &p.upgrades,
+                        2,
+                        false,
+                    );
+                    e_comp.airborne_dunked = true;
+                }
+                out.blasts.write(RadialBlastMessage {
+                    origin: impact_pos,
+                    radius: 7.5,
+                    speed: 44.0 * power_mult,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Overdrive,
+                    play_explosion_sfx: true,
+                    chain_depth: 1,
+                    source: BlastSource::Grapple,
+                    is_overdrive: false,
+                });
+            }
+
+            // Volt passive: grappling an enemy triggers a chain-lightning stagger shockwave!
+            if arrived && target_is_enemy && player.character == CharacterId::Volt {
+                out.shockwaves.write(SpawnShockwave {
+                    origin: impact_pos,
+                    max_radius: 8.0,
+                    duration: 0.30,
+                    style: ShockwaveStyle::VoltLightning,
+                });
+                out.sfx.write(PlaySfx::pitched(SfxKind::Parry, 1.35, 0.72));
+                for (e, e_pos, _, mut vel, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                    if e_pos.0.distance(impact_pos) <= 8.0 {
+                        enemy.shield_intact = false;
+                        if let Some(mut boss) = boss_opt {
+                            let (p2, _) = boss.apply_damage(26.0 * sig_boss_mult);
+                            if p2 {
+                                out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                            }
+                        } else if enemy.enter_glory_ready(GLORY_READY_SWARMER_SECS + bonus_gk_win) {
+                            out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        }
+                        vel.0.y = vel.0.y.max(4.5);
+                        out.flashes.write(TriggerHitFlash {
+                            entity: e,
+                            duration: 0.12,
+                        });
+                    }
+                }
+            }
+
+            // Singularity Tether / Event Horizon / Vortex Pull / Grapple Detonator on arrival!
+            let skyhook_boost = if p.upgrades.has(UpgradeId::SkyhookMomentum)
+                || p.upgrades.has(UpgradeId::OrbitalHook)
+            {
+                10.5
+            } else {
+                7.0
+            };
+            player_vel.y = player_vel.y.max(skyhook_boost);
+
+            if arrived
+                && (p.upgrades.has(UpgradeId::SingularityTether)
+                    || p.upgrades.has(UpgradeId::EventHorizon)
+                    || p.upgrades.has(UpgradeId::VortexPull))
+            {
+                let eh = p.upgrades.has(UpgradeId::EventHorizon);
+                let v_rad = (8.5 + p.upgrades.count(UpgradeId::VortexPull) as f32 * 1.4)
+                    * if eh { 1.35 } else { 1.0 };
+                commands.spawn((
+                    Name::new("PendingImplosion"),
+                    ArenaEntity {
+                        run_id: p.stats.run_id,
+                    },
+                    PendingImplosion {
+                        origin: impact_pos,
+                        radius: v_rad,
+                        blast_speed: 48.0 * power_mult,
+                        timer: 0.32,
+                        from_meteor_slam: false,
+                        event_horizon: eh,
+                    },
+                ));
+                out.shockwaves.write(SpawnShockwave {
+                    origin: impact_pos,
+                    max_radius: v_rad * 0.72,
+                    duration: 0.30,
+                    style: ShockwaveStyle::VioletSiphon,
+                });
+            } else if arrived && p.upgrades.has(UpgradeId::GrappleDetonator) {
+                let gd = p.upgrades.count(UpgradeId::GrappleDetonator) as f32;
+                out.blasts.write(RadialBlastMessage {
+                    origin: impact_pos,
+                    radius: 6.2 + gd * 1.3,
+                    speed: (42.0 + gd * 4.0) * power_mult,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Overdrive,
+                    play_explosion_sfx: true,
+                    chain_depth: 1,
+                    source: BlastSource::Grapple,
+                    is_overdrive: false,
+                });
+            }
+        }
+    }
+
+    // 3. Heavy Strike / Overdrive Strike / Parry-Deflect (LMB) + 3 Gauntlet Loadout Mods!
+    if p.buf.primary_fire_pressed {
+        p.buf.primary_fire_pressed = false;
+        if p.combat.punch_cooldown <= 0.0 {
+            let is_overdrive = p.combat.overdrive_ready;
+            let mod_range_bonus = match player.gauntlet_mod {
+                GauntletModId::PilebunkerLances => 2.2,
+                GauntletModId::GravityPalms => 1.0,
+                GauntletModId::ArcKnuckles => 0.5,
+                GauntletModId::Standard => 0.0,
+            };
+            let range = if is_overdrive {
+                OVERDRIVE_PUNCH_RANGE + mod_range_bonus
+            } else {
+                PUNCH_RANGE + mod_range_bonus
+            };
+            let mod_speed_mult = match player.gauntlet_mod {
+                GauntletModId::PilebunkerLances => 1.16,
+                GauntletModId::GravityPalms => 1.05,
+                _ => 1.0,
+            };
+            let has_kinetic_charge_buff = player.kinetic_charge_timer > 0.0
+                && (p.upgrades.has(UpgradeId::KineticCharge)
+                    || p.upgrades.has(UpgradeId::PhantomVelocity));
+            let kinetic_charge_bonus = if has_kinetic_charge_buff {
+                player.kinetic_charge_timer = 0.0;
+                1.0 + p.upgrades.kinetic_charge_speed_bonus()
+            } else {
+                1.0
+            };
+            let kinetic_charge_boss_bonus = if has_kinetic_charge_buff {
+                p.upgrades.kinetic_charge_boss_bonus()
+            } else {
+                0.0
+            };
+            let base_speed = (if is_overdrive {
+                OVERDRIVE_PUNCH_SPEED
+            } else {
+                BASE_PUNCH_SPEED
+            }) * mod_speed_mult
+                * kinetic_charge_bonus;
+            let base_cone = match player.gauntlet_mod {
+                GauntletModId::PilebunkerLances => 0.72,
+                GauntletModId::GravityPalms => 0.36,
+                _ => PUNCH_CONE_COS,
+            };
+            let bastion_cone_bonus = if player.character == CharacterId::Bastion
+                || p.upgrades.has(UpgradeId::AegisCounter)
+            {
+                0.12
+            } else {
+                0.0
+            };
+            let cone_cos = if is_overdrive {
+                0.34
+            } else {
+                (base_cone - bastion_cone_bonus).max(0.26)
+            };
+
+            if player.grapple_active {
+                player.grapple_active = false;
+                player.grapple_target = None;
+                player.grapple_support = None;
+            }
+
+            let left = p.combat.next_left_punch;
+            p.combat.next_left_punch = !p.combat.next_left_punch;
+            p.combat.punch_cooldown =
+                (PUNCH_COOLDOWN * p.upgrades.punch_cd_mult()).max(cfg.player.min_punch_cooldown_secs);
+
+            let strike_req = if let Some(ref mut pk) = parkour_opt {
+                match pk.mode {
+                    crate::vertical_player::ParkourMode::Slide => {
+                        pk.mode = crate::vertical_player::ParkourMode::None;
+                        pk.active_clip = None;
+                        pk.cooldown = 0.25;
+                        ViewmodelAnimRequest::ParkourCombat(crate::vertical::FpPkClip::SlideToAttack)
+                    }
+                    crate::vertical_player::ParkourMode::PillarClimb => {
+                        pk.mode = crate::vertical_player::ParkourMode::None;
+                        pk.active_clip = None;
+                        pk.clear_contact_anchors();
+                        pk.cooldown = 0.25;
+                        player_vel.0 = forward * 16.0 + Vec3::Y * 5.0;
+                        ViewmodelAnimRequest::ParkourCombat(
+                            crate::vertical::FpPkClip::PillarLaunchAttack,
+                        )
+                    }
+                    crate::vertical_player::ParkourMode::WallClimb => {
+                        ViewmodelAnimRequest::ParkourCombat(
+                            crate::vertical::FpPkClip::HangGuardRight,
+                        )
+                    }
+                    crate::vertical_player::ParkourMode::WallRun => {
+                        ViewmodelAnimRequest::ParkourCombat(
+                            crate::vertical::FpPkClip::WallJumpMelee,
+                        )
+                    }
+                    _ if !player.grounded => ViewmodelAnimRequest::ParkourCombat(if left {
+                        crate::vertical::FpPkClip::AirMeleeLeft
+                    } else {
+                        crate::vertical::FpPkClip::AirMeleeRight
+                    }),
+                    _ => {
+                        if left {
+                            ViewmodelAnimRequest::PunchLeft
+                        } else {
+                            ViewmodelAnimRequest::PunchRight
+                        }
+                    }
+                }
+            } else if left {
+                ViewmodelAnimRequest::PunchLeft
+            } else {
+                ViewmodelAnimRequest::PunchRight
+            };
+            out.vm_anim.write(strike_req);
+            p.hud_feedback.crosshair_bloom = if is_overdrive { 1.0 } else { 0.65 };
+
+            let forward_speed = player_vel.0.dot(forward).max(0.0);
+            let mut hit_any = false;
+            let mut parried_any = false;
+            let mut first_hit_pos = origin + forward * 2.2;
+
+            // Parry incoming Mortar Shells right back at enemies/bosses!
+            for (m_tf, mut shell) in &mut mortar_q {
+                if shell.reflected {
+                    continue;
+                }
+                let to_m = m_tf.translation() - origin;
+                let dist = to_m.length();
+                if dist <= range + 1.8 && dist > 0.01 && forward.dot(to_m / dist) >= 0.45 {
+                    shell.reflected = true;
+                    shell.velocity = (forward + Vec3::Y * 0.12).normalize_or_zero() * 52.0;
+                    shell.lifetime = 3.0;
+                    hit_any = true;
+                    parried_any = true;
+                    first_hit_pos = m_tf.translation();
+                    p.stats.parries += 1;
+                    p.stats.add_style(140.0);
+                    p.hud_feedback
+                        .push_style_event("+MORTAR REFLECT", StyleFeedAccent::Cyan);
+                }
+            }
+
+            for (entity, target_pos_comp, target_rot, mut vel, mut enemy, mut friction, mut gravity, boss_opt) in
+                &mut enemy_q
+            {
+                let target_pos = target_pos_comp.0;
+                let to_target = target_pos - origin;
+                let dist = to_target.length();
+                let eff_range = if enemy.kind.is_boss() {
+                    range + 1.4
+                } else {
+                    range
+                };
+                if dist > eff_range || dist < 0.001 {
+                    continue;
+                }
+                let dir = to_target / dist;
+                if forward.dot(dir) < cone_cos {
+                    continue;
+                }
+
+                if !hit_any {
+                    first_hit_pos = target_pos;
+                }
+                hit_any = true;
+
+                let is_parry = enemy.is_parryable();
+                if is_parry {
+                    parried_any = true;
+                    p.stats.parries += 1;
+                    p.stats.add_style(120.0);
+                    p.hud_feedback
+                        .push_style_event("+PARRY", StyleFeedAccent::Cyan);
+                    enemy.parried = true;
+                }
+
+                // Shieldbearer & Shielded Elite frontal guard: blocks standard frontal punches unless flanked, parried, Overdrive, or shield-piercing!
+                let has_frontal_guard = (enemy.kind == EnemyKind::Shieldbearer
+                    || enemy.affix == EliteAffix::Shielded)
+                    && enemy.shield_intact;
+                if has_frontal_guard && !is_overdrive && !is_parry {
+                    let enemy_forward = target_rot.0 * Vec3::NEG_Z;
+                    let from_enemy_to_player = -dir;
+                    let frontal = enemy_forward.dot(from_enemy_to_player) > 0.35;
+                    if frontal {
+                        let pierces_shields = player.character == CharacterId::Colossus
+                            || player.character == CharacterId::Vulcan
+                            || player.gauntlet_mod == GauntletModId::PilebunkerLances
+                            || p.upgrades.has(UpgradeId::TitanShackles);
+                        if pierces_shields {
+                            enemy.shield_intact = false;
+                            enemy.shield_hp = 0.0;
+                            p.stats.add_style(75.0);
+                            p.hud_feedback
+                                .push_style_event("+SHIELD SHATTER", StyleFeedAccent::Gold);
+                            out.sfx.write(PlaySfx::simple(SfxKind::ShieldBlock));
+                            if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win) {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                        } else {
+                            enemy.shield_hp -= 1.0;
+                            out.sfx.write(PlaySfx::simple(SfxKind::ShieldBlock));
+                            out.sparks.write(SpawnSparks::metal(
+                                target_pos,
+                                -forward * 14.0,
+                                12,
+                            ));
+                            if enemy.shield_hp <= 0.0 {
+                                enemy.shield_intact = false;
+                                p.stats.add_style(75.0);
+                                p.hud_feedback
+                                    .push_style_event("+SHIELD SHATTER", StyleFeedAccent::Gold);
+                                if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                            }
+                            vel.0 = forward * 6.0;
+                            continue;
+                        }
+                    } else {
+                        enemy.shield_intact = false;
+                        enemy.shield_hp = 0.0;
+                        p.stats.add_style(60.0);
+                        p.hud_feedback
+                            .push_style_event("+SHIELD SHATTER", StyleFeedAccent::Gold);
+                    }
+                } else if has_frontal_guard {
+                    enemy.shield_intact = false;
+                    enemy.shield_hp = 0.0;
+                    p.stats.add_style(75.0);
+                    p.hud_feedback
+                        .push_style_event("+SHIELD SHATTER", StyleFeedAccent::Gold);
+                    if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win) {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+                }
+
