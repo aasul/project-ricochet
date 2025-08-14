@@ -600,3 +600,565 @@ pub struct RadialBlastMessage {
     pub is_overdrive: bool,
 }
 
+pub struct CombatPlugin;
+
+impl Plugin for CombatPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<Debris>()
+            .register_type::<CombatState>()
+            .register_type::<GloryKillKind>()
+            .register_type::<PinClipKind>()
+            .register_type::<PinPhase>()
+            .register_type::<ActivePinStruggle>()
+            .init_resource::<CombatState>()
+            .init_resource::<ActivePinStruggle>()
+            .init_resource::<DebrisPool>()
+            .add_message::<RadialBlastMessage>()
+            .add_message::<StartPinDownRequest>()
+            .add_systems(
+                Update,
+                (handle_start_run_requests, handle_advance_act_requests),
+            )
+            .add_systems(
+                FixedUpdate,
+                (
+                    (
+                        update_grapple_preview,
+                        drive_pin_down_struggle,
+                        drive_glory_kill_execution,
+                        process_combat_abilities,
+                        handle_sonic_boom_dashes,
+                        dash_plow_enemies,
+                        process_pending_implosions,
+                    )
+                        .chain()
+                        .in_set(SimSet::Combat),
+                    (
+                        resolve_radial_blasts,
+                        domino_and_hazard_collisions,
+                        check_barrel_impacts,
+                        check_kinetic_shatter_and_explosions,
+                    )
+                        .chain()
+                        .in_set(SimSet::KineticDamage),
+                    (
+                        enforce_arena_bounds_and_nan_guard,
+                        sync_enemy_swept_ccd,
+                        tick_debris_lifetime,
+                    )
+                        .in_set(SimSet::Cleanup),
+                ),
+            );
+    }
+}
+
+#[derive(SystemParam)]
+struct RunResetParams<'w> {
+    difficulty: Res<'w, SelectedDifficulty>,
+    selected_char: Res<'w, SelectedCharacter>,
+    selected_mod: Res<'w, SelectedGauntletMod>,
+    selected_oc: Res<'w, SelectedOverclock>,
+    selected_challenge: Res<'w, SelectedChallenge>,
+    mutators: Res<'w, RunMutators>,
+    records: Res<'w, PlayerRecords>,
+    map_seed: ResMut<'w, MapSeed>,
+    layout: ResMut<'w, ArenaLayout>,
+    stats: ResMut<'w, RunStats>,
+    director: ResMut<'w, WaveDirector>,
+    wave_event: ResMut<'w, ActiveWaveEvent>,
+    quests: ResMut<'w, QuestTracker>,
+    upgrades: ResMut<'w, ActiveUpgrades>,
+    draft: ResMut<'w, PendingUpgradeDraft>,
+    combat: ResMut<'w, CombatState>,
+    active_gk: ResMut<'w, ActiveGloryKill>,
+    gk_telemetry: ResMut<'w, GloryKillRuntimeTelemetry>,
+    active_pin: ResMut<'w, ActivePinStruggle>,
+    debris_pool: ResMut<'w, DebrisPool>,
+    vfx_pool: ResMut<'w, VfxParticlePool>,
+    decal_pool: ResMut<'w, DecalPool>,
+    hud_feedback: ResMut<'w, HudFeedbackState>,
+    barrel_sched: ResMut<'w, BarrelRespawnSchedule>,
+    hit_stop: ResMut<'w, HitStopState>,
+    physics_time: ResMut<'w, Time<Physics>>,
+    input_buf: ResMut<'w, PlayerInputBuffer>,
+}
+
+#[derive(SystemParam)]
+pub(crate) struct CombatOutputs<'w> {
+    pub(crate) structure_hits: MessageWriter<'w, crate::roadmap::collapse::StructureStrike>,
+    pub(crate) sfx: MessageWriter<'w, PlaySfx>,
+    pub(crate) vm_anim: MessageWriter<'w, ViewmodelAnimRequest>,
+    pub(crate) cam_impulses: MessageWriter<'w, CameraImpulse>,
+    pub(crate) shockwaves: MessageWriter<'w, SpawnShockwave>,
+    pub(crate) sparks: MessageWriter<'w, SpawnSparks>,
+    pub(crate) flashes: MessageWriter<'w, TriggerHitFlash>,
+    pub(crate) decals: MessageWriter<'w, SpawnDecal>,
+    pub(crate) combat_lights: MessageWriter<'w, SpawnCombatLight>,
+    pub(crate) blasts: MessageWriter<'w, RadialBlastMessage>,
+    pub(crate) quest_events: MessageWriter<'w, QuestEvent>,
+    pub(crate) open_lootboxes: MessageWriter<'w, OpenLootboxRequest>,
+    pub(crate) claim_relics: MessageWriter<'w, ClaimRelicPedestalRequest>,
+    pub(crate) spawn_relics: MessageWriter<'w, SpawnRelicPedestalRequest>,
+}
+
+#[derive(SystemParam)]
+struct ShatterOutputs<'w> {
+    sfx: MessageWriter<'w, PlaySfx>,
+    sparks: MessageWriter<'w, SpawnSparks>,
+    shockwaves: MessageWriter<'w, SpawnShockwave>,
+    flashes: MessageWriter<'w, TriggerHitFlash>,
+    blasts: MessageWriter<'w, RadialBlastMessage>,
+    cam_impulses: MessageWriter<'w, CameraImpulse>,
+    quest_events: MessageWriter<'w, QuestEvent>,
+    hit_stop: ResMut<'w, HitStopState>,
+    physics_time: ResMut<'w, Time<Physics>>,
+}
+
+/// Optional deterministic seed override used by the automated benchmark harness.
+#[derive(Resource, Default, Clone, Copy, Debug)]
+pub struct BenchSeedOverride(pub Option<u64>);
+
+#[allow(clippy::too_many_arguments)]
+fn handle_start_run_requests(
+    mut commands: Commands,
+    mut reader: MessageReader<StartRunRequest>,
+    assets: Option<Res<GameAssets>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    arena_gltf: ArenaGltfResources,
+    settings: Res<UserSettings>,
+    seed_override: Option<Res<BenchSeedOverride>>,
+    mut p: RunResetParams,
+    mut next_state: ResMut<NextState<GameState>>,
+    arena_entities: Query<Entity, With<ArenaEntity>>,
+) {
+    let mut latest: Option<StartRunRequest> = None;
+    for req in reader.read() {
+        latest = Some(*req);
+    }
+    let Some(req) = latest else {
+        return;
+    };
+
+    if req.endless_continue {
+        p.stats.endless_mode = true;
+        let next_wave = p.director.wave + 1;
+        p.director.configure_wave_for_mode(next_wave, p.stats.challenge);
+        p.stats.wave = next_wave;
+        p.hit_stop.remaining = 0.0;
+        p.physics_time.unpause();
+        next_state.set(GameState::Playing);
+        return;
+    }
+
+    let Some(assets) = assets else {
+        return;
+    };
+
+    // Clean teardown: zero leaked ArenaEntity entities from any previous run
+    for e in &arena_entities {
+        commands.entity(e).try_despawn();
+    }
+
+    let challenge = p
+        .selected_challenge
+        .0
+        .filter(|ch| ChallengeId::ALL.contains(ch));
+    let oc_tier = if challenge == Some(ChallengeId::OverclockGauntlet) {
+        10u8
+    } else {
+        p.selected_oc.0
+    };
+    let gauntlet_mod = if p.records.is_gauntlet_mod_unlocked(p.selected_mod.0) {
+        p.selected_mod.0
+    } else {
+        GauntletModId::Standard
+    };
+
+    p.stats.reset_for_new_run(
+        p.difficulty.0,
+        p.selected_char.0,
+        gauntlet_mod,
+        oc_tier,
+        challenge,
+        &p.mutators,
+        p.records.combo_decay_slow_mult(),
+    );
+    p.director.reset_for_challenge(challenge);
+    p.wave_event.reset();
+    p.quests.reset_for_new_run();
+    p.upgrades.reset();
+    p.upgrades.relic_attunement_mult = p.records.relic_attunement_mult();
+    p.draft.reset_for_new_run_with_meta(
+        p.records.starting_rerolls(),
+        p.records.starting_banishes(),
+        p.records.draft_card_slots(),
+    );
+    p.combat
+        .reset_with_requirement(p.records.overdrive_kills_required());
+    p.active_gk.reset();
+    p.gk_telemetry.clear_active_frame();
+    p.gk_telemetry.recent_history.clear();
+    p.active_pin.reset();
+    p.debris_pool.entities.clear();
+    p.vfx_pool.entities.clear();
+    p.decal_pool.entities.clear();
+    *p.hud_feedback = HudFeedbackState::default();
+    *p.input_buf = PlayerInputBuffer::default();
+    p.hit_stop.remaining = 0.0;
+    p.physics_time.unpause();
+
+    // Handcrafted Challenge Run starting loadout rules
+    let mut starting_hp_override: Option<(f32, f32)> = None;
+    if let Some(ch) = challenge {
+        match ch {
+            ChallengeId::PinballOnly => {
+                p.upgrades.apply(UpgradeId::SuperElasticity, None, None);
+                p.upgrades.apply(UpgradeId::SuperElasticity, None, None);
+                p.upgrades.apply(UpgradeId::SuperElasticity, None, None);
+                p.upgrades.apply(UpgradeId::PinballNova, None, None);
+            }
+            ChallengeId::GlassBlitz => {
+                p.upgrades.apply(UpgradeId::GlassCannon, None, None);
+                starting_hp_override = Some((1.0, 1.0));
+            }
+            ChallengeId::ParryMaster => {
+                p.upgrades.apply(UpgradeId::AegisCounter, None, None);
+                p.upgrades.apply(UpgradeId::MirrorPlating, None, None);
+            }
+            ChallengeId::BloodOath => {
+                p.upgrades.apply(UpgradeId::VampiricOverclock, None, None);
+            }
+            ChallengeId::BossRush => {
+                p.stats.scrap_cells = 60;
+            }
+            ChallengeId::LowGSkybridge
+            | ChallengeId::OverclockGauntlet
+            | ChallengeId::DailySeeded => {}
+        }
+    }
+
+    let run_id = p.stats.run_id;
+    let seed = if let Some(forced) = seed_override.and_then(|s| s.0) {
+        p.map_seed.0 = forced;
+        forced
+    } else if challenge == Some(ChallengeId::DailySeeded) {
+        p.map_seed.0 = daily_seed_u64();
+        p.map_seed.0
+    } else {
+        p.map_seed.roll_next()
+    };
+    let start_act = if challenge == Some(ChallengeId::LowGSkybridge) {
+        BiomeAct::Act2CryoVault
+    } else {
+        BiomeAct::Act1Foundry
+    };
+    p.stats.act = start_act;
+    let new_layout = ArenaLayout::generate_for_act_with_registries(
+        seed,
+        start_act,
+        Some(&arena_gltf.registry),
+        Some(&arena_gltf.vertical),
+    );
+    *p.layout = new_layout;
+
+    spawn_arena(
+        &mut commands,
+        &assets,
+        &mut meshes,
+        &arena_gltf.gltfs,
+        &arena_gltf.gltf_nodes,
+        &arena_gltf.gltf_meshes,
+        &p.layout,
+        run_id,
+    );
+    spawn_player_entity(
+        &mut commands,
+        &assets,
+        &settings,
+        &p.layout,
+        p.selected_char.0,
+        gauntlet_mod,
+        &p.records,
+        starting_hp_override,
+        run_id,
+    );
+    spawn_all_run_barrels(
+        &mut commands,
+        &assets,
+        &p.layout,
+        &mut p.barrel_sched,
+        run_id,
+    );
+    spawn_run_shrines(&mut commands, &assets, &p.layout, run_id);
+
+    next_state.set(GameState::Playing);
+}
+
+/// Cleanly transitions to the next Act Biome (Act I -> Act II Cryo Skybridge -> Act III Reactor Core)
+/// with 100% `ArenaEntity` teardown (0 leaked entities) while preserving player HP, upgrades, and Scrap!
+#[allow(clippy::too_many_arguments)]
+fn handle_advance_act_requests(
+    mut commands: Commands,
+    mut reader: MessageReader<AdvanceActRequest>,
+    assets: Option<Res<GameAssets>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    arena_gltf: ArenaGltfResources,
+    settings: Res<UserSettings>,
+    seed_override: Option<Res<BenchSeedOverride>>,
+    mut p: RunResetParams,
+    mut next_state: ResMut<NextState<GameState>>,
+    player_hp_q: Query<&PlayerHealth, With<Player>>,
+    arena_entities: Query<Entity, With<ArenaEntity>>,
+) {
+    let mut latest: Option<AdvanceActRequest> = None;
+    for req in reader.read() {
+        latest = Some(*req);
+    }
+    let Some(req) = latest else {
+        return;
+    };
+    let Some(assets) = assets else {
+        return;
+    };
+
+    let preserved_hp = player_hp_q.single().ok().map(|hp| (hp.current, hp.max));
+
+    // Full ArenaEntity teardown (0 leaked entities across Act biome transitions!)
+    for e in &arena_entities {
+        commands.entity(e).try_despawn();
+    }
+
+    p.stats.run_id = p.stats.run_id.wrapping_add(1).max(1);
+    p.stats.acts_cleared_this_run += 1;
+    if req.target_act == BiomeAct::Act1Foundry {
+        p.stats.act_loop += 1;
+    }
+    p.stats.act = req.target_act;
+
+    let next_wave = p.director.wave + 1;
+    p.director.configure_wave_for_mode(next_wave, p.stats.challenge);
+    p.stats.wave = next_wave;
+
+    p.wave_event.reset();
+    p.active_gk.reset();
+    p.gk_telemetry.clear_active_frame();
+    p.gk_telemetry.recent_history.clear();
+    p.active_pin.reset();
+    p.debris_pool.entities.clear();
+    p.vfx_pool.entities.clear();
+    p.decal_pool.entities.clear();
+    *p.input_buf = PlayerInputBuffer::default();
+    p.hud_feedback.nearby_forge = false;
+    p.hud_feedback.nearby_portal = false;
+    p.hud_feedback.nearby_cursed_shrine = false;
+    p.hud_feedback.nearby_lootbox = false;
+    p.hud_feedback.nearby_relic = false;
+    p.hud_feedback.nearby_shrine = false;
+    p.hud_feedback.lootbox_banner_timer = 3.8;
+    p.hud_feedback.lootbox_banner_text = format!(
+        "ENTERING {}  •  WAVE {}",
+        req.target_act.label(),
+        next_wave
+    );
+    p.hit_stop.remaining = 0.0;
+    p.physics_time.unpause();
+
+    let run_id = p.stats.run_id;
+    let seed = if let Some(forced) = seed_override.and_then(|s| s.0) {
+        p.map_seed.0 = forced;
+        forced
+    } else {
+        p.map_seed.roll_next()
+    };
+    let new_layout = ArenaLayout::generate_for_act_with_registries(
+        seed,
+        req.target_act,
+        Some(&arena_gltf.registry),
+        Some(&arena_gltf.vertical),
+    );
+    *p.layout = new_layout;
+
+    spawn_arena(
+        &mut commands,
+        &assets,
+        &mut meshes,
+        &arena_gltf.gltfs,
+        &arena_gltf.gltf_nodes,
+        &arena_gltf.gltf_meshes,
+        &p.layout,
+        run_id,
+    );
+    spawn_player_entity(
+        &mut commands,
+        &assets,
+        &settings,
+        &p.layout,
+        p.stats.character,
+        p.stats.gauntlet_mod,
+        &p.records,
+        preserved_hp,
+        run_id,
+    );
+    spawn_all_run_barrels(
+        &mut commands,
+        &assets,
+        &p.layout,
+        &mut p.barrel_sched,
+        run_id,
+    );
+    spawn_run_shrines(&mut commands, &assets, &p.layout, run_id);
+
+    next_state.set(GameState::Playing);
+}
+
+fn find_grapple_target(
+    origin: Vec3,
+    forward: Vec3,
+    enemy_q: &Query<(Entity, &GlobalTransform, &Enemy)>,
+    anchor_q: &Query<(Entity, &GlobalTransform), With<GrappleAnchor>>,
+) -> Option<(Entity, Vec3)> {
+    let mut best: Option<(Entity, Vec3, f32)> = None;
+    let min_cos = 0.88;
+
+    for (e, tf, _) in enemy_q.iter() {
+        let pos = tf.translation();
+        let to = pos - origin;
+        let dist = to.length();
+        if dist < 2.2 || dist > GRAPPLE_MAX_RANGE {
+            continue;
+        }
+        let dot = forward.dot(to / dist);
+        if dot >= min_cos {
+            let score = dot * 2.0 - (dist / GRAPPLE_MAX_RANGE) * 0.45;
+            if best.map(|b| score > b.2).unwrap_or(true) {
+                best = Some((e, pos, score));
+            }
+        }
+    }
+
+    for (e, tf) in anchor_q.iter() {
+        let pos = tf.translation() + Vec3::Y * 0.8;
+        let to = pos - origin;
+        let dist = to.length();
+        if dist < 3.0 || dist > GRAPPLE_MAX_RANGE {
+            continue;
+        }
+        let dot = forward.dot(to / dist);
+        if dot >= min_cos {
+            let score = dot * 1.9 - (dist / GRAPPLE_MAX_RANGE) * 0.5;
+            if best.map(|b| score > b.2).unwrap_or(true) {
+                best = Some((e, pos, score));
+            }
+        }
+    }
+
+    best.map(|(e, p, _)| (e, p))
+}
+
+fn find_glory_kill_target(
+    origin: Vec3,
+    forward: Vec3,
+    range_mult: f32,
+    player_ent: Option<Entity>,
+    spatial_query: &SpatialQuery,
+    enemy_q: &Query<(Entity, &GlobalTransform, &Enemy)>,
+) -> Option<(Entity, Vec3, EnemyKind)> {
+    let mut best: Option<(Entity, Vec3, EnemyKind, f32)> = None;
+    for (e, tf, enemy) in enemy_q.iter() {
+        let pos = tf.translation();
+        let to = pos - origin;
+        let dist = to.length();
+        let base_range = if enemy.kind == EnemyKind::VolatileOrb {
+            GLORY_KILL_ORB_RANGE
+        } else if enemy.kind.is_boss() {
+            GLORY_KILL_RANGE + 2.2
+        } else {
+            GLORY_KILL_RANGE
+        };
+        let max_range = base_range * range_mult;
+        if dist < 0.05 || dist > max_range {
+            continue;
+        }
+        if !enemy.is_glory_executable(dist) {
+            continue;
+        }
+        let dot = forward.dot(to / dist);
+        if dot >= GLORY_KILL_CONE_COS {
+            if dist > 1.2
+                && let Ok(dir) = Dir3::new(to / dist)
+            {
+                let filter = if let Some(pe) = player_ent {
+                    SpatialQueryFilter::from_excluded_entities([pe, e]).with_mask(GameLayer::Arena)
+                } else {
+                    SpatialQueryFilter::from_excluded_entities([e]).with_mask(GameLayer::Arena)
+                };
+                if spatial_query
+                    .cast_ray(origin, dir, dist - 0.55, true, &filter)
+                    .is_some()
+                {
+                    continue;
+                }
+            }
+            let score = dot * 2.2 - (dist / max_range.max(1.0)) * 0.6;
+            if best.map(|b| score > b.3).unwrap_or(true) {
+                best = Some((e, pos, enemy.kind, score));
+            }
+        }
+    }
+    best.map(|(e, p, k, _)| (e, p, k))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_grapple_preview(
+    spatial_query: SpatialQuery,
+    active_gk: Res<ActiveGloryKill>,
+    active_pin: Res<ActivePinStruggle>,
+    player_q: Query<(Entity, &Player)>,
+    cam_q: Query<&GlobalTransform, With<PlayerCamera>>,
+    enemy_q: Query<(Entity, &GlobalTransform, &Enemy)>,
+    anchor_q: Query<(Entity, &GlobalTransform), With<GrappleAnchor>>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+) {
+    let Ok(cam_tf) = cam_q.single() else {
+        hud_feedback.grapple_locked = false;
+        hud_feedback.glory_target_in_sight = false;
+        return;
+    };
+    let origin = cam_tf.translation();
+    let forward = cam_tf.forward().as_vec3();
+    let (player_ent, range_mult) = player_q
+        .single()
+        .map(|(e, p)| (Some(e), p.glory_range_mult))
+        .unwrap_or((None, 1.0));
+
+    if active_gk.active || active_pin.active {
+        hud_feedback.grapple_locked = false;
+        hud_feedback.glory_target_in_sight = false;
+        return;
+    }
+
+    let target = find_grapple_target(origin, forward, &enemy_q, &anchor_q);
+    hud_feedback.grapple_locked = target.is_some();
+    hud_feedback.glory_target_in_sight =
+        find_glory_kill_target(origin, forward, range_mult, player_ent, &spatial_query, &enemy_q)
+            .is_some();
+}
+
+#[derive(SystemParam)]
+struct PinStruggleParams<'w> {
+    time: Res<'w, Time>,
+    assets: Option<Res<'w, GameAssets>>,
+    layout: Res<'w, ArenaLayout>,
+    upgrades: Res<'w, ActiveUpgrades>,
+    records: Res<'w, PlayerRecords>,
+    buf: ResMut<'w, PlayerInputBuffer>,
+    combat: ResMut<'w, CombatState>,
+    stats: ResMut<'w, RunStats>,
+    hit_stop: ResMut<'w, HitStopState>,
+    physics_time: ResMut<'w, Time<Physics>>,
+    debris_pool: ResMut<'w, DebrisPool>,
+    hud_feedback: ResMut<'w, HudFeedbackState>,
+    active_gk: Res<'w, ActiveGloryKill>,
+    active_pin: ResMut<'w, ActivePinStruggle>,
+}
+
