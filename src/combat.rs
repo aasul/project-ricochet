@@ -1162,3 +1162,606 @@ struct PinStruggleParams<'w> {
     active_pin: ResMut<'w, ActivePinStruggle>,
 }
 
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn drive_pin_down_struggle(
+    mut commands: Commands,
+    mut p: PinStruggleParams,
+    mut pin_requests: MessageReader<StartPinDownRequest>,
+    mut out: CombatOutputs,
+    mut player_q: Query<
+        (
+            &mut Position,
+            &mut Player,
+            &mut PlayerHealth,
+            &mut LinearVelocity,
+            &mut GravityScale,
+        ),
+        Without<Enemy>,
+    >,
+    mut enemy_q: Query<
+        (
+            Entity,
+            &mut Position,
+            &mut Rotation,
+            &mut LinearVelocity,
+            &mut Enemy,
+            &mut Friction,
+            &mut GravityScale,
+        ),
+        Without<Player>,
+    >,
+) {
+    let dt = p.time.delta_secs();
+    if !p.active_pin.active && p.active_pin.cooldown > 0.0 {
+        p.active_pin.cooldown = (p.active_pin.cooldown - dt).max(0.0);
+    }
+
+    let Ok((mut player_pos, mut player, mut player_hp, mut player_vel, mut player_grav)) =
+        player_q.single_mut()
+    else {
+        pin_requests.clear();
+        return;
+    };
+
+    // 1. Accept a new Pin-Down trigger if idle and not in a Glory Kill
+    if !p.active_pin.active {
+        let mut chosen: Option<StartPinDownRequest> = None;
+        for req in pin_requests.read() {
+            if chosen.is_none() {
+                chosen = Some(*req);
+            }
+        }
+        let Some(req) = chosen else {
+            return;
+        };
+        if p.active_gk.active || player.glory_kill_active || p.active_pin.cooldown > 0.0 {
+            return;
+        }
+        let Some(initial_clip) = PinClipKind::initial_for_enemy(req.attacker_kind) else {
+            return;
+        };
+
+        let attacker_snapshot = enemy_q
+            .get(req.attacker)
+            .ok()
+            .map(|(_, pos, _, _, enemy, _, _)| (pos.0, enemy.kind, enemy.being_glory_killed));
+        let Some((raw_attacker_pos, actual_kind, being_gk)) = attacker_snapshot else {
+            return;
+        };
+        if being_gk || actual_kind != req.attacker_kind {
+            return;
+        }
+
+        let limit = ARENA_HALF_SIZE - 1.6;
+        let px = player_pos.0.x.clamp(-limit, limit);
+        let pz = player_pos.0.z.clamp(-limit, limit);
+        let py = player_pos.0.y.max(p.layout.ground_y_at(px, pz) + 0.98);
+        let player_anchor_pos = Vec3::new(px, py, pz);
+
+        let to_att_horiz = Vec3::new(
+            raw_attacker_pos.x - player_anchor_pos.x,
+            0.0,
+            raw_attacker_pos.z - player_anchor_pos.z,
+        );
+        let dir_to_attacker = if to_att_horiz.length_squared() > 0.001 {
+            to_att_horiz.normalize()
+        } else {
+            let fwd = player.horizontal_forward();
+            if fwd == Vec3::ZERO { Vec3::NEG_Z } else { fwd }
+        };
+
+        let stage_dist = match actual_kind {
+            EnemyKind::Brute | EnemyKind::Shieldbearer | EnemyKind::Bombardier => 1.48,
+            _ => 1.24,
+        };
+        let ax = (player_anchor_pos.x + dir_to_attacker.x * stage_dist).clamp(-limit, limit);
+        let az = (player_anchor_pos.z + dir_to_attacker.z * stage_dist).clamp(-limit, limit);
+        // Preserve elevated surface height (catwalks, ramps, platforms) instead of dropping to y=0
+        let surface_y = (player_anchor_pos.y - 0.95).max(p.layout.ground_y_at(ax, az));
+        let ay = match actual_kind {
+            EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => {
+                (player_anchor_pos.y + 0.55).max(surface_y + 1.4)
+            }
+            EnemyKind::Brute => surface_y + 1.22,
+            EnemyKind::Shieldbearer => surface_y + 1.05,
+            EnemyKind::Bombardier => surface_y + 0.96,
+            EnemyKind::Stalker => surface_y + 0.88,
+            _ => surface_y + 0.64,
+        };
+        let attacker_pos = Vec3::new(ax, ay, az);
+        let attacker_face_yaw = dir_to_attacker.x.atan2(dir_to_attacker.z);
+
+        let aim_y_offset = match actual_kind {
+            EnemyKind::Brute | EnemyKind::Shieldbearer => 0.42,
+            EnemyKind::Bombardier => 0.30,
+            EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => 0.0,
+            _ => 0.16,
+        };
+        let eye_pos = player_anchor_pos + Vec3::Y * EYE_HEIGHT;
+        let aim_point = attacker_pos + Vec3::Y * aim_y_offset;
+        let look_vec = (aim_point - eye_pos).normalize_or_zero();
+        let target_yaw = (-look_vec.x).atan2(-look_vec.z);
+        let horiz_len = Vec2::new(look_vec.x, look_vec.z).length().max(0.001);
+        let target_pitch = look_vec.y.atan2(horiz_len).clamp(-0.92, 0.92);
+
+        // Gently push nearby non-pinning enemies back with a brief grace window
+        for (other_e, other_pos, _, mut other_vel, mut other_enemy, _, _) in &mut enemy_q {
+            if other_e == req.attacker || other_enemy.being_glory_killed {
+                continue;
+            }
+            let away = other_pos.0 - player_anchor_pos;
+            let horiz = Vec3::new(away.x, 0.0, away.z);
+            let dist = horiz.length();
+            if dist < 8.5 {
+                let push_dir = if dist > 0.05 {
+                    horiz / dist
+                } else {
+                    -dir_to_attacker
+                };
+                other_vel.0 = push_dir * 12.0 + Vec3::Y * 2.5;
+                other_enemy.stagger_timer = other_enemy.stagger_timer.max(0.95);
+                other_enemy.attack_cooldown = other_enemy.attack_cooldown.max(1.6);
+                other_enemy.windup_timer = 0.0;
+                other_enemy.charge_timer = 0.0;
+                other_enemy.lunge_windup_timer = 0.0;
+                other_enemy.lunge_timer = 0.0;
+            }
+        }
+
+        // Lock attacker into synced pin animation
+        if let Ok((_, mut a_pos, mut a_rot, mut a_vel, mut a_enemy, _, mut a_grav)) =
+            enemy_q.get_mut(req.attacker)
+        {
+            a_enemy.pinning_player = true;
+            a_enemy.launched = false;
+            a_enemy.glory_ready_timer = 0.0;
+            a_enemy.stagger_timer = 0.0;
+            a_enemy.windup_timer = 0.0;
+            a_enemy.attack_strike_timer = 0.0;
+            a_enemy.charge_timer = 0.0;
+            a_enemy.lunge_windup_timer = 0.0;
+            a_enemy.lunge_timer = 0.0;
+            a_enemy.critical_fuse = 0.0;
+            a_enemy.anim_state = EnemyAnimState::PinAction(initial_clip);
+            a_pos.0 = attacker_pos;
+            a_rot.0 = Quat::from_rotation_y(attacker_face_yaw);
+            a_vel.0 = Vec3::ZERO;
+            a_grav.0 = 0.0;
+        }
+
+        // Lock player into Pin-Down struggle
+        player.pin_active = true;
+        player.dash_active_timer = 0.0;
+        player.slam_active = false;
+        player.grapple_active = false;
+        player.grapple_target = None;
+        player_pos.0 = player_anchor_pos;
+        player_vel.0 = Vec3::ZERO;
+        player_grav.0 = 0.0;
+
+        p.active_pin.active = true;
+        p.active_pin.attacker = Some(req.attacker);
+        p.active_pin.attacker_kind = actual_kind;
+        p.active_pin.phase = PinPhase::Struggling;
+        p.active_pin.active_clip = Some(initial_clip);
+        p.active_pin.struggle_progress = 0.0;
+        p.active_pin.struggle_timer = 0.0;
+        p.active_pin.tick_damage_timer = initial_clip.impact_time_secs();
+        p.active_pin.anim_elapsed = 0.0;
+        p.active_pin.anim_duration = initial_clip.duration_secs();
+        p.active_pin.impact_time = initial_clip.impact_time_secs();
+        p.active_pin.impact_fired = false;
+        p.active_pin.hold_paused = false;
+        p.active_pin.lock_timer = 0.0;
+        p.active_pin.start_yaw = player.yaw;
+        p.active_pin.start_pitch = player.pitch;
+        p.active_pin.target_yaw = target_yaw;
+        p.active_pin.target_pitch = target_pitch;
+        p.active_pin.player_anchor_pos = player_anchor_pos;
+        p.active_pin.attacker_pos = attacker_pos;
+        p.active_pin.attacker_face_yaw = attacker_face_yaw;
+        p.active_pin.gore_bias_pressed = false;
+        p.active_pin.mash_kick_sign = 1.0;
+
+        // Consume any latched inputs from the grab frame
+        p.buf.interact_pressed = false;
+        p.buf.glory_kill_pressed = false;
+        p.buf.primary_fire_pressed = false;
+        p.buf.secondary_fire_pressed = false;
+        p.buf.secondary_fire_released = false;
+        p.buf.slam_pressed = false;
+        p.buf.ability_pressed = false;
+        p.buf.shrine_alt_pressed = false;
+
+        out.vm_anim.write(ViewmodelAnimRequest::PinClip(initial_clip));
+        out.sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+        out.cam_impulses.write(CameraImpulse {
+            recoil_pitch: 0.065,
+            recoil_roll: 0.055,
+            landing_dip: -0.14,
+            trauma: 0.45,
+        });
+        return;
+    }
+
+    // Drain any stray pin requests while already pinned
+    pin_requests.clear();
+
+    let Some(attacker_ent) = p.active_pin.attacker else {
+        player.pin_active = false;
+        player_grav.0 = 2.85;
+        p.active_pin.active = false;
+        p.active_pin.active_clip = None;
+        p.active_pin.hold_paused = false;
+        p.active_pin.cooldown = PIN_GLOBAL_COOLDOWN;
+        out.vm_anim.write(ViewmodelAnimRequest::Idle);
+        return;
+    };
+
+    // Guard against attacker disappearing mid-struggle/mid-gore (CounterSmash frees attacker on impact!)
+    let attacker_can_be_gone =
+        p.active_pin.phase == PinPhase::CounterSmash && p.active_pin.impact_fired;
+    if !attacker_can_be_gone && enemy_q.get(attacker_ent).is_err() {
+        player.pin_active = false;
+        player_grav.0 = 2.85;
+        player_hp.invuln_timer = player_hp.invuln_timer.max(PIN_POST_IFRAMES);
+        p.active_pin.active = false;
+        p.active_pin.attacker = None;
+        p.active_pin.active_clip = None;
+        p.active_pin.hold_paused = false;
+        p.active_pin.cooldown = PIN_GLOBAL_COOLDOWN;
+        out.vm_anim.write(ViewmodelAnimRequest::Idle);
+        return;
+    }
+
+    // Smooth camera lock onto attacker (applied via PlayerCamera yaw/pitch — never fights physics Rotation)
+    p.active_pin.lock_timer = (p.active_pin.lock_timer + dt).min(0.12);
+    let u = (p.active_pin.lock_timer / 0.12).clamp(0.0, 1.0);
+    let s = u * u * (3.0 - 2.0 * u);
+    player.yaw = lerp_angle_shortest(p.active_pin.start_yaw, p.active_pin.target_yaw, s);
+    player.pitch =
+        p.active_pin.start_pitch + (p.active_pin.target_pitch - p.active_pin.start_pitch) * s;
+    player_pos.0 = p.active_pin.player_anchor_pos;
+    player.pin_active = true;
+    player_vel.0 = Vec3::ZERO;
+    player_grav.0 = 0.0;
+
+    // Keep attacker pinned in sync (until CounterSmash launches it at impact_frame)
+    let keep_attacker_locked =
+        !(p.active_pin.phase == PinPhase::CounterSmash && p.active_pin.impact_fired);
+    if keep_attacker_locked
+        && let Ok((_, mut a_pos, mut a_rot, mut a_vel, mut a_enemy, _, mut a_grav)) =
+            enemy_q.get_mut(attacker_ent)
+        {
+            a_pos.0 = p.active_pin.attacker_pos;
+            a_rot.0 = Quat::from_rotation_y(p.active_pin.attacker_face_yaw);
+            a_vel.0 = Vec3::ZERO;
+            a_grav.0 = 0.0;
+            a_enemy.pinning_player = true;
+            if let Some(clip) = p.active_pin.active_clip {
+                a_enemy.anim_state = EnemyAnimState::PinAction(clip);
+            }
+        }
+
+    match p.active_pin.phase {
+        PinPhase::Struggling => {
+            // Track Gore bias inputs (LMB or F) and E mash inputs
+            let f_only = p.buf.glory_kill_pressed && !p.buf.interact_pressed;
+            if p.buf.primary_fire_pressed || f_only {
+                p.active_pin.gore_bias_pressed = true;
+            }
+            let mashed_e = p.buf.interact_pressed || p.buf.glory_kill_pressed;
+
+            // Consume all combat/interact inputs while struggling
+            p.buf.interact_pressed = false;
+            p.buf.glory_kill_pressed = false;
+            p.buf.primary_fire_pressed = false;
+            p.buf.secondary_fire_pressed = false;
+            p.buf.secondary_fire_released = false;
+            p.buf.slam_pressed = false;
+            p.buf.ability_pressed = false;
+            p.buf.shrine_alt_pressed = false;
+
+            p.active_pin.struggle_timer += dt;
+            if !p.active_pin.hold_paused {
+                p.active_pin.anim_elapsed += dt;
+            }
+
+            // Pause combined one-shot clips (Shieldbearer @ 18f, Bombardier @ 20f) on their hold pose
+            if let Some(clip) = p.active_pin.active_clip
+                && let Some(hold_t) = clip.hold_time_secs()
+                    && p.active_pin.anim_elapsed >= hold_t && !p.active_pin.hold_paused {
+                        p.active_pin.anim_elapsed = hold_t;
+                        p.active_pin.hold_paused = true;
+                    }
+
+            // Slow decay while struggling
+            p.active_pin.struggle_progress =
+                (p.active_pin.struggle_progress - PIN_STRUGGLE_DECAY_PER_SEC * dt).clamp(0.0, 1.0);
+
+            // E press boosts struggle meter with crisp strike SFX + camera kick
+            if mashed_e {
+                let mash_boost = PIN_STRUGGLE_MASH_BOOST * p.records.pin_escape_boost_mult();
+                p.active_pin.struggle_progress =
+                    (p.active_pin.struggle_progress + mash_boost).clamp(0.0, 1.0);
+                let sign = p.active_pin.mash_kick_sign;
+                p.active_pin.mash_kick_sign = -sign;
+                out.sfx.write(PlaySfx::pitched(
+                    SfxKind::HeavyStrike,
+                    1.05 + p.active_pin.struggle_progress * 0.45,
+                    0.76,
+                ));
+                out.cam_impulses.write(CameraImpulse {
+                    recoil_pitch: 0.032,
+                    recoil_roll: 0.028 * sign,
+                    landing_dip: -0.03,
+                    trauma: 0.22,
+                });
+                p.hud_feedback.crosshair_bloom = 0.55;
+            }
+
+            // Periodic light chip damage synced to the attacker's hit_frame beat
+            p.active_pin.tick_damage_timer -= dt;
+            if p.active_pin.tick_damage_timer <= 0.0 {
+                let beat_period = p
+                    .active_pin
+                    .active_clip
+                    .map(|c| {
+                        if c.is_looping() {
+                            c.duration_secs()
+                        } else {
+                            0.85
+                        }
+                    })
+                    .unwrap_or(0.85);
+                p.active_pin.tick_damage_timer = beat_period;
+
+                let chip_dmg = 5.0 * p.stats.difficulty.damage_mult();
+                player_hp.current = (player_hp.current - chip_dmg).max(1.0);
+                player_hp.damage_flash = 0.65;
+                player_hp.damage_dir_rad = 0.0;
+                out.sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                out.cam_impulses.write(CameraImpulse {
+                    recoil_pitch: -0.04,
+                    recoil_roll: 0.045 * p.active_pin.mash_kick_sign,
+                    landing_dip: -0.07,
+                    trauma: 0.34,
+                });
+            }
+
+            // Breakout achieved at 100%!
+            if p.active_pin.struggle_progress >= 1.0 {
+                let kind = p.active_pin.attacker_kind;
+                let prefer_gore = p.active_pin.struggle_timer < PIN_FAST_GORE_SECS
+                    || p.combat.overdrive_ready
+                    || player.character == CharacterId::Reaper
+                    || p.active_pin.gore_bias_pressed;
+
+                match kind {
+                    EnemyKind::Swarmer | EnemyKind::Stalker | EnemyKind::Brute => {
+                        let (next_phase, next_clip) = if prefer_gore {
+                            (
+                                PinPhase::CounterGore,
+                                PinClipKind::gore_for_enemy(kind).unwrap(),
+                            )
+                        } else {
+                            (
+                                PinPhase::CounterSmash,
+                                PinClipKind::smash_for_enemy(kind).unwrap(),
+                            )
+                        };
+                        p.active_pin.phase = next_phase;
+                        p.active_pin.active_clip = Some(next_clip);
+                        p.active_pin.anim_elapsed = 0.0;
+                        p.active_pin.anim_duration = next_clip.duration_secs();
+                        p.active_pin.impact_time = next_clip.impact_time_secs();
+                        p.active_pin.impact_fired = false;
+                        p.active_pin.hold_paused = false;
+
+                        if let Ok((_, _, _, _, mut a_enemy, _, _)) = enemy_q.get_mut(attacker_ent) {
+                            a_enemy.anim_state = EnemyAnimState::PinAction(next_clip);
+                        }
+                        out.vm_anim.write(ViewmodelAnimRequest::PinClip(next_clip));
+                    }
+                    EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => {
+                        let next_clip = PinClipKind::gore_for_enemy(kind).unwrap();
+                        p.active_pin.phase = PinPhase::CounterGore;
+                        p.active_pin.active_clip = Some(next_clip);
+                        p.active_pin.anim_elapsed = 0.0;
+                        p.active_pin.anim_duration = next_clip.duration_secs();
+                        p.active_pin.impact_time = next_clip.impact_time_secs();
+                        p.active_pin.impact_fired = false;
+                        p.active_pin.hold_paused = false;
+
+                        if let Ok((_, _, _, _, mut a_enemy, _, _)) = enemy_q.get_mut(attacker_ent) {
+                            a_enemy.anim_state = EnemyAnimState::PinAction(next_clip);
+                        }
+                        out.vm_anim.write(ViewmodelAnimRequest::PinClip(next_clip));
+                    }
+                    EnemyKind::Shieldbearer | EnemyKind::Bombardier => {
+                        // Resume combined one-shot clip seamlessly from its hold pose into counter impact!
+                        p.active_pin.phase = if prefer_gore {
+                            PinPhase::CounterGore
+                        } else {
+                            PinPhase::CounterSmash
+                        };
+                        p.active_pin.hold_paused = false;
+                        p.active_pin.impact_fired = false;
+                    }
+                    EnemyKind::Splitter
+                    | EnemyKind::Phaser
+                    | EnemyKind::IronWarden
+                    | EnemyKind::RicochetOverlord
+                    | EnemyKind::CryoArchon
+                    | EnemyKind::ApexColossus => {}
+                }
+
+                let rem = (p.active_pin.anim_duration - p.active_pin.anim_elapsed).max(0.2);
+                player_hp.invuln_timer = player_hp.invuln_timer.max(rem + PIN_POST_IFRAMES);
+                return;
+            }
+
+            // Struggle timeout (3.2s): final shove hit and clean release (never soft-lock!)
+            if p.active_pin.struggle_timer >= PIN_STRUGGLE_TIMEOUT_SECS {
+                let away_from_attacker = Vec3::new(
+                    p.active_pin.player_anchor_pos.x - p.active_pin.attacker_pos.x,
+                    0.0,
+                    p.active_pin.player_anchor_pos.z - p.active_pin.attacker_pos.z,
+                )
+                .normalize_or_zero();
+
+                let shove_dmg = 14.0 * p.stats.difficulty.damage_mult();
+                player_hp.invuln_timer = 0.0;
+                if player_hp.apply_damage(shove_dmg, 0.0) {
+                    p.stats.penalize_style_on_hit();
+                    out.sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: -0.09,
+                        recoil_roll: 0.08,
+                        landing_dip: -0.18,
+                        trauma: 0.65,
+                    });
+                }
+                player_hp.invuln_timer = player_hp.invuln_timer.max(PIN_POST_IFRAMES);
+
+                if let Ok((_, _, _, mut a_vel, mut a_enemy, _, mut a_grav)) =
+                    enemy_q.get_mut(attacker_ent)
+                {
+                    a_enemy.pinning_player = false;
+                    a_enemy.attack_cooldown = 1.65;
+                    a_enemy.anim_state = EnemyAnimState::Move;
+                    a_grav.0 = a_enemy.kind.default_gravity_scale();
+                    a_vel.0 = -away_from_attacker * 6.0;
+                }
+
+                player.pin_active = false;
+                player_grav.0 = 2.85;
+                player_vel.0 = away_from_attacker * 14.0 + Vec3::Y * 4.5;
+                out.vm_anim.write(ViewmodelAnimRequest::Idle);
+
+                p.active_pin.active = false;
+                p.active_pin.attacker = None;
+                p.active_pin.active_clip = None;
+                p.active_pin.hold_paused = false;
+                p.active_pin.cooldown = PIN_GLOBAL_COOLDOWN;
+            }
+        }
+
+        PinPhase::CounterSmash | PinPhase::CounterGore => {
+            // Drain combat inputs during counter follow-through
+            p.buf.interact_pressed = false;
+            p.buf.glory_kill_pressed = false;
+            p.buf.primary_fire_pressed = false;
+            p.buf.secondary_fire_pressed = false;
+            p.buf.secondary_fire_released = false;
+            p.buf.slam_pressed = false;
+            p.buf.ability_pressed = false;
+            p.buf.shrine_alt_pressed = false;
+
+            p.active_pin.anim_elapsed += dt;
+            player_hp.invuln_timer = player_hp.invuln_timer.max(PIN_POST_IFRAMES);
+
+            // Trigger Impact Frame!
+            if !p.active_pin.impact_fired && p.active_pin.anim_elapsed >= p.active_pin.impact_time {
+                p.active_pin.impact_fired = true;
+
+                let impact_pos = p.active_pin.attacker_pos + Vec3::Y * 0.25;
+                let aim_forward = Quat::from_euler(EulerRot::YXZ, player.yaw, player.pitch, 0.0)
+                    * Vec3::NEG_Z;
+
+                if p.active_pin.phase == PinPhase::CounterSmash {
+                    p.active_pin.total_pin_breaks += 1;
+                    p.stats.pin_breaks += 1;
+
+                    if let Ok((_, _, _, mut a_vel, mut a_enemy, mut a_fric, mut a_grav)) =
+                        enemy_q.get_mut(attacker_ent)
+                    {
+                        a_enemy.pinning_player = false;
+                        a_enemy.shield_intact = false;
+                        a_enemy.shield_hp = 0.0;
+                        let launch_dir = (aim_forward + Vec3::Y * 0.16).normalize_or_zero();
+                        a_vel.0 = launch_dir * PIN_COUNTER_SMASH_SPEED;
+                        launch_enemy_state(
+                            &mut a_enemy,
+                            &mut a_fric,
+                            &mut a_grav,
+                            a_vel.0,
+                            &p.upgrades,
+                            1,
+                            false,
+                        );
+                    }
+
+                    p.hit_stop.trigger(HIT_STOP_OVERDRIVE, &mut p.physics_time);
+                    out.sfx.write(PlaySfx::simple(SfxKind::OverdriveSlam));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.095,
+                        recoil_roll: 0.055,
+                        landing_dip: -0.11,
+                        trauma: 0.68,
+                    });
+                    out.blasts.write(RadialBlastMessage {
+                        origin: impact_pos,
+                        radius: 7.8,
+                        speed: 44.0,
+                        launches_brutes: true,
+                        style: ShockwaveStyle::Overdrive,
+                        play_explosion_sfx: false,
+                        chain_depth: 1,
+                        source: BlastSource::Aftershock,
+                        is_overdrive: false,
+                    });
+                    out.sparks.write(SpawnSparks::metal(
+                        impact_pos,
+                        aim_forward * 18.0,
+                        16,
+                    ));
+                    out.flashes.write(TriggerHitFlash {
+                        entity: attacker_ent,
+                        duration: 0.14,
+                    });
+
+                    p.stats.add_style(120.0);
+                    p.stats.award_bonus_score(180);
+                    p.hud_feedback.crosshair_bloom = 1.0;
+                    p.hud_feedback.hit_marker_timer = 0.24;
+                    p.hud_feedback.hit_marker_kill = false;
+                    p.hud_feedback.pin_callout_timer = 1.25;
+                    p.hud_feedback.pin_callout_text = "PIN BREAK!".into();
+                    p.hud_feedback
+                        .push_style_event("+PIN BREAK", StyleFeedAccent::Cyan);
+                } else {
+                    // CounterGore Execution!
+                    p.active_pin.total_pin_executions += 1;
+                    p.stats.pin_breaks += 1;
+                    p.stats.glory_kills += 1;
+
+                    let (victim_score, victim_xp) = enemy_q
+                        .get(attacker_ent)
+                        .map(|(_, _, _, _, e, _, _)| (e.score_value, e.xp_value))
+                        .unwrap_or((180, 24));
+
+                    p.hit_stop.trigger(HIT_STOP_GLORY_KILL, &mut p.physics_time);
+                    out.sfx.write(PlaySfx::simple(SfxKind::GlorySnap));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.11,
+                        recoil_roll: 0.07,
+                        landing_dip: -0.14,
+                        trauma: 0.82,
+                    });
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: impact_pos,
+                        max_radius: 4.8,
+                        duration: 0.30,
+                        style: ShockwaveStyle::BloodMist,
+                    });
+                    out.sparks.write(SpawnSparks::blood(
+                        impact_pos,
+                        aim_forward * 15.0,
+                        20,
+                    ));
+                    out.flashes.write(TriggerHitFlash {
+                        entity: attacker_ent,
+                        duration: 0.14,
+                    });
+
