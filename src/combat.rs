@@ -1765,3 +1765,572 @@ fn drive_pin_down_struggle(
                         duration: 0.14,
                     });
 
+                    let h_cfg = crate::balance::HealingBalance::default();
+                    player_hp.add_armor(6.0);
+                    if player.character == CharacterId::Reaper {
+                        player.blood_frenzy_timer = 4.0;
+                        player_hp.heal_with_source(h_cfg.reaper_glory_kill_instant_hp, true);
+                    }
+                    if p.upgrades.has(UpgradeId::VampiricOverclock) {
+                        player_hp.heal_with_source(h_cfg.vampiric_glory_kill_hp, true);
+                    }
+                    if p.upgrades.has(UpgradeId::ExecutionerRush) {
+                        player.blood_frenzy_timer = player.blood_frenzy_timer.max(3.2);
+                        if player.dash_charges < player.max_dash_charges {
+                            player.dash_charges =
+                                (player.dash_charges + 1).min(player.max_dash_charges);
+                        }
+                    }
+
+                    let run_id = p.stats.run_id;
+                    let gib_indices = p
+                        .active_pin
+                        .active_clip
+                        .map(|c| c.gib_indices())
+                        .unwrap_or(&[0, 1, 4]);
+                    if let Some(assets) = p.assets.as_deref() {
+                        spawn_gore_gib_burst(
+                            &mut commands,
+                            assets,
+                            &mut p.debris_pool,
+                            impact_pos,
+                            aim_forward * 16.0,
+                            gib_indices,
+                            run_id,
+                        );
+                        let shard_origin = player_pos.0.lerp(impact_pos, 0.55);
+                        for _ in 0..h_cfg.glory_kill_shard_count {
+                            spawn_pickup_shard(
+                                &mut commands,
+                                assets,
+                                shard_origin,
+                                PickupKind::GloryHealth(h_cfg.glory_kill_shard_hp),
+                                run_id,
+                            );
+                        }
+                        spawn_pickup_shard(
+                            &mut commands,
+                            assets,
+                            shard_origin,
+                            PickupKind::Xp(victim_xp),
+                            run_id,
+                        );
+                    }
+
+                    let od_gain = if p.upgrades.has(UpgradeId::VampiricOverclock) {
+                        4
+                    } else if p.upgrades.has(UpgradeId::BloodEngine) {
+                        3
+                    } else {
+                        2
+                    };
+                    p.combat.add_overdrive_charge(od_gain);
+                    p.stats.add_style(180.0);
+                    p.stats.register_kill(victim_score + 150, 2);
+                    out.quest_events
+                        .write(QuestEvent::ChainReached(p.stats.chain_kills));
+                    out.quest_events.write(QuestEvent::GloryKill);
+
+                    p.hud_feedback.crosshair_bloom = 1.0;
+                    p.hud_feedback.hit_marker_timer = 0.28;
+                    p.hud_feedback.hit_marker_kill = true;
+                    p.hud_feedback.glory_splatter_timer = 0.58;
+                    p.hud_feedback.pin_callout_timer = 1.40;
+                    p.hud_feedback.pin_callout_text = "COUNTER EXECUTION!".into();
+                    p.hud_feedback
+                        .push_style_event("+COUNTER EXECUTION", StyleFeedAccent::Crimson);
+                }
+            }
+
+            // Clip Completion: despawn on CounterGore and unlock player cleanly with 0.8s i-frames
+            if p.active_pin.anim_elapsed >= p.active_pin.anim_duration {
+                if p.active_pin.phase == PinPhase::CounterGore {
+                    commands.entity(attacker_ent).try_despawn();
+                } else if let Ok((_, _, _, _, mut a_enemy, _, _)) = enemy_q.get_mut(attacker_ent) {
+                    a_enemy.pinning_player = false;
+                }
+
+                player.pin_active = false;
+                player_grav.0 = 2.85;
+                player_hp.invuln_timer = player_hp.invuln_timer.max(PIN_POST_IFRAMES);
+                out.vm_anim.write(ViewmodelAnimRequest::Idle);
+
+                p.active_pin.active = false;
+                p.active_pin.attacker = None;
+                p.active_pin.active_clip = None;
+                p.active_pin.hold_paused = false;
+                p.active_pin.cooldown = PIN_GLOBAL_COOLDOWN;
+            }
+        }
+    }
+}
+
+fn lerp_angle_shortest(a: f32, b: f32, t: f32) -> f32 {
+    let mut diff = (b - a) % std::f32::consts::TAU;
+    if diff > std::f32::consts::PI {
+        diff -= std::f32::consts::TAU;
+    } else if diff < -std::f32::consts::PI {
+        diff += std::f32::consts::TAU;
+    }
+    a + diff * t
+}
+
+#[derive(SystemParam)]
+struct AbilityParams<'w> {
+    time: Res<'w, Time>,
+    layout: Res<'w, ArenaLayout>,
+    buf: ResMut<'w, PlayerInputBuffer>,
+    combat: ResMut<'w, CombatState>,
+    upgrades: Res<'w, ActiveUpgrades>,
+    records: Res<'w, PlayerRecords>,
+    stats: ResMut<'w, RunStats>,
+    hit_stop: ResMut<'w, HitStopState>,
+    physics_time: ResMut<'w, Time<Physics>>,
+    hud_feedback: ResMut<'w, HudFeedbackState>,
+}
+
+#[derive(SystemParam)]
+struct GrappleSupportContacts<'w, 's> {
+    graph: Res<'w, crate::vertical::FormationSupportGraph>,
+    caches: Query<'w, 's, &'static crate::glory_kill::EnemyBoneCache>,
+    transforms: Query<'w, 's, &'static GlobalTransform>,
+    spatial: SpatialQuery<'w, 's>,
+}
+
+impl GrappleSupportContacts<'_, '_> {
+    fn point(&self, edge: &crate::vertical::SupportReservation, origin: Vec3) -> Option<Vec3> {
+        let socket = self
+            .caches
+            .get(edge.support)
+            .ok()?
+            .bones
+            .get(&edge.socket_id)?;
+        let point = self.transforms.get(socket.entity).ok()?.translation();
+        let offset = point - origin;
+        let direction = Dir3::new(offset).ok()?;
+        let filter = SpatialQueryFilter::default().with_mask(GameLayer::Arena);
+        self.spatial
+            .cast_ray(origin, direction, offset.length(), true, &filter)
+            .is_none()
+            .then_some(point)
+    }
+
+    fn live(
+        &self,
+        climber: Entity,
+        generation: u32,
+        target: Option<Entity>,
+        origin: Vec3,
+    ) -> Option<(Entity, Vec3)> {
+        let edge = self.graph.support_of(climber)?;
+        if edge.generation != generation || target != Some(edge.support) {
+            return None;
+        }
+        Some((edge.support, self.point(edge, origin)?))
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn process_combat_abilities(
+    mut commands: Commands,
+    mut p: AbilityParams,
+    mut out: CombatOutputs,
+    mut player_q: Query<(
+        &Position,
+        &mut Player,
+        Option<&mut crate::vertical_player::PlayerParkourState>,
+        &mut PlayerHealth,
+        &mut LinearVelocity,
+    )>,
+    cam_q: Query<&GlobalTransform, With<PlayerCamera>>,
+    mut enemy_q: Query<
+        (
+            Entity,
+            &Position,
+            &Rotation,
+            &mut LinearVelocity,
+            &mut Enemy,
+            &mut Friction,
+            &mut GravityScale,
+            Option<&mut BossHealth>,
+        ),
+        (Without<Player>, Without<ExplosiveBarrel>),
+    >,
+    mut barrel_q: Query<
+        (&Position, &mut LinearVelocity, &mut ExplosiveBarrel),
+        (Without<Player>, Without<Enemy>),
+    >,
+    mut mortar_q: Query<(&GlobalTransform, &mut MortarShell)>,
+    lootbox_q: Query<(Entity, &GlobalTransform, &Lootbox)>,
+    relic_q: Query<(Entity, &GlobalTransform, &RelicPedestal)>,
+    anchor_q: Query<(Entity, &GlobalTransform), With<GrappleAnchor>>,
+    support_contacts: GrappleSupportContacts,
+) {
+    let dt = p.time.delta_secs();
+    let cfg = crate::balance::BalanceConfig::default();
+    if p.combat.punch_cooldown > 0.0 {
+        p.combat.punch_cooldown = (p.combat.punch_cooldown - dt).max(0.0);
+    }
+
+    let Ok((player_pos, mut player, mut parkour_opt, mut player_hp, mut player_vel)) =
+        player_q.single_mut()
+    else {
+        return;
+    };
+    if player.glory_kill_active || player.pin_active {
+        return;
+    }
+    let Ok(cam_tf) = cam_q.single() else {
+        return;
+    };
+
+    let origin = cam_tf.translation();
+    let forward = cam_tf.forward().as_vec3();
+    let bonus_gk_win = p.records.bonus_glory_window_secs()
+        + if player.character == CharacterId::Reaper {
+            1.1
+        } else {
+            0.0
+        };
+    let power_mult = p.upgrades.power_mult_for_char(player.character);
+    let sig_boss_mult = p
+        .upgrades
+        .boss_damage_mult_full(player.character, player.gauntlet_mod, 0.0);
+
+    // 0. [Q] Character Signature Ability
+    if p.buf.ability_pressed {
+        p.buf.ability_pressed = false;
+        if player.ability_cooldown <= 0.0 {
+            player.ability_cooldown = player
+                .ability_max_cooldown
+                .max(cfg.player.min_ability_cooldown_secs);
+            out.vm_anim.write(ViewmodelAnimRequest::AbilitySpecial);
+            out.sfx.write(PlaySfx::simple(SfxKind::AbilitySpecial));
+            p.hud_feedback.crosshair_bloom = 1.0;
+
+            match player.character {
+                CharacterId::Vanguard => {
+                    // KINETIC NOVA: omnidirectional knockback blast + mortar deflection
+                    out.blasts.write(RadialBlastMessage {
+                        origin: player_pos.0,
+                        radius: 10.5,
+                        speed: 50.0 * power_mult,
+                        launches_brutes: true,
+                        style: ShockwaveStyle::Parry,
+                        play_explosion_sfx: false,
+                        chain_depth: 1,
+                        source: BlastSource::Signature,
+                        is_overdrive: true,
+                    });
+                    for (m_tf, mut shell) in &mut mortar_q {
+                        if !shell.reflected && m_tf.translation().distance(origin) <= 12.0 {
+                            shell.reflected = true;
+                            shell.velocity =
+                                (m_tf.translation() - origin).normalize_or_zero() * 48.0
+                                    + Vec3::Y * 6.0;
+                            shell.lifetime = 3.0;
+                        }
+                    }
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.07,
+                        recoil_roll: 0.0,
+                        landing_dip: -0.14,
+                        trauma: 0.55,
+                    });
+                }
+                CharacterId::Reaper => {
+                    // BLOOD REND: wide forward crimson slash forcing targets into Glory-Ready + Blood Frenzy
+                    player.blood_frenzy_timer = 4.5;
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: origin + forward * 3.0,
+                        max_radius: 9.5,
+                        duration: 0.34,
+                        style: ShockwaveStyle::BloodMist,
+                    });
+                    for (e, e_pos, _, mut vel, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                        let to = e_pos.0 - origin;
+                        let dist = to.length();
+                        if dist <= 10.5 && dist > 0.05 && forward.dot(to / dist) >= 0.35 {
+                            enemy.shield_intact = false;
+                            if let Some(mut boss) = boss_opt {
+                                let (p2, gk) = boss.apply_damage(44.0 * sig_boss_mult);
+                                let stag = boss.add_stagger(18.0);
+                                if gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                } else if stag
+                                    && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                                {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                                if p2 {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                }
+                            }
+                            if !enemy.kind.is_boss()
+                                && enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win)
+                            {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                            vel.0 = (to / dist) * 14.0 + Vec3::Y * 3.0;
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.14,
+                            });
+                            out.sparks.write(SpawnSparks::blood(e_pos.0, forward * 12.0, 10));
+                        }
+                    }
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.06,
+                        recoil_roll: -0.06,
+                        landing_dip: -0.08,
+                        trauma: 0.45,
+                    });
+                }
+                CharacterId::Volt => {
+                    // ARC SURGE: chain-lightning stagger across up to 6 enemies + refills 2 dash charges
+                    player.dash_charges =
+                        (player.dash_charges.saturating_add(2)).min(player.max_dash_charges);
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: player_pos.0,
+                        max_radius: 13.0,
+                        duration: 0.36,
+                        style: ShockwaveStyle::VoltLightning,
+                    });
+                    let mut chained = 0usize;
+                    for (e, e_pos, _, mut vel, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                        if chained >= 6 {
+                            break;
+                        }
+                        if e_pos.0.distance(player_pos.0) <= 13.5 {
+                            chained += 1;
+                            enemy.shield_intact = false;
+                            if let Some(mut boss) = boss_opt {
+                                let (p2, gk) = boss.apply_damage(42.0 * sig_boss_mult);
+                                let stag = boss.add_stagger(20.0);
+                                if gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                } else if stag
+                                    && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                                {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                                if p2 {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                }
+                            } else if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win)
+                            {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                            vel.0 = Vec3::Y * 7.5;
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.16,
+                            });
+                            out.sparks.write(SpawnSparks::metal(e_pos.0, Vec3::Y * 14.0, 10));
+                        }
+                    }
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.04,
+                        recoil_roll: 0.04,
+                        landing_dip: 0.0,
+                        trauma: 0.42,
+                    });
+                }
+                CharacterId::Colossus => {
+                    // TITAN QUAKE: 13m tremor shattering shields & dealing controlled boss damage (ICD prevents double-dip)
+                    for (e, e_pos, _, _, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                        if e_pos.0.distance(player_pos.0) <= 13.5 {
+                            enemy.shield_intact = false;
+                            if let Some(mut boss) = boss_opt {
+                                let (p2, gk) = boss.apply_damage(58.0 * sig_boss_mult);
+                                let stag = boss.add_stagger(26.0);
+                                boss.blast_damage_icd =
+                                    boss.blast_damage_icd.max(cfg.bosses.blast_damage_icd_secs);
+                                if gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                } else if stag
+                                    && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                                {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                                if p2 {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                }
+                            }
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.14,
+                            });
+                        }
+                    }
+                    out.blasts.write(RadialBlastMessage {
+                        origin: player_pos.0,
+                        radius: 13.0,
+                        speed: 54.0 * power_mult,
+                        launches_brutes: true,
+                        style: ShockwaveStyle::Overdrive,
+                        play_explosion_sfx: true,
+                        chain_depth: 1,
+                        source: BlastSource::Signature,
+                        is_overdrive: true,
+                    });
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: -0.12,
+                        recoil_roll: 0.0,
+                        landing_dip: -0.30,
+                        trauma: 0.75,
+                    });
+                }
+                CharacterId::Bastion => {
+                    // AEGIS SHOCKWAVE: 3.0s Fortify (-35% incoming dmg) + +22 Armor, reflects mortars, staggers foes
+                    player.fortify_timer = 3.0;
+                    player_hp.add_armor(cfg.player.bastion_fortify_armor);
+                    for (m_tf, mut shell) in &mut mortar_q {
+                        if !shell.reflected && m_tf.translation().distance(origin) <= 15.0 {
+                            shell.reflected = true;
+                            shell.velocity =
+                                (m_tf.translation() - origin).normalize_or_zero() * 54.0
+                                    + Vec3::Y * 5.0;
+                            shell.lifetime = 3.0;
+                            p.stats.parries += 1;
+                            p.hud_feedback
+                                .push_style_event("+AEGIS REFLECT", StyleFeedAccent::Cyan);
+                        }
+                    }
+                    for (e, e_pos, _, mut vel, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                        let d = e_pos.0.distance(player_pos.0);
+                        if d <= 11.5 {
+                            enemy.shield_intact = false;
+                            if let Some(mut boss) = boss_opt {
+                                let (p2, gk) = boss.apply_damage(48.0 * sig_boss_mult);
+                                let stag = boss.add_stagger(28.0);
+                                if gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                } else if stag
+                                    && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                                {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                                if p2 {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                }
+                            } else if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win)
+                            {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                            let away = (e_pos.0 - player_pos.0).normalize_or_zero();
+                            vel.0 = away * 18.0 + Vec3::Y * 4.5;
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.14,
+                            });
+                        }
+                    }
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: player_pos.0 + Vec3::Y * 0.4,
+                        max_radius: 12.0,
+                        duration: 0.42,
+                        style: ShockwaveStyle::Parry,
+                    });
+                    out.sfx.write(PlaySfx::simple(SfxKind::Parry));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.06,
+                        recoil_roll: 0.0,
+                        landing_dip: -0.15,
+                        trauma: 0.56,
+                    });
+                }
+                CharacterId::Vulcan => {
+                    // MELTDOWN BARRAGE: 3 forward thermal pilebunker blasts piercing shields (Boss ICD prevents 3x double-dip!)
+                    let horiz_fwd = Vec3::new(forward.x, 0.0, forward.z).normalize_or_zero();
+                    let blast_dir = if horiz_fwd == Vec3::ZERO {
+                        Vec3::NEG_Z
+                    } else {
+                        horiz_fwd
+                    };
+                    for step in [3.5f32, 7.5, 11.5] {
+                        let b_pos = player_pos.0 + blast_dir * step;
+                        out.blasts.write(RadialBlastMessage {
+                            origin: b_pos,
+                            radius: 5.8,
+                            speed: 52.0 * power_mult,
+                            launches_brutes: true,
+                            style: ShockwaveStyle::Explosion,
+                            play_explosion_sfx: step < 4.0,
+                            chain_depth: 1,
+                            source: BlastSource::Signature,
+                            is_overdrive: true,
+                        });
+                    }
+                    for (e, e_pos, _, _, mut enemy, _, _, boss_opt) in &mut enemy_q {
+                        let to = e_pos.0 - origin;
+                        let dist = to.length();
+                        if dist <= 14.5 && dist > 0.05 && forward.dot(to / dist) >= 0.55 {
+                            enemy.shield_intact = false;
+                            if let Some(mut boss) = boss_opt {
+                                let (p2, gk) = boss.apply_damage(68.0 * sig_boss_mult);
+                                let stag = boss.add_stagger(24.0);
+                                boss.blast_damage_icd =
+                                    boss.blast_damage_icd.max(cfg.bosses.blast_damage_icd_secs);
+                                if gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                } else if stag
+                                    && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                                {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                                }
+                                if p2 {
+                                    out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                }
+                            }
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.16,
+                            });
+                        }
+                    }
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.11,
+                        recoil_roll: 0.0,
+                        landing_dip: -0.22,
+                        trauma: 0.72,
+                    });
+                }
+            }
+        }
+    }
+
+    // 1. Meteor Slam trigger & landing detonation
+    if p.buf.slam_pressed {
+        p.buf.slam_pressed = false;
+        if !player.grounded && !player.slam_active {
+            player.slam_active = true;
+            player.slam_start_y = player_pos.0.y;
+            player.grapple_active = false;
+            player.grapple_target = None;
+            out.vm_anim.write(ViewmodelAnimRequest::SlamDown);
+            out.sfx.write(PlaySfx::pitched(SfxKind::Dash, 0.72, 0.8));
+        }
+    }
+
+    if player.slam_active && player.grounded {
+        player.slam_active = false;
+        let drop_height = (player.slam_start_y - player_pos.0.y).clamp(0.0, 26.0);
+        let radius =
+            (8.2 + drop_height * 0.45) * player.slam_radius_mult * p.upgrades.slam_radius_mult();
+        let speed = (44.0 + drop_height * 1.1) * power_mult * p.upgrades.slam_speed_mult();
+        let slam_origin = Vec3::new(
+            player_pos.0.x,
+            player_pos.0.y - 0.65,
+            player_pos.0.z,
+        );
+
+        out.sfx.write(PlaySfx::simple(SfxKind::OverdriveSlam));
+        out.cam_impulses.write(CameraImpulse {
+            recoil_pitch: -0.11,
+            recoil_roll: 0.0,
+            landing_dip: -0.28,
+            trauma: 0.68,
+        });
+        p.hud_feedback.crosshair_bloom = 1.0;
+
