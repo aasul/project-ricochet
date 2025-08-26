@@ -1029,3 +1029,602 @@ pub fn spawn_enemy(
     spawn_enemy_with_options(commands, assets, kind, elite, None, 1.0, 0.50, ground_pos, run_id)
 }
 
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_enemy_with_options(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    kind: EnemyKind,
+    elite: bool,
+    forced_affix: Option<EliteAffix>,
+    boss_hp_mult: f32,
+    boss_p2_threshold: f32,
+    ground_pos: Vec3,
+    run_id: u32,
+) -> Entity {
+    let affix = if kind.is_boss() || !elite {
+        EliteAffix::None
+    } else {
+        forced_affix.unwrap_or_else(|| EliteAffix::pick_for_kind(kind, 6))
+    };
+    let (
+        name,
+        y_center,
+        visual_y_offset,
+        collider,
+        base_mass,
+        gravity,
+        scene,
+        graph,
+        init_clip,
+        base_score_value,
+        base_xp_value,
+        scale,
+    ) = match kind {
+        EnemyKind::Swarmer => (
+            "Swarmer",
+            0.64,
+            -0.62,
+            Collider::capsule(0.35, 0.54),
+            1.0,
+            2.2,
+            assets.swarmer_scene.clone(),
+            assets.swarmer_graph.clone(),
+            assets.swarmer_clips.run,
+            100u64,
+            18u32,
+            if elite { 1.14 } else { 1.0 },
+        ),
+        EnemyKind::Brute => (
+            if elite { "EliteBrute" } else { "Brute" },
+            if elite { 1.38 } else { 1.22 },
+            if elite { -1.38 } else { -1.20 },
+            Collider::capsule(
+                if elite { 0.82 } else { 0.72 },
+                if elite { 1.10 } else { 0.96 },
+            ),
+            if elite { 7.5 } else { 6.2 },
+            2.4,
+            assets.brute_scene.clone(),
+            assets.brute_graph.clone(),
+            assets.brute_clips.walk,
+            if elite { 480 } else { 300 },
+            if elite { 68 } else { 44 },
+            if elite { 1.15 } else { 1.0 },
+        ),
+        EnemyKind::VolatileOrb => (
+            "VolatileOrb",
+            2.15,
+            -0.54,
+            Collider::sphere(0.55),
+            1.2,
+            0.0,
+            assets.orb_scene.clone(),
+            assets.orb_graph.clone(),
+            assets.orb_clips.hover_idle,
+            190,
+            30,
+            if elite { 1.15 } else { 1.0 },
+        ),
+        EnemyKind::Stalker => (
+            "Stalker",
+            0.88,
+            -0.86,
+            Collider::capsule(0.40, 0.76),
+            1.35,
+            2.2,
+            assets.stalker_scene.clone(),
+            assets.stalker_graph.clone(),
+            assets.stalker_clips.r#move,
+            175,
+            26,
+            if elite { 1.14 } else { 1.0 },
+        ),
+        EnemyKind::Shieldbearer => (
+            "Shieldbearer",
+            1.05,
+            -1.02,
+            Collider::capsule(0.56, 0.90),
+            3.6,
+            2.4,
+            assets.shieldbearer_scene.clone(),
+            assets.shieldbearer_graph.clone(),
+            assets.shieldbearer_clips.r#move,
+            260,
+            38,
+            if elite { 1.12 } else { 1.0 },
+        ),
+        EnemyKind::Bombardier => (
+            "Bombardier",
+            0.96,
+            -0.94,
+            Collider::capsule(0.54, 0.78),
+            2.8,
+            2.4,
+            assets.mortar_scene.clone(),
+            assets.mortar_graph.clone(),
+            assets.mortar_clips.r#move,
+            240,
+            36,
+            if elite { 1.12 } else { 1.0 },
+        ),
+        EnemyKind::SiphonWeaver => (
+            "SiphonWeaver",
+            2.55,
+            -1.15,
+            Collider::sphere(0.58),
+            1.4,
+            0.0,
+            assets.siphon_scene.clone(),
+            assets.siphon_graph.clone(),
+            assets.siphon_clips.r#move,
+            250,
+            40,
+            1.0,
+        ),
+        EnemyKind::Splitter => (
+            "Splitter",
+            0.88,
+            -0.85,
+            Collider::capsule(0.50, 0.72),
+            2.6,
+            2.4,
+            assets.splitter_scene.clone(),
+            assets.splitter_graph.clone(),
+            assets.splitter_clips.r#move,
+            265,
+            40,
+            if elite { 1.14 } else { 1.0 },
+        ),
+        EnemyKind::Phaser => (
+            "Phaser",
+            0.94,
+            -0.92,
+            Collider::capsule(0.42, 0.95),
+            1.5,
+            2.2,
+            assets.phaser_scene.clone(),
+            assets.phaser_graph.clone(),
+            assets.phaser_clips.r#move,
+            285,
+            42,
+            if elite { 1.12 } else { 1.0 },
+        ),
+        EnemyKind::IronWarden => (
+            "IronWarden",
+            1.75,
+            -1.72,
+            Collider::capsule(1.05, 1.35),
+            14.0,
+            2.6,
+            assets.boss_warden_scene.clone(),
+            assets.boss_warden_graph.clone(),
+            assets.boss_warden_clips.r#move,
+            1800,
+            140,
+            1.0,
+        ),
+        EnemyKind::RicochetOverlord => (
+            "RicochetOverlord",
+            2.10,
+            -1.95,
+            Collider::capsule(1.18, 1.50),
+            16.0,
+            0.0,
+            assets.boss_overlord_scene.clone(),
+            assets.boss_overlord_graph.clone(),
+            assets.boss_overlord_clips.r#move,
+            3200,
+            220,
+            1.0,
+        ),
+        EnemyKind::CryoArchon => (
+            "CryoArchon",
+            2.20,
+            -2.05,
+            Collider::capsule(1.12, 1.45),
+            15.0,
+            0.0,
+            assets.boss_cryo_archon_scene.clone(),
+            assets.boss_cryo_archon_graph.clone(),
+            assets.boss_cryo_archon_clips.r#move,
+            2600,
+            190,
+            1.0,
+        ),
+        EnemyKind::ApexColossus => (
+            "ApexColossus",
+            2.25,
+            -2.20,
+            Collider::capsule(1.32, 1.85),
+            18.0,
+            2.6,
+            assets.boss_apex_colossus_scene.clone(),
+            assets.boss_apex_colossus_graph.clone(),
+            assets.boss_apex_colossus_clips.r#move,
+            3800,
+            260,
+            1.0,
+        ),
+    };
+
+    let mass = if affix == EliteAffix::Juggernaut || affix == EliteAffix::Armored {
+        base_mass * 1.5
+    } else {
+        base_mass
+    };
+    let e_cfg = crate::balance::EnemyArchetypeBalance::default();
+    let el_cfg = crate::balance::EliteBalance::default();
+    let max_armor_plates: u8 = if kind.is_boss() {
+        0
+    } else {
+        let base_p = if kind == EnemyKind::Brute {
+            e_cfg.brute_base_plates
+        } else {
+            0
+        };
+        let elite_p = if elite { el_cfg.base_elite_plates } else { 0 };
+        let affix_p = if affix == EliteAffix::Armored {
+            el_cfg.armored_extra_plates
+        } else {
+            0
+        };
+        (base_p + elite_p + affix_p).min(2)
+    };
+    let has_initial_shield = kind == EnemyKind::Shieldbearer || affix == EliteAffix::Shielded;
+    let score_value = if elite && !kind.is_boss() {
+        base_score_value + 140
+    } else {
+        base_score_value
+    };
+    let xp_value = if elite && !kind.is_boss() {
+        base_xp_value + 22
+    } else {
+        base_xp_value
+    };
+
+    // Keep grounded non-Brute elite feet flush with the floor when their visual rig is scaled up
+    let (y_center, visual_y_offset) = if elite && !kind.is_boss() && !kind.is_hovering() && kind != EnemyKind::Brute {
+        (y_center * scale, visual_y_offset * scale)
+    } else {
+        (y_center, visual_y_offset)
+    };
+
+    let enemy_entity = commands
+        .spawn((
+            (
+                Name::new(name),
+                ArenaEntity { run_id },
+                EnemyAnimController::default(),
+                EnemyVerticalState::default(),
+                Enemy::for_spawn(
+                    kind, elite, affix, max_armor_plates, has_initial_shield,
+                    Vec3::new(ground_pos.x, ground_pos.y + y_center, ground_pos.z),
+                    (score_value, xp_value),
+                ),
+                Transform::from_xyz(ground_pos.x, ground_pos.y + y_center, ground_pos.z),
+                Visibility::default(),
+                TransformInterpolation,
+            ),
+            (
+                RigidBody::Dynamic,
+                collider,
+                Mass(mass),
+                LockedAxes::ROTATION_LOCKED,
+                GravityScale(gravity),
+                // Linear SweptCcd with CcdFilter toggled in-place by `sync_enemy_swept_ccd` (zero archetype moves!)
+                SweptCcd {
+                    filter: CcdFilter::NONE,
+                    mode: SweepMode::Linear,
+                    threshold: 0.75,
+                },
+                MaxLinearSpeed(MAX_ENEMY_SPEED),
+                MaxAngularSpeed(MAX_ENEMY_ANGULAR_SPEED),
+                Restitution::new(0.42),
+                Friction::new(0.32),
+                LinearDamping(0.15),
+                CollisionEventsEnabled,
+                CollisionLayers::new(
+                    GameLayer::Enemy,
+                    [
+                        GameLayer::Arena,
+                        GameLayer::Player,
+                        GameLayer::Enemy,
+                        GameLayer::Hazard,
+                    ],
+                ),
+            ),
+        ))
+        .id();
+
+    if kind.is_boss() {
+        commands.entity(enemy_entity).insert(
+            BossHealth::for_kind_scaled(kind, boss_hp_mult, boss_p2_threshold),
+        );
+    }
+
+    let visual = commands
+        .spawn((
+            EnemyFullVisual,
+            WorldAssetRoot(scene),
+            Transform::from_xyz(0.0, visual_y_offset, 0.0)
+                .with_rotation(Quat::from_rotation_y(PI))
+                .with_scale(Vec3::splat(scale)),
+            RigAnimationBinding {
+                graph: Some(graph),
+                initial_clip: Some(init_clip),
+                loop_initial: true,
+                render_layer: None,
+                disable_shadows: false,
+                owner_entity: Some(enemy_entity),
+            },
+        ))
+        .id();
+    commands.entity(enemy_entity).add_child(visual);
+
+    // Companion single-draw-call distant LOD visual (`vertical/actors/lod/*.glb`) toggled by distance
+    if let Some(lod) = assets.enemy_lod_mesh(kind) {
+        let lod_ent = commands
+            .spawn((
+                Name::new("EnemyLodVisual"),
+                EnemyLodVisual,
+                Mesh3d(lod.mesh.clone()),
+                MeshMaterial3d(lod.material.clone()),
+                Transform::from_xyz(0.0, visual_y_offset, 0.0)
+                    .with_rotation(Quat::from_rotation_y(PI))
+                    .with_scale(Vec3::splat(scale)),
+                Visibility::Hidden,
+            ))
+            .id();
+        commands.entity(enemy_entity).add_child(lod_ent);
+    }
+
+    if elite || kind.is_boss() {
+        let aura_scale = if kind.is_boss() { 2.35 } else { 1.35 };
+        let aura_mat = if kind.is_boss() {
+            assets.boss_shield_mat.clone()
+        } else {
+            match affix {
+                EliteAffix::Vampiric => assets.affix_vampiric_mat.clone(),
+                EliteAffix::Splitter => assets.affix_splitter_mat.clone(),
+                EliteAffix::Magnetic => assets.affix_magnetic_mat.clone(),
+                EliteAffix::Juggernaut => assets.affix_juggernaut_mat.clone(),
+                EliteAffix::Volatile => assets.affix_volatile_mat.clone(),
+                EliteAffix::PhaseBlink => assets.affix_phase_mat.clone(),
+                EliteAffix::Armored => assets.affix_armored_mat.clone(),
+                EliteAffix::Frenzied => assets.affix_frenzied_mat.clone(),
+                EliteAffix::Shielded => assets.affix_shielded_mat.clone(),
+                EliteAffix::Regenerating => assets.affix_regenerating_mat.clone(),
+                EliteAffix::SupportAegis => assets.affix_support_mat.clone(),
+                EliteAffix::None => assets.elite_aura_mat.clone(),
+            }
+        };
+        let aura = commands
+            .spawn((
+                Name::new("EliteAura"),
+                Mesh3d(assets.aura_ring_mesh.clone()),
+                MeshMaterial3d(aura_mat),
+                NotShadowCaster,
+                Transform::from_xyz(0.0, visual_y_offset + 0.25, 0.0)
+                    .with_scale(Vec3::new(aura_scale, 0.32, aura_scale)),
+            ))
+            .id();
+        commands.entity(enemy_entity).add_child(aura);
+    }
+
+    attach_enemy_cues(commands, assets, enemy_entity, kind, elite);
+    enemy_entity
+}
+
+pub(crate) fn attach_enemy_cues(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    enemy_entity: Entity,
+    kind: EnemyKind,
+    elite: bool,
+) {
+    let mut telegraph_ent: Option<Entity> = None;
+    if matches!(
+        kind,
+        EnemyKind::Brute
+            | EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus
+    ) {
+        let tele_scale = if kind.is_boss() { 2.45 } else { 1.45 };
+        let telegraph = commands
+            .spawn((
+                Name::new("BruteTelegraph"),
+                BruteTelegraphRing,
+                Mesh3d(assets.aura_ring_mesh.clone()),
+                MeshMaterial3d(assets.brute_telegraph_mat.clone()),
+                NotShadowCaster,
+                Transform::from_xyz(0.0, 0.15, 0.0)
+                    .with_scale(Vec3::new(tele_scale, 0.48, tele_scale)),
+                Visibility::Hidden,
+            ))
+            .id();
+        commands.entity(enemy_entity).add_child(telegraph);
+        telegraph_ent = Some(telegraph);
+    }
+
+    // Pulsing orange/cyan Glory-Ready stagger highlight ring
+    let glory_scale = match kind {
+        EnemyKind::IronWarden
+        | EnemyKind::RicochetOverlord
+        | EnemyKind::CryoArchon
+        | EnemyKind::ApexColossus => 2.30,
+        EnemyKind::Brute => if elite { 1.55 } else { 1.35 },
+        EnemyKind::Shieldbearer | EnemyKind::Bombardier | EnemyKind::Splitter => 1.15,
+        EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver | EnemyKind::Phaser => 0.95,
+        EnemyKind::Swarmer | EnemyKind::Stalker => 0.82,
+    };
+    let glory_y = match kind {
+        EnemyKind::IronWarden
+        | EnemyKind::RicochetOverlord
+        | EnemyKind::CryoArchon
+        | EnemyKind::ApexColossus => 0.38,
+        EnemyKind::Brute => 0.26,
+        EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => 0.0,
+        _ => 0.14,
+    };
+    let glory_aura = commands
+        .spawn((
+            Name::new("GloryReadyAura"),
+            GloryReadyAura {
+                base_scale: glory_scale,
+            },
+            Mesh3d(assets.aura_ring_mesh.clone()),
+            MeshMaterial3d(assets.glory_glow_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(0.0, glory_y, 0.0)
+                .with_scale(Vec3::new(glory_scale, 0.48, glory_scale)),
+            Visibility::Hidden,
+        ))
+        .id();
+    commands.entity(enemy_entity).add_child(glory_aura);
+    commands
+        .entity(enemy_entity)
+        .entry::<Enemy>()
+        .and_modify(move |mut e| {
+            e.telegraph_entity = telegraph_ent;
+            e.glory_aura_entity = Some(glory_aura);
+        });
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_mortar_shell(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    origin: Vec3,
+    target_pos: Vec3,
+    flight_time: f32,
+    damage: f32,
+    blast_radius: f32,
+    run_id: u32,
+) -> Entity {
+    let t = flight_time.clamp(0.55, 1.85);
+    let grav = 22.0f32;
+    let dx = target_pos.x - origin.x;
+    let dz = target_pos.z - origin.z;
+    let dy = target_pos.y - origin.y;
+    let vel = Vec3::new(dx / t, (dy + 0.5 * grav * t * t) / t, dz / t);
+
+    let shell_entity = commands
+        .spawn((
+            Name::new("MortarShell"),
+            ArenaEntity { run_id },
+            MortarShell {
+                velocity: vel,
+                reflected: false,
+                lifetime: t + 1.5,
+                damage,
+                blast_radius,
+                telegraph_entity: None,
+            },
+            Mesh3d(assets.mortar_shell_mesh.clone()),
+            MeshMaterial3d(assets.mortar_shell_mat.clone()),
+            NotShadowCaster,
+            Transform::from_translation(origin),
+        ))
+        .id();
+
+    let ring = commands
+        .spawn((
+            Name::new("MortarTelegraphRing"),
+            ArenaEntity { run_id },
+            MortarTelegraphRing {
+                shell: shell_entity,
+                max_radius: blast_radius,
+                timer: t,
+            },
+            Mesh3d(assets.aura_ring_mesh.clone()),
+            MeshMaterial3d(assets.mortar_telegraph_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(target_pos.x, target_pos.y + 0.14, target_pos.z)
+                .with_scale(Vec3::new(blast_radius * 0.35, 0.22, blast_radius * 0.35)),
+        ))
+        .id();
+
+    commands.entity(shell_entity).insert(MortarShell {
+        velocity: vel,
+        reflected: false,
+        lifetime: t + 1.5,
+        damage,
+        blast_radius,
+        telegraph_entity: Some(ring),
+    });
+
+    shell_entity
+}
+
+#[allow(clippy::too_many_arguments)]
+fn wave_director_system(
+    time: Res<Time>,
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    layout: Res<ArenaLayout>,
+    mutators: Res<RunMutators>,
+    showcase: Res<ShowcaseState>,
+    mut director: ResMut<WaveDirector>,
+    mut wave_event: ResMut<ActiveWaveEvent>,
+    mut stats: ResMut<RunStats>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut lootbox_writer: MessageWriter<SpawnLootboxRequest>,
+    mut sanctuary_writer: MessageWriter<SpawnActSanctuaryRequest>,
+    player_q: Query<&Position, With<Player>>,
+    enemy_q: Query<Entity, With<Enemy>>,
+    telegraph_q: Query<Entity, With<SpawnTelegraph>>,
+) {
+    let dt = time.delta_secs();
+    if director.banner_timer > 0.0 {
+        director.banner_timer = (director.banner_timer - dt).max(0.0);
+    }
+
+    if showcase.is_showcase_active() || director.paused_spawning || director.awaiting_act_portal {
+        return;
+    }
+
+    let Some(assets) = assets else {
+        return;
+    };
+    let Ok(player_pos) = player_q.single() else {
+        return;
+    };
+
+    // Spawn Act Boss on Wave 4 / 8 / 12 (or every wave in Boss Rush!)
+    if !director.boss_spawned_this_wave && director.is_boss_wave(stats.challenge) {
+        director.boss_spawned_this_wave = true;
+        let primary_boss =
+            director.boss_kind_for_wave(stats.act, stats.act_loop, stats.challenge);
+        let boss_pos = layout.pick_encounter_spawn_point("boss", player_pos.0);
+        spawn_enemy_telegraph(
+            &mut commands,
+            &assets,
+            primary_boss,
+            false,
+            boss_pos,
+            stats.run_id,
+        );
+
+        let twin_warden = stats.act == BiomeAct::Act1Foundry
+            && SelectedOverclock::twin_mini_bosses(stats.overclock_tier)
+            && stats.challenge != Some(ChallengeId::BossRush);
+        if mutators.double_bosses || twin_warden {
+            let second_boss = EnemyKind::IronWarden;
+            let pos2 = layout.pick_safe_spawn_point(player_pos.0);
+            spawn_enemy_telegraph(
+                &mut commands,
+                &assets,
+                second_boss,
+                false,
+                pos2,
+                stats.run_id,
+            );
+        }
+        sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+    }
+
+    let active_count = enemy_q.iter().count() + telegraph_q.iter().count();
+
