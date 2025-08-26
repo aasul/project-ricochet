@@ -600,3 +600,432 @@ pub struct WaveDirector {
     pub awaiting_act_portal: bool,
 }
 
+impl Default for WaveDirector {
+    fn default() -> Self {
+        let cfg = crate::balance::BalanceConfig::default();
+        let budget = cfg.wave_threat_budget(1, false);
+        Self {
+            wave: 1,
+            total_waves: if cfg!(feature = "public_slice") {
+                4
+            } else {
+                12
+            },
+            remaining_to_spawn: 12,
+            wave_threat_budget: budget,
+            budget_remaining: budget,
+            encounter_archetype: 0,
+            wave_fodder_spawned: 0,
+            wave_total_spawned: 0,
+            spawn_timer: 0.4,
+            intermission_timer: 0.0,
+            active_cap: cfg.wave_active_cap(1),
+            banner_timer: 2.6,
+            boss_spawned_this_wave: false,
+            paused_spawning: false,
+            awaiting_act_portal: false,
+        }
+    }
+}
+
+impl WaveDirector {
+    pub fn reset_for_challenge(&mut self, challenge: Option<ChallengeId>) {
+        *self = Self::default();
+        if challenge == Some(ChallengeId::BossRush) {
+            self.total_waves = 4;
+            self.configure_wave_for_mode(1, Some(ChallengeId::BossRush));
+        } else {
+            self.configure_wave_for_mode(1, challenge);
+        }
+    }
+
+    pub fn threat_cost(kind: EnemyKind, elite: bool) -> f32 {
+        let cfg = crate::balance::BalanceConfig::default();
+        let base = match kind {
+            EnemyKind::Swarmer => cfg.director.cost_swarmer,
+            EnemyKind::VolatileOrb => cfg.director.cost_volatile_orb,
+            EnemyKind::Stalker => cfg.director.cost_stalker,
+            EnemyKind::Splitter => cfg.director.cost_splitter,
+            EnemyKind::Shieldbearer => cfg.director.cost_shieldbearer,
+            EnemyKind::Bombardier => cfg.director.cost_bombardier,
+            EnemyKind::Phaser => cfg.director.cost_phaser,
+            EnemyKind::SiphonWeaver => cfg.director.cost_siphon_weaver,
+            EnemyKind::Brute => cfg.director.cost_brute,
+            EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus => 20.0,
+        };
+        if elite && !kind.is_boss() {
+            base * cfg.elites.elite_threat_cost_mult
+        } else {
+            base
+        }
+    }
+
+    pub fn is_fodder(kind: EnemyKind) -> bool {
+        matches!(
+            kind,
+            EnemyKind::Swarmer | EnemyKind::Stalker | EnemyKind::VolatileOrb
+        )
+    }
+
+    pub fn configure_wave_for_mode(&mut self, wave: u32, challenge: Option<ChallengeId>) {
+        let cfg = crate::balance::BalanceConfig::default();
+        self.wave = wave;
+        self.awaiting_act_portal = false;
+        self.wave_fodder_spawned = 0;
+        self.wave_total_spawned = 0;
+        self.encounter_archetype = ((wave.wrapping_mul(5).wrapping_add(1)) % 6) as u8;
+        if challenge == Some(ChallengeId::BossRush) {
+            let count = 6 + wave * 2;
+            self.remaining_to_spawn = count;
+            self.wave_threat_budget = (count as f32) * 2.2;
+            self.budget_remaining = self.wave_threat_budget;
+            self.active_cap = 26;
+            self.spawn_timer = 0.5;
+            self.intermission_timer = 0.0;
+            self.banner_timer = 3.0;
+            self.boss_spawned_this_wave = false;
+            return;
+        }
+        let boss_wave = self.is_boss_wave(challenge);
+        let budget = cfg.wave_threat_budget(wave, boss_wave);
+        self.wave_threat_budget = budget;
+        self.budget_remaining = budget;
+        // Estimated headcount displayed in HUD; decremented as budget is spent so remaining_to_spawn reaches 0 cleanly
+        let avg_cost = (1.35 + (wave.min(20) as f32) * 0.095).min(3.4);
+        self.remaining_to_spawn = (budget / avg_cost).round().max(8.0) as u32;
+        self.active_cap = cfg.wave_active_cap(wave);
+        self.spawn_timer = if wave >= 8 { 0.25 } else { 0.42 };
+        self.intermission_timer = 0.0;
+        self.banner_timer = 2.8;
+        self.boss_spawned_this_wave = false;
+    }
+
+    pub fn is_boss_wave(&self, challenge: Option<ChallengeId>) -> bool {
+        if challenge == Some(ChallengeId::BossRush) {
+            self.wave >= 1
+        } else {
+            self.wave > 0 && self.wave.is_multiple_of(4)
+        }
+    }
+
+    pub fn boss_kind_for_wave(&self, act: BiomeAct, act_loop: u32, challenge: Option<ChallengeId>) -> EnemyKind {
+        if challenge == Some(ChallengeId::BossRush) {
+            return match self.wave {
+                1 => EnemyKind::IronWarden,
+                2 => EnemyKind::CryoArchon,
+                3 => EnemyKind::RicochetOverlord,
+                _ => EnemyKind::ApexColossus,
+            };
+        }
+        match act {
+            BiomeAct::Act1Foundry => EnemyKind::IronWarden,
+            BiomeAct::Act2CryoVault => EnemyKind::CryoArchon,
+            BiomeAct::Act3ReactorCore => {
+                if act_loop % 2 == 1 {
+                    EnemyKind::RicochetOverlord
+                } else {
+                    EnemyKind::ApexColossus
+                }
+            }
+        }
+    }
+
+    fn spawn_interval(&self, rate_mult: f32, endless_mode: bool) -> f32 {
+        let floor = if self.wave >= 10 || endless_mode {
+            0.10
+        } else {
+            0.14
+        };
+        let base = (0.78 - (self.wave as f32) * 0.062).clamp(floor, 0.78);
+        (base / rate_mult).clamp(floor, 0.85)
+    }
+
+    fn pick_enemy_kind(
+        &self,
+        act: BiomeAct,
+        endless_mode: bool,
+        elite_hunt: bool,
+        volatile_swarm: bool,
+        extra_elite_chance: f32,
+    ) -> (EnemyKind, bool) {
+        let cfg = crate::balance::BalanceConfig::default();
+        let roll = fastrand::u32(0..100);
+        let base_elite_chance = cfg.wave_elite_chance(self.wave)
+            + extra_elite_chance * 0.55
+            + if elite_hunt { 0.18 } else { 0.0 };
+        let capped_elite_chance = base_elite_chance.min(cfg.endless.max_elite_chance);
+        let want_elite = self.wave >= 2 && fastrand::f32() < capped_elite_chance;
+
+        // Guarantee minimum fodder fraction so players always have Glory Kill & ricochet fuel
+        let fodder_ratio = if self.wave_total_spawned > 0 {
+            self.wave_fodder_spawned as f32 / self.wave_total_spawned as f32
+        } else {
+            1.0
+        };
+        if self.wave_total_spawned >= 3 && fodder_ratio < cfg.director.min_fodder_fraction {
+            let fodder = if roll < 50 {
+                EnemyKind::Swarmer
+            } else if roll < 80 {
+                EnemyKind::Stalker
+            } else {
+                EnemyKind::VolatileOrb
+            };
+            return (fodder, want_elite && roll < 25);
+        }
+
+        if volatile_swarm && roll < 24 {
+            return (EnemyKind::VolatileOrb, want_elite && roll < 10);
+        }
+
+        // Wave 10+ / Endless: tactical encounter archetypes combining complementary roles
+        if self.wave >= 10 || endless_mode {
+            let kind = match self.encounter_archetype {
+                // 0: Phalanx & Artillery (Shieldbearers screening Bombardiers + Swarmers)
+                0 => match roll {
+                    0..=21 => EnemyKind::Shieldbearer,
+                    22..=41 => EnemyKind::Bombardier,
+                    42..=57 => EnemyKind::Brute,
+                    58..=73 => EnemyKind::Stalker,
+                    74..=87 => EnemyKind::Swarmer,
+                    _ => EnemyKind::SiphonWeaver,
+                },
+                // 1: Assassin Flanking (Phasers + Stalkers + Volatile Orbs)
+                1 => match roll {
+                    0..=26 => EnemyKind::Phaser,
+                    27..=50 => EnemyKind::Stalker,
+                    51..=66 => EnemyKind::VolatileOrb,
+                    67..=80 => EnemyKind::Splitter,
+                    81..=91 => EnemyKind::Swarmer,
+                    _ => EnemyKind::SiphonWeaver,
+                },
+                // 2: Siphon Vanguard (Siphon Weavers buffing Brutes & Splitters)
+                2 => match roll {
+                    0..=19 => EnemyKind::SiphonWeaver,
+                    20..=39 => EnemyKind::Brute,
+                    40..=59 => EnemyKind::Splitter,
+                    60..=75 => EnemyKind::Shieldbearer,
+                    76..=89 => EnemyKind::Swarmer,
+                    _ => EnemyKind::Stalker,
+                },
+                // 3: Volatile Demolition (Orbs + Bombardiers + Splitters)
+                3 => match roll {
+                    0..=25 => EnemyKind::VolatileOrb,
+                    26..=45 => EnemyKind::Bombardier,
+                    46..=65 => EnemyKind::Splitter,
+                    66..=81 => EnemyKind::Stalker,
+                    82..=92 => EnemyKind::Swarmer,
+                    _ => EnemyKind::Brute,
+                },
+                // 4: Heavy Siege (Brutes + Shieldbearers + Phasers + Bombardiers)
+                4 => match roll {
+                    0..=22 => EnemyKind::Brute,
+                    23..=42 => EnemyKind::Shieldbearer,
+                    43..=58 => EnemyKind::Phaser,
+                    59..=74 => EnemyKind::Bombardier,
+                    75..=88 => EnemyKind::Swarmer,
+                    _ => EnemyKind::SiphonWeaver,
+                },
+                // 5: Combined Arms Skirmish
+                _ => match roll {
+                    0..=16 => EnemyKind::Phaser,
+                    17..=32 => EnemyKind::Splitter,
+                    33..=48 => EnemyKind::Stalker,
+                    49..=62 => EnemyKind::VolatileOrb,
+                    63..=74 => EnemyKind::Brute,
+                    75..=84 => EnemyKind::SiphonWeaver,
+                    85..=92 => EnemyKind::Shieldbearer,
+                    _ => EnemyKind::Bombardier,
+                },
+            };
+            let elite = want_elite && !matches!(kind, EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver);
+            return (kind, elite);
+        }
+        match act {
+            BiomeAct::Act1Foundry => match self.wave % 4 {
+                1 => (
+                    if roll < 18 {
+                        EnemyKind::Stalker
+                    } else {
+                        EnemyKind::Swarmer
+                    },
+                    false,
+                ),
+                2 => {
+                    if roll < 18 {
+                        (EnemyKind::VolatileOrb, false)
+                    } else if roll < 42 {
+                        (EnemyKind::Stalker, want_elite)
+                    } else if roll < 54 {
+                        (EnemyKind::Splitter, want_elite)
+                    } else {
+                        (EnemyKind::Swarmer, false)
+                    }
+                }
+                3 => {
+                    if roll < 15 {
+                        (EnemyKind::Brute, want_elite)
+                    } else if roll < 30 {
+                        (EnemyKind::Shieldbearer, want_elite)
+                    } else if roll < 44 {
+                        (EnemyKind::Splitter, want_elite)
+                    } else if roll < 60 {
+                        (EnemyKind::Stalker, false)
+                    } else if roll < 74 {
+                        (EnemyKind::VolatileOrb, false)
+                    } else {
+                        (EnemyKind::Swarmer, false)
+                    }
+                }
+                _ => {
+                    if roll < 15 {
+                        (EnemyKind::Brute, want_elite)
+                    } else if roll < 29 {
+                        (EnemyKind::Shieldbearer, want_elite)
+                    } else if roll < 43 {
+                        (EnemyKind::Bombardier, false)
+                    } else if roll < 57 {
+                        (EnemyKind::Splitter, want_elite)
+                    } else if roll < 75 {
+                        (EnemyKind::Stalker, false)
+                    } else {
+                        (EnemyKind::Swarmer, false)
+                    }
+                }
+            },
+            BiomeAct::Act2CryoVault => {
+                if roll < 15 {
+                    (EnemyKind::Phaser, want_elite)
+                } else if roll < 29 {
+                    (EnemyKind::Splitter, want_elite)
+                } else if roll < 41 {
+                    (EnemyKind::SiphonWeaver, false)
+                } else if roll < 53 {
+                    (EnemyKind::Shieldbearer, want_elite)
+                } else if roll < 65 {
+                    (EnemyKind::Bombardier, want_elite)
+                } else if roll < 77 {
+                    (EnemyKind::Brute, want_elite)
+                } else if roll < 89 {
+                    (EnemyKind::Stalker, false)
+                } else {
+                    (EnemyKind::VolatileOrb, false)
+                }
+            }
+            BiomeAct::Act3ReactorCore => {
+                if roll < 16 {
+                    (EnemyKind::Phaser, want_elite)
+                } else if roll < 31 {
+                    (EnemyKind::Splitter, want_elite)
+                } else if roll < 43 {
+                    (EnemyKind::SiphonWeaver, false)
+                } else if roll < 55 {
+                    (EnemyKind::Bombardier, want_elite)
+                } else if roll < 67 {
+                    (EnemyKind::Shieldbearer, want_elite)
+                } else if roll < 79 {
+                    (EnemyKind::Brute, want_elite || roll < 72)
+                } else if roll < 90 {
+                    (EnemyKind::Stalker, want_elite)
+                } else {
+                    (EnemyKind::VolatileOrb, false)
+                }
+            }
+        }
+    }
+}
+
+pub struct EnemiesPlugin;
+
+impl Plugin for EnemiesPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<EnemyKind>()
+            .register_type::<EliteAffix>()
+            .register_type::<EnemyAnimState>()
+            .register_type::<BossAttackKind>()
+            .register_type::<BossHealth>()
+            .register_type::<Enemy>()
+            .register_type::<WaveDirector>()
+            .init_resource::<WaveDirector>()
+            .add_systems(
+                FixedUpdate,
+                (
+                    crate::roadmap::symbiote::spawn_for_wave,
+                    crate::roadmap::symbiote::advance,
+                    crate::roadmap::parasite::advance,
+                    wave_director_system,
+                    tick_spawn_telegraphs,
+                    enemy_ai_steering,
+                    boss_ai_and_lifecycle,
+                    smooth_enemy_facing,
+                    update_mortar_shells,
+                )
+                    .chain()
+                    .in_set(SimSet::Ai),
+            )
+            .add_systems(
+                Update,
+                (
+                    sync_enemy_animations,
+                    pulse_glory_ready_auras,
+                    update_siphon_tethers,
+                )
+                    .run_if(in_state(GameState::Playing)),
+            );
+    }
+}
+
+pub fn spawn_enemy_telegraph(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    kind: EnemyKind,
+    elite: bool,
+    ground_pos: Vec3,
+    run_id: u32,
+) {
+    let radius_scale = match kind {
+        EnemyKind::IronWarden
+        | EnemyKind::RicochetOverlord
+        | EnemyKind::CryoArchon
+        | EnemyKind::ApexColossus => 3.2,
+        EnemyKind::Brute => if elite { 2.0 } else { 1.7 },
+        EnemyKind::Shieldbearer | EnemyKind::Bombardier | EnemyKind::Splitter => 1.45,
+        EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver | EnemyKind::Phaser => 1.25,
+        EnemyKind::Swarmer | EnemyKind::Stalker => 1.05,
+    };
+    commands.spawn((
+        Name::new("SpawnTelegraph"),
+        ArenaEntity { run_id },
+        SpawnTelegraph {
+            kind,
+            elite,
+            ground_pos,
+            timer: SPAWN_TELEGRAPH_SECS,
+            max_timer: SPAWN_TELEGRAPH_SECS,
+            run_id,
+        },
+        Mesh3d(assets.aura_ring_mesh.clone()),
+        MeshMaterial3d(if kind.is_boss() {
+            assets.boss_shield_mat.clone()
+        } else {
+            assets.spawn_portal_mat.clone()
+        }),
+        NotShadowCaster,
+        Transform::from_xyz(ground_pos.x, ground_pos.y + 0.14, ground_pos.z)
+            .with_scale(Vec3::new(radius_scale * 0.25, 0.35, radius_scale * 0.25)),
+    ));
+}
+
+pub fn spawn_enemy(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    kind: EnemyKind,
+    elite: bool,
+    ground_pos: Vec3,
+    run_id: u32,
+) -> Entity {
+    spawn_enemy_with_options(commands, assets, kind, elite, None, 1.0, 0.50, ground_pos, run_id)
+}
+
