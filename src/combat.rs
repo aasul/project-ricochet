@@ -2931,3 +2931,605 @@ fn process_combat_abilities(
                     }
                 }
 
+                out.flashes.write(TriggerHitFlash {
+                    entity,
+                    duration: if is_parry { 0.14 } else { 0.09 },
+                });
+                out.sparks.write(SpawnSparks::metal(
+                    target_pos,
+                    forward * if is_parry { 18.0 } else { 12.0 },
+                    if is_parry || is_overdrive { 14 } else { 7 },
+                ));
+
+                // Bosses take controlled HP damage & escalating stagger from punches/parries/overdrive!
+                if let Some(mut boss) = boss_opt {
+                    let mut situational = kinetic_charge_boss_bonus;
+                    if is_parry {
+                        situational += p.upgrades.aegis_boss_parry_bonus();
+                    }
+                    if !player.grounded && p.upgrades.has(UpgradeId::GravityInverter) {
+                        situational += 0.22;
+                    }
+                    let total_boss_mult = p.upgrades.boss_damage_mult_full(
+                        player.character,
+                        player.gauntlet_mod,
+                        situational,
+                    );
+                    let base_boss_dmg = if is_parry {
+                        cfg.bosses.parry_base_dmg
+                    } else if is_overdrive {
+                        cfg.bosses.overdrive_base_dmg
+                    } else if enemy.stagger_timer > 0.0 {
+                        cfg.bosses.punch_staggered_dmg
+                    } else {
+                        cfg.bosses.punch_base_dmg
+                    };
+                    let boss_dmg = base_boss_dmg * total_boss_mult;
+                    let stagger_gain = if is_parry {
+                        cfg.bosses.parry_stagger
+                    } else if is_overdrive {
+                        cfg.bosses.overdrive_stagger
+                    } else {
+                        cfg.bosses.punch_stagger
+                    };
+                    let (entered_p2, entered_gk) = boss.apply_damage(boss_dmg);
+                    let staggered = boss.add_stagger(stagger_gain);
+                    if entered_p2 {
+                        out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                    }
+                    if entered_gk && enemy.enter_glory_ready(8.0 + bonus_gk_win) {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    } else if staggered
+                        && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                    {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        p.hud_feedback
+                            .push_style_event("WEAKPOINT EXPOSED!", StyleFeedAccent::Gold);
+                    }
+                    if is_parry || is_overdrive {
+                        enemy.stagger_timer = if boss.stagger_resist_timer > 0.0 {
+                            0.65
+                        } else {
+                            1.05
+                        };
+                        let launch_dir = (forward + Vec3::Y * 0.14).normalize_or_zero();
+                        vel.0 = launch_dir * (36.0 * power_mult).min(52.0) + Vec3::Y * 3.5;
+                        launch_enemy_state(
+                            &mut enemy,
+                            &mut friction,
+                            &mut gravity,
+                            vel.0,
+                            &p.upgrades,
+                            1,
+                            is_overdrive,
+                        );
+                    } else {
+                        vel.0 = forward * 7.5;
+                    }
+                    continue;
+                }
+
+                // Mid-Air Dunk / Spike: punching an already-airborne launched enemy while looking downward or airborne!
+                let enemy_airborne = enemy.launched
+                    && target_pos.y > p.layout.ground_y_at(target_pos.x, target_pos.z) + 1.4;
+                if enemy_airborne && (!player.grounded || forward.y < -0.22) {
+                    let horiz_fwd = Vec3::new(forward.x, 0.0, forward.z).normalize_or_zero();
+                    vel.0 = horiz_fwd * 12.0 + Vec3::NEG_Y * 64.0;
+                    let dunk_chain = enemy.chain_depth.saturating_add(1).max(2);
+                    launch_enemy_state(
+                        &mut enemy,
+                        &mut friction,
+                        &mut gravity,
+                        vel.0,
+                        &p.upgrades,
+                        dunk_chain,
+                        is_overdrive,
+                    );
+                    enemy.bounces_remaining = 0;
+                    enemy.launch_grace = 0.0;
+                    enemy.airborne_dunked = true;
+                    gravity.0 = 5.5;
+                    p.stats.add_style(115.0);
+                    p.stats.award_bonus_score(240);
+                    p.hud_feedback
+                        .push_style_event("+AIR DUNK", StyleFeedAccent::Amber);
+                    out.sfx.write(PlaySfx::pitched(SfxKind::OverdriveSlam, 1.25, 0.90));
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: target_pos,
+                        max_radius: 4.5,
+                        duration: 0.24,
+                        style: ShockwaveStyle::Overdrive,
+                    });
+                    continue;
+                }
+
+                // Brutes & Juggernaut Elites resist standard Heavy Strikes UNLESS Overdrive OR Parried!
+                let is_heavy_resister = enemy.kind == EnemyKind::Brute
+                    || enemy.affix == EliteAffix::Juggernaut;
+                if is_heavy_resister && !is_overdrive && !is_parry {
+                    enemy.stagger_timer = if player.character == CharacterId::Colossus
+                        || player.character == CharacterId::Vulcan
+                    {
+                        1.05
+                    } else {
+                        0.62
+                    };
+                    if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win) {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+                    vel.0 = forward * (11.0 * power_mult) + Vec3::Y * 2.5;
+                    enemy.prev_velocity = vel.0;
+                    continue;
+                }
+
+                if enemy.kind == EnemyKind::Brute && is_parry
+                    && enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS + bonus_gk_win) {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+
+                let launch_dir = (forward + Vec3::Y * 0.14).normalize_or_zero();
+                let parry_mult = if is_parry {
+                    1.28 * p.upgrades.aegis_parry_kb_mult()
+                } else {
+                    1.0
+                };
+                let air_mult = if !player.grounded && p.upgrades.has(UpgradeId::GravityInverter) {
+                    1.22
+                } else {
+                    1.0
+                };
+                let siphon_damp = if enemy.siphon_buff_timer > 0.0 { 0.72 } else { 1.0 };
+                let total_speed = ((base_speed + forward_speed * 0.65)
+                    * parry_mult
+                    * air_mult
+                    * power_mult
+                    * siphon_damp)
+                    .min(75.0);
+                vel.0 = launch_dir * total_speed + Vec3::Y * PUNCH_UPWARD_LIFT;
+
+                let was_brute = enemy.kind == EnemyKind::Brute;
+                launch_enemy_state(
+                    &mut enemy,
+                    &mut friction,
+                    &mut gravity,
+                    vel.0,
+                    &p.upgrades,
+                    1,
+                    is_overdrive,
+                );
+                if is_parry && enemy.kind == EnemyKind::VolatileOrb {
+                    enemy.critical_fuse = 1.15;
+                }
+                if was_brute {
+                    out.quest_events.write(QuestEvent::BruteLaunched);
+                }
+            }
+
+            // Punching Explosive Barrels rockets them forward as lethal missiles!
+            for (barrel_pos, mut b_vel, mut barrel) in &mut barrel_q {
+                let to_b = barrel_pos.0 - origin;
+                let dist = to_b.length();
+                if dist <= range && dist > 0.001 && forward.dot(to_b / dist) >= cone_cos {
+                    let launch_dir = (forward + Vec3::Y * 0.16).normalize_or_zero();
+                    b_vel.0 = launch_dir * (base_speed * 0.92 + forward_speed * 0.5);
+                    barrel.armed = true;
+                    barrel.prev_velocity = b_vel.0;
+                    hit_any = true;
+                    first_hit_pos = barrel_pos.0;
+                }
+            }
+            out.structure_hits.write(crate::roadmap::collapse::StructureStrike {
+                origin,
+                forward,
+                range,
+                cone_cos,
+                force: if is_overdrive { 2 } else { 1 },
+            });
+
+            // Punching a closed Map Lootbox pops it open!
+            for (lb_ent, lb_tf, lb) in &lootbox_q {
+                if lb.opened {
+                    continue;
+                }
+                let center = lb_tf.translation() + Vec3::Y * 0.5;
+                let to_lb = center - origin;
+                let dist = to_lb.length();
+                if dist <= range + 0.9 && dist > 0.001 && forward.dot(to_lb / dist) >= cone_cos * 0.82 {
+                    out.open_lootboxes.write(OpenLootboxRequest { entity: lb_ent });
+                    hit_any = true;
+                    first_hit_pos = center;
+                }
+            }
+
+            // Punching an unclaimed Relic Pedestal opens the Relic Vault!
+            for (rp_ent, rp_tf, rp) in &relic_q {
+                if rp.claimed {
+                    continue;
+                }
+                let center = rp_tf.translation() + Vec3::Y * 0.8;
+                let to_rp = center - origin;
+                let dist = to_rp.length();
+                if dist <= range + 1.0 && dist > 0.001 && forward.dot(to_rp / dist) >= cone_cos * 0.82 {
+                    out.claim_relics.write(ClaimRelicPedestalRequest { entity: rp_ent });
+                    hit_any = true;
+                    first_hit_pos = center;
+                }
+            }
+
+            if hit_any {
+                p.hud_feedback.hit_marker_timer = 0.18;
+                p.hud_feedback.hit_marker_kill = false;
+
+                // ARC KNUCKLES Mod: chain-lightning stun up to 2 nearby enemies into Glory-Ready!
+                if player.gauntlet_mod == GauntletModId::ArcKnuckles {
+                    let mut arced = 0usize;
+                    for (e, e_pos, _, mut vel, mut enemy, _, _, _) in &mut enemy_q {
+                        if arced >= 2 || enemy.kind.is_boss() || enemy.launched {
+                            continue;
+                        }
+                        if e_pos.0.distance(first_hit_pos) <= 7.2 {
+                            arced += 1;
+                            if enemy.enter_glory_ready(GLORY_READY_SWARMER_SECS + bonus_gk_win) {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                            vel.0.y = vel.0.y.max(3.5);
+                            out.flashes.write(TriggerHitFlash {
+                                entity: e,
+                                duration: 0.12,
+                            });
+                        }
+                    }
+                    if arced > 0 {
+                        out.shockwaves.write(SpawnShockwave {
+                            origin: first_hit_pos,
+                            max_radius: 7.0,
+                            duration: 0.26,
+                            style: ShockwaveStyle::VoltLightning,
+                        });
+                    }
+                }
+
+                if parried_any {
+                    p.hud_feedback.parry_flash_timer = 0.48;
+                    out.sfx.write(PlaySfx::simple(SfxKind::Parry));
+                    out.vm_anim.write(if !player.grounded {
+                        ViewmodelAnimRequest::ParkourCombat(crate::vertical::FpPkClip::AirParry)
+                    } else if left {
+                        ViewmodelAnimRequest::ParryLeft
+                    } else {
+                        ViewmodelAnimRequest::ParryRight
+                    });
+                    out.combat_lights.write(SpawnCombatLight {
+                        origin: first_hit_pos + Vec3::Y * 0.4,
+                        color: Color::srgb(0.32, 0.94, 1.0),
+                        intensity: 520_000.0,
+                        range: 18.0,
+                        duration: 0.22,
+                    });
+                    // MirrorPlating: Parry restores +8 HP & +10 Kinetic Armor (1s ICD) + 6m parry ring!
+                    if p.upgrades.has(UpgradeId::MirrorPlating)
+                        && player_hp.mirror_plating_cd <= 0.0
+                    {
+                        player_hp.mirror_plating_cd = cfg.healing.mirror_plating_icd_secs;
+                        player_hp.heal_with_source(cfg.healing.mirror_plating_parry_hp, false);
+                        player_hp.add_armor(cfg.healing.mirror_plating_parry_armor);
+                        out.blasts.write(RadialBlastMessage {
+                            origin: first_hit_pos,
+                            radius: 6.0,
+                            speed: 34.0 * power_mult,
+                            launches_brutes: false,
+                            style: ShockwaveStyle::Parry,
+                            play_explosion_sfx: false,
+                            chain_depth: 1,
+                            source: BlastSource::Aftershock,
+                            is_overdrive: false,
+                        });
+                    }
+                    // RiposteOvercharge: +2 Overdrive & +100 Style on Parry
+                    if p.upgrades.has(UpgradeId::RiposteOvercharge) {
+                        p.combat.add_overdrive_charge(2);
+                        p.stats.add_style(100.0);
+                    }
+                    // ReflectorNova: +50% Overdrive charge + empowered parry blast
+                    if p.upgrades.has(UpgradeId::ReflectorNova) {
+                        let half_od = (p.combat.overdrive_required / 2).max(3);
+                        p.combat.add_overdrive_charge(half_od);
+                        out.blasts.write(RadialBlastMessage {
+                            origin: first_hit_pos,
+                            radius: 8.5,
+                            speed: 44.0 * power_mult,
+                            launches_brutes: true,
+                            style: ShockwaveStyle::Parry,
+                            play_explosion_sfx: false,
+                            chain_depth: 1,
+                            source: BlastSource::Aftershock,
+                            is_overdrive: false,
+                        });
+                    }
+                    // AegisTempest: 9.5m shockwave, +12 Armor & auto-reflect nearby mortars
+                    if p.upgrades.has(UpgradeId::AegisTempest) {
+                        player_hp.add_armor(12.0);
+                        for (m_tf, mut shell) in &mut mortar_q {
+                            if !shell.reflected && m_tf.translation().distance(origin) <= 12.0 {
+                                shell.reflected = true;
+                                shell.velocity =
+                                    (m_tf.translation() - origin).normalize_or_zero() * 52.0
+                                        + Vec3::Y * 5.0;
+                                shell.lifetime = 3.0;
+                            }
+                        }
+                        out.blasts.write(RadialBlastMessage {
+                            origin: first_hit_pos,
+                            radius: 9.5,
+                            speed: 46.0 * power_mult,
+                            launches_brutes: true,
+                            style: ShockwaveStyle::Parry,
+                            play_explosion_sfx: false,
+                            chain_depth: 1,
+                            source: BlastSource::Aftershock,
+                            is_overdrive: false,
+                        });
+                    }
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: first_hit_pos,
+                        max_radius: 4.5,
+                        duration: 0.24,
+                        style: ShockwaveStyle::Parry,
+                    });
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.08,
+                        recoil_roll: if left { -0.055 } else { 0.055 },
+                        landing_dip: -0.08,
+                        trauma: 0.50,
+                    });
+                    p.hit_stop.trigger(HIT_STOP_PARRY, &mut p.physics_time);
+                }
+
+                if is_overdrive {
+                    p.combat.overdrive_ready = false;
+                    p.combat.overdrive_kills = 0;
+                    out.sfx.write(PlaySfx::simple(SfxKind::OverdriveSlam));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.095,
+                        recoil_roll: if left { -0.06 } else { 0.06 },
+                        landing_dip: -0.10,
+                        trauma: 0.62,
+                    });
+                    let impl_stacks = p.upgrades.count(UpgradeId::ImplosionSlam);
+                    if impl_stacks > 0 {
+                        let eh = p.upgrades.has(UpgradeId::EventHorizon);
+                        commands.spawn((
+                            Name::new("PendingImplosion"),
+                            ArenaEntity {
+                                run_id: p.stats.run_id,
+                            },
+                            PendingImplosion {
+                                origin: first_hit_pos,
+                                radius: (8.5 + impl_stacks as f32 * 1.6)
+                                    * if eh { 1.35 } else { 1.0 },
+                                blast_speed: 50.0,
+                                timer: 0.35,
+                                from_meteor_slam: false,
+                                event_horizon: eh,
+                            },
+                        ));
+                    } else {
+                        out.shockwaves.write(SpawnShockwave {
+                            origin: first_hit_pos,
+                            max_radius: 7.5,
+                            duration: 0.34,
+                            style: ShockwaveStyle::Overdrive,
+                        });
+                    }
+                    p.hit_stop.trigger(HIT_STOP_OVERDRIVE, &mut p.physics_time);
+                } else if !parried_any {
+                    out.sfx.write(PlaySfx::simple(SfxKind::HeavyStrike));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.055,
+                        recoil_roll: if left { -0.038 } else { 0.038 },
+                        landing_dip: 0.0,
+                        trauma: 0.30,
+                    });
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: first_hit_pos,
+                        max_radius: 2.6,
+                        duration: 0.18,
+                        style: ShockwaveStyle::Normal,
+                    });
+                    p.hit_stop.trigger(HIT_STOP_NORMAL, &mut p.physics_time);
+                }
+            } else {
+                // Whiff swing — BerserkerEngine cursed downside: whiffs cost 2 HP (down to 10 HP floor)!
+                if p.upgrades.has(UpgradeId::BerserkerEngine) && player_hp.current > 10.0 {
+                    player_hp.current = (player_hp.current - cfg.scaling.berserker_whiff_hp_cost)
+                        .max(10.0);
+                    player_hp.damage_flash = (player_hp.damage_flash + 0.35).min(0.65);
+                }
+                out.sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.38, 0.38));
+                out.cam_impulses.write(CameraImpulse {
+                    recoil_pitch: 0.02,
+                    recoil_roll: if left { -0.02 } else { 0.02 },
+                    landing_dip: 0.0,
+                    trauma: 0.06,
+                });
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod support_grapple_tests {
+    use super::*;
+    use crate::{
+        glory_kill::{CachedBoneInfo, EnemyBoneCache},
+        vertical::FormationSupportGraph,
+    };
+    use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn moving_grapple_socket_rejects_occlusion_and_stale_support() {
+        let mut app = crate::roadmap::tests::engine_app();
+        app.init_resource::<FormationSupportGraph>();
+        app.finish();
+        app.cleanup();
+        let socket = app
+            .world_mut()
+            .spawn(Transform::from_xyz(0.0, 2.0, -7.0))
+            .id();
+        let support = app
+            .world_mut()
+            .spawn(EnemyBoneCache {
+                bones: [(
+                    "PK_Support_UpperBack".into(),
+                    CachedBoneInfo {
+                        entity: socket,
+                        rest_rot_in_owner: Quat::IDENTITY,
+                    },
+                )]
+                .into(),
+                ..default()
+            })
+            .id();
+        let climber = app.world_mut().spawn_empty().id();
+        let reserve = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<FormationSupportGraph>()
+                .try_reserve(climber, support, EnemyKind::Brute, "PK_Support_UpperBack")
+                .unwrap()
+                .generation
+        };
+        let generation = reserve(&mut app);
+        let query = |app: &mut App, generation| {
+            app.world_mut()
+                .run_system_once(move |contacts: GrappleSupportContacts| {
+                    contacts.live(climber, generation, Some(support), Vec3::Y * 2.0)
+                })
+                .unwrap()
+        };
+        app.update();
+        assert_eq!(
+            query(&mut app, generation),
+            Some((support, Vec3::new(0.0, 2.0, -7.0)))
+        );
+        app.world_mut()
+            .get_mut::<Transform>(socket)
+            .unwrap()
+            .translation
+            .x = 0.5;
+        app.update();
+        assert_eq!(
+            query(&mut app, generation),
+            Some((support, Vec3::new(0.5, 2.0, -7.0)))
+        );
+        let blocker = app
+            .world_mut()
+            .spawn((
+                RigidBody::Static,
+                Collider::cuboid(2.0, 5.0, 0.2),
+                CollisionLayers::new(GameLayer::Arena, GameLayer::Player),
+                Transform::from_xyz(0.0, 2.0, -3.0),
+            ))
+            .id();
+        for _ in 0..4 {
+            app.update();
+        }
+        assert!(query(&mut app, generation).is_none());
+        assert_eq!(
+            app.world()
+                .resource::<FormationSupportGraph>()
+                .active_edge_count(),
+            1
+        );
+        assert!(app.world_mut().despawn(blocker));
+        let new_generation = reserve(&mut app);
+        for _ in 0..4 {
+            app.update();
+        }
+        assert!(query(&mut app, generation).is_none());
+        assert!(query(&mut app, new_generation).is_some());
+    }
+}
+
+pub fn launch_enemy_state(
+    enemy: &mut Enemy,
+    friction: &mut Friction,
+    gravity: &mut GravityScale,
+    launch_vel: Vec3,
+    upgrades: &ActiveUpgrades,
+    chain_depth: u32,
+    is_overdrive: bool,
+) {
+    enemy.launched = true;
+    enemy.launched_timer = 0.0;
+    enemy.airborne_launch_timer = 0.0;
+    enemy.airborne_dunked = false;
+    if is_overdrive {
+        enemy.launched_by_overdrive = true;
+    }
+    enemy.launch_grace = 0.045;
+    enemy.bounces_remaining = upgrades.effective_wall_bounces();
+    enemy.bounces_taken = 0;
+    enemy.chain_depth = enemy.chain_depth.max(chain_depth);
+    enemy.prev_velocity = launch_vel;
+    enemy.windup_timer = 0.0;
+    enemy.charge_timer = 0.0;
+    enemy.lunge_windup_timer = 0.0;
+    enemy.lunge_timer = 0.0;
+
+    if enemy.kind == EnemyKind::VolatileOrb {
+        enemy.critical_fuse = 0.9;
+        gravity.0 = 0.9;
+    }
+
+    if upgrades.has(UpgradeId::ZeroFriction) {
+        friction.dynamic_coefficient = 0.01;
+        friction.static_coefficient = 0.01;
+    }
+}
+
+/// Sonic Boom Synergy (Overclocked Thrusters + Kinetic Aftershock), Phantom Velocity, + Kinetic Charge:
+/// Dashing arms Kinetic Charge, resets punch cooldown with Phantom Velocity, and detonates a shockwave with Sonic Boom!
+fn handle_sonic_boom_dashes(
+    mut reader: MessageReader<PlayerDashed>,
+    upgrades: Res<ActiveUpgrades>,
+    mut combat: ResMut<CombatState>,
+    mut stats: ResMut<RunStats>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut player_q: Query<&mut Player>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let has_kc = upgrades.has(UpgradeId::KineticCharge) || upgrades.has(UpgradeId::PhantomVelocity);
+    let has_pv = upgrades.has(UpgradeId::PhantomVelocity);
+    let has_sb = upgrades.has(UpgradeId::SonicBoom);
+    if !has_kc && !has_sb && !has_pv {
+        reader.clear();
+        return;
+    }
+    for dash in reader.read() {
+        if has_kc && let Ok(mut pl) = player_q.single_mut() {
+            pl.kinetic_charge_timer = 2.6;
+        }
+        if has_pv {
+            combat.punch_cooldown = 0.0;
+        }
+        if has_sb {
+            let behind = dash.origin - dash.dir.normalize_or_zero() * 1.4;
+            blasts.write(RadialBlastMessage {
+                origin: behind,
+                radius: 6.0,
+                speed: 44.0 * upgrades.power_mult(),
+                launches_brutes: true,
+                style: ShockwaveStyle::Parry,
+                play_explosion_sfx: false,
+                chain_depth: 1,
+                source: BlastSource::Aftershock,
+                is_overdrive: false,
+            });
+            sfx.write(PlaySfx::pitched(SfxKind::OverdriveSlam, 1.45, 0.72));
+            stats.add_style(55.0);
+            hud_feedback.push_style_event("+SONIC BOOM", StyleFeedAccent::Cyan);
+        }
+    }
+}
+
