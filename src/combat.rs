@@ -3533,3 +3533,586 @@ fn handle_sonic_boom_dashes(
     }
 }
 
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn dash_plow_enemies(
+    upgrades: Res<ActiveUpgrades>,
+    mutators: Res<RunMutators>,
+    mut player_q: Query<(&Position, &Player, &mut PlayerHealth)>,
+    mut enemy_q: Query<
+        (
+            Entity,
+            &Position,
+            &mut LinearVelocity,
+            &mut Enemy,
+            &mut Friction,
+            &mut GravityScale,
+        ),
+        Without<Player>,
+    >,
+    mut flashes: MessageWriter<TriggerHitFlash>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let Ok((player_pos, player, mut player_hp)) = player_q.single_mut() else {
+        return;
+    };
+    if !player.is_dashing() {
+        return;
+    }
+
+    let p_pos = player_pos.0;
+    let dash_dir = player.dash_dir.normalize_or_zero();
+    let juggernaut = upgrades.has(UpgradeId::CrimsonJuggernaut);
+    let ow_stacks = upgrades.count(UpgradeId::OverweightDash);
+    let overweight = ow_stacks > 0 || juggernaut;
+    let hit_radius = if juggernaut {
+        2.75
+    } else if overweight {
+        2.35
+    } else {
+        1.7
+    };
+
+    for (entity, e_pos, mut vel, mut enemy, mut friction, mut gravity) in &mut enemy_q {
+        if enemy.launched || enemy.being_glory_killed || enemy.pinning_player || enemy.kind.is_boss() {
+            continue;
+        }
+        let diff = e_pos.0 - p_pos;
+        let horiz = Vec3::new(diff.x, 0.0, diff.z);
+        if horiz.length() > hit_radius || diff.y.abs() > 2.0 {
+            continue;
+        }
+
+        let push_dir = (dash_dir + horiz.normalize_or_zero() * 0.45 + Vec3::Y * 0.2)
+            .normalize_or_zero();
+
+        if juggernaut {
+            let broke_shield = enemy.shield_intact;
+            enemy.shield_intact = false;
+            enemy.shield_hp = 0.0;
+            let h_cfg = crate::balance::HealingBalance::default();
+            if broke_shield {
+                player_hp.add_armor(6.0);
+            }
+            if !mutators.glory_kills_only_healing && player_hp.juggernaut_heal_cd <= 0.0 {
+                player_hp.juggernaut_heal_cd = h_cfg.crimson_juggernaut_icd_secs;
+                player_hp.heal_with_source(h_cfg.crimson_juggernaut_dash_hp, false);
+            }
+        }
+
+        match enemy.kind {
+            EnemyKind::Swarmer
+            | EnemyKind::VolatileOrb
+            | EnemyKind::Stalker
+            | EnemyKind::Bombardier
+            | EnemyKind::SiphonWeaver
+            | EnemyKind::Splitter
+            | EnemyKind::Phaser => {
+                if overweight {
+                    let speed = 42.0 + ow_stacks as f32 * 5.0;
+                    vel.0 = push_dir * speed + Vec3::Y * 5.0;
+                    launch_enemy_state(
+                        &mut enemy,
+                        &mut friction,
+                        &mut gravity,
+                        vel.0,
+                        &upgrades,
+                        1,
+                        false,
+                    );
+                    flashes.write(TriggerHitFlash {
+                        entity,
+                        duration: 0.09,
+                    });
+                    sparks.write(SpawnSparks::metal(
+                        e_pos.0,
+                        dash_dir * 14.0,
+                        8,
+                    ));
+                    sfx.write(PlaySfx::pitched(SfxKind::HeavyStrike, 1.25, 0.6));
+                } else {
+                    vel.0 = push_dir * 16.0 + Vec3::Y * 3.0;
+                    enemy.stagger_timer = 0.35;
+                    if enemy.enter_glory_ready(GLORY_READY_SWARMER_SECS) {
+                        sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+                }
+            }
+            EnemyKind::Brute | EnemyKind::Shieldbearer => {
+                if juggernaut {
+                    let speed = 48.0;
+                    vel.0 = push_dir * speed + Vec3::Y * 6.0;
+                    launch_enemy_state(
+                        &mut enemy,
+                        &mut friction,
+                        &mut gravity,
+                        vel.0,
+                        &upgrades,
+                        1,
+                        false,
+                    );
+                    flashes.write(TriggerHitFlash {
+                        entity,
+                        duration: 0.12,
+                    });
+                    sparks.write(SpawnSparks::blood(e_pos.0, dash_dir * 16.0, 10));
+                    sfx.write(PlaySfx::simple(SfxKind::OverdriveSlam));
+                } else if overweight {
+                    enemy.shield_intact = false;
+                    enemy.stagger_timer = 0.75;
+                    enemy.windup_timer = 0.0;
+                    enemy.charge_timer = 0.0;
+                    vel.0 = push_dir * 13.0;
+                    flashes.write(TriggerHitFlash {
+                        entity,
+                        duration: 0.09,
+                    });
+                }
+            }
+            EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus => {}
+        }
+    }
+}
+
+fn process_pending_implosions(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut impl_q: Query<(Entity, &mut PendingImplosion)>,
+    mut enemy_q: Query<(&Position, &mut LinearVelocity, &mut Enemy, Option<&mut BossHealth>)>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut imp) in &mut impl_q {
+        imp.timer -= dt;
+        for (pos, mut vel, mut enemy, boss_opt) in &mut enemy_q {
+            if enemy.being_glory_killed || enemy.pinning_player {
+                continue;
+            }
+            let to_center = imp.origin - pos.0;
+            let dist = to_center.length();
+            if dist > 0.6 && dist <= imp.radius {
+                if !enemy.kind.is_boss() {
+                    let pull = (to_center / dist) * 28.0;
+                    vel.x = pull.x;
+                    vel.z = pull.z;
+                    vel.y = (pull.y + 3.0).clamp(-8.0, 12.0);
+                }
+                if imp.event_horizon && imp.timer <= 0.0 {
+                    if let Some(mut boss) = boss_opt {
+                        let _ = boss.add_stagger(24.0);
+                    } else if enemy.kind == EnemyKind::Brute {
+                        let _ = enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS);
+                    }
+                }
+            }
+        }
+        if imp.timer <= 0.0 {
+            blasts.write(RadialBlastMessage {
+                origin: imp.origin,
+                radius: imp.radius,
+                speed: imp.blast_speed,
+                launches_brutes: true,
+                style: ShockwaveStyle::Overdrive,
+                play_explosion_sfx: true,
+                chain_depth: 1,
+                source: if imp.from_meteor_slam {
+                    BlastSource::MeteorSlam
+                } else {
+                    BlastSource::Implosion
+                },
+                is_overdrive: !imp.from_meteor_slam,
+            });
+            commands.entity(entity).try_despawn();
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn resolve_radial_blasts(
+    mut commands: Commands,
+    mut reader: MessageReader<RadialBlastMessage>,
+    upgrades: Res<ActiveUpgrades>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut flashes: MessageWriter<TriggerHitFlash>,
+    mut decals: MessageWriter<SpawnDecal>,
+    mut combat_lights: MessageWriter<SpawnCombatLight>,
+    mut quest_events: MessageWriter<QuestEvent>,
+    mut enemy_q: Query<
+        (
+            Entity,
+            &Position,
+            &mut LinearVelocity,
+            &mut Enemy,
+            &mut Friction,
+            &mut GravityScale,
+            Option<&mut BossHealth>,
+        ),
+        (Without<ExplosiveBarrel>, Without<SettledDebris>),
+    >,
+    mut barrel_q: Query<
+        (&Position, &mut LinearVelocity, &mut ExplosiveBarrel),
+        Without<SettledDebris>,
+    >,
+    mut settled_debris_q: Query<
+        (Entity, &Position, &mut LinearVelocity, &mut AngularVelocity),
+        With<SettledDebris>,
+    >,
+) {
+    for blast in reader.read() {
+        shockwaves.write(SpawnShockwave {
+            origin: blast.origin + Vec3::Y * 0.25,
+            max_radius: blast.radius,
+            duration: 0.36,
+            style: blast.style,
+        });
+        sparks.write(SpawnSparks::metal(
+            blast.origin + Vec3::Y * 0.4,
+            Vec3::Y * 10.0,
+            14,
+        ));
+        let (light_col, spawn_scorch) = match blast.style {
+            ShockwaveStyle::Explosion | ShockwaveStyle::Overdrive => {
+                (Color::srgb(1.0, 0.42, 0.10), true)
+            }
+            ShockwaveStyle::Parry | ShockwaveStyle::VoltLightning | ShockwaveStyle::Cryo => {
+                (Color::srgb(0.30, 0.88, 1.0), false)
+            }
+            ShockwaveStyle::BloodMist => (Color::srgb(0.95, 0.10, 0.12), false),
+            ShockwaveStyle::VioletSiphon | ShockwaveStyle::BossPhase => {
+                (Color::srgb(0.76, 0.24, 1.0), false)
+            }
+            _ => (Color::srgb(1.0, 0.64, 0.22), true),
+        };
+        combat_lights.write(SpawnCombatLight {
+            origin: blast.origin + Vec3::Y * 1.1,
+            color: light_col,
+            intensity: (blast.radius * 52_000.0).clamp(240_000.0, 820_000.0),
+            range: (blast.radius * 2.2).clamp(14.0, 34.0),
+            duration: 0.24,
+        });
+        if spawn_scorch {
+            decals.write(SpawnDecal {
+                origin: blast.origin,
+                radius: (blast.radius * 0.32).clamp(1.2, 3.6),
+                kind: DecalKind::Scorch,
+            });
+        }
+        if blast.play_explosion_sfx {
+            sfx.write(PlaySfx::simple(SfxKind::Explosion));
+        }
+
+        let mut enemies_launched = 0u32;
+
+        for (entity, pos, mut vel, mut enemy, mut friction, mut gravity, boss_opt) in &mut enemy_q {
+            if enemy.being_glory_killed || enemy.pinning_player {
+                continue;
+            }
+            let diff = pos.0 - blast.origin;
+            let dist = diff.length();
+            if dist > blast.radius || dist < 0.001 {
+                continue;
+            }
+
+            // Bosses take controlled blast damage & stagger (gated by blast_damage_icd so mob explosions cannot delete a boss!)
+            if let Some(mut boss) = boss_opt {
+                let cfg = crate::balance::BalanceConfig::default();
+                if boss.blast_damage_icd <= 0.0 {
+                    let (dmg, stag) = match blast.source {
+                        BlastSource::Barrel | BlastSource::VolatileOrb => {
+                            (cfg.bosses.barrel_orb_blast_dmg, cfg.bosses.barrel_orb_stagger)
+                        }
+                        BlastSource::MeteorSlam | BlastSource::Implosion => {
+                            (cfg.bosses.meteor_slam_blast_dmg, cfg.bosses.meteor_slam_stagger)
+                        }
+                        BlastSource::Signature => (36.0, 14.0),
+                        _ => (cfg.bosses.minor_blast_dmg, cfg.bosses.minor_blast_stagger),
+                    };
+                    boss.blast_damage_icd = cfg.bosses.blast_damage_icd_secs;
+                    let (p2, gk) = boss.apply_damage(dmg * upgrades.boss_damage_mult());
+                    let staggered = boss.add_stagger(stag);
+                    if p2 {
+                        sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                    }
+                    if gk && enemy.enter_glory_ready(8.0) {
+                        sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    } else if staggered && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs) {
+                        sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+                    flashes.write(TriggerHitFlash {
+                        entity,
+                        duration: 0.12,
+                    });
+                }
+                continue;
+            }
+
+            // Radial blasts shatter Shieldbearer guards!
+            if enemy.kind == EnemyKind::Shieldbearer {
+                enemy.shield_intact = false;
+                enemy.shield_hp = 0.0;
+            }
+
+            if enemy.kind == EnemyKind::Brute && !blast.launches_brutes {
+                enemy.stagger_timer = 0.6;
+                if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS) {
+                    sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                }
+                continue;
+            }
+            // Grazing outer shockwave staggers light enemies into Glory-Ready!
+            if matches!(enemy.kind, EnemyKind::Swarmer | EnemyKind::Stalker)
+                && dist >= blast.radius * 0.72
+                && blast.source != BlastSource::MeteorSlam
+            {
+                let horiz = Vec3::new(diff.x, 0.0, diff.z).normalize_or_zero();
+                vel.0 = horiz * 12.0 + Vec3::Y * 2.5;
+                if enemy.enter_glory_ready(GLORY_READY_SWARMER_SECS) {
+                    sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                }
+                flashes.write(TriggerHitFlash {
+                    entity,
+                    duration: 0.08,
+                });
+                continue;
+            }
+            let falloff = (1.0 - (dist / blast.radius) * 0.4).clamp(0.55, 1.0);
+            let horiz = Vec3::new(diff.x, 0.0, diff.z).normalize_or_zero();
+            let dir = (horiz + Vec3::Y * 0.32).normalize_or_zero();
+            vel.0 = dir * (blast.speed * falloff);
+            let is_brute = enemy.kind == EnemyKind::Brute;
+            launch_enemy_state(
+                &mut enemy,
+                &mut friction,
+                &mut gravity,
+                vel.0,
+                &upgrades,
+                blast.chain_depth,
+                blast.is_overdrive,
+            );
+            enemies_launched += 1;
+            if is_brute {
+                quest_events.write(QuestEvent::BruteLaunched);
+            }
+            flashes.write(TriggerHitFlash {
+                entity,
+                duration: 0.09,
+            });
+        }
+
+        if blast.source == BlastSource::MeteorSlam && enemies_launched > 0 {
+            quest_events.write(QuestEvent::MeteorSlamLaunched(enemies_launched));
+        }
+        if blast.source == BlastSource::Barrel && enemies_launched > 0 {
+            quest_events.write(QuestEvent::BarrelDetonatedHit);
+        }
+
+        for (pos, mut vel, mut barrel) in &mut barrel_q {
+            if barrel.detonated {
+                continue;
+            }
+            let diff = pos.0 - blast.origin;
+            let dist = diff.length();
+            if dist > 0.2 && dist <= blast.radius {
+                let dir = (diff / dist + Vec3::Y * 0.25).normalize_or_zero();
+                vel.0 = dir * (blast.speed * 0.85);
+                barrel.armed = true;
+                barrel.prev_velocity = vel.0;
+            }
+        }
+
+        // Restore full dynamic physics on any settled corpses/gore gibs caught inside a blast!
+        let r_sq = blast.radius * blast.radius;
+        for (debris_ent, pos, mut vel, mut ang) in &mut settled_debris_q {
+            let diff = pos.0 - blast.origin;
+            let dist_sq = diff.length_squared();
+            if dist_sq <= r_sq {
+                let dist = dist_sq.sqrt().max(0.25);
+                let falloff = (1.0 - (dist / blast.radius) * 0.5).clamp(0.4, 1.0);
+                let dir = (diff / dist + Vec3::Y * 0.55).normalize_or_zero();
+                vel.0 = dir * (blast.speed * 0.45 * falloff);
+                ang.0 = Vec3::new(9.0, -7.0, 11.0) * falloff;
+                commands
+                    .entity(debris_ent)
+                    .try_remove::<(Sleeping, SettledDebris)>();
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+struct DominoScratch {
+    spike_victims: HashSet<Entity>,
+    collision_pairs: Vec<(Entity, Entity)>,
+    launched_snapshot: Vec<(Entity, Vec3, Vec3, u32, EnemyKind, bool)>,
+    domino_transfers: Vec<(Entity, Vec3, u32, bool, bool)>,
+    instant_shatter_victims: HashSet<Entity>,
+    all_instant: Vec<(Entity, bool)>,
+}
+
+/// Handles enemy-to-enemy domino velocity propagation, launched-Brute bowling ball kills,
+/// and SpikePillar lethal shatters (ONLY for launched/pushed enemies — never free walking suicides!).
+#[allow(clippy::too_many_arguments)]
+fn domino_and_hazard_collisions(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    upgrades: Res<ActiveUpgrades>,
+    mut stats: ResMut<RunStats>,
+    mut combat: ResMut<CombatState>,
+    mut debris_pool: ResMut<DebrisPool>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut collision_events: MessageReader<CollisionStart>,
+    mut out: ShatterOutputs,
+    spike_q: Query<&Transform, With<SpikePillar>>,
+    mut player_q: Query<(&Position, &mut Player, &mut PlayerHealth)>,
+    mut enemy_q: Query<(
+        Entity,
+        &Position,
+        &mut LinearVelocity,
+        &mut Enemy,
+        &mut Friction,
+        &mut GravityScale,
+    )>,
+    mut scratch: Local<DominoScratch>,
+) {
+    let DominoScratch {
+        spike_victims,
+        collision_pairs,
+        launched_snapshot,
+        domino_transfers,
+        instant_shatter_victims,
+        all_instant,
+    } = &mut *scratch;
+    spike_victims.clear();
+    collision_pairs.clear();
+    launched_snapshot.clear();
+    domino_transfers.clear();
+    instant_shatter_victims.clear();
+    all_instant.clear();
+
+    for event in collision_events.read() {
+        let a = event.collider1;
+        let b = event.collider2;
+        if spike_q.contains(a) && enemy_q.contains(b) {
+            if let Ok((_, _, _, enemy, _, _)) = enemy_q.get(b)
+                && enemy.launched && !enemy.kind.is_boss() {
+                    spike_victims.insert(b);
+                }
+        } else if spike_q.contains(b) && enemy_q.contains(a) {
+            if let Ok((_, _, _, enemy, _, _)) = enemy_q.get(a)
+                && enemy.launched && !enemy.kind.is_boss() {
+                    spike_victims.insert(a);
+                }
+        } else if enemy_q.contains(a) && enemy_q.contains(b) {
+            collision_pairs.push((a, b));
+        }
+    }
+
+    for (e, pos, vel, enemy, _, _) in &enemy_q {
+        if enemy.launched && vel.0.length_squared() >= 196.0 {
+            launched_snapshot.push((
+                e,
+                pos.0,
+                vel.0,
+                enemy.chain_depth,
+                enemy.kind,
+                enemy.launched_by_overdrive,
+            ));
+        }
+        // Check tight proximity to SpikePillars ONLY for launched enemies
+        if enemy.launched && !enemy.kind.is_boss() {
+            for spike_tf in &spike_q {
+                let d = Vec2::new(
+                    pos.0.x - spike_tf.translation.x,
+                    pos.0.z - spike_tf.translation.z,
+                )
+                .length();
+                if d < 1.25 && (pos.0.y - spike_tf.translation.y).abs() < 2.3 {
+                    spike_victims.insert(e);
+                }
+            }
+        }
+    }
+
+    if launched_snapshot.is_empty() && collision_pairs.is_empty() && spike_victims.is_empty() {
+        return;
+    }
+
+    for &(attacker, a_pos, a_vel, a_chain, a_kind, a_od) in launched_snapshot.iter() {
+        let hit_r = if a_kind == EnemyKind::Brute { 2.15 } else { 1.48 };
+        for (target, t_pos, t_vel, t_enemy, _, _) in &enemy_q {
+            if target == attacker
+                || spike_victims.contains(&target)
+                || t_enemy.being_glory_killed
+                || t_enemy.pinning_player
+            {
+                continue;
+            }
+            if t_enemy.launched && t_vel.0.length_squared() > 256.0 {
+                continue;
+            }
+            let diff = t_pos.0 - a_pos;
+            if diff.length_squared() <= hit_r * hit_r {
+                let next_chain = a_chain.saturating_add(1);
+                if a_kind == EnemyKind::Brute && t_enemy.kind == EnemyKind::Swarmer {
+                    instant_shatter_victims.insert(target);
+                } else {
+                    let mult = upgrades.domino_velocity_mult(next_chain);
+                    let transfer_dir =
+                        (a_vel.normalize_or_zero() * 0.72 + diff.normalize_or_zero() * 0.28)
+                            .normalize_or_zero();
+                    let speed = (a_vel.length() * 0.94 * mult).clamp(28.0, 74.0);
+                    let transfer_vel = transfer_dir * speed + Vec3::Y * 4.5;
+                    domino_transfers.push((
+                        target,
+                        transfer_vel,
+                        next_chain,
+                        a_kind == EnemyKind::Brute,
+                        a_od,
+                    ));
+                }
+            }
+        }
+    }
+
+    for &(a, b) in collision_pairs.iter() {
+        let Ok([(_, pos_a, vel_a, e_a, _, _), (_, pos_b, vel_b, e_b, _, _)]) =
+            enemy_q.get_many([a, b])
+        else {
+            continue;
+        };
+        if e_a.launched && !e_b.launched && vel_a.0.length_squared() >= 196.0 {
+            let next_chain = e_a.chain_depth.saturating_add(1);
+            let mult = upgrades.domino_velocity_mult(next_chain);
+            let dir = (vel_a.0.normalize_or_zero()
+                + (pos_b.0 - pos_a.0).normalize_or_zero() * 0.3)
+                .normalize_or_zero();
+            let speed = (vel_a.0.length() * 0.95 * mult).clamp(28.0, 74.0);
+            domino_transfers.push((
+                b,
+                dir * speed + Vec3::Y * 4.0,
+                next_chain,
+                e_a.kind == EnemyKind::Brute,
+                e_a.launched_by_overdrive,
+            ));
+        } else if e_b.launched && !e_a.launched && vel_b.0.length_squared() >= 196.0 {
+            let next_chain = e_b.chain_depth.saturating_add(1);
+            let mult = upgrades.domino_velocity_mult(next_chain);
+            let dir = (vel_b.0.normalize_or_zero()
+                + (pos_a.0 - pos_b.0).normalize_or_zero() * 0.3)
+                .normalize_or_zero();
+            let speed = (vel_b.0.length() * 0.95 * mult).clamp(28.0, 74.0);
+            domino_transfers.push((
+                a,
+                dir * speed + Vec3::Y * 4.0,
+                next_chain,
+                e_b.kind == EnemyKind::Brute,
+                e_b.launched_by_overdrive,
+            ));
+        }
+    }
+
