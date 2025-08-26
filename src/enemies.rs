@@ -1628,3 +1628,560 @@ fn wave_director_system(
 
     let active_count = enemy_q.iter().count() + telegraph_q.iter().count();
 
+    if director.intermission_timer > 0.0 {
+        director.intermission_timer -= dt;
+        if director.intermission_timer <= 0.0 {
+            let next_wave = director.wave + 1;
+            director.configure_wave_for_mode(next_wave, stats.challenge);
+            stats.wave = next_wave;
+            sfx.write(PlaySfx::pitched(SfxKind::BruteTelegraph, 1.32, 0.48));
+
+            if next_wave.is_multiple_of(2) {
+                lootbox_writer.write(SpawnLootboxRequest {
+                    position: None,
+                    reward: None,
+                });
+            }
+
+            let trigger_event = matches!(next_wave, 2 | 6 | 10)
+                || (next_wave > 12 && next_wave % 2 == 1);
+            if trigger_event {
+                let events = [
+                    WaveEventKind::LowGSurge,
+                    WaveEventKind::BarrelRain,
+                    WaveEventKind::OverchargedPads,
+                    WaveEventKind::EliteHunt,
+                ];
+                let ev = events[wave_event.cycle_index % events.len()];
+                wave_event.cycle_index += 1;
+                wave_event.current = Some(ev);
+                wave_event.announce_timer = 4.2;
+                if ev == WaveEventKind::BarrelRain {
+                    spawn_barrel_rain(&mut commands, &assets, &layout, stats.run_id);
+                }
+            } else {
+                wave_event.current = None;
+            }
+        }
+        return;
+    }
+
+    if director.remaining_to_spawn == 0 {
+        if active_count == 0 {
+            #[cfg(feature = "public_slice")]
+            {
+                if !stats.endless_mode && director.wave >= director.total_waves {
+                    stats.acts_cleared_this_run = 1;
+                    next_state.set(GameState::Victory);
+                    return;
+                }
+                if stats.endless_mode {
+                    director.intermission_timer = 0.9;
+                    return;
+                }
+            }
+
+            if stats.challenge == Some(ChallengeId::BossRush) {
+                if director.wave >= director.total_waves {
+                    next_state.set(GameState::Victory);
+                } else if director.wave == 1 {
+                    director.awaiting_act_portal = true;
+                    sanctuary_writer.write(SpawnActSanctuaryRequest {
+                        target_act: BiomeAct::Act2CryoVault,
+                        center: None,
+                    });
+                } else if director.wave == 2 {
+                    director.awaiting_act_portal = true;
+                    sanctuary_writer.write(SpawnActSanctuaryRequest {
+                        target_act: BiomeAct::Act3ReactorCore,
+                        center: None,
+                    });
+                } else {
+                    director.intermission_timer = if director.wave >= 8 || stats.endless_mode {
+                        0.9
+                    } else {
+                        2.4
+                    };
+                }
+                return;
+            }
+
+            // Standard 3-Act structure: Act I (W1-4) -> Sanctuary -> Act II (W5-8) -> Sanctuary -> Act III (W9-12)
+            let is_act_end = director.wave > 0 && director.wave.is_multiple_of(4);
+            if is_act_end {
+                if !stats.endless_mode && director.wave >= director.total_waves {
+                    stats.acts_cleared_this_run = stats.acts_cleared_this_run.max(3);
+                    next_state.set(GameState::Victory);
+                } else {
+                    director.awaiting_act_portal = true;
+                    let next_act = stats.act.next().unwrap_or(BiomeAct::Act1Foundry);
+                    sanctuary_writer.write(SpawnActSanctuaryRequest {
+                        target_act: next_act,
+                        center: None,
+                    });
+                }
+            } else {
+                director.intermission_timer = if director.wave >= 8 || stats.endless_mode {
+                    0.9
+                } else {
+                    2.4
+                };
+            }
+        }
+        return;
+    }
+
+    if active_count >= director.active_cap {
+        return;
+    }
+
+    director.spawn_timer -= dt;
+    if director.spawn_timer <= 0.0 {
+        director.spawn_timer =
+            director.spawn_interval(stats.difficulty.spawn_rate_mult(), stats.endless_mode);
+
+        let raw_batch = if director.wave >= 12 || stats.endless_mode {
+            5usize
+        } else if director.wave >= 10 {
+            4usize
+        } else if director.wave >= 8 {
+            3usize
+        } else if director.wave >= 5 {
+            2usize
+        } else {
+            1usize
+        };
+        let batch = raw_batch.min(director.remaining_to_spawn as usize);
+
+        let extra_elite = SelectedOverclock::extra_elite_chance(stats.overclock_tier);
+        let mut spawned_this_tick = 0usize;
+        for _ in 0..batch {
+            if active_count + spawned_this_tick >= director.active_cap
+                || director.remaining_to_spawn == 0
+                || director.budget_remaining <= 0.1
+            {
+                break;
+            }
+            let (kind, mut elite) = director.pick_enemy_kind(
+                stats.act,
+                stats.endless_mode,
+                wave_event.is_elite_hunt(),
+                mutators.volatile_swarm,
+                extra_elite,
+            );
+            let mut cost = WaveDirector::threat_cost(kind, elite);
+            if elite && cost > director.budget_remaining + 1.5 && director.wave_total_spawned >= 2 {
+                elite = false;
+                cost = WaveDirector::threat_cost(kind, false);
+            }
+            let pos = if fastrand::f32() < 0.48 && !layout.encounter_zones.is_empty() {
+                let role = match kind {
+                    EnemyKind::Brute | EnemyKind::Shieldbearer | EnemyKind::Splitter => "heavy",
+                    EnemyKind::Bombardier | EnemyKind::SiphonWeaver | EnemyKind::VolatileOrb => {
+                        "ranged"
+                    }
+                    _ => "light",
+                };
+                layout.pick_encounter_spawn_point(role, player_pos.0)
+            } else {
+                layout.pick_action_spawn_point(player_pos.0)
+            };
+            spawn_enemy_telegraph(&mut commands, &assets, kind, elite, pos, stats.run_id);
+            director.budget_remaining = (director.budget_remaining - cost).max(0.0);
+            director.wave_total_spawned = director.wave_total_spawned.saturating_add(1);
+            if WaveDirector::is_fodder(kind) {
+                director.wave_fodder_spawned = director.wave_fodder_spawned.saturating_add(1);
+            }
+            if director.budget_remaining <= 0.5 {
+                director.remaining_to_spawn = 0;
+            } else {
+                director.remaining_to_spawn = director.remaining_to_spawn.saturating_sub(1).max(1);
+            }
+            spawned_this_tick += 1;
+        }
+        if spawned_this_tick > 0 {
+            sfx.write(PlaySfx::pitched(SfxKind::SpawnTelegraph, 1.0, 0.42));
+        }
+    }
+}
+
+fn tick_spawn_telegraphs(
+    time: Res<Time>,
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    stats: Res<RunStats>,
+    mut q: Query<(Entity, &mut SpawnTelegraph, &mut Transform)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    let dt = time.delta_secs();
+    let cfg = crate::balance::BalanceConfig::default();
+    let boss_hp_mult = SelectedOverclock::boss_hp_mult(stats.overclock_tier)
+        * cfg.wave_boss_hp_mult(stats.wave, stats.act_loop);
+    let boss_p2 = SelectedOverclock::boss_p2_threshold(stats.overclock_tier);
+    for (entity, mut tele, mut tf) in &mut q {
+        tele.timer -= dt;
+        let u = (1.0 - tele.timer / tele.max_timer).clamp(0.0, 1.0);
+        let base_r = match tele.kind {
+            EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus => 3.2,
+            EnemyKind::Brute => if tele.elite { 2.0 } else { 1.7 },
+            EnemyKind::Shieldbearer | EnemyKind::Bombardier | EnemyKind::Splitter => 1.45,
+            EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver | EnemyKind::Phaser => 1.25,
+            EnemyKind::Swarmer | EnemyKind::Stalker => 1.05,
+        };
+        let scale = base_r * (0.35 + u * 0.85);
+        tf.scale = Vec3::new(scale, 0.3 + (1.0 - u) * 0.8, scale);
+        tf.rotate_y(dt * 5.0);
+
+        if tele.timer <= 0.0 {
+            let kind = tele.kind;
+            let elite = tele.elite;
+            let pos = tele.ground_pos;
+            let run_id = tele.run_id;
+            let affix = if elite && !kind.is_boss() {
+                Some(EliteAffix::pick_for_kind(kind, stats.wave))
+            } else {
+                None
+            };
+            commands.entity(entity).try_despawn();
+            let spawned = spawn_enemy_with_options(
+                &mut commands,
+                &assets,
+                kind,
+                elite,
+                affix,
+                boss_hp_mult,
+                boss_p2,
+                pos,
+                run_id,
+            );
+            // Periodic Endless complexity escalation: Wave 16+ heavy vanguard units gain +1 Kinetic Plate (max 2)
+            if stats.wave >= 16
+                && matches!(kind, EnemyKind::Shieldbearer | EnemyKind::Splitter)
+                && !elite
+            {
+                commands.entity(spawned).entry::<Enemy>().and_modify(|mut e| {
+                    e.armor_plates = (e.armor_plates + 1).min(2);
+                    e.max_armor_plates = e.max_armor_plates.max(e.armor_plates);
+                });
+            }
+        }
+    }
+}
+
+fn spike_avoidance_steer(layout: &ArenaLayout, pos: Vec3, radius: f32) -> Vec3 {
+    let mut avoid = Vec3::ZERO;
+    for &sp in &layout.spike_pillars {
+        let diff = Vec3::new(pos.x - sp.x, 0.0, pos.z - sp.z);
+        let dist = diff.length();
+        if dist > 0.01 && dist < radius {
+            let weight = ((radius - dist) / radius).powf(1.5) * 2.4;
+            avoid += (diff / dist) * weight;
+        }
+    }
+    for p in &layout.pillars {
+        let r = p.width * 0.5 + 1.85;
+        let diff = Vec3::new(pos.x - p.base_pos.x, 0.0, pos.z - p.base_pos.z);
+        let dist = diff.length();
+        if dist > 0.01 && dist < r {
+            let weight = ((r - dist) / r) * 2.6;
+            avoid += (diff / dist) * weight;
+        }
+    }
+    // Avoid authored solid architecture footprints (press columns, reactor core, cryo pods, supports)
+    for obs in &layout.solid_obstacles {
+        if let Some(push) = obs.push_out_vector(pos.x, pos.z, 1.85) {
+            let dir = push.normalize_or_zero();
+            let weight = (push.length() * 1.45).clamp(0.4, 2.8);
+            avoid += Vec3::new(dir.x, 0.0, dir.y) * weight;
+        }
+    }
+    avoid
+}
+
+/// Steers grounded enemies smoothly out of sunken pits via pit ramps, up raised-platform ramps
+/// when the player holds high ground, and tangentially around vertical bastion walls.
+fn terrain_nav_steer(
+    layout: &ArenaLayout,
+    pos: Vec3,
+    player_pos: Vec3,
+    default_seek: Vec3,
+    flank_sign: f32,
+) -> Vec3 {
+    // 1. If inside a sunken pit while the player is up on the main deck, route toward the nearest pit ramp!
+    let in_pit = layout
+        .sunken_zones
+        .iter()
+        .any(|sz| sz.contains_inset(pos.x, pos.z, -0.5) && pos.y < sz.y + 1.5);
+    if in_pit && player_pos.y > -0.35 {
+        let mut best_ramp: Option<(Vec3, Vec3, f32)> = None;
+        for r in &layout.ramps {
+            if r.low_pt.y < -0.5 && r.high_pt.y > -0.4 {
+                let d_low = Vec2::new(pos.x - r.low_pt.x, pos.z - r.low_pt.z).length();
+                let d_mid = Vec2::new(pos.x - r.mid_top.x, pos.z - r.mid_top.z).length();
+                let score = d_low.min(d_mid)
+                    + Vec2::new(player_pos.x - r.high_pt.x, player_pos.z - r.high_pt.z).length()
+                        * 0.25;
+                if best_ramp.map(|b| score < b.2).unwrap_or(true) {
+                    best_ramp = Some((r.low_pt, r.high_pt, score));
+                }
+            }
+        }
+        if let Some((low_pt, high_pt, _)) = best_ramp {
+            let to_low = Vec3::new(low_pt.x - pos.x, 0.0, low_pt.z - pos.z);
+            if to_low.length_squared() > 12.0 {
+                return to_low.normalize_or_zero();
+            } else {
+                return Vec3::new(high_pt.x - pos.x, 0.0, high_pt.z - pos.z).normalize_or_zero();
+            }
+        }
+    }
+
+    // 2. If the player is up on a RaisedPlatform or Overhead Balcony/Bridge and enemy is below,
+    // route toward that elevated platform's authored ramp!
+    let player_elevated = layout
+        .raised_zones
+        .iter()
+        .chain(layout.overhead_zones.iter())
+        .find(|rz| rz.contains_inset(player_pos.x, player_pos.z, -0.8) && player_pos.y >= rz.y - 0.5);
+    if let Some(rz) = player_elevated
+        && pos.y + 0.9 < rz.y {
+            let mut best_ramp: Option<(Vec3, Vec3, f32)> = None;
+            for r in &layout.ramps {
+                if r.high_pt.y >= rz.y - 0.6
+                    && rz.contains_inset(r.high_pt.x, r.high_pt.z, -2.5)
+                {
+                    let d_low = Vec2::new(pos.x - r.low_pt.x, pos.z - r.low_pt.z).length();
+                    let d_mid = Vec2::new(pos.x - r.mid_top.x, pos.z - r.mid_top.z).length();
+                    let score = d_low.min(d_mid);
+                    if best_ramp.map(|b| score < b.2).unwrap_or(true) {
+                        best_ramp = Some((r.low_pt, r.high_pt, score));
+                    }
+                }
+            }
+            if let Some((low_pt, high_pt, _)) = best_ramp {
+                let to_low = Vec3::new(low_pt.x - pos.x, 0.0, low_pt.z - pos.z);
+                if to_low.length_squared() > 14.0 {
+                    return to_low.normalize_or_zero();
+                } else {
+                    return Vec3::new(high_pt.x - pos.x, 0.0, high_pt.z - pos.z).normalize_or_zero();
+                }
+            }
+        }
+
+    // 3. If approaching a vertical RaisedPlatform wall from below (and NOT already climbing a ramp),
+    // slide tangentially around the wall so enemies never get pinned nose-first into a bastion/dais!
+    let on_ramp = layout
+        .ramps
+        .iter()
+        .any(|r| r.footprint.contains_inset(pos.x, pos.z, -1.2));
+    if !on_ramp {
+        let mut wall_slide = Vec3::ZERO;
+        let pad = 2.1f32;
+        for rz in &layout.raised_zones {
+            if pos.y + 0.45 >= rz.y {
+                continue;
+            }
+            let cx = pos.x.clamp(rz.min_x, rz.max_x);
+            let cz = pos.z.clamp(rz.min_z, rz.max_z);
+            let diff = Vec3::new(pos.x - cx, 0.0, pos.z - cz);
+            let dist = diff.length();
+            if dist > 0.001 && dist < pad {
+                let out_n = diff / dist;
+                let into = -default_seek.dot(out_n);
+                if into > 0.15 {
+                    let tang = Vec3::new(-out_n.z * flank_sign, 0.0, out_n.x * flank_sign);
+                    wall_slide += out_n * (1.2 + into) + tang * 2.2;
+                }
+            }
+        }
+        if wall_slide.length_squared() > 0.01 {
+            return (default_seek * 0.45 + wall_slide).normalize_or_zero();
+        }
+    }
+
+    default_seek
+}
+
+/// Gives grounded enemies climbing up a ramp smooth upward velocity matching the ramp incline
+/// so heavy gravity never stalls them on pit or bastion slopes.
+#[inline]
+fn apply_enemy_ramp_climb_assist(layout: &ArenaLayout, pos: Vec3, vel: &mut LinearVelocity) {
+    for r in &layout.ramps {
+        if !r.footprint.contains_inset(pos.x, pos.z, -0.4) {
+            continue;
+        }
+        let horiz = Vec2::new(r.high_pt.x - r.low_pt.x, r.high_pt.z - r.low_pt.z);
+        let run = horiz.length();
+        let rise = r.high_pt.y - r.low_pt.y;
+        if run > 0.2 && rise > 0.1 {
+            let dir = horiz / run;
+            let along = vel.x * dir.x + vel.z * dir.y;
+            if along > 0.5 && pos.y <= r.high_pt.y + 1.5 {
+                let slope_y = (along * (rise / run)).min(9.0);
+                if vel.y < slope_y {
+                    vel.y = slope_y;
+                }
+            }
+        }
+        break;
+    }
+}
+
+const AI_GRID_DIM: usize = 64;
+const AI_GRID_CELL_SIZE: f32 = 2.6;
+const AI_GRID_ORIGIN: f32 = -(AI_GRID_DIM as f32) * AI_GRID_CELL_SIZE * 0.5;
+
+#[derive(Default)]
+struct EnemyAiScratch {
+    cells: Vec<Vec<(Entity, Vec2)>>,
+    dirty_cells: Vec<usize>,
+    weavers: Vec<(Entity, Vec3)>,
+    ranged_allies: Vec<(Entity, Vec3)>,
+    support_pulses: Vec<(Entity, Vec3)>,
+    non_weavers: Vec<(Entity, Vec3)>,
+    buffed_entities: HashSet<Entity>,
+}
+
+impl EnemyAiScratch {
+    #[inline]
+    fn ensure_init(&mut self) {
+        if self.cells.is_empty() {
+            self.cells.resize_with(AI_GRID_DIM * AI_GRID_DIM, Vec::new);
+        }
+    }
+
+    #[inline]
+    fn cell_coord(v: f32) -> usize {
+        ((v - AI_GRID_ORIGIN) / AI_GRID_CELL_SIZE)
+            .floor()
+            .clamp(0.0, (AI_GRID_DIM - 1) as f32) as usize
+    }
+
+    #[inline]
+    fn cell_idx(cx: usize, cz: usize) -> usize {
+        cz * AI_GRID_DIM + cx
+    }
+}
+
+#[derive(SystemParam)]
+struct EnemyAiParams<'w> {
+    time: Res<'w, Time>,
+    assets: Option<Res<'w, GameAssets>>,
+    layout: Res<'w, ArenaLayout>,
+    wave_event: Res<'w, ActiveWaveEvent>,
+    mutators: Res<'w, RunMutators>,
+    upgrades: Res<'w, ActiveUpgrades>,
+    active_pin: Res<'w, ActivePinStruggle>,
+    stats: ResMut<'w, RunStats>,
+}
+
+#[derive(SystemParam)]
+struct EnemyAiOutputs<'w> {
+    sfx: MessageWriter<'w, PlaySfx>,
+    cam_impulses: MessageWriter<'w, CameraImpulse>,
+    shockwaves: MessageWriter<'w, SpawnShockwave>,
+    blasts: MessageWriter<'w, RadialBlastMessage>,
+    pin_requests: MessageWriter<'w, StartPinDownRequest>,
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn enemy_ai_steering(
+    mut commands: Commands,
+    mut p: EnemyAiParams,
+    mut out: EnemyAiOutputs,
+    mut player_q: Query<(&Position, &mut LinearVelocity, &Player, &mut PlayerHealth), Without<Enemy>>,
+    mut enemy_q: Query<(
+        Entity,
+        &mut Enemy,
+        Option<&EnemyVerticalState>,
+        &mut Position,
+        &mut Rotation,
+        &mut LinearVelocity,
+        &mut GravityScale,
+    )>,
+    mut telegraph_q: Query<&mut Visibility, (With<BruteTelegraphRing>, Without<GloryReadyAura>)>,
+    mut glory_aura_q: Query<&mut Visibility, (With<GloryReadyAura>, Without<BruteTelegraphRing>)>,
+    symbiotes: Query<(), With<crate::roadmap::symbiote::Symbiote>>,
+    mut scratch: Local<EnemyAiScratch>,
+) {
+    let Ok((player_pos_comp, mut player_vel, player, mut player_hp)) = player_q.single_mut() else {
+        return;
+    };
+    let dt = p.time.delta_secs();
+    let player_pos = player_pos_comp.0;
+    let player_forward = player.horizontal_forward();
+    let player_right = player.horizontal_right();
+
+    let diff = p.stats.difficulty;
+    let oc = p.stats.overclock_tier;
+    let cfg = crate::balance::BalanceConfig::default();
+    let wave_speed_mult = cfg.wave_speed_mult(p.stats.wave);
+    let wave_aggro_mult = cfg.wave_aggro_mult(p.stats.wave);
+    let wave_dmg_mult = cfg.wave_damage_mult(p.stats.wave);
+    let base_speed_mult = (diff.enemy_speed_mult()
+        * SelectedOverclock::enemy_speed_mult(oc)
+        * p.upgrades.enemy_speed_mult()
+        * wave_speed_mult)
+        .min(1.85);
+    let base_aggro_mult = (diff.aggression_mult()
+        * SelectedOverclock::aggression_mult(oc)
+        * wave_aggro_mult)
+        .min(2.15);
+    let fortify_dr = if player.fortify_timer > 0.0 {
+        cfg.player.bastion_fortify_dr
+    } else {
+        0.0
+    };
+    let fortify_dmg_mult =
+        crate::balance::effective_dr_mult(fortify_dr, cfg.player.max_damage_resistance);
+    let base_dmg_mult = diff.damage_mult()
+        * SelectedOverclock::damage_mult(oc)
+        * wave_dmg_mult
+        * p.upgrades.incoming_damage_mult()
+        * fortify_dmg_mult;
+    let player_horiz_vel = Vec3::new(player_vel.x, 0.0, player_vel.z);
+    let lead_secs = cfg.enemies.predictive_aim_lead_secs;
+    let min_windup = cfg.enemies.min_telegraph_windup_secs;
+    let offscreen_grace = cfg.enemies.offscreen_windup_grace_secs;
+    let max_melee_slots = cfg.enemies.max_concurrent_melee_attackers;
+    let low_g = p.wave_event.is_low_g()
+        || p.mutators.permanent_low_g
+        || p.stats.challenge == Some(ChallengeId::LowGSkybridge);
+    let volatile_blood = p.upgrades.has(UpgradeId::VolatileBlood);
+    let run_id = p.stats.run_id;
+    let layout = &*p.layout;
+    let assets = &p.assets;
+    let active_pin = &*p.active_pin;
+    let stats = &mut *p.stats;
+    let sfx = &mut out.sfx;
+    let cam_impulses = &mut out.cam_impulses;
+    let shockwaves = &mut out.shockwaves;
+    let blasts = &mut out.blasts;
+    let pin_requests = &mut out.pin_requests;
+
+    // Flat O(1) spatial grid + active Siphon Weavers + Ranged allies (zero per-tick allocations)
+    scratch.ensure_init();
+    let EnemyAiScratch {
+        cells,
+        dirty_cells,
+        weavers,
+        ranged_allies,
+        support_pulses,
+        non_weavers,
+        buffed_entities,
+    } = &mut *scratch;
+    for &idx in dirty_cells.iter() {
+        cells[idx].clear();
+    }
+    dirty_cells.clear();
+    weavers.clear();
+    ranged_allies.clear();
+    support_pulses.clear();
+    non_weavers.clear();
+    buffed_entities.clear();
+
