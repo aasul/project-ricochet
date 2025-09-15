@@ -2185,3 +2185,451 @@ fn enemy_ai_steering(
     non_weavers.clear();
     buffed_entities.clear();
 
+    let mut total_active_enemies = 0usize;
+    let mut active_melee_attackers = 0usize;
+    for (e, enemy, _vstate, pos, _, _, _) in &enemy_q {
+        total_active_enemies += 1;
+        if enemy.lunge_windup_timer > 0.0
+            || enemy.lunge_timer > 0.0
+            || enemy.charge_timer > 0.0
+            || enemy.windup_timer > 0.0
+        {
+            if !matches!(enemy.kind, EnemyKind::Bombardier | EnemyKind::SiphonWeaver)
+                && !enemy.kind.is_boss()
+            {
+                active_melee_attackers += 1;
+            }
+        }
+        let p = Vec2::new(pos.0.x, pos.0.z);
+        let cx = EnemyAiScratch::cell_coord(p.x);
+        let cz = EnemyAiScratch::cell_coord(p.y);
+        let idx = EnemyAiScratch::cell_idx(cx, cz);
+        if cells[idx].is_empty() {
+            dirty_cells.push(idx);
+        }
+        cells[idx].push((e, p));
+        if enemy.kind == EnemyKind::SiphonWeaver
+            && !enemy.launched
+            && !enemy.being_glory_killed
+            && !enemy.pinning_player
+            && enemy.glory_ready_timer <= 0.0
+        {
+            weavers.push((e, pos.0));
+            ranged_allies.push((e, pos.0));
+        } else if !enemy.being_glory_killed && !enemy.pinning_player {
+            if enemy.kind == EnemyKind::Bombardier && !enemy.launched {
+                ranged_allies.push((e, pos.0));
+            }
+            if enemy.affix == EliteAffix::SupportAegis
+                && !enemy.launched
+                && enemy.glory_ready_timer <= 0.0
+                && enemy.support_pulse_timer <= dt
+            {
+                support_pulses.push((e, pos.0));
+            }
+            if enemy.kind != EnemyKind::SiphonWeaver {
+                non_weavers.push((e, pos.0));
+            }
+        }
+    }
+
+    // Determine which allies are tethered by Siphon Weavers or pulsed by SupportAegis Elites
+    for &(_, w_pos) in weavers.iter() {
+        let mut best: Option<(Entity, f32)> = None;
+        for &(ally, a_pos) in non_weavers.iter() {
+            let d = w_pos.distance(a_pos);
+            if d <= 22.0 && best.map(|(_, bd)| d < bd).unwrap_or(true) {
+                best = Some((ally, d));
+            }
+        }
+        if let Some((ally, _)) = best {
+            buffed_entities.insert(ally);
+        }
+    }
+    for &(sup_e, s_pos) in support_pulses.iter() {
+        let mut pulsed = 0usize;
+        for &(ally, a_pos) in non_weavers.iter() {
+            if ally == sup_e || pulsed >= 3 {
+                continue;
+            }
+            if s_pos.distance(a_pos) <= cfg.elites.support_aegis_radius_m {
+                buffed_entities.insert(ally);
+                pulsed += 1;
+            }
+        }
+    }
+
+    let mut player_took_hit = false;
+    let mut pin_requested_this_tick = false;
+    let pin_globally_eligible = !active_pin.active
+        && active_pin.cooldown <= 0.0
+        && !player.pin_active
+        && !player.glory_kill_active
+        && !player.is_dashing()
+        && player_hp.invuln_timer <= 0.0
+        && player_hp.current > player_hp.max * 0.25;
+
+    for (entity, mut enemy, vstate_opt, mut pos, mut rot, mut vel, mut gravity) in &mut enemy_q {
+        if enemy.symbiote.is_some_and(|source| !symbiotes.contains(source)) {
+            enemy.symbiote = None;
+        }
+        let support_mult = if enemy.symbiote.is_some() { 1.15 } else { 1.0 };
+        let dmg_mult = base_dmg_mult * support_mult;
+        enemy.attack_cooldown = (enemy.attack_cooldown - dt).max(0.0);
+        enemy.bounce_cooldown = (enemy.bounce_cooldown - dt).max(0.0);
+        if enemy.blink_cooldown > 0.0 {
+            enemy.blink_cooldown = (enemy.blink_cooldown - dt).max(0.0);
+        }
+        if enemy.launch_grace > 0.0 {
+            enemy.launch_grace = (enemy.launch_grace - dt).max(0.0);
+        }
+        if enemy.wall_splat_timer > 0.0 {
+            enemy.wall_splat_timer = (enemy.wall_splat_timer - dt).max(0.0);
+        }
+        if enemy.stagger_immunity_timer > 0.0 {
+            enemy.stagger_immunity_timer = (enemy.stagger_immunity_timer - dt).max(0.0);
+        }
+        if enemy.affix == EliteAffix::SupportAegis && !enemy.launched && enemy.glory_ready_timer <= 0.0
+        {
+            enemy.support_pulse_timer -= dt;
+            if enemy.support_pulse_timer <= 0.0 {
+                enemy.support_pulse_timer = cfg.elites.support_aegis_interval_secs;
+                shockwaves.write(SpawnShockwave {
+                    origin: pos.0 + Vec3::Y * 0.4,
+                    max_radius: cfg.elites.support_aegis_radius_m * 0.75,
+                    duration: 0.36,
+                    style: ShockwaveStyle::VioletSiphon,
+                });
+            }
+        }
+        if enemy.affix == EliteAffix::Regenerating
+            && !enemy.launched
+            && enemy.glory_ready_timer <= 0.0
+            && enemy.stagger_timer <= 0.0
+            && enemy.armor_plates < enemy.max_armor_plates
+        {
+            enemy.plate_regen_timer += dt;
+            if enemy.plate_regen_timer >= cfg.elites.regenerating_plate_interval_secs {
+                enemy.plate_regen_timer = 0.0;
+                enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                shockwaves.write(SpawnShockwave {
+                    origin: pos.0 + Vec3::Y * 0.4,
+                    max_radius: 2.6,
+                    duration: 0.28,
+                    style: ShockwaveStyle::Lootbox,
+                });
+            }
+        } else {
+            enemy.plate_regen_timer = 0.0;
+        }
+        if buffed_entities.contains(&entity) {
+            enemy.siphon_buff_timer = enemy.siphon_buff_timer.max(1.8);
+        } else if enemy.siphon_buff_timer > 0.0 {
+            enemy.siphon_buff_timer = (enemy.siphon_buff_timer - dt).max(0.0);
+        }
+
+        let frenzied_speed = if enemy.affix == EliteAffix::Frenzied {
+            cfg.elites.frenzied_speed_mult
+        } else {
+            1.0
+        };
+        let aggro_mult = if enemy.affix == EliteAffix::Frenzied {
+            base_aggro_mult * cfg.elites.frenzied_aggro_mult
+        } else {
+            base_aggro_mult
+        };
+        let speed_mult = base_speed_mult
+            * support_mult
+            * frenzied_speed
+            * if enemy.siphon_buff_timer > 0.0 { 1.24 } else { 1.0 };
+
+        let cur_pos = pos.0;
+        let to_player_dist = (player_pos - cur_pos).length();
+        let show_glory_aura = enemy.is_glory_executable(to_player_dist);
+
+        if let Some(tele_ent) = enemy.telegraph_entity
+            && let Ok(mut vis) = telegraph_q.get_mut(tele_ent)
+        {
+            let target = if !enemy.being_glory_killed
+                && (enemy.windup_timer > 0.0 || enemy.charge_timer > 0.0)
+            {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+            if *vis != target {
+                *vis = target;
+            }
+        }
+        if let Some(aura_ent) = enemy.glory_aura_entity
+            && let Ok(mut vis) = glory_aura_q.get_mut(aura_ent)
+        {
+            let target = if show_glory_aura {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+            if *vis != target {
+                *vis = target;
+            }
+        }
+
+        // Bosses are steered by `boss_ai_and_lifecycle`
+        if enemy.kind.is_boss() {
+            continue;
+        }
+
+        if enemy.being_glory_killed || enemy.pinning_player {
+            vel.0 = Vec3::ZERO;
+            gravity.0 = 0.0;
+            continue;
+        }
+
+        if enemy.pending_wall_shatter > 0.0 {
+            vel.0 = Vec3::ZERO;
+            gravity.0 = 0.0;
+            enemy.anim_state = EnemyAnimState::RagdollWallSplat;
+            continue;
+        }
+
+        // Active vertical support bracing, stack climbing, upper attack, or collapse owns enemy motion
+        if vstate_opt.map(|v| v.owns_ai_motion()).unwrap_or(false) {
+            continue;
+        }
+
+        if enemy.launched {
+            enemy.anim_state = if enemy.wall_splat_timer > 0.0 {
+                EnemyAnimState::RagdollWallSplat
+            } else {
+                EnemyAnimState::RagdollTumble
+            };
+            continue;
+        }
+
+        // Restore normal gravity once not launched (including 0.0 hover gravity for VolatileOrb & SiphonWeaver!)
+        if enemy.kind.is_hovering() {
+            gravity.0 = 0.0;
+        } else {
+            let base_g = enemy.kind.default_gravity_scale();
+            gravity.0 = if low_g { base_g * 0.55 } else { base_g };
+        }
+
+        if enemy.glory_ready_timer > 0.0 {
+            let prev = enemy.glory_ready_timer;
+            enemy.glory_ready_timer = (enemy.glory_ready_timer - dt).max(0.0);
+            enemy.stagger_timer = (enemy.stagger_timer - dt).max(0.0);
+            enemy.anim_state = EnemyAnimState::GloryReady;
+            vel.x *= (1.0 - dt * 6.5).max(0.0);
+            vel.z *= (1.0 - dt * 6.5).max(0.0);
+            if prev > 0.0 && enemy.glory_ready_timer <= 0.0 {
+                if enemy.affix == EliteAffix::Juggernaut {
+                    enemy.stagger_immunity_timer = cfg.elites.juggernaut_stagger_immunity_secs;
+                } else if enemy.elite || enemy.kind == EnemyKind::Brute {
+                    enemy.stagger_immunity_timer = cfg.enemies.heavy_stagger_immunity_secs;
+                }
+            }
+            continue;
+        }
+
+        if enemy.stagger_timer > 0.0 {
+            let prev = enemy.stagger_timer;
+            enemy.stagger_timer = (enemy.stagger_timer - dt).max(0.0);
+            enemy.anim_state = EnemyAnimState::Stagger;
+            vel.x *= (1.0 - dt * 5.0).max(0.0);
+            vel.z *= (1.0 - dt * 5.0).max(0.0);
+            if prev > 0.0 && enemy.stagger_timer <= 0.0 {
+                if enemy.affix == EliteAffix::Juggernaut {
+                    enemy.stagger_immunity_timer = cfg.elites.juggernaut_stagger_immunity_secs;
+                } else if enemy.elite || enemy.kind == EnemyKind::Brute {
+                    enemy.stagger_immunity_timer = cfg.enemies.heavy_stagger_immunity_secs * 0.75;
+                }
+            }
+            continue;
+        }
+
+        let to_player = player_pos - cur_pos;
+        let to_player_horiz = Vec3::new(to_player.x, 0.0, to_player.z);
+        let horiz_dist = to_player_horiz.length();
+        let raw_seek_dir = if horiz_dist > 0.05 {
+            to_player_horiz / horiz_dist
+        } else {
+            Vec3::NEG_Z
+        };
+        let offscreen_to_player = (-raw_seek_dir).dot(player_forward) < 0.05;
+        let windup_awareness_bonus = if offscreen_to_player {
+            offscreen_grace
+        } else {
+            0.0
+        };
+        let predicted_offset = (player_horiz_vel * lead_secs).clamp_length_max(7.5);
+        let predicted_dir = Vec3::new(
+            (player_pos.x + predicted_offset.x) - cur_pos.x,
+            0.0,
+            (player_pos.z + predicted_offset.z) - cur_pos.z,
+        )
+        .normalize_or_zero();
+        let lead_dir = if predicted_dir.length_squared() > 0.01 {
+            predicted_dir
+        } else {
+            raw_seek_dir
+        };
+        let seek_dir = if enemy.kind.is_hovering() {
+            raw_seek_dir
+        } else {
+            terrain_nav_steer(layout, cur_pos, player_pos, raw_seek_dir, enemy.flank_sign)
+        };
+
+        // Elite Affix passive behaviors (Magnetic pull + PhaseBlink flank)
+        if enemy.affix == EliteAffix::Magnetic
+            && horiz_dist > 3.0
+            && horiz_dist < 11.5
+            && !player.is_dashing()
+            && !player.pin_active
+        {
+            let pull_dir = -raw_seek_dir;
+            let pull_strength = ((11.5 - horiz_dist) / 11.5) * 9.5 * dt;
+            player_vel.x += pull_dir.x * pull_strength;
+            player_vel.z += pull_dir.z * pull_strength;
+        }
+        if enemy.affix == EliteAffix::PhaseBlink
+            && enemy.kind != EnemyKind::Phaser
+            && enemy.blink_cooldown <= 0.0
+            && horiz_dist > 7.0
+            && horiz_dist < 24.0
+            && !player.pin_active
+        {
+            enemy.blink_cooldown = 4.6 / aggro_mult;
+            let lim = ARENA_HALF_SIZE - 5.0;
+            let flank = Quat::from_rotation_y(enemy.flank_sign * 1.15) * (-player_forward);
+            let tx = (player_pos.x + flank.x * 5.2).clamp(-lim, lim);
+            let tz = (player_pos.z + flank.z * 5.2).clamp(-lim, lim);
+            let ty = layout.ground_y_at(tx, tz) + if enemy.kind.is_hovering() { 2.2 } else { 1.05 };
+            shockwaves.write(SpawnShockwave {
+                origin: cur_pos,
+                max_radius: 3.2,
+                duration: 0.25,
+                style: ShockwaveStyle::Overdrive,
+            });
+            pos.0 = Vec3::new(tx, ty, tz);
+            vel.0 = Vec3::ZERO;
+            sfx.write(PlaySfx::simple(SfxKind::PhaseBlink));
+            continue;
+        }
+
+        // Aggressive Straggler Phase-Warp: whenever <=10 enemies remain and one is >38m away for >=1.2s,
+        // immediately warp it into a 14m-24m flanking ring around the player so momentum never stalls!
+        if total_active_enemies <= 10 && horiz_dist > 38.0 && !player.pin_active {
+            enemy.far_straggler_timer += dt;
+            if enemy.far_straggler_timer >= 1.2 {
+                let flank_pt = layout.pick_flanking_ring_point(player_pos, 14.0, 24.0);
+                let y_off = if enemy.kind.is_hovering() { 2.4 } else { 1.15 };
+                let new_pos = Vec3::new(flank_pt.x, flank_pt.y + y_off, flank_pt.z);
+                pos.0 = new_pos;
+                vel.0 = Vec3::ZERO;
+                enemy.stuck_timer = 0.0;
+                enemy.far_straggler_timer = 0.0;
+                enemy.last_progress_pos = new_pos;
+                shockwaves.write(SpawnShockwave {
+                    origin: flank_pt + Vec3::Y * 0.25,
+                    max_radius: 3.6,
+                    duration: 0.30,
+                    style: ShockwaveStyle::Normal,
+                });
+                sfx.write(PlaySfx::pitched(SfxKind::PhaseBlink, 1.15, 0.38));
+                continue;
+            }
+        } else {
+            enemy.far_straggler_timer = 0.0;
+        }
+
+        // Stuck detection & auto-recovery for pursuing enemies (never permanently trapped behind ledges/ramps/corners)
+        let actively_pursuing = !player.pin_active
+            && enemy.windup_timer <= 0.0
+            && enemy.attack_strike_timer <= 0.0
+            && enemy.lunge_windup_timer <= 0.0
+            && enemy.lunge_timer <= 0.0
+            && enemy.charge_timer <= 0.0
+            && horiz_dist > 3.2;
+        if actively_pursuing {
+            let moved_sq = Vec2::new(
+                cur_pos.x - enemy.last_progress_pos.x,
+                cur_pos.z - enemy.last_progress_pos.z,
+            )
+            .length_squared();
+            if moved_sq >= 1.44 {
+                enemy.stuck_timer = 0.0;
+                enemy.last_progress_pos = cur_pos;
+            } else {
+                let prev_stuck = enemy.stuck_timer;
+                enemy.stuck_timer += dt;
+                // Stage 1 (1.3s): crisp vault hop + flip flank side to escape corners/ledges
+                if !enemy.kind.is_hovering() && prev_stuck < 1.3 && enemy.stuck_timer >= 1.3 {
+                    vel.y = vel.y.max(11.5);
+                    enemy.flank_sign = -enemy.flank_sign;
+                }
+                // Stage 2 (3.4s): clean portal-redeploy into flanking combat ring!
+                if enemy.stuck_timer >= 3.4 {
+                    let safe_pt = layout.pick_flanking_ring_point(player_pos, 14.0, 24.0);
+                    let y_off = if enemy.kind.is_hovering() { 2.4 } else { 1.15 };
+                    let new_pos = Vec3::new(safe_pt.x, safe_pt.y + y_off, safe_pt.z);
+                    pos.0 = new_pos;
+                    vel.0 = Vec3::ZERO;
+                    enemy.stuck_timer = 0.0;
+                    enemy.far_straggler_timer = 0.0;
+                    enemy.last_progress_pos = new_pos;
+                    shockwaves.write(SpawnShockwave {
+                        origin: safe_pt + Vec3::Y * 0.25,
+                        max_radius: 3.4,
+                        duration: 0.30,
+                        style: ShockwaveStyle::Normal,
+                    });
+                    continue;
+                }
+            }
+        } else {
+            enemy.stuck_timer = 0.0;
+            enemy.last_progress_pos = cur_pos;
+        }
+
+        let pos2 = Vec2::new(cur_pos.x, cur_pos.z);
+        let cx = EnemyAiScratch::cell_coord(pos2.x);
+        let cz = EnemyAiScratch::cell_coord(pos2.y);
+        let sep_radius = if matches!(enemy.kind, EnemyKind::Brute | EnemyKind::Shieldbearer) {
+            2.5
+        } else {
+            1.5
+        };
+        let sep_r2 = sep_radius * sep_radius;
+        let mut sep = Vec2::ZERO;
+        let min_x = cx.saturating_sub(1);
+        let max_x = (cx + 1).min(AI_GRID_DIM - 1);
+        let min_z = cz.saturating_sub(1);
+        let max_z = (cz + 1).min(AI_GRID_DIM - 1);
+        for gx in min_x..=max_x {
+            for gz in min_z..=max_z {
+                let bucket = &cells[EnemyAiScratch::cell_idx(gx, gz)];
+                for &(other_e, other_p) in bucket {
+                    if other_e == entity {
+                        continue;
+                    }
+                    let diff_v = pos2 - other_p;
+                    let d2 = diff_v.length_squared();
+                    if d2 > 0.0001 && d2 < sep_r2 {
+                        let d = d2.sqrt();
+                        sep += (diff_v / d) * ((sep_radius - d) / sep_radius);
+                    }
+                }
+            }
+        }
+        let sep3 = Vec3::new(sep.x, 0.0, sep.y);
+
+        match enemy.kind {
+            EnemyKind::Swarmer => {
+                if enemy.lunge_windup_timer > 0.0 {
+                    enemy.lunge_windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 10.0).max(0.0);
+                    vel.z *= (1.0 - dt * 10.0).max(0.0);
+                    enemy.lunge_dir = seek_dir;
+                    enemy.anim_state = EnemyAnimState::Stagger;
+                    rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+
