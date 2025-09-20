@@ -515,3 +515,280 @@ fn handle_trigger_hit_flash(
     }
 }
 
+fn update_hit_flashes(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut flash_q: Query<(Entity, &mut HitFlashState)>,
+    mut mat_q: Query<&mut MeshMaterial3d<StandardMaterial>>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut flash) in &mut flash_q {
+        flash.timer -= dt;
+        if flash.timer <= 0.0 {
+            for (mesh_ent, orig) in flash.saved.drain(..) {
+                if let Ok(mut mat) = mat_q.get_mut(mesh_ent) {
+                    mat.0 = orig;
+                }
+            }
+            if let Ok(mut ecmd) = commands.get_entity(entity) {
+                ecmd.remove::<HitFlashState>();
+            }
+        }
+    }
+}
+
+fn update_shockwaves(
+    time: Res<Time>,
+    mut pool: ResMut<ShockwavePool>,
+    mut q: Query<(Entity, &mut ShockwaveRing, &mut Transform, &mut Visibility)>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut ring, mut tf, mut vis) in &mut q {
+        if !ring.active {
+            continue;
+        }
+        ring.timer -= dt;
+        if ring.timer <= 0.0 {
+            ring.active = false;
+            *vis = Visibility::Hidden;
+            pool.free.push(entity);
+            continue;
+        }
+        let u = 1.0 - (ring.timer / ring.duration);
+        let ease = 1.0 - (1.0 - u) * (1.0 - u);
+        let radius = 0.4 + ease * ring.max_radius;
+        let height = (1.0 - u).max(0.05) * 0.45;
+        tf.scale = Vec3::new(radius, height, radius);
+    }
+}
+
+fn update_vfx_particles(
+    time: Res<Time>,
+    mut pool: ResMut<VfxParticlePool>,
+    mut q: Query<(Entity, &mut VfxParticle, &mut Transform, &mut Visibility)>,
+) {
+    let dt = time.delta_secs();
+    let mut expired_any = false;
+    for (entity, mut p, mut tf, mut vis) in &mut q {
+        if !p.active {
+            continue;
+        }
+        p.timer -= dt;
+        if p.timer <= 0.0 {
+            p.active = false;
+            *vis = Visibility::Hidden;
+            pool.free.push(entity);
+            expired_any = true;
+            continue;
+        }
+        p.velocity.y -= 24.0 * dt;
+        tf.translation += p.velocity * dt;
+        let s = (p.timer / p.max_timer).clamp(0.15, 1.0);
+        tf.scale = Vec3::splat(s);
+    }
+    if expired_any {
+        pool.entities
+            .retain(|e| q.get(*e).is_ok_and(|(_, p, _, _)| p.active));
+    }
+}
+
+fn update_grapple_tether(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    stats: Res<crate::state::RunStats>,
+    player_q: Query<&Player>,
+    cam_q: Query<&GlobalTransform, With<PlayerCamera>>,
+    mut beam_q: Query<(Entity, &mut Transform, &mut Visibility), With<GrappleTetherBeam>>,
+) {
+    let Ok(player) = player_q.single() else {
+        return;
+    };
+    let Ok(cam_tf) = cam_q.single() else {
+        return;
+    };
+
+    if !player.grapple_active {
+        for (_, _, mut vis) in &mut beam_q {
+            if *vis != Visibility::Hidden {
+                *vis = Visibility::Hidden;
+            }
+        }
+        return;
+    }
+
+    let start = cam_tf.translation()
+        + cam_tf.left().as_vec3() * 0.34
+        + cam_tf.down().as_vec3() * 0.22
+        + cam_tf.forward().as_vec3() * 0.55;
+    let end = player.grapple_anchor_pos;
+    let diff = end - start;
+    let len = diff.length().max(0.1);
+    let mid = (start + end) * 0.5;
+    let rot = Quat::from_rotation_arc(Vec3::Y, diff / len);
+
+    if let Ok((_, mut tf, mut vis)) = beam_q.single_mut() {
+        tf.translation = mid;
+        tf.rotation = rot;
+        tf.scale = Vec3::new(1.0, len, 1.0);
+        if *vis != Visibility::Visible {
+            *vis = Visibility::Visible;
+        }
+    } else if let Some(assets) = assets {
+        commands.spawn((
+            Name::new("GrappleTetherBeam"),
+            ArenaEntity {
+                run_id: stats.run_id,
+            },
+            GrappleTetherBeam,
+            Mesh3d(assets.tether_mesh.clone()),
+            MeshMaterial3d(assets.tether_mat.clone()),
+            NotShadowCaster,
+            Transform::from_translation(mid)
+                .with_rotation(rot)
+                .with_scale(Vec3::new(1.0, len, 1.0)),
+        ));
+    }
+}
+
+fn tick_hud_feedback(
+    time: Res<Time>,
+    mut feedback: ResMut<HudFeedbackState>,
+    player_q: Query<(&Player, &avian3d::prelude::LinearVelocity)>,
+) {
+    let dt = time.delta_secs();
+    feedback.crosshair_bloom = (feedback.crosshair_bloom - dt * 5.0).max(0.0);
+    feedback.hit_marker_timer = (feedback.hit_marker_timer - dt).max(0.0);
+    feedback.parry_flash_timer = (feedback.parry_flash_timer - dt).max(0.0);
+    feedback.lootbox_banner_timer = (feedback.lootbox_banner_timer - dt).max(0.0);
+    feedback.glory_callout_timer = (feedback.glory_callout_timer - dt).max(0.0);
+    feedback.glory_splatter_timer = (feedback.glory_splatter_timer - dt).max(0.0);
+    feedback.pin_callout_timer = (feedback.pin_callout_timer - dt).max(0.0);
+    feedback.chain_callout_timer = (feedback.chain_callout_timer - dt).max(0.0);
+    for entry in &mut feedback.style_feed {
+        entry.timer -= dt;
+    }
+    feedback.style_feed.retain(|e| e.timer > 0.0);
+
+    let target_speed_lines = if let Ok((player, vel)) = player_q.single() {
+        if player.is_dashing() || player.grapple_active || player.slam_active {
+            0.85
+        } else {
+            ((vel.0.length() - 20.0) / 18.0).clamp(0.0, 0.55)
+        }
+    } else {
+        0.0
+    };
+    feedback.speed_lines_alpha +=
+        (target_speed_lines - feedback.speed_lines_alpha) * (dt * 12.0).min(1.0);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_spawn_decals(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    settings: Res<UserSettings>,
+    stats: Res<crate::state::RunStats>,
+    layout: Res<ArenaLayout>,
+    spatial_query: SpatialQuery,
+    mut pool: ResMut<DecalPool>,
+    mut reader: MessageReader<SpawnDecal>,
+    mut decal_q: Query<(
+        &mut EnvironmentalDecal,
+        &mut Transform,
+        &mut MeshMaterial3d<StandardMaterial>,
+        &mut Visibility,
+    )>,
+) {
+    if reader.is_empty() {
+        return;
+    }
+    let Some(assets) = assets else {
+        reader.clear();
+        return;
+    };
+    let max_decals = settings.effective_max_decals();
+    let filter = SpatialQueryFilter::from_mask(GameLayer::Arena);
+
+    for msg in reader.read() {
+        if max_decals == 0 {
+            continue;
+        }
+
+        // Raycast downward against authored Arena colliders so decals rest flush on balconies,
+        // pits, bridges, and ramps without floating or Z-fighting.
+        let probe_start = msg.origin + Vec3::Y * 1.1;
+        let (pos, normal) = if let Some(hit) =
+            spatial_query.cast_ray(probe_start, Dir3::NEG_Y, 4.5, true, &filter)
+        {
+            (
+                probe_start - Vec3::Y * hit.distance + hit.normal * 0.024,
+                hit.normal.normalize_or_zero(),
+            )
+        } else {
+            let gy = layout.ground_y_at(msg.origin.x, msg.origin.z);
+            (Vec3::new(msg.origin.x, gy + 0.024, msg.origin.z), Vec3::Y)
+        };
+        let stagger_y = (pool.entities.len() % 7) as f32 * 0.0025;
+        let align_rot = Quat::from_rotation_arc(Vec3::Y, normal)
+            * Quat::from_rotation_y(fastrand::f32() * std::f32::consts::TAU);
+        let mat = match msg.kind {
+            DecalKind::Blood => assets.blood_decal_mat.clone(),
+            DecalKind::Scorch => assets.scorch_decal_mat.clone(),
+        };
+        let sx = msg.radius * (0.82 + fastrand::f32() * 0.38);
+        let sz = msg.radius * (0.82 + fastrand::f32() * 0.38);
+        let tf_new = Transform::from_translation(pos + normal * stagger_y)
+            .with_rotation(align_rot)
+            .with_scale(Vec3::new(sx, 1.0, sz));
+
+        // Reuse pooled decal entity in-place (or recycle oldest active decal at cap)
+        let mut recycled_id: Option<Entity> = None;
+        if pool.entities.len() >= max_decals {
+            while let Some(oldest) = pool.entities.pop_front() {
+                if let Ok((mut dec, mut tf, mut mat_c, mut vis)) = decal_q.get_mut(oldest) {
+                    dec.timer = 24.0;
+                    dec.active = true;
+                    *tf = tf_new;
+                    mat_c.0 = mat.clone();
+                    *vis = Visibility::Visible;
+                    recycled_id = Some(oldest);
+                    break;
+                }
+            }
+        } else {
+            while let Some(free_ent) = pool.free.pop() {
+                if let Ok((mut dec, mut tf, mut mat_c, mut vis)) = decal_q.get_mut(free_ent) {
+                    dec.timer = 24.0;
+                    dec.active = true;
+                    *tf = tf_new;
+                    mat_c.0 = mat.clone();
+                    *vis = Visibility::Visible;
+                    recycled_id = Some(free_ent);
+                    break;
+                }
+            }
+        }
+
+        let id = recycled_id.unwrap_or_else(|| {
+            commands
+                .spawn((
+                    Name::new("EnvironmentalDecal"),
+                    ArenaEntity {
+                        run_id: stats.run_id,
+                    },
+                    EnvironmentalDecal {
+                        timer: 24.0,
+                        active: true,
+                    },
+                    Mesh3d(assets.decal_quad_mesh.clone()),
+                    MeshMaterial3d(mat),
+                    NotShadowCaster,
+                    tf_new,
+                    Visibility::Visible,
+                ))
+                .id()
+        });
+        pool.entities.push_back(id);
+    }
+}
+
