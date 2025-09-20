@@ -792,3 +792,100 @@ fn handle_spawn_decals(
     }
 }
 
+fn update_decals(
+    time: Res<Time>,
+    mut pool: ResMut<DecalPool>,
+    mut q: Query<(Entity, &mut EnvironmentalDecal, &mut Transform, &mut Visibility)>,
+) {
+    let dt = time.delta_secs();
+    let mut expired = false;
+    for (entity, mut decal, mut tf, mut vis) in &mut q {
+        if !decal.active {
+            continue;
+        }
+        decal.timer -= dt;
+        if decal.timer <= 0.0 {
+            decal.active = false;
+            *vis = Visibility::Hidden;
+            pool.free.push(entity);
+            expired = true;
+            continue;
+        }
+        if decal.timer < 2.0 {
+            let fade = (decal.timer / 2.0).clamp(0.05, 1.0);
+            tf.scale.x *= 1.0 - (1.0 - fade) * dt * 0.8;
+            tf.scale.z *= 1.0 - (1.0 - fade) * dt * 0.8;
+        }
+    }
+    if expired {
+        pool.entities
+            .retain(|e| q.get(*e).is_ok_and(|(_, d, _, _)| d.active));
+    }
+}
+
+fn handle_spawn_combat_lights(
+    mut commands: Commands,
+    settings: Res<UserSettings>,
+    stats: Res<crate::state::RunStats>,
+    mut pool: ResMut<CombatLightPool>,
+    mut reader: MessageReader<SpawnCombatLight>,
+    mut existing_q: Query<(
+        &mut TransientCombatLight,
+        &mut PointLight,
+        &mut Transform,
+        &mut Visibility,
+    )>,
+) {
+    if reader.is_empty() {
+        return;
+    }
+    let max_lights = settings.effective_max_combat_lights();
+    let mut active = existing_q.iter().filter(|(c, _, _, _)| c.active).count();
+    for msg in reader.read() {
+        if active >= max_lights {
+            continue;
+        }
+        active += 1;
+        let dur = msg.duration.max(0.05);
+        let mut reused = false;
+        while let Some(free_ent) = pool.free.pop() {
+            if let Ok((mut cl, mut pl, mut tf, mut vis)) = existing_q.get_mut(free_ent) {
+                cl.base_intensity = msg.intensity;
+                cl.timer = dur;
+                cl.max_timer = dur;
+                cl.active = true;
+                pl.color = msg.color;
+                pl.intensity = msg.intensity;
+                pl.range = msg.range;
+                tf.translation = msg.origin;
+                *vis = Visibility::Visible;
+                reused = true;
+                break;
+            }
+        }
+        if !reused {
+            commands.spawn((
+                Name::new("CombatImpactLight"),
+                ArenaEntity {
+                    run_id: stats.run_id,
+                },
+                TransientCombatLight {
+                    base_intensity: msg.intensity,
+                    timer: dur,
+                    max_timer: dur,
+                    active: true,
+                },
+                PointLight {
+                    color: msg.color,
+                    intensity: msg.intensity,
+                    range: msg.range,
+                    shadow_maps_enabled: false,
+                    ..default()
+                },
+                Transform::from_translation(msg.origin),
+                Visibility::Visible,
+            ));
+        }
+    }
+}
+
