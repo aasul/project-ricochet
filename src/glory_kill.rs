@@ -2235,3 +2235,816 @@ pub fn choreography_for_variant(variant: ExecutionVariantId) -> ExecutionChoreog
             release_spin: Vec3::new(-10.0, 14.0, 6.0),
         },
 
+        ExecutionVariantId::SplitterFrontShellCrack
+        | ExecutionVariantId::SplitterRearSpineSplit
+        | ExecutionVariantId::SplitterAirborneDrop => {
+            let (domain, sectors, yaw_off, events, release) = match variant {
+                ExecutionVariantId::SplitterRearSpineSplit => (
+                    Grounded,
+                    &[Rear][..],
+                    PI,
+                    EVENTS_REAR_SNAP,
+                    Vec3::new(0.0, 3.0, 12.5),
+                ),
+                ExecutionVariantId::SplitterAirborneDrop => (
+                    AerialDrop,
+                    &[Above][..],
+                    0.0,
+                    EVENTS_AIRBORNE_SLAM,
+                    Vec3::new(0.0, -14.5, 10.5),
+                ),
+                _ => (
+                    Grounded,
+                    &[Front, LeftSide, RightSide][..],
+                    0.0,
+                    EVENTS_HEAVY_CORE,
+                    Vec3::new(0.0, 3.5, 12.5),
+                ),
+            };
+            ExecutionChoreography {
+                variant,
+                clip_kind: GloryKillKind::SplitterFinisher,
+                domain,
+                preferred_sectors: sectors,
+                victim_yaw_offset: yaw_off,
+                strike_dist_delta: -0.04,
+                left_hand: HandChoreography {
+                    socket: ShoulderRight,
+                    grab_offset: Vec3::new(-0.04, 0.02, 0.0),
+                    strain_offset: Vec3::new(-0.20, 0.04, -0.06),
+                    impact_offset: Vec3::new(-0.28, 0.02, -0.12),
+                    release_offset: Vec3::new(-0.28, -0.04, -0.16),
+                    allow_impact_penetration: false,
+                    ik_strength: 1.0,
+                },
+                right_hand: HandChoreography {
+                    socket: CoreFront,
+                    grab_offset: Vec3::new(0.06, 0.0, -0.04),
+                    strain_offset: Vec3::new(0.14, 0.06, -0.14),
+                    impact_offset: Vec3::new(0.02, -0.04, 0.18),
+                    release_offset: Vec3::new(0.12, 0.0, 0.14),
+                    allow_impact_penetration: true,
+                    ik_strength: 1.0,
+                },
+                enemy_reaction: EnemyReactionSpec {
+                    strain_torso_euler: Vec3::new(0.16, 0.0, 0.12),
+                    strain_head_euler: Vec3::new(0.0, 0.0, 0.0),
+                    impact_torso_euler: Vec3::new(-0.48, 0.18, -0.22),
+                    impact_head_euler: Vec3::new(0.0, 0.0, 0.0),
+                    wrench_bone: Some("shell_L"),
+                    wrench_euler: Vec3::new(0.0, 0.65, -0.55),
+                    resistance_tremor: 0.055,
+                },
+                camera: CameraChoreographySpec {
+                    strain_pitch: -0.02,
+                    strain_roll: -0.035,
+                    strain_lean_z: 0.08,
+                    impact_pitch: 0.08,
+                    impact_roll: 0.06,
+                    impact_lean_z: 0.14,
+                    fov_zoom_delta: -9.5,
+                },
+                events,
+                release_impulse: release,
+                release_spin: Vec3::new(-8.0, 5.5, 4.0),
+            }
+        }
+
+        ExecutionVariantId::PhaserFrontVisorShatter
+        | ExecutionVariantId::PhaserRearWingTear
+        | ExecutionVariantId::PhaserSideBladeSnap
+        | ExecutionVariantId::PhaserAirborneIntercept => {
+            let (domain, sectors, yaw_off, left_sock, right_sock, events, release) = match variant {
+                ExecutionVariantId::PhaserRearWingTear => (
+                    Grounded,
+                    &[Rear][..],
+                    PI,
+                    ShoulderLeft,
+                    SpineMid,
+                    EVENTS_REAR_SNAP,
+                    Vec3::new(0.0, 4.0, 14.5),
+                ),
+                ExecutionVariantId::PhaserSideBladeSnap => (
+                    Grounded,
+                    &[LeftSide, RightSide][..],
+                    FRAC_PI_2 * 0.65,
+                    ShoulderLeft,
+                    ElbowLeft,
+                    EVENTS_SIDE_BREAK,
+                    Vec3::new(-9.5, 4.5, 10.5),
+                ),
+                ExecutionVariantId::PhaserAirborneIntercept => (
+                    Airborne,
+                    &[Above, Front, Rear][..],
+                    0.0,
+                    ShoulderRight,
+                    HeadCrown,
+                    EVENTS_AIRBORNE_SLAM,
+                    Vec3::new(0.0, -15.5, 12.0),
+                ),
+                _ => (
+                    Grounded,
+                    &[Front][..],
+                    0.0,
+                    JawFront,
+                    ShoulderLeft,
+                    EVENTS_STANDARD_FRONT,
+                    Vec3::new(1.5, 4.5, 14.0),
+                ),
+            };
+            ExecutionChoreography {
+                variant,
+                clip_kind: GloryKillKind::PhaserFinisher,
+                domain,
+                preferred_sectors: sectors,
+                victim_yaw_offset: yaw_off,
+                strike_dist_delta: -0.04,
+                left_hand: HandChoreography {
+                    socket: left_sock,
+                    grab_offset: Vec3::new(-0.04, 0.0, 0.0),
+                    strain_offset: Vec3::new(-0.10, 0.06, -0.10),
+                    impact_offset: Vec3::new(0.06, 0.08, 0.16),
+                    release_offset: Vec3::new(0.10, 0.06, 0.18),
+                    allow_impact_penetration: true,
+                    ik_strength: 1.0,
+                },
+                right_hand: HandChoreography {
+                    socket: right_sock,
+                    grab_offset: Vec3::new(0.04, 0.02, 0.0),
+                    strain_offset: Vec3::new(0.12, -0.04, -0.08),
+                    impact_offset: Vec3::new(-0.14, 0.12, -0.12),
+                    release_offset: Vec3::new(-0.18, 0.06, -0.16),
+                    allow_impact_penetration: false,
+                    ik_strength: 1.0,
+                },
+                enemy_reaction: EnemyReactionSpec {
+                    strain_torso_euler: Vec3::new(0.16, 0.25, -0.18),
+                    strain_head_euler: Vec3::new(0.20, 0.30, -0.22),
+                    impact_torso_euler: Vec3::new(-0.56, -0.45, 0.32),
+                    impact_head_euler: Vec3::new(-0.90, -0.58, 0.42),
+                    wrench_bone: Some("wing_L"),
+                    wrench_euler: Vec3::new(-0.4, -0.8, 0.9),
+                    resistance_tremor: 0.06,
+                },
+                camera: CameraChoreographySpec {
+                    strain_pitch: -0.02,
+                    strain_roll: 0.06,
+                    strain_lean_z: 0.08,
+                    impact_pitch: 0.10,
+                    impact_roll: -0.08,
+                    impact_lean_z: 0.12,
+                    fov_zoom_delta: -9.5,
+                },
+                events,
+                release_impulse: release,
+                release_spin: Vec3::new(-10.0, 11.0, -6.5),
+            }
+        }
+
+        ExecutionVariantId::BossFrontCoreExecution
+        | ExecutionVariantId::BossRearReactorTear
+        | ExecutionVariantId::BossAirborneExecution => {
+            let (domain, sectors, yaw_off, right_sock, events) = match variant {
+                ExecutionVariantId::BossRearReactorTear => (
+                    Grounded,
+                    &[Rear][..],
+                    PI,
+                    SpineMid,
+                    EVENTS_REAR_SNAP,
+                ),
+                ExecutionVariantId::BossAirborneExecution => (
+                    Airborne,
+                    &[Above, Front, Rear, LeftSide, RightSide][..],
+                    0.0,
+                    CoreFront,
+                    EVENTS_HEAVY_CORE,
+                ),
+                _ => (
+                    Grounded,
+                    &[Front, LeftSide, RightSide][..],
+                    0.0,
+                    CoreFront,
+                    EVENTS_HEAVY_CORE,
+                ),
+            };
+            ExecutionChoreography {
+                variant,
+                clip_kind: GloryKillKind::BossFinisher,
+                domain,
+                preferred_sectors: sectors,
+                victim_yaw_offset: yaw_off,
+                strike_dist_delta: 0.05,
+                left_hand: HandChoreography {
+                    socket: ShoulderLeft,
+                    grab_offset: Vec3::new(-0.08, 0.04, 0.0),
+                    strain_offset: Vec3::new(-0.14, 0.08, -0.08),
+                    impact_offset: Vec3::new(-0.18, -0.06, -0.10),
+                    release_offset: Vec3::new(-0.24, -0.06, -0.18),
+                    allow_impact_penetration: false,
+                    ik_strength: 0.95,
+                },
+                right_hand: HandChoreography {
+                    socket: right_sock,
+                    grab_offset: Vec3::new(0.06, 0.0, -0.04),
+                    strain_offset: Vec3::new(0.10, 0.04, 0.14),
+                    impact_offset: Vec3::new(0.08, 0.16, -0.30),
+                    release_offset: Vec3::new(0.18, 0.16, -0.34),
+                    allow_impact_penetration: true,
+                    ik_strength: 1.0,
+                },
+                enemy_reaction: EnemyReactionSpec {
+                    strain_torso_euler: Vec3::new(0.18, 0.0, 0.08),
+                    strain_head_euler: Vec3::new(0.22, 0.14, 0.0),
+                    impact_torso_euler: Vec3::new(-0.52, 0.0, -0.16),
+                    impact_head_euler: Vec3::new(-0.68, 0.22, -0.20),
+                    wrench_bone: None,
+                    wrench_euler: Vec3::ZERO,
+                    resistance_tremor: 0.045,
+                },
+                camera: CameraChoreographySpec {
+                    strain_pitch: 0.04,
+                    strain_roll: -0.04,
+                    strain_lean_z: 0.12,
+                    impact_pitch: 0.12,
+                    impact_roll: 0.07,
+                    impact_lean_z: -0.14,
+                    fov_zoom_delta: -11.0,
+                },
+                events,
+                release_impulse: Vec3::new(0.0, 3.5, 11.0),
+                release_spin: Vec3::new(-6.0, 2.0, 2.5),
+            }
+        }
+    }
+}
+
+pub fn candidate_variants_for_enemy(kind: EnemyKind) -> &'static [ExecutionVariantId] {
+    use ExecutionVariantId::*;
+    match kind {
+        EnemyKind::Swarmer => &[
+            FrontJawRip,
+            RearSpineSnap,
+            GroundedPistonCurb,
+            SideArmBeatdown,
+            FrontClapCrush,
+            AirborneMidairCrush,
+            AirborneAerialSlam,
+        ],
+        EnemyKind::Brute => &[
+            BruteFrontHelmCrusher,
+            BruteSideArmBreaker,
+            BruteFrontCoreExcision,
+            BruteFrontUppercut,
+            BruteRearBackbreaker,
+            BruteAirborneDropCrush,
+        ],
+        EnemyKind::VolatileOrb => &[OrbCoreShove],
+        EnemyKind::Stalker => &[
+            StalkerFrontRip,
+            StalkerRearNeckSnap,
+            StalkerSideFlankBreak,
+            StalkerAirborneSlam,
+        ],
+        EnemyKind::Shieldbearer => &[
+            ShieldbearerFrontBreach,
+            ShieldbearerRearTakedown,
+            ShieldbearerSideShieldRip,
+            ShieldbearerAirborneDrop,
+        ],
+        EnemyKind::Bombardier => &[
+            MortarFrontTurretCrush,
+            MortarRearCoreTear,
+            MortarSideLegSnap,
+            MortarAirborneSlam,
+        ],
+        EnemyKind::SiphonWeaver => &[SiphonAirborneCoreRip],
+        EnemyKind::Splitter => &[
+            SplitterFrontShellCrack,
+            SplitterRearSpineSplit,
+            SplitterAirborneDrop,
+        ],
+        EnemyKind::Phaser => &[
+            PhaserFrontVisorShatter,
+            PhaserRearWingTear,
+            PhaserSideBladeSnap,
+            PhaserAirborneIntercept,
+        ],
+        EnemyKind::IronWarden | EnemyKind::ApexColossus => &[
+            BossFrontCoreExecution,
+            BossRearReactorTear,
+            BossAirborneExecution,
+        ],
+        EnemyKind::RicochetOverlord | EnemyKind::CryoArchon => &[BossAirborneExecution],
+    }
+}
+
+/// Computes the player's approach sector relative to the enemy's current orientation and elevation.
+pub fn compute_approach_sector(
+    player_pos: Vec3,
+    victim_pos: Vec3,
+    victim_rot: Quat,
+    victim_head_height: f32,
+) -> ApproachSector {
+    let to_player = player_pos - victim_pos;
+    let horiz = Vec3::new(to_player.x, 0.0, to_player.z);
+    let horiz_dist = horiz.length();
+    if to_player.y > (victim_head_height * 0.72).max(0.85) && to_player.y > horiz_dist * 0.45 {
+        return ApproachSector::Above;
+    }
+    if horiz_dist < 0.001 {
+        return ApproachSector::Front;
+    }
+    let dir = horiz / horiz_dist;
+    let enemy_fwd = {
+        let f = victim_rot * Vec3::NEG_Z;
+        Vec3::new(f.x, 0.0, f.z).normalize_or_zero()
+    };
+    let enemy_right = {
+        let r = victim_rot * Vec3::X;
+        Vec3::new(r.x, 0.0, r.z).normalize_or_zero()
+    };
+    let fwd_dot = dir.dot(enemy_fwd);
+    let right_dot = dir.dot(enemy_right);
+
+    if fwd_dot >= 0.48 {
+        ApproachSector::Front
+    } else if fwd_dot <= -0.48 {
+        ApproachSector::Rear
+    } else if right_dot >= 0.0 {
+        ApproachSector::RightSide
+    } else {
+        ApproachSector::LeftSide
+    }
+}
+
+/// Selects the best contextual execution variant matching approach sector, domain (grounded vs airborne),
+/// movement state, and avoiding recently played variants whenever alternatives exist.
+pub fn select_execution_variant(
+    enemy_kind: EnemyKind,
+    sector: ApproachSector,
+    domain: ExecutionDomain,
+    move_ctx: PlayerMoveContext,
+    recent: &VecDeque<(EnemyKind, ExecutionVariantId)>,
+    counter: u32,
+) -> ExecutionVariantId {
+    let candidates = candidate_variants_for_enemy(enemy_kind);
+    if candidates.len() <= 1 {
+        return candidates[0];
+    }
+
+    // Strict domain filter first: NEVER pick a grounded-only finisher when the interaction is Airborne!
+    let domain_compatible = |c_dom: ExecutionDomain| -> bool {
+        match domain {
+            ExecutionDomain::Grounded => c_dom == ExecutionDomain::Grounded,
+            ExecutionDomain::Airborne => {
+                matches!(c_dom, ExecutionDomain::Airborne | ExecutionDomain::AerialDrop)
+            }
+            ExecutionDomain::AerialDrop => {
+                matches!(c_dom, ExecutionDomain::AerialDrop | ExecutionDomain::Airborne)
+            }
+        }
+    };
+
+    let mut best_variant = candidates[0];
+    let mut best_score = f32::NEG_INFINITY;
+
+    for (idx, &cand) in candidates.iter().enumerate() {
+        let ch = choreography_for_variant(cand);
+        let mut score = 0.0f32;
+
+        // Strong domain match / hard penalty for mismatch
+        if domain_compatible(ch.domain) {
+            score += 40.0;
+            if ch.domain == domain {
+                score += 10.0;
+            }
+        } else if domain != ExecutionDomain::Grounded && ch.domain == ExecutionDomain::Grounded {
+            score -= 60.0;
+        } else {
+            score -= 20.0;
+        }
+
+        // Approach sector alignment
+        if ch.preferred_sectors.contains(&sector) {
+            score += 24.0;
+        } else if sector == ApproachSector::Above
+            && ch.preferred_sectors.contains(&ApproachSector::Front)
+        {
+            score += 6.0;
+        }
+
+        // Movement state affinity
+        match move_ctx {
+            PlayerMoveContext::Slamming => {
+                if matches!(
+                    cand,
+                    ExecutionVariantId::AirborneAerialSlam
+                        | ExecutionVariantId::GroundedPistonCurb
+                        | ExecutionVariantId::BruteAirborneDropCrush
+                        | ExecutionVariantId::BruteFrontHelmCrusher
+                        | ExecutionVariantId::ShieldbearerAirborneDrop
+                        | ExecutionVariantId::MortarAirborneSlam
+                        | ExecutionVariantId::SplitterAirborneDrop
+                ) {
+                    score += 14.0;
+                }
+            }
+            PlayerMoveContext::Dashing | PlayerMoveContext::Grappling => {
+                if matches!(
+                    cand,
+                    ExecutionVariantId::FrontClapCrush
+                        | ExecutionVariantId::BruteFrontUppercut
+                        | ExecutionVariantId::PhaserAirborneIntercept
+                        | ExecutionVariantId::StalkerFrontRip
+                ) {
+                    score += 8.0;
+                }
+            }
+            _ => {}
+        }
+
+        // Anti-repetition penalty (strongest for most recent, decaying over history)
+        for (age, &(prev_kind, prev_var)) in recent.iter().rev().enumerate() {
+            if prev_kind == enemy_kind && prev_var == cand {
+                score -= match age {
+                    0 => 28.0,
+                    1 => 14.0,
+                    2 => 7.0,
+                    _ => 3.0,
+                };
+                break;
+            }
+        }
+
+        // Deterministic tie-breaker rotating across counter so identical front approaches still vary!
+        let rot_bonus = (((idx as u32).wrapping_add(counter)) % (candidates.len() as u32)) as f32
+            * 0.35;
+        score += rot_bonus;
+
+        if score > best_score {
+            best_score = score;
+            best_variant = cand;
+        }
+    }
+
+    best_variant
+}
+
+// ============================================================================
+// Pure Math: Shared Frame, 2-Bone Analytical IK, Shoulder Protraction, Anti-Clip
+// ============================================================================
+
+#[derive(Reflect, Default, Clone, Copy, Debug)]
+pub struct ExecutionFrame {
+    pub origin: Vec3,
+    pub forward: Vec3,
+    pub right: Vec3,
+    pub up: Vec3,
+    pub ground_y: f32,
+    pub is_airborne: bool,
+    pub player_target_pos: Vec3,
+    pub victim_target_pos: Vec3,
+    pub player_target_yaw: f32,
+    pub player_target_pitch: f32,
+    pub victim_target_yaw: f32,
+}
+
+impl ExecutionFrame {
+    /// Transforms a local offset `(+X right, +Y up, +Z forward from player toward victim)` into world space.
+    pub fn local_dir_to_world(&self, v: Vec3) -> Vec3 {
+        self.right * v.x + self.up * v.y + self.forward * v.z
+    }
+}
+
+/// Analytical 2-bone inverse kinematics solver (Law of Cosines) with zero-NaN guards.
+/// Returns `(elbow_pos, solved_wrist_pos)` in the same coordinate space as inputs.
+pub fn solve_two_bone_ik(
+    shoulder: Vec3,
+    target: Vec3,
+    pole: Vec3,
+    upper_len: f32,
+    lower_len: f32,
+) -> (Vec3, Vec3) {
+    let l1 = upper_len.max(0.001);
+    let l2 = lower_len.max(0.001);
+
+    let to_target = target - shoulder;
+    let raw_dist = to_target.length();
+    let dir = if raw_dist > 1e-5 {
+        to_target / raw_dist
+    } else {
+        Vec3::NEG_Z
+    };
+
+    let min_reach = (l1 - l2).abs() + 0.015;
+    let max_reach = (l1 + l2) * 0.988;
+    let d = raw_dist.clamp(min_reach, max_reach);
+    let clamped_wrist = shoulder + dir * d;
+
+    // Bend plane normal from pole hint
+    let to_pole = pole - shoulder;
+    let pole_proj = to_pole - dir * to_pole.dot(dir);
+    let bend_dir = if pole_proj.length_squared() > 1e-6 {
+        pole_proj.normalize()
+    } else {
+        let fallback = if dir.y.abs() < 0.9 { Vec3::NEG_Y } else { Vec3::X };
+        (fallback - dir * fallback.dot(dir)).normalize_or_zero()
+    };
+
+    // Law of cosines for angle at shoulder
+    let cos_alpha = ((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d)).clamp(-1.0, 1.0);
+    let sin_alpha = (1.0 - cos_alpha * cos_alpha).max(0.0).sqrt();
+
+    let elbow = shoulder + dir * (l1 * cos_alpha) + bend_dir * (l1 * sin_alpha);
+    (elbow, clamped_wrist)
+}
+
+/// Computes a smooth, anatomically bounded shoulder protraction (leaning forward into the grab/strike)
+/// when the target wrist exceeds the natural resting arm reach.
+pub fn protract_shoulder(
+    rest_shoulder: Vec3,
+    target_wrist: Vec3,
+    max_arm_reach: f32,
+    max_protraction: f32,
+) -> Vec3 {
+    let delta = target_wrist - rest_shoulder;
+    let dist = delta.length();
+    let comfortable_reach = max_arm_reach * 0.92;
+    if dist <= comfortable_reach || dist < 1e-5 {
+        return rest_shoulder;
+    }
+    let excess = (dist - comfortable_reach).min(max_protraction.max(0.0));
+    rest_shoulder + (delta / dist) * excess
+}
+
+/// Pushes a hand target point outside an enemy's body ellipsoid so hands wrap around geometry
+/// rather than slicing through the torso/skull.
+pub fn push_out_of_ellipsoid(
+    point: Vec3,
+    center: Vec3,
+    radii: Vec3,
+    margin: f32,
+) -> Vec3 {
+    let r = Vec3::new(
+        (radii.x + margin).max(0.05),
+        (radii.y + margin).max(0.05),
+        (radii.z + margin).max(0.05),
+    );
+    let rel = point - center;
+    let norm = Vec3::new(rel.x / r.x, rel.y / r.y, rel.z / r.z);
+    let len_sq = norm.length_squared();
+    if len_sq >= 1.0 {
+        return point;
+    }
+    let dir = if len_sq > 1e-6 {
+        norm / len_sq.sqrt()
+    } else {
+        Vec3::NEG_Z
+    };
+    center + Vec3::new(dir.x * r.x, dir.y * r.y, dir.z * r.z)
+}
+
+fn lerp_angle_shortest(a: f32, b: f32, t: f32) -> f32 {
+    let mut diff = (b - a) % TAU;
+    if diff > PI {
+        diff -= TAU;
+    } else if diff < -PI {
+        diff += TAU;
+    }
+    a + diff * t
+}
+
+fn angle_diff_shortest(a: f32, b: f32) -> f32 {
+    let mut diff = (b - a) % TAU;
+    if diff > PI {
+        diff -= TAU;
+    } else if diff < -PI {
+        diff += TAU;
+    }
+    diff
+}
+
+/// Velocity-continuous cubic Hermite interpolation from `p0` (with velocity `v0`) to `p1` (resting velocity `0`)
+/// over duration `dur` at normalized parameter `u in [0, 1]`.
+pub fn hermite_approach(p0: Vec3, v0: Vec3, p1: Vec3, dur: f32, u: f32) -> Vec3 {
+    let t = u.clamp(0.0, 1.0);
+    let t2 = t * t;
+    let t3 = t2 * t;
+    let h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
+    let h10 = t3 - 2.0 * t2 + t;
+    let h01 = -2.0 * t3 + 3.0 * t2;
+    // Clamp tangent magnitude so high entry velocity never overshoots behind the victim
+    let max_tangent = (p1 - p0).length() * 1.15;
+    let m0 = (v0 * dur).clamp_length_max(max_tangent.max(0.25));
+    p0 * h00 + m0 * h10 + p1 * h01
+}
+
+// ============================================================================
+// Skeletal Caching Components & Ragdoll Corpse Component
+// ============================================================================
+
+/// Computes rest-roll-preserving swing rotations for a 3-bone arm chain (`shoulder -> elbow -> wrist`)
+/// whose bones extend along local `+Y`, preserving the exact authored Blender gauntlet/claw/hammer roll.
+pub fn solve_arm_chain_rotations(
+    shoulder_rest: Quat,
+    elbow_rest: Quat,
+    wrist_rest: Quat,
+    upper_dir_vr: Vec3,
+    lower_dir_vr: Vec3,
+    wrist_dir_vr: Vec3,
+    side_sign: f32,
+) -> (Quat, Quat, Quat) {
+    let rest_upper_dir = (shoulder_rest * Vec3::Y).normalize_or_zero();
+    let shoulder_swing = if upper_dir_vr.length_squared() > 0.5 && rest_upper_dir.length_squared() > 0.5 {
+        Quat::from_rotation_arc(rest_upper_dir, upper_dir_vr.normalize())
+    } else {
+        Quat::IDENTITY
+    };
+    let shoulder_rot_vr = (shoulder_swing * shoulder_rest).normalize();
+
+    let rest_elbow_vr = (shoulder_rot_vr * elbow_rest).normalize();
+    let rest_lower_dir = (rest_elbow_vr * Vec3::Y).normalize_or_zero();
+    let elbow_swing = if lower_dir_vr.length_squared() > 0.5 && rest_lower_dir.length_squared() > 0.5 {
+        Quat::from_rotation_arc(rest_lower_dir, lower_dir_vr.normalize())
+    } else {
+        Quat::IDENTITY
+    };
+    let elbow_rot_vr = (elbow_swing * rest_elbow_vr).normalize();
+    let elbow_local_rot = (shoulder_rot_vr.inverse() * elbow_rot_vr).normalize();
+
+    let rest_wrist_vr = (elbow_rot_vr * wrist_rest).normalize();
+    let rest_wrist_dir = (rest_wrist_vr * Vec3::Y).normalize_or_zero();
+    let wrist_swing = if wrist_dir_vr.length_squared() > 0.5 && rest_wrist_dir.length_squared() > 0.5 {
+        Quat::from_rotation_arc(rest_wrist_dir, wrist_dir_vr.normalize())
+    } else {
+        Quat::IDENTITY
+    };
+    // Subtle inward grip cup around forearm +Y axis so palms face inward toward enemy body
+    let grip_cup = Quat::from_rotation_y(-side_sign * 0.28);
+    let wrist_rot_vr = (wrist_swing * rest_wrist_vr * grip_cup).normalize();
+    let wrist_local_rot = (elbow_rot_vr.inverse() * wrist_rot_vr).normalize();
+
+    (shoulder_rot_vr, elbow_local_rot, wrist_local_rot)
+}
+
+/// Mirrors a lateral socket when approaching from the enemy's right flank so right-side
+/// takedowns naturally target the enemy's right arm/flank instead of spinning them 130 degrees.
+pub fn mirror_socket_for_right_flank(socket: EnemySocketKind) -> EnemySocketKind {
+    match socket {
+        EnemySocketKind::ShoulderLeft => EnemySocketKind::ShoulderRight,
+        EnemySocketKind::ShoulderRight => EnemySocketKind::ShoulderLeft,
+        EnemySocketKind::ElbowLeft => EnemySocketKind::ElbowRight,
+        EnemySocketKind::ElbowRight => EnemySocketKind::ElbowLeft,
+        EnemySocketKind::HeadLeftTemple => EnemySocketKind::HeadRightTemple,
+        EnemySocketKind::HeadRightTemple => EnemySocketKind::HeadLeftTemple,
+        other => other,
+    }
+}
+
+pub fn mirror_bone_name_for_right_flank(name: &'static str) -> &'static str {
+    match name {
+        "shoulder_L" => "shoulder_R",
+        "shoulder_R" => "shoulder_L",
+        "elbow_L" => "elbow_R",
+        "elbow_R" => "elbow_L",
+        "wing_L" => "wing_R",
+        "wing_R" => "wing_L",
+        "shell_L" => "shell_R",
+        "shell_R" => "shell_L",
+        other => other,
+    }
+}
+
+/// Returns a choreography adapted for the actual approach sector (e.g., mirroring side takedowns
+/// cleanly when approaching from the enemy's right flank).
+pub fn choreography_for_context(
+    variant: ExecutionVariantId,
+    sector: ApproachSector,
+) -> ExecutionChoreography {
+    let mut ch = choreography_for_variant(variant);
+    let is_side_choreo = ch.victim_yaw_offset.abs() > 0.1 && ch.victim_yaw_offset.abs() < 2.5;
+    if is_side_choreo && sector == ApproachSector::RightSide {
+        ch.victim_yaw_offset = -ch.victim_yaw_offset;
+        ch.left_hand.socket = mirror_socket_for_right_flank(ch.left_hand.socket);
+        ch.right_hand.socket = mirror_socket_for_right_flank(ch.right_hand.socket);
+        ch.enemy_reaction.strain_torso_euler.y = -ch.enemy_reaction.strain_torso_euler.y;
+        ch.enemy_reaction.strain_torso_euler.z = -ch.enemy_reaction.strain_torso_euler.z;
+        ch.enemy_reaction.impact_torso_euler.y = -ch.enemy_reaction.impact_torso_euler.y;
+        ch.enemy_reaction.impact_torso_euler.z = -ch.enemy_reaction.impact_torso_euler.z;
+        ch.enemy_reaction.wrench_bone = ch
+            .enemy_reaction
+            .wrench_bone
+            .map(mirror_bone_name_for_right_flank);
+        ch.enemy_reaction.wrench_euler.y = -ch.enemy_reaction.wrench_euler.y;
+        ch.enemy_reaction.wrench_euler.z = -ch.enemy_reaction.wrench_euler.z;
+        ch.camera.strain_roll = -ch.camera.strain_roll;
+        ch.camera.impact_roll = -ch.camera.impact_roll;
+        ch.release_impulse.x = -ch.release_impulse.x;
+        ch.release_spin.y = -ch.release_spin.y;
+        ch.release_spin.z = -ch.release_spin.z;
+    }
+    ch
+}
+
+#[derive(Clone, Debug)]
+pub struct CachedBoneInfo {
+    pub entity: Entity,
+    /// Rest rotation relative to the enemy's root entity (for canonical enemy-space socket offsets).
+    pub rest_rot_in_owner: Quat,
+}
+
+#[derive(Component, Debug, Default)]
+pub struct EnemyBoneCache {
+    pub visual_root: Option<Entity>,
+    pub visual_scale: f32,
+    pub bones: HashMap<String, CachedBoneInfo>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ArmChainCache {
+    pub shoulder: Entity,
+    pub elbow: Entity,
+    pub wrist: Entity,
+    pub upper_len: f32,
+    pub lower_len: f32,
+    pub shoulder_rest_local: Transform,
+    pub elbow_rest_local: Transform,
+    pub wrist_rest_local: Transform,
+}
+
+#[derive(Component, Debug)]
+pub struct ViewmodelArmCache {
+    pub view_root: Entity,
+    pub left: ArmChainCache,
+    pub right: ArmChainCache,
+}
+
+#[derive(Component, Debug)]
+pub struct GloryKillRagdoll {
+    pub kind: EnemyKind,
+    pub splat_played: bool,
+    pub prev_speed: f32,
+    pub age: f32,
+}
+
+pub(crate) fn release_corpse(
+    commands: &mut Commands,
+    debris_pool: &mut DebrisPool,
+    entity: Entity,
+    kind: EnemyKind,
+    (velocity, spin): (Vec3, Vec3),
+    bounty: Option<(u64, u32)>,
+) {
+    while debris_pool.entities.len() >= MAX_DEBRIS {
+        if let Some(oldest) = debris_pool.entities.pop_front() {
+            commands.entity(oldest).try_despawn();
+        }
+    }
+    let mut corpse = commands.entity(entity);
+    corpse.remove::<(Enemy, BossHealth)>().insert((
+        GloryKillRagdoll {
+            kind,
+            splat_played: false,
+            prev_speed: velocity.length(),
+            age: 0.0,
+        },
+        Debris {
+            lifetime: RAGDOLL_LIFETIME_SECS,
+        },
+        LockedAxes::new(),
+        LinearVelocity(velocity),
+        AngularVelocity(spin),
+        GravityScale(2.7),
+        Friction::new(0.62),
+        Restitution::new(0.28),
+        LinearDamping(0.32),
+        AngularDamping(0.45),
+        CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+    ));
+    if let Some(bounty) = bounty {
+        corpse.insert(crate::roadmap::parasite::CorpseBounty(bounty));
+    }
+    debris_pool.entities.push_back(entity);
+}
+
+// ============================================================================
+// Resources: ActiveGloryKill (Extended, Backward-Compatible), Debug & Telemetry
+// ============================================================================
+
+#[derive(Clone, Copy, Debug)]
+pub struct DebugCandidateSample {
+    pub pos: Vec3,
+    pub accepted: bool,
+}
+
+#[derive(Resource, Reflect, Debug, Clone)]
+#[reflect(Resource)]
+pub struct GloryKillDebugConfig {
+    pub enabled: bool,
+    pub draw_sockets: bool,
+    pub draw_ik_chains: bool,
+    pub draw_alignment_frame: bool,
+    pub draw_candidates: bool,
+    pub log_events: bool,
+}
+
