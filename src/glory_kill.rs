@@ -627,3 +627,739 @@ pub fn enemy_socket_anchor(kind: EnemyKind, socket: EnemySocketKind) -> SocketAn
             },
             EnemySocketKind::NeckBack | EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid => {
                 SocketAnchor {
+                    bone_name: "thorax",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.14, 0.22),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.18,
+                }
+            }
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "shoulder_L",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(-0.10, 0.04, -0.06),
+                outward_normal: Vec3::new(-0.85, 0.2, -0.45).normalize(),
+                surface_radius: 0.12,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "shoulder_R",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(0.10, 0.04, -0.06),
+                outward_normal: Vec3::new(0.85, 0.2, -0.45).normalize(),
+                surface_radius: 0.12,
+            },
+            EnemySocketKind::ElbowLeft | EnemySocketKind::WeaponArm => SocketAnchor {
+                bone_name: "elbow_L",
+                fallback_bones: &["scythe_L", "shoulder_L"],
+                local_offset: Vec3::new(-0.06, 0.0, -0.08),
+                outward_normal: Vec3::new(-0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.10,
+            },
+            EnemySocketKind::ElbowRight => SocketAnchor {
+                bone_name: "elbow_R",
+                fallback_bones: &["scythe_R", "shoulder_R"],
+                local_offset: Vec3::new(0.06, 0.0, -0.08),
+                outward_normal: Vec3::new(0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.10,
+            },
+            _ => SocketAnchor {
+                bone_name: "thorax",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(0.0, 0.12, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.18,
+            },
+        },
+        EnemyKind::Shieldbearer => match socket {
+            EnemySocketKind::WeaponArm | EnemySocketKind::ElbowLeft => SocketAnchor {
+                bone_name: "shield",
+                fallback_bones: &["elbow_L", "shoulder_L", "torso"],
+                local_offset: Vec3::new(-0.04, 0.06, -0.14),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.16,
+            },
+            EnemySocketKind::HeadCrown | EnemySocketKind::JawFront => SocketAnchor {
+                bone_name: "head",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.16, -0.18),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.18,
+            },
+            EnemySocketKind::HeadLeftTemple => SocketAnchor {
+                bone_name: "head",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(-0.18, 0.12, -0.06),
+                outward_normal: Vec3::new(-0.92, 0.1, -0.36).normalize(),
+                surface_radius: 0.16,
+            },
+            EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "head",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.18, 0.12, -0.06),
+                outward_normal: Vec3::new(0.92, 0.1, -0.36).normalize(),
+                surface_radius: 0.16,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "shoulder_L",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(-0.12, 0.04, -0.08),
+                outward_normal: Vec3::new(-0.85, 0.2, -0.45).normalize(),
+                surface_radius: 0.16,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "shoulder_R",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.12, 0.04, -0.08),
+                outward_normal: Vec3::new(0.85, 0.2, -0.45).normalize(),
+                surface_radius: 0.16,
+            },
+            EnemySocketKind::ElbowRight => SocketAnchor {
+                bone_name: "elbow_R",
+                fallback_bones: &["baton", "shoulder_R"],
+                local_offset: Vec3::new(0.08, 0.0, -0.10),
+                outward_normal: Vec3::new(0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.12,
+            },
+            EnemySocketKind::NeckBack | EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid => {
+                SocketAnchor {
+                    bone_name: "torso",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.28, 0.28),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.24,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "torso",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(0.0, 0.26, -0.28),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.24,
+            },
+        },
+        EnemyKind::Bombardier => match socket {
+            EnemySocketKind::HeadCrown | EnemySocketKind::WeaponArm => SocketAnchor {
+                bone_name: "barrel",
+                fallback_bones: &["turret", "root"],
+                local_offset: Vec3::new(0.0, 0.22, -0.14),
+                outward_normal: Vec3::new(0.0, 0.65, -0.76).normalize(),
+                surface_radius: 0.18,
+            },
+            EnemySocketKind::ShoulderLeft | EnemySocketKind::HeadLeftTemple => SocketAnchor {
+                bone_name: "turret",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(-0.34, 0.10, -0.10),
+                outward_normal: Vec3::new(-0.9, 0.15, -0.4).normalize(),
+                surface_radius: 0.20,
+            },
+            EnemySocketKind::ShoulderRight | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "turret",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(0.34, 0.10, -0.10),
+                outward_normal: Vec3::new(0.9, 0.15, -0.4).normalize(),
+                surface_radius: 0.20,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "turret",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.14, 0.34),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.22,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "turret",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(0.0, 0.12, -0.34),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.22,
+            },
+        },
+        EnemyKind::SiphonWeaver => match socket {
+            EnemySocketKind::ShoulderLeft | EnemySocketKind::HeadLeftTemple => SocketAnchor {
+                bone_name: "fin_2",
+                fallback_bones: &["orbit", "root"],
+                local_offset: Vec3::new(-0.18, 0.0, -0.14),
+                outward_normal: Vec3::new(-0.85, 0.0, -0.52).normalize(),
+                surface_radius: 0.18,
+            },
+            EnemySocketKind::ShoulderRight | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "fin_3",
+                fallback_bones: &["orbit", "root"],
+                local_offset: Vec3::new(0.18, 0.0, -0.14),
+                outward_normal: Vec3::new(0.85, 0.0, -0.52).normalize(),
+                surface_radius: 0.18,
+            },
+            _ => SocketAnchor {
+                bone_name: "core",
+                fallback_bones: &["orbit", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.22,
+            },
+        },
+        EnemyKind::Splitter => match socket {
+            EnemySocketKind::ShoulderLeft | EnemySocketKind::HeadLeftTemple => SocketAnchor {
+                bone_name: "shell_L",
+                fallback_bones: &["chassis", "root"],
+                local_offset: Vec3::new(-0.12, 0.04, -0.14),
+                outward_normal: Vec3::new(-0.85, 0.15, -0.5).normalize(),
+                surface_radius: 0.20,
+            },
+            EnemySocketKind::ShoulderRight | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "shell_R",
+                fallback_bones: &["chassis", "root"],
+                local_offset: Vec3::new(0.12, 0.04, -0.14),
+                outward_normal: Vec3::new(0.85, 0.15, -0.5).normalize(),
+                surface_radius: 0.20,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "chassis",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.14, 0.34),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.22,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "core_inner",
+                fallback_bones: &["chassis", "root"],
+                local_offset: Vec3::new(0.0, 0.02, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.20,
+            },
+        },
+        EnemyKind::Phaser => match socket {
+            EnemySocketKind::HeadCrown
+            | EnemySocketKind::JawFront
+            | EnemySocketKind::HeadLeftTemple
+            | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "visor",
+                fallback_bones: &["torso", "root"],
+                local_offset: match socket {
+                    EnemySocketKind::HeadLeftTemple => Vec3::new(-0.16, 0.04, -0.06),
+                    EnemySocketKind::HeadRightTemple => Vec3::new(0.16, 0.04, -0.06),
+                    EnemySocketKind::HeadCrown => Vec3::new(0.0, 0.14, -0.06),
+                    _ => Vec3::new(0.0, 0.0, -0.14),
+                },
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.15,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "shoulder_L",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(-0.10, 0.04, -0.06),
+                outward_normal: Vec3::new(-0.85, 0.15, -0.48).normalize(),
+                surface_radius: 0.12,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "shoulder_R",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.10, 0.04, -0.06),
+                outward_normal: Vec3::new(0.85, 0.15, -0.48).normalize(),
+                surface_radius: 0.12,
+            },
+            EnemySocketKind::ElbowLeft | EnemySocketKind::WeaponArm => SocketAnchor {
+                bone_name: "blade_L",
+                fallback_bones: &["shoulder_L", "torso"],
+                local_offset: Vec3::new(-0.04, 0.0, -0.08),
+                outward_normal: Vec3::new(-0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.10,
+            },
+            EnemySocketKind::ElbowRight => SocketAnchor {
+                bone_name: "blade_R",
+                fallback_bones: &["shoulder_R", "torso"],
+                local_offset: Vec3::new(0.04, 0.0, -0.08),
+                outward_normal: Vec3::new(0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.10,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "torso",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.36, 0.24),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.18,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "torso",
+                fallback_bones: &["root"],
+                local_offset: Vec3::new(0.0, 0.34, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.18,
+            },
+        },
+        EnemyKind::IronWarden => match socket {
+            EnemySocketKind::HeadCrown
+            | EnemySocketKind::JawFront
+            | EnemySocketKind::HeadLeftTemple
+            | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "helm",
+                fallback_bones: &["torso", "root"],
+                local_offset: match socket {
+                    EnemySocketKind::HeadLeftTemple => Vec3::new(-0.28, 0.16, -0.14),
+                    EnemySocketKind::HeadRightTemple => Vec3::new(0.28, 0.16, -0.14),
+                    _ => Vec3::new(0.0, 0.18, -0.28),
+                },
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.28,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "rib_L",
+                fallback_bones: &["shoulder_L", "torso"],
+                local_offset: Vec3::new(-0.14, 0.04, -0.16),
+                outward_normal: Vec3::new(-0.65, 0.05, -0.75).normalize(),
+                surface_radius: 0.24,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "rib_R",
+                fallback_bones: &["shoulder_R", "torso"],
+                local_offset: Vec3::new(0.14, 0.04, -0.16),
+                outward_normal: Vec3::new(0.65, 0.05, -0.75).normalize(),
+                surface_radius: 0.24,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "torso",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.62, 0.56),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.36,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "furnace",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.20),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.30,
+            },
+        },
+        EnemyKind::RicochetOverlord => match socket {
+            EnemySocketKind::HeadCrown
+            | EnemySocketKind::JawFront
+            | EnemySocketKind::HeadLeftTemple
+            | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "halo",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.34),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.30,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "shutter_L",
+                fallback_bones: &["shoulder_upper_L", "torso"],
+                local_offset: Vec3::new(-0.14, 0.0, -0.18),
+                outward_normal: Vec3::new(-0.65, 0.0, -0.75).normalize(),
+                surface_radius: 0.26,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "shutter_R",
+                fallback_bones: &["shoulder_upper_R", "torso"],
+                local_offset: Vec3::new(0.14, 0.0, -0.18),
+                outward_normal: Vec3::new(0.65, 0.0, -0.75).normalize(),
+                surface_radius: 0.26,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "torso",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.80, 0.62),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.38,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "reactor",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.32,
+            },
+        },
+        EnemyKind::CryoArchon => match socket {
+            EnemySocketKind::HeadCrown
+            | EnemySocketKind::JawFront
+            | EnemySocketKind::HeadLeftTemple
+            | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "crown",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(0.0, 0.08, -0.28),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.26,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "shoulder_L",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(-0.16, 0.0, -0.18),
+                outward_normal: Vec3::new(-0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.24,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "shoulder_R",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(0.16, 0.0, -0.18),
+                outward_normal: Vec3::new(0.7, 0.0, -0.7).normalize(),
+                surface_radius: 0.24,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "thorax",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 0.80, 0.54),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.34,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "core_prism",
+                fallback_bones: &["thorax", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.22),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.28,
+            },
+        },
+        EnemyKind::ApexColossus => match socket {
+            EnemySocketKind::HeadCrown
+            | EnemySocketKind::JawFront
+            | EnemySocketKind::HeadLeftTemple
+            | EnemySocketKind::HeadRightTemple => SocketAnchor {
+                bone_name: "jaw_visor",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.28),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.30,
+            },
+            EnemySocketKind::ShoulderLeft => SocketAnchor {
+                bone_name: "cage_L",
+                fallback_bones: &["shoulder_L", "torso"],
+                local_offset: Vec3::new(-0.14, 0.0, -0.18),
+                outward_normal: Vec3::new(-0.65, 0.0, -0.75).normalize(),
+                surface_radius: 0.28,
+            },
+            EnemySocketKind::ShoulderRight => SocketAnchor {
+                bone_name: "cage_R",
+                fallback_bones: &["shoulder_R", "torso"],
+                local_offset: Vec3::new(0.14, 0.0, -0.18),
+                outward_normal: Vec3::new(0.65, 0.0, -0.75).normalize(),
+                surface_radius: 0.28,
+            },
+            EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid | EnemySocketKind::NeckBack => {
+                SocketAnchor {
+                    bone_name: "torso",
+                    fallback_bones: &["root"],
+                    local_offset: Vec3::new(0.0, 1.25, 0.72),
+                    outward_normal: Vec3::Z,
+                    surface_radius: 0.42,
+                }
+            }
+            _ => SocketAnchor {
+                bone_name: "reactor_core",
+                fallback_bones: &["torso", "root"],
+                local_offset: Vec3::new(0.0, 0.0, -0.26),
+                outward_normal: Vec3::NEG_Z,
+                surface_radius: 0.34,
+            },
+        },
+    }
+}
+
+pub fn primary_torso_bone(kind: EnemyKind) -> &'static str {
+    match kind {
+        EnemyKind::Stalker | EnemyKind::CryoArchon => "thorax",
+        EnemyKind::Splitter => "chassis",
+        EnemyKind::Bombardier => "turret",
+        EnemyKind::VolatileOrb => "hover",
+        EnemyKind::SiphonWeaver => "orbit",
+        _ => "torso",
+    }
+}
+
+pub fn primary_head_bone(kind: EnemyKind) -> &'static str {
+    match kind {
+        EnemyKind::IronWarden => "helm",
+        EnemyKind::RicochetOverlord => "halo",
+        EnemyKind::CryoArchon => "crown",
+        EnemyKind::ApexColossus => "jaw_visor",
+        EnemyKind::Phaser => "visor",
+        EnemyKind::Bombardier => "barrel",
+        EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => "core",
+        EnemyKind::Splitter => "core_inner",
+        _ => "head",
+    }
+}
+
+// ============================================================================
+// Execution Choreography & Synchronized Animation Events
+// ============================================================================
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExecutionEventKind {
+    GrabContact,
+    StrainGroan,
+    PreImpactStrike,
+    LethalImpact,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ExecutionEventSpec {
+    /// Normalized time `[0.0, 1.0]` within the `Execution` phase.
+    pub normalized_time: f32,
+    pub kind: ExecutionEventKind,
+    pub socket: EnemySocketKind,
+    pub hit_stop_secs: f32,
+    pub cam_recoil_pitch: f32,
+    pub cam_recoil_roll: f32,
+    pub cam_dip: f32,
+    pub trauma: f32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct HandChoreography {
+    pub socket: EnemySocketKind,
+    /// Offset in shared execution frame during Grab/Contact (`+X` right, `+Y` up, `+Z` forward toward enemy).
+    pub grab_offset: Vec3,
+    /// Offset during Strain/Windup (`t` from 0 to impact).
+    pub strain_offset: Vec3,
+    /// Offset at Impact peak.
+    pub impact_offset: Vec3,
+    /// Offset during Release follow-through.
+    pub release_offset: Vec3,
+    /// If true, at impact the hand may press slightly inside the surface radius (e.g., core punch).
+    pub allow_impact_penetration: bool,
+    /// Weight multiplier for IK tracking on this hand (`0.0` = clip-only, `1.0` = full IK).
+    pub ik_strength: f32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct EnemyReactionSpec {
+    /// Additive torso pitch/yaw/roll (radians) at peak strain before impact.
+    pub strain_torso_euler: Vec3,
+    /// Additive head pitch/yaw/roll (radians) at peak strain before impact.
+    pub strain_head_euler: Vec3,
+    /// Additive torso pitch/yaw/roll (radians) at impact recoil.
+    pub impact_torso_euler: Vec3,
+    /// Additive head pitch/yaw/roll (radians) at impact recoil.
+    pub impact_head_euler: Vec3,
+    /// Optional limb bone name to wrench/recoil during side/arm executions.
+    pub wrench_bone: Option<&'static str>,
+    pub wrench_euler: Vec3,
+    /// High-frequency physical resistance tremor amplitude (radians) during struggle.
+    pub resistance_tremor: f32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct CameraChoreographySpec {
+    /// Subtle camera pitch/roll/forward lean during strain.
+    pub strain_pitch: f32,
+    pub strain_roll: f32,
+    pub strain_lean_z: f32,
+    /// Camera pull-in / dip at impact.
+    pub impact_pitch: f32,
+    pub impact_roll: f32,
+    pub impact_lean_z: f32,
+    pub fov_zoom_delta: f32,
+}
+
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug)]
+pub struct ExecutionChoreography {
+    pub variant: ExecutionVariantId,
+    pub clip_kind: GloryKillKind,
+    pub domain: ExecutionDomain,
+    pub preferred_sectors: &'static [ApproachSector],
+    /// Relative victim yaw vs. facing player (`0.0` = faces player, `PI` = faces away for rear takedown, `±FRAC_PI_2` = side).
+    pub victim_yaw_offset: f32,
+    pub strike_dist_delta: f32,
+    pub left_hand: HandChoreography,
+    pub right_hand: HandChoreography,
+    pub enemy_reaction: EnemyReactionSpec,
+    pub camera: CameraChoreographySpec,
+    pub events: &'static [ExecutionEventSpec],
+    /// Release velocity in shared execution frame (`+X` right, `+Y` up, `+Z` forward away from player).
+    pub release_impulse: Vec3,
+    /// Release angular spin in shared execution frame (rad/s).
+    pub release_spin: Vec3,
+}
+
+const EVENTS_STANDARD_FRONT: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.04,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::HeadLeftTemple,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.025,
+        cam_recoil_roll: 0.015,
+        cam_dip: -0.03,
+        trauma: 0.14,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.30,
+        kind: ExecutionEventKind::StrainGroan,
+        socket: EnemySocketKind::JawFront,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: 0.018,
+        cam_recoil_roll: -0.025,
+        cam_dip: -0.02,
+        trauma: 0.18,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.56,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::JawFront,
+        hit_stop_secs: HIT_STOP_GLORY_KILL,
+        cam_recoil_pitch: 0.105,
+        cam_recoil_roll: 0.065,
+        cam_dip: -0.12,
+        trauma: 0.72,
+    },
+];
+
+const EVENTS_REAR_SNAP: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.04,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::NeckBack,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.03,
+        cam_recoil_roll: -0.02,
+        cam_dip: -0.04,
+        trauma: 0.16,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.28,
+        kind: ExecutionEventKind::StrainGroan,
+        socket: EnemySocketKind::SpineMid,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.02,
+        cam_recoil_roll: 0.035,
+        cam_dip: -0.03,
+        trauma: 0.22,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.55,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::SpineMid,
+        hit_stop_secs: HIT_STOP_GLORY_KILL + 0.01,
+        cam_recoil_pitch: -0.095,
+        cam_recoil_roll: -0.075,
+        cam_dip: -0.14,
+        trauma: 0.78,
+    },
+];
+
+const EVENTS_SIDE_BREAK: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.05,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::ShoulderLeft,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.02,
+        cam_recoil_roll: 0.03,
+        cam_dip: -0.03,
+        trauma: 0.15,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.34,
+        kind: ExecutionEventKind::PreImpactStrike,
+        socket: EnemySocketKind::ElbowLeft,
+        hit_stop_secs: 0.026,
+        cam_recoil_pitch: 0.04,
+        cam_recoil_roll: -0.05,
+        cam_dip: -0.06,
+        trauma: 0.36,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.62,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::HeadLeftTemple,
+        hit_stop_secs: HIT_STOP_GLORY_KILL,
+        cam_recoil_pitch: 0.09,
+        cam_recoil_roll: 0.085,
+        cam_dip: -0.11,
+        trauma: 0.74,
+    },
+];
+
+const EVENTS_HEAVY_CORE: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.05,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::ShoulderLeft,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.03,
+        cam_recoil_roll: 0.02,
+        cam_dip: -0.05,
+        trauma: 0.18,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.32,
+        kind: ExecutionEventKind::PreImpactStrike,
+        socket: EnemySocketKind::CoreFront,
+        hit_stop_secs: 0.032,
+        cam_recoil_pitch: 0.05,
+        cam_recoil_roll: -0.035,
+        cam_dip: -0.07,
+        trauma: 0.42,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.59,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::CoreFront,
+        hit_stop_secs: HIT_STOP_GLORY_KILL + 0.015,
+        cam_recoil_pitch: 0.125,
+        cam_recoil_roll: 0.06,
+        cam_dip: -0.16,
+        trauma: 0.85,
+    },
+];
+
+const EVENTS_AIRBORNE_SLAM: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.04,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::ShoulderRight,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.04,
+        cam_recoil_roll: 0.02,
+        cam_dip: -0.04,
+        trauma: 0.18,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.54,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::HeadCrown,
+        hit_stop_secs: HIT_STOP_GLORY_KILL + 0.01,
+        cam_recoil_pitch: -0.13,
+        cam_recoil_roll: 0.05,
+        cam_dip: -0.18,
+        trauma: 0.80,
+    },
+];
+
+const EVENTS_ORB_SHOVE: &[ExecutionEventSpec] = &[
+    ExecutionEventSpec {
+        normalized_time: 0.05,
+        kind: ExecutionEventKind::GrabContact,
+        socket: EnemySocketKind::ShoulderLeft,
+        hit_stop_secs: 0.0,
+        cam_recoil_pitch: -0.02,
+        cam_recoil_roll: 0.02,
+        cam_dip: -0.02,
+        trauma: 0.14,
+    },
+    ExecutionEventSpec {
+        normalized_time: 0.58,
+        kind: ExecutionEventKind::LethalImpact,
+        socket: EnemySocketKind::CoreFront,
+        hit_stop_secs: HIT_STOP_GLORY_KILL,
+        cam_recoil_pitch: 0.09,
+        cam_recoil_roll: -0.05,
+        cam_dip: -0.08,
+        trauma: 0.68,
+    },
+];
+
