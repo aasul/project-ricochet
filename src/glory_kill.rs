@@ -3048,3 +3048,720 @@ pub struct GloryKillDebugConfig {
     pub log_events: bool,
 }
 
+impl Default for GloryKillDebugConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            draw_sockets: true,
+            draw_ik_chains: true,
+            draw_alignment_frame: true,
+            draw_candidates: true,
+            log_events: false,
+        }
+    }
+}
+
+#[derive(Resource, Default, Debug, Clone)]
+pub struct GloryKillRuntimeTelemetry {
+    pub left_target_world: Option<Vec3>,
+    pub right_target_world: Option<Vec3>,
+    pub left_wrist_world: Option<Vec3>,
+    pub right_wrist_world: Option<Vec3>,
+    pub left_elbow_world: Option<Vec3>,
+    pub right_elbow_world: Option<Vec3>,
+    pub left_shoulder_world: Option<Vec3>,
+    pub right_shoulder_world: Option<Vec3>,
+    pub left_hand_error: f32,
+    pub right_hand_error: f32,
+    pub position_error: f32,
+    pub yaw_error_deg: f32,
+    pub last_impact_world: Option<Vec3>,
+    pub tested_candidates: Vec<DebugCandidateSample>,
+    pub recent_history: VecDeque<(EnemyKind, ExecutionVariantId)>,
+    pub saved_player_layers: Option<CollisionLayers>,
+    pub saved_victim_layers: Option<CollisionLayers>,
+    pub saved_player_gravity: f32,
+    pub saved_victim_gravity: f32,
+    pub clips_paused_for_hitstop: bool,
+}
+
+impl GloryKillRuntimeTelemetry {
+    pub fn clear_active_frame(&mut self) {
+        self.left_target_world = None;
+        self.right_target_world = None;
+        self.left_wrist_world = None;
+        self.right_wrist_world = None;
+        self.left_elbow_world = None;
+        self.right_elbow_world = None;
+        self.left_shoulder_world = None;
+        self.right_shoulder_world = None;
+        self.left_hand_error = 0.0;
+        self.right_hand_error = 0.0;
+        self.position_error = 0.0;
+        self.yaw_error_deg = 0.0;
+        self.tested_candidates.clear();
+        self.saved_player_layers = None;
+        self.saved_victim_layers = None;
+        self.clips_paused_for_hitstop = false;
+    }
+}
+
+/// Primary Glory Kill state machine resource.
+/// Preserves existing public fields (`active`, `victim`, `kind`, `execution_counter`, `total_glory_kills`, `reset`)
+/// used by `verify.rs`, `showcase.rs`, and `combat.rs`.
+#[derive(Resource, Reflect, Default, Debug, Clone)]
+#[reflect(Resource)]
+pub struct ActiveGloryKill {
+    pub active: bool,
+    pub phase: GloryKillPhase,
+    pub victim: Option<Entity>,
+    pub victim_kind: Option<EnemyKind>,
+    pub victim_scale: f32,
+    pub kind: Option<GloryKillKind>,
+    pub variant: ExecutionVariantId,
+    pub approach_sector: ApproachSector,
+    pub domain: ExecutionDomain,
+    pub frame: ExecutionFrame,
+
+    // Approach & Alignment state
+    pub phase_timer: f32,
+    pub lunge_timer: f32,
+    pub lunge_duration: f32,
+    pub start_pos: Vec3,
+    pub entry_velocity: Vec3,
+    pub target_pos: Vec3,
+    pub start_yaw: f32,
+    pub start_pitch: f32,
+    pub target_yaw: f32,
+    pub target_pitch: f32,
+    pub victim_start_pos: Vec3,
+    pub victim_pos: Vec3,
+    pub victim_start_yaw: f32,
+    pub victim_face_yaw: f32,
+
+    // Synchronized execution timeline & events
+    pub anim_started: bool,
+    pub anim_elapsed: f32,
+    pub anim_duration: f32,
+    pub impact_time: f32,
+    pub impact_fired: bool,
+    pub fired_event_mask: u32,
+    pub ik_weight: f32,
+    pub fov_blend: f32,
+    pub contact_verified: bool,
+    pub camera_offset_local: Vec3,
+    pub camera_euler_offset: Vec3,
+    pub preserved_exit_vel: Vec3,
+    /// When `Some((player_idx, victim_slot))`, plays the matched synchronized `rc_gk_*` clip pair.
+    pub staged_execution: Option<(usize, u8)>,
+    pub staged_release_time: Option<f32>,
+    /// True if live `SOCKET_*` GLB child nodes were resolved during this execution.
+    pub resolved_socket_node: bool,
+
+    // Counters
+    pub execution_counter: u32,
+    pub total_glory_kills: u32,
+}
+
+impl ActiveGloryKill {
+    pub fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn normalized_exec_time(&self) -> f32 {
+        if self.anim_duration <= 0.001 {
+            return 0.0;
+        }
+        (self.anim_elapsed / self.anim_duration).clamp(0.0, 1.0)
+    }
+
+    #[allow(dead_code)]
+    pub fn expected_gauntlet_clip(
+        &self,
+        clips: &crate::assets::GauntletClips,
+    ) -> Option<AnimationNodeIndex> {
+        if let Some((idx, _)) = self.staged_execution {
+            Some(clips.rc.staged_executions[idx.min(13)])
+        } else {
+            self.kind.map(|gk| gk.gauntlet_clip(clips))
+        }
+    }
+
+    #[allow(dead_code)]
+    pub fn expected_victim_clip(
+        &self,
+        assets: &GameAssets,
+        kind: EnemyKind,
+    ) -> Option<AnimationNodeIndex> {
+        if let Some((_, slot)) = self.staged_execution {
+            let rc = assets.enemy_rc_clips(kind);
+            if slot == 1 {
+                rc.staged_gk_secondary.or(rc.staged_gk_primary)
+            } else {
+                rc.staged_gk_primary
+            }
+        } else {
+            self.kind.map(|gk| gk.victim_clip(assets, kind))
+        }
+    }
+}
+
+// ============================================================================
+// Plugin Registration
+// ============================================================================
+
+pub struct GloryKillPlugin;
+
+impl Plugin for GloryKillPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<GloryKillPhase>()
+            .register_type::<ApproachSector>()
+            .register_type::<ExecutionDomain>()
+            .register_type::<PlayerMoveContext>()
+            .register_type::<EnemySocketKind>()
+            .register_type::<ExecutionVariantId>()
+            .register_type::<ExecutionFrame>()
+            .register_type::<GloryKillDebugConfig>()
+            .register_type::<ActiveGloryKill>()
+            .init_resource::<ActiveGloryKill>()
+            .init_resource::<GloryKillDebugConfig>()
+            .init_resource::<GloryKillRuntimeTelemetry>()
+            .add_systems(
+                Update,
+                (
+                    toggle_glory_kill_debug,
+                    cache_enemy_skeletons,
+                    cache_viewmodel_arm_rig,
+                    sync_glory_kill_animations_and_hitstop,
+                    sync_viewmodel_camera_fov,
+                    draw_glory_kill_debug_gizmos,
+                )
+                    .run_if(in_state(GameState::Playing)),
+            )
+            .add_systems(
+                FixedUpdate,
+                update_glory_kill_ragdolls
+                    .in_set(SimSet::Cleanup)
+                    .run_if(in_state(GameState::Playing)),
+            )
+            .add_systems(
+                PostUpdate,
+                (
+                    apply_glory_kill_enemy_bone_reactions,
+                    apply_glory_kill_hand_ik,
+                )
+                    .chain()
+                    .after(AnimationSystems)
+                    .before(TransformSystems::Propagate)
+                    .run_if(in_state(GameState::Playing)),
+            );
+    }
+}
+
+// ============================================================================
+// Skeletal Caching Systems (Automatic & Extensible for All GLB Rigs)
+// ============================================================================
+
+#[allow(clippy::type_complexity)]
+fn cache_enemy_skeletons(
+    mut commands: Commands,
+    enemy_q: Query<Entity, (With<Enemy>, With<BoundAnimationPlayer>, Without<EnemyBoneCache>)>,
+    children_q: Query<&Children>,
+    node_q: Query<(Option<&Name>, &Transform)>,
+) {
+    for enemy_ent in &enemy_q {
+        let mut cache = EnemyBoneCache {
+            visual_root: None,
+            visual_scale: 1.0,
+            bones: HashMap::new(),
+        };
+
+        // First child with a Transform and children is the GLB visual root
+        if let Ok(kids) = children_q.get(enemy_ent) {
+            for &kid in kids {
+                if let Ok((name_opt, tf)) = node_q.get(kid) {
+                    let is_helper = name_opt
+                        .map(|n| {
+                            matches!(
+                                n.as_str(),
+                                "EliteAura" | "BruteTelegraph" | "GloryReadyAura"
+                            )
+                        })
+                        .unwrap_or(false);
+                    if !is_helper && children_q.get(kid).is_ok() {
+                        cache.visual_root = Some(kid);
+                        cache.visual_scale = tf.scale.x.max(0.01);
+                        // Walk descendants accumulating rest rotation in enemy-owner space
+                        let mut stack: Vec<(Entity, Quat)> = vec![(kid, tf.rotation)];
+                        while let Some((curr, parent_rot)) = stack.pop() {
+                            if let Ok(curr_kids) = children_q.get(curr) {
+                                for &child in curr_kids {
+                                    if let Ok((cname, ctf)) = node_q.get(child) {
+                                        let rot_in_owner = parent_rot * ctf.rotation;
+                                        if let Some(n) = cname {
+                                            let s = n.as_str();
+                                            if !s.ends_with("_mesh") && !s.ends_with("_rig") {
+                                                cache.bones.insert(
+                                                    s.to_string(),
+                                                    CachedBoneInfo {
+                                                        entity: child,
+                                                        rest_rot_in_owner: rot_in_owner,
+                                                    },
+                                                );
+                                            }
+                                        }
+                                        stack.push((child, rot_in_owner));
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        if !cache.bones.is_empty() {
+            commands.entity(enemy_ent).insert(cache);
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn cache_viewmodel_arm_rig(
+    mut commands: Commands,
+    rig_q: Query<Entity, (With<ViewmodelRig>, With<BoundAnimationPlayer>, Without<ViewmodelArmCache>)>,
+    children_q: Query<&Children>,
+    node_q: Query<(Option<&Name>, &Transform)>,
+) {
+    for rig_ent in &rig_q {
+        let mut by_name: HashMap<String, (Entity, Transform)> = HashMap::new();
+        for desc in children_q.iter_descendants(rig_ent) {
+            if let Ok((Some(name), tf)) = node_q.get(desc) {
+                let s = name.as_str();
+                if matches!(
+                    s,
+                    "view_root"
+                        | "shoulder_L"
+                        | "elbow_L"
+                        | "wrist_L"
+                        | "shoulder_R"
+                        | "elbow_R"
+                        | "wrist_R"
+                ) {
+                    by_name.insert(s.to_string(), (desc, *tf));
+                }
+            }
+        }
+
+        let build_side = |s_name: &str, e_name: &str, w_name: &str| -> Option<ArmChainCache> {
+            let &(shoulder, s_tf) = by_name.get(s_name)?;
+            let &(elbow, e_tf) = by_name.get(e_name)?;
+            let &(wrist, w_tf) = by_name.get(w_name)?;
+            let upper_len = e_tf.translation.length().max(0.18);
+            let lower_len = w_tf.translation.length().max(0.18);
+            Some(ArmChainCache {
+                shoulder,
+                elbow,
+                wrist,
+                upper_len,
+                lower_len,
+                shoulder_rest_local: s_tf,
+                elbow_rest_local: e_tf,
+                wrist_rest_local: w_tf,
+            })
+        };
+
+        if let (Some(&(view_root, _)), Some(left), Some(right)) = (
+            by_name.get("view_root"),
+            build_side("shoulder_L", "elbow_L", "wrist_L"),
+            build_side("shoulder_R", "elbow_R", "wrist_R"),
+        ) {
+            commands.entity(rig_ent).insert(ViewmodelArmCache {
+                view_root,
+                left,
+                right,
+            });
+        }
+    }
+}
+
+// ============================================================================
+// Ground & Spatial Alignment Solver (Walls, Slopes, Obstacles, Airborne)
+// ============================================================================
+
+#[derive(Clone, Copy, Debug)]
+struct GroundProbe {
+    grounded: bool,
+    ground_y: f32,
+    normal: Vec3,
+    clearance: f32,
+}
+
+fn probe_ground_below(
+    spatial_query: &SpatialQuery,
+    layout: &ArenaLayout,
+    pos: Vec3,
+    body_half_height: f32,
+    exclude: &[Entity],
+) -> GroundProbe {
+    let filter = SpatialQueryFilter::from_excluded_entities(exclude.iter().copied())
+        .with_mask(GameLayer::Arena);
+    let max_probe = body_half_height + 2.4;
+    let probe_origin = pos + Vec3::Y * 0.25;
+
+    let hit = spatial_query
+        .cast_ray(probe_origin, Dir3::NEG_Y, max_probe, true, &filter)
+        .filter(|h| h.normal.y > 0.55);
+
+    if let Some(h) = hit {
+        let hit_y = probe_origin.y - h.distance;
+        let feet_y = pos.y - body_half_height;
+        let clearance = (feet_y - hit_y).max(0.0);
+        GroundProbe {
+            grounded: clearance <= 0.65,
+            ground_y: hit_y,
+            normal: h.normal.normalize_or_zero(),
+            clearance,
+        }
+    } else {
+        let fallback_y = layout.ground_y_at(pos.x, pos.z);
+        let feet_y = pos.y - body_half_height;
+        let clearance = (feet_y - fallback_y).max(0.0);
+        GroundProbe {
+            grounded: clearance <= 0.65,
+            ground_y: fallback_y,
+            normal: Vec3::Y,
+            clearance,
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn solve_shared_execution_frame(
+    spatial_query: &SpatialQuery,
+    layout: &ArenaLayout,
+    player_ent: Entity,
+    victim_ent: Entity,
+    player_pos: Vec3,
+    victim_pos: Vec3,
+    victim_rot: Quat,
+    victim_kind: EnemyKind,
+    victim_scale: f32,
+    player_grounded: bool,
+    player_slamming: bool,
+    choreography: &ExecutionChoreography,
+    tested_out: &mut Vec<DebugCandidateSample>,
+) -> Option<ExecutionFrame> {
+    tested_out.clear();
+    let env = enemy_body_envelope(victim_kind, victim_scale);
+    let exclude = [player_ent, victim_ent];
+    let arena_filter =
+        SpatialQueryFilter::from_excluded_entities(exclude).with_mask(GameLayer::Arena);
+    let obstacle_filter = SpatialQueryFilter::from_excluded_entities(exclude)
+        .with_mask([GameLayer::Arena, GameLayer::Hazard]);
+
+    let victim_probe = probe_ground_below(
+        spatial_query,
+        layout,
+        victim_pos,
+        env.grounded_center_h,
+        &exclude,
+    );
+
+    let is_airborne = victim_kind.is_hovering()
+        || !victim_probe.grounded
+        || choreography.domain != ExecutionDomain::Grounded
+        || (!player_grounded && victim_probe.clearance > 0.55);
+
+    // 1. Check if victim is pushed tightly into an arena wall/pillar and compute safe micro-pushout
+    let mut resolved_victim_pos = victim_pos;
+    if !is_airborne {
+        resolved_victim_pos.y = victim_probe.ground_y + env.grounded_center_h;
+    }
+
+    let mut wall_push = Vec3::ZERO;
+    let check_dist = env.body_radius + 0.35;
+    for dir in [Dir3::X, Dir3::NEG_X, Dir3::Z, Dir3::NEG_Z] {
+        if let Some(hit) =
+            spatial_query.cast_ray(resolved_victim_pos, dir, check_dist, true, &arena_filter)
+            && hit.normal.y.abs() < 0.35
+        {
+            let pen = (check_dist - hit.distance).max(0.0);
+            wall_push += Vec3::new(hit.normal.x, 0.0, hit.normal.z).normalize_or_zero() * pen;
+        }
+    }
+    if wall_push.length_squared() > 1e-4 {
+        let clamped_push = wall_push.clamp_length_max(0.65);
+        let push_dir = clamped_push.normalize_or_zero();
+        let blocked = spatial_query
+            .cast_ray(
+                resolved_victim_pos,
+                Dir3::new(push_dir).unwrap_or(Dir3::Z),
+                clamped_push.length() + env.body_radius,
+                true,
+                &arena_filter,
+            )
+            .is_some();
+        if !blocked {
+            resolved_victim_pos += clamped_push;
+            if !is_airborne {
+                let re_probe = probe_ground_below(
+                    spatial_query,
+                    layout,
+                    resolved_victim_pos,
+                    env.grounded_center_h,
+                    &exclude,
+                );
+                if re_probe.grounded {
+                    resolved_victim_pos.y = re_probe.ground_y + env.grounded_center_h;
+                }
+            }
+        }
+    }
+
+    let limit = ARENA_HALF_SIZE - (PLAYER_CAPSULE_RADIUS + 0.55);
+    resolved_victim_pos.x = resolved_victim_pos.x.clamp(-limit, limit);
+    resolved_victim_pos.z = resolved_victim_pos.z.clamp(-limit, limit);
+
+    // 2. Desired approach direction (from victim toward player)
+    let to_player_horiz = Vec3::new(
+        player_pos.x - resolved_victim_pos.x,
+        0.0,
+        player_pos.z - resolved_victim_pos.z,
+    );
+    let base_approach = if to_player_horiz.length_squared() > 0.001 {
+        to_player_horiz.normalize()
+    } else {
+        let f = victim_rot * Vec3::NEG_Z;
+        let fh = Vec3::new(f.x, 0.0, f.z).normalize_or_zero();
+        if fh.length_squared() > 0.5 { fh } else { Vec3::Z }
+    };
+
+    // Biomechanically accurate strike distance: close enough that hands reach the body naturally
+    // without clipping inside the enemy's torso capsule!
+    let strike_dist = (PLAYER_CAPSULE_RADIUS
+        + env.body_radius
+        + env.strike_clearance
+        + choreography.strike_dist_delta)
+        .clamp(0.86, 1.85);
+
+    // 3. Evaluate angular candidates around the preferred approach direction
+    const ANGLE_OFFSETS_DEG: [f32; 13] = [
+        0.0, 20.0, -20.0, 42.0, -42.0, 68.0, -68.0, 96.0, -96.0, 126.0, -126.0, 155.0, 180.0,
+    ];
+    let body_probe = Collider::sphere(PLAYER_CAPSULE_RADIUS * 0.88);
+    let mut best_candidate: Option<(Vec3, Vec3, f32, f32)> = None;
+
+    for &deg in &ANGLE_OFFSETS_DEG {
+        let rot = Quat::from_rotation_y(deg.to_radians());
+        let dir = (rot * base_approach).normalize_or_zero();
+        let cand_xz = Vec3::new(
+            (resolved_victim_pos.x + dir.x * strike_dist).clamp(-limit, limit),
+            resolved_victim_pos.y,
+            (resolved_victim_pos.z + dir.z * strike_dist).clamp(-limit, limit),
+        );
+
+        let actual_horiz_dist = Vec2::new(
+            cand_xz.x - resolved_victim_pos.x,
+            cand_xz.z - resolved_victim_pos.z,
+        )
+        .length();
+        if actual_horiz_dist < PLAYER_CAPSULE_RADIUS + env.body_radius * 0.65 {
+            tested_out.push(DebugCandidateSample {
+                pos: cand_xz,
+                accepted: false,
+            });
+            continue;
+        }
+
+        // Sweep from victim toward candidate to ensure no wall/pillar between player and victim
+        let sweep_dir = Dir3::new(
+            Vec3::new(
+                cand_xz.x - resolved_victim_pos.x,
+                0.0,
+                cand_xz.z - resolved_victim_pos.z,
+            )
+            .normalize_or_zero(),
+        );
+        let wall_blocked = if let Ok(sdir) = sweep_dir {
+            let cfg = ShapeCastConfig::from_max_distance(actual_horiz_dist + 0.15);
+            spatial_query
+                .cast_shape(
+                    &body_probe,
+                    resolved_victim_pos + Vec3::Y * 0.25,
+                    Quat::IDENTITY,
+                    sdir,
+                    &cfg,
+                    &obstacle_filter,
+                )
+                .is_some()
+        } else {
+            true
+        };
+        if wall_blocked {
+            tested_out.push(DebugCandidateSample {
+                pos: cand_xz,
+                accepted: false,
+            });
+            continue;
+        }
+
+        // Determine candidate vertical placement and floor/ceiling clearance
+        let (cand_pos, floor_normal, ground_y) = if is_airborne {
+            let min_floor = layout.ground_y_at(cand_xz.x, cand_xz.z) + PLAYER_FOOT_TO_CENTER + 0.25;
+            let ideal_y = if choreography.domain == ExecutionDomain::AerialDrop || player_slamming {
+                (resolved_victim_pos.y + env.aim_y_offset * 0.45).max(min_floor)
+            } else {
+                (resolved_victim_pos.y + env.aim_y_offset - EYE_HEIGHT * 0.72).max(min_floor)
+            };
+            (Vec3::new(cand_xz.x, ideal_y, cand_xz.z), Vec3::Y, min_floor - PLAYER_FOOT_TO_CENTER)
+        } else {
+            let p_probe = probe_ground_below(
+                spatial_query,
+                layout,
+                cand_xz + Vec3::Y * 0.7,
+                PLAYER_FOOT_TO_CENTER,
+                &exclude,
+            );
+            // Reject ledges/drop-offs or excessively steep slopes for grounded executions!
+            let height_diff = (p_probe.ground_y - victim_probe.ground_y).abs();
+            if p_probe.normal.y < 0.62 || height_diff > 0.90 {
+                tested_out.push(DebugCandidateSample {
+                    pos: Vec3::new(cand_xz.x, p_probe.ground_y + PLAYER_FOOT_TO_CENTER, cand_xz.z),
+                    accepted: false,
+                });
+                continue;
+            }
+            (
+                Vec3::new(
+                    cand_xz.x,
+                    p_probe.ground_y + PLAYER_FOOT_TO_CENTER,
+                    cand_xz.z,
+                ),
+                p_probe.normal,
+                p_probe.ground_y,
+            )
+        };
+
+        // Check ceiling headroom above candidate position
+        let ceiling_blocked = spatial_query
+            .cast_ray(cand_pos, Dir3::Y, EYE_HEIGHT + 0.40, true, &arena_filter)
+            .is_some();
+        if ceiling_blocked {
+            tested_out.push(DebugCandidateSample {
+                pos: cand_pos,
+                accepted: false,
+            });
+            continue;
+        }
+
+        // Check clear line of sight from player's current position to candidate spot (prefer minimal detour)
+        let travel = cand_pos - player_pos;
+        let travel_dist = travel.length();
+        let travel_penalty = if travel_dist > 0.35
+            && let Ok(tdir) = Dir3::new(travel / travel_dist)
+            && spatial_query
+                .cast_ray(player_pos, tdir, travel_dist - 0.25, true, &arena_filter)
+                .is_some()
+        {
+            8.0
+        } else {
+            0.0
+        };
+
+        tested_out.push(DebugCandidateSample {
+            pos: cand_pos,
+            accepted: true,
+        });
+
+        let score = -deg.abs() * 0.08 - travel_dist * 0.25 - travel_penalty;
+        if best_candidate.map(|b| score > b.3).unwrap_or(true) {
+            best_candidate = Some((cand_pos, floor_normal, ground_y, score));
+            if deg == 0.0 && travel_penalty == 0.0 {
+                break;
+            }
+        }
+    }
+
+    // If grounded candidates all failed (e.g., victim perched right on a narrow ledge edge), allow an
+    // airborne fallback placement if space directly in front is open, or reject cleanly rather than clipping!
+    let (player_target_pos, up_normal, ground_y, final_airborne) =
+        if let Some((pos, norm, gy, _)) = best_candidate {
+            (pos, norm, gy, is_airborne)
+        } else {
+            let fallback_pos = Vec3::new(
+                (resolved_victim_pos.x + base_approach.x * strike_dist).clamp(-limit, limit),
+                (resolved_victim_pos.y + env.aim_y_offset - EYE_HEIGHT * 0.72)
+                    .max(layout.ground_y_at(resolved_victim_pos.x, resolved_victim_pos.z) + PLAYER_FOOT_TO_CENTER),
+                (resolved_victim_pos.z + base_approach.z * strike_dist).clamp(-limit, limit),
+            );
+            // Only accept fallback if not embedded inside an arena collider
+            let embedded = spatial_query
+                .cast_shape(
+                    &body_probe,
+                    resolved_victim_pos + Vec3::Y * 0.25,
+                    Quat::IDENTITY,
+                    Dir3::new(base_approach).unwrap_or(Dir3::Z),
+                    &ShapeCastConfig::from_max_distance(strike_dist),
+                    &arena_filter,
+                )
+                .is_some();
+            if embedded {
+                return None;
+            }
+            (fallback_pos, Vec3::Y, fallback_pos.y - PLAYER_FOOT_TO_CENTER, true)
+        };
+
+    // Build canonical shared execution orthonormal basis
+    let forward_horiz = Vec3::new(
+        resolved_victim_pos.x - player_target_pos.x,
+        0.0,
+        resolved_victim_pos.z - player_target_pos.z,
+    )
+    .normalize_or_zero();
+    let forward = if forward_horiz.length_squared() > 0.5 {
+        forward_horiz
+    } else {
+        Vec3::NEG_Z
+    };
+    let up = if final_airborne {
+        Vec3::Y
+    } else {
+        // Blend slope normal subtly so basis stays natural on ramps without disorienting camera roll
+        Vec3::Y.lerp(up_normal, 0.55).normalize_or_zero()
+    };
+    let right = forward.cross(up).normalize_or_zero();
+    let forward_ortho = up.cross(right).normalize_or_zero();
+
+    // Compute exact eye aim toward enemy's live torso/head center
+    let eye_at_target = player_target_pos + Vec3::Y * EYE_HEIGHT;
+    let aim_point = resolved_victim_pos + Vec3::Y * env.aim_y_offset;
+    let look_vec = (aim_point - eye_at_target).normalize_or_zero();
+    let player_target_yaw = (-look_vec.x).atan2(-look_vec.z);
+    let horiz_len = Vec2::new(look_vec.x, look_vec.z).length().max(0.001);
+    let player_target_pitch = look_vec.y.atan2(horiz_len).clamp(-0.92, 0.85);
+
+    // Victim faces player + variant yaw offset (0 = face player, PI = rear takedown, ±PI/2 = side flank!)
+    let facing_player_yaw = (forward.x).atan2(forward.z);
+    let victim_target_yaw = facing_player_yaw + choreography.victim_yaw_offset;
+
+    Some(ExecutionFrame {
+        origin: Vec3::new(resolved_victim_pos.x, ground_y, resolved_victim_pos.z),
+        forward: forward_ortho,
+        right,
+        up,
+        ground_y,
+        is_airborne: final_airborne,
+        player_target_pos,
+        victim_target_pos: resolved_victim_pos,
+        player_target_yaw,
+        player_target_pitch,
+        victim_target_yaw,
+    })
+}
+
+// ============================================================================
+// Exact Same-Frame World Transform Helper (Zero-Lag Hierarchical Traversal)
+// ============================================================================
+
