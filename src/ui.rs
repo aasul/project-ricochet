@@ -673,3 +673,812 @@ fn animate_ui_transforms(
 // =============================================================================
 pub struct UiPlugin;
 
+impl Plugin for UiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<UiFonts>()
+            .init_resource::<UiTextures>()
+            .init_resource::<MenuSubpanel>()
+            .init_resource::<UiMenuFocus>()
+            .init_resource::<MenuTabState>()
+            .init_resource::<CodexViewState>()
+            .add_systems(Startup, spawn_now_playing_toast)
+            .add_systems(OnEnter(GameState::Loading), spawn_loading_ui)
+            .add_systems(OnExit(GameState::Loading), despawn_tagged::<LoadingUiRoot>)
+            .add_systems(OnEnter(GameState::MainMenu), spawn_main_menu_ui)
+            .add_systems(
+                OnExit(GameState::MainMenu),
+                (
+                    despawn_tagged::<MainMenuRoot>,
+                    despawn_tagged::<SubpanelOverlayRoot>,
+                    reset_subpanel,
+                ),
+            )
+            .add_systems(OnEnter(GameState::Playing), ensure_hud_spawned)
+            .add_systems(OnEnter(GameState::MainMenu), despawn_tagged::<HudRoot>)
+            .add_systems(OnEnter(GameState::Paused), spawn_pause_ui)
+            .add_systems(
+                OnExit(GameState::Paused),
+                (
+                    despawn_tagged::<PauseUiRoot>,
+                    despawn_tagged::<SubpanelOverlayRoot>,
+                    reset_subpanel,
+                ),
+            )
+            .add_systems(OnEnter(GameState::LevelUp), spawn_level_up_ui)
+            .add_systems(OnExit(GameState::LevelUp), despawn_tagged::<LevelUpUiRoot>)
+            .add_systems(OnEnter(GameState::Forge), spawn_forge_ui)
+            .add_systems(OnExit(GameState::Forge), despawn_tagged::<ForgeUiRoot>)
+            .add_systems(OnEnter(GameState::GameOver), spawn_summary_ui)
+            .add_systems(OnExit(GameState::GameOver), despawn_tagged::<SummaryUiRoot>)
+            .add_systems(OnEnter(GameState::Victory), spawn_summary_ui)
+            .add_systems(OnExit(GameState::Victory), despawn_tagged::<SummaryUiRoot>)
+            .add_observer(on_ui_button_over)
+            .add_observer(on_ui_button_out)
+            .add_observer(on_ui_button_press)
+            .add_observer(on_ui_button_release)
+            .add_observer(on_ui_button_click)
+            .add_observer(on_slider_press)
+            .add_observer(on_slider_drag)
+            .configure_sets(PreUpdate, UiSystems::Focus.before(PickingSystems::Hover))
+            .add_systems(
+                PostUpdate,
+                (animate_buttons, animate_ui_transforms).before(UiSystems::Layout),
+            )
+            .add_systems(
+                Update,
+                (
+                    handle_escape_and_summary_hotkeys,
+                    (
+                        refresh_codex_page,
+                        rebuild_subpanel_on_change,
+                        navigate_menu,
+                    )
+                        .chain()
+                        .run_if(not(in_state(GameState::Playing))),
+                    refresh_drawer_selection.run_if(not(in_state(GameState::Playing))),
+                    refresh_main_menu_rail.run_if(in_state(GameState::MainMenu)),
+                    rebuild_level_up_ui_on_draft_change.run_if(in_state(GameState::LevelUp)),
+                    refresh_forge_ui.run_if(in_state(GameState::Forge)),
+                    refresh_settings_ui.run_if(not(in_state(GameState::Playing))),
+                    update_now_playing_toast,
+                    (
+                        update_hud_bars_and_crosshair,
+                        update_hud_vitals_texts,
+                        update_hud_ability_text,
+                        update_hud_callouts,
+                        update_hud_screen_feedback,
+                        update_reticle_meters,
+                        update_hud_style,
+                        update_hud_style_feed,
+                        update_hud_threat_indicators,
+                        update_hud_quests,
+                        update_hud_boss_bar,
+                        update_hud_progression_and_markers,
+                        update_hud_pin_struggle,
+                        sync_showcase_hud_visibility,
+                    )
+                        .run_if(in_state(GameState::Playing)),
+                ),
+            );
+    }
+}
+
+// =============================================================================
+// SHARED HELPERS & DISCIPLINED COLOR MAPPERS
+// =============================================================================
+fn despawn_tagged<T: Component>(mut commands: Commands, q: Query<Entity, With<T>>) {
+    for e in &q {
+        commands.entity(e).try_despawn();
+    }
+}
+
+fn reset_subpanel(mut sub: ResMut<MenuSubpanel>) {
+    *sub = MenuSubpanel::None;
+}
+
+fn format_time(secs: f32) -> String {
+    let total = secs.max(0.0) as u32;
+    let m = total / 60;
+    let s = total % 60;
+    format!("{m:02}:{s:02}")
+}
+
+#[inline]
+fn set_text_str(txt: &mut Text, value: &str) {
+    if txt.0 != value {
+        txt.0.clear();
+        txt.0.push_str(value);
+    }
+}
+
+#[inline]
+fn clear_text_if_nonempty(txt: &mut Text) {
+    if !txt.0.is_empty() {
+        txt.0.clear();
+    }
+}
+
+#[inline]
+fn set_width_pct(node: &mut Mut<Node>, pct: f32) {
+    let snapped = (pct.clamp(0.0, 100.0) * 4.0).round() * 0.25;
+    let target = Val::Percent(snapped);
+    if node.width != target {
+        node.width = target;
+    }
+}
+
+fn update_ghost_fill(ghost: &mut Mut<HudGhostBar>, node: &mut Mut<Node>, pct: f32, dt: f32) {
+    if ghost.target_pct != pct || ghost.current_pct != pct {
+        ghost.update(pct, dt);
+    }
+    set_width_pct(node, ghost.current_pct);
+}
+
+#[inline]
+fn set_bg(bg: &mut BackgroundColor, color: Color) {
+    if bg.0 != color {
+        bg.0 = color;
+    }
+}
+
+#[inline]
+fn set_text_color(col: &mut TextColor, color: Color) {
+    if col.0 != color {
+        col.0 = color;
+    }
+}
+
+#[inline]
+fn set_border(border: &mut BorderColor, target: BorderColor) {
+    if *border != target {
+        *border = target;
+    }
+}
+
+fn difficulty_color(diff: Difficulty) -> Color {
+    match diff {
+        Difficulty::Standard => TEXT_PRIMARY,
+        Difficulty::Brutal => ACCENT_AMBER,
+        Difficulty::Hyper => ACCENT_CRIMSON,
+    }
+}
+
+fn style_rank_color(rank: StyleRank) -> Color {
+    rank.color()
+}
+
+fn rarity_color(rarity: UpgradeRarity) -> Color {
+    rarity.color()
+}
+
+fn style_feed_color(accent: StyleFeedAccent, alpha: f32) -> Color {
+    let (r, g, b) = match accent {
+        StyleFeedAccent::Cyan | StyleFeedAccent::Emerald => (0.957, 0.957, 0.941),
+        StyleFeedAccent::Amber => (1.0, 0.478, 0.094),
+        StyleFeedAccent::Crimson => (1.0, 0.200, 0.165),
+        StyleFeedAccent::Gold => (1.0, 0.824, 0.298),
+    };
+    Color::srgba(r, g, b, alpha)
+}
+
+fn spawn_divider(parent: &mut ChildSpawnerCommands, margin_y: f32) {
+    parent.spawn((
+        Node {
+            width: Val::Percent(100.0),
+            height: Val::Px(1.0),
+            margin: UiRect::vertical(Val::Px(margin_y)),
+            ..default()
+        },
+        BackgroundColor(LINE_HAIR),
+    ));
+}
+
+fn panel_image(textures: &UiTextures) -> ImageNode {
+    ImageNode {
+        color: BG_OBSIDIAN_DEEP,
+        image_mode: NodeImageMode::Sliced(TextureSlicer {
+            border: BorderRect::all(14.0),
+            ..default()
+        }),
+        ..ImageNode::new(textures.panel_chamfer.clone())
+    }
+}
+
+fn spawn_keycap(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    key_label: &str,
+) {
+    parent
+        .spawn((
+            Pickable::IGNORE,
+            Node {
+                min_width: Val::Px(24.0),
+                height: Val::Px(22.0),
+                padding: UiRect::horizontal(Val::Px(6.0)),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.0,
+                ..default()
+            },
+            BackgroundColor(OBSIDIAN),
+            ImageNode {
+                image_mode: NodeImageMode::Sliced(TextureSlicer {
+                    border: BorderRect::all(5.0),
+                    ..default()
+                }),
+                color: TEXT_PRIMARY,
+                ..ImageNode::new(textures.keycap_frame.clone())
+            },
+        ))
+        .with_children(|cap| {
+            cap.spawn((
+                Pickable::IGNORE,
+                Text::new(key_label),
+                fonts.heading(13.0),
+                TextColor(TEXT_PRIMARY),
+            ));
+        });
+}
+
+fn spawn_action_button<'a>(
+    parent: &'a mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    action: UiAction,
+    width: Val,
+    accent: Color,
+    primary: bool,
+) -> EntityCommands<'a> {
+    let mut button = parent.spawn((
+        action,
+        Node {
+            width,
+            height: Val::Px(if primary { 52.0 } else { 44.0 }),
+            justify_content: JustifyContent::FlexStart,
+            align_items: AlignItems::Center,
+            border: UiRect::bottom(Val::Px(if primary { 0.0 } else { 1.0 })),
+            column_gap: Val::Px(10.0),
+            padding: UiRect::horizontal(Val::Px(20.0)),
+            ..default()
+        },
+        if primary {
+            UiButtonColors::primary(accent)
+        } else {
+            UiButtonColors::row(false)
+        }
+        .components(),
+    ));
+    button.with_children(|btn| {
+        btn.spawn((
+            Pickable::IGNORE,
+            Text::new(label),
+            if primary {
+                fonts.display(20.0)
+            } else {
+                fonts.heading(16.0)
+            },
+            TextColor(if primary { OBSIDIAN } else { accent }),
+        ));
+    });
+    button
+}
+
+fn spawn_compact_btn<'a>(
+    parent: &'a mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    action: UiAction,
+    width: Val,
+    accent: Color,
+    active: bool,
+) -> EntityCommands<'a> {
+    let mut button = parent.spawn((
+        action,
+        Node {
+            width,
+            height: Val::Px(36.0),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            border: UiRect::bottom(Val::Px(if matches!(action, UiAction::BanishUpgrade(_)) {
+                0.0
+            } else {
+                1.0
+            })),
+            column_gap: Val::Px(8.0),
+            padding: UiRect::horizontal(Val::Px(12.0)),
+            ..default()
+        },
+        UiButtonColors::row(active).components(),
+    ));
+    button.with_children(|btn| {
+        btn.spawn((
+            Pickable::IGNORE,
+            Text::new(label),
+            fonts.heading(14.0),
+            TextColor(if active {
+                accent
+            } else if matches!(action, UiAction::BanishUpgrade(_)) {
+                TEXT_MUTED
+            } else {
+                TEXT_PRIMARY
+            }),
+        ));
+    });
+    button
+}
+
+fn spawn_tab_btn(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    action: UiAction,
+    active: bool,
+) {
+    parent
+        .spawn((
+            action,
+            Node {
+                height: Val::Px(38.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                padding: UiRect::horizontal(Val::Px(18.0)),
+                border: UiRect::bottom(Val::Px(if active { 3.0 } else { 1.0 })),
+                ..default()
+            },
+            UiButtonColors::new(
+                if active {
+                    BG_SURFACE_ACTIVE
+                } else {
+                    Color::NONE
+                },
+                BorderColor {
+                    bottom: if active { ACCENT_AMBER } else { LINE_HAIR },
+                    ..BorderColor::all(Color::NONE)
+                },
+            )
+            .components(),
+        ))
+        .with_children(|btn| {
+            btn.spawn((
+                Pickable::IGNORE,
+                Text::new(label),
+                fonts.heading(15.0),
+                TextColor(if active { TEXT_PRIMARY } else { TEXT_MUTED }),
+            ));
+        });
+}
+
+fn format_deploy_summary(
+    selected_char: CharacterId,
+    selected_diff: Difficulty,
+    selected_oc: u8,
+    mutators: &RunMutators,
+) -> String {
+    let rig = selected_char.name();
+    let difficulty = selected_diff.label();
+    let heat = mutators.active_count();
+    if heat > 0 {
+        format!("{rig}  ·  {difficulty}\nOC-{selected_oc}  ·  {heat} HEAT")
+    } else {
+        format!("{rig}  ·  {difficulty}\nOC-{selected_oc}")
+    }
+}
+
+fn format_character_record(records: &PlayerRecords, ch: CharacterId) -> String {
+    let rec = records.character_record(ch);
+    let mastery = if rec.highest_overclock_cleared >= 0 {
+        format!("  ·  MASTERY OC-{}", rec.highest_overclock_cleared)
+    } else {
+        String::new()
+    };
+    if rec.best_score == 0 && rec.highest_wave == 0 {
+        format!("NO SORTIES LOGGED{}", mastery)
+    } else {
+        format!(
+            "BEST SCORE {}  ·  WAVE {}{}",
+            rec.best_score, rec.highest_wave, mastery
+        )
+    }
+}
+
+fn spawn_stat_tile(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    value: &str,
+    val_color: Color,
+) {
+    parent
+        .spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(4.0),
+                padding: UiRect::axes(Val::Px(14.0), Val::Px(10.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            },
+            BorderColor::all(LINE_HAIR),
+        ))
+        .with_children(|tile| {
+            tile.spawn((
+                Text::new(label),
+                fonts.heading(13.0),
+                TextColor(TEXT_MUTED),
+            ));
+            tile.spawn((
+                Text::new(value),
+                fonts.display(22.0),
+                TextColor(val_color),
+            ));
+        });
+}
+
+fn spawn_keybind_row(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    key: &str,
+    desc: &str,
+) {
+    parent
+        .spawn((
+            Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                padding: UiRect::axes(Val::Px(14.0), Val::Px(9.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            },
+            BorderColor {
+                bottom: LINE_HAIR,
+                top: Color::NONE,
+                left: Color::NONE,
+                right: Color::NONE,
+            },
+        ))
+        .with_children(|row| {
+            row.spawn((Text::new(desc), fonts.body(14.0), TextColor(TEXT_PRIMARY)));
+            row.spawn(Node {
+                align_items: AlignItems::Center,
+                column_gap: Val::Px(6.0),
+                ..default()
+            })
+            .with_children(|keys| {
+                for (index, label) in key.split(" / ").enumerate() {
+                    if index != 0 {
+                        keys.spawn((Text::new("or"), fonts.body(13.0), TextColor(TEXT_MUTED)));
+                    }
+                    spawn_keycap(keys, fonts, textures, label);
+                }
+            });
+        });
+}
+
+// =============================================================================
+// GLOBAL TOAST (Z_TOAST = 60)
+// =============================================================================
+fn spawn_now_playing_toast(mut commands: Commands, fonts: Res<UiFonts>) {
+    commands
+        .spawn((
+            NowPlayingToastRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                right: Val::Px(28.0),
+                bottom: Val::Px(24.0),
+                padding: UiRect::axes(Val::Px(16.0), Val::Px(9.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                display: Display::None,
+                ..default()
+            },
+            BackgroundColor(BG_OBSIDIAN),
+            BorderColor {
+                left: Color::NONE,
+                top: Color::NONE,
+                right: Color::NONE,
+                bottom: ACCENT_AMBER_DIM,
+            },
+            GlobalZIndex(Z_TOAST),
+        ))
+        .with_children(|toast| {
+            toast.spawn((
+                NowPlayingText,
+                Text::new(""),
+                fonts.heading(13.0),
+                TextColor(TEXT_PRIMARY),
+            ));
+        });
+}
+
+fn update_now_playing_toast(
+    music: Res<MusicController>,
+    mut root_q: Query<(&mut Node, &mut BackgroundColor, &mut BorderColor), With<NowPlayingToastRoot>>,
+    mut text_q: Query<(&mut Text, &mut TextColor), With<NowPlayingText>>,
+) {
+    let Ok((mut node, mut bg, mut border)) = root_q.single_mut() else {
+        return;
+    };
+    if music.now_playing_timer <= 0.0 || music.now_playing_text.is_empty() {
+        if node.display != Display::None {
+            node.display = Display::None;
+        }
+        return;
+    }
+    if node.display != Display::Flex {
+        node.display = Display::Flex;
+    }
+    let fade = if music.now_playing_timer < 0.9 {
+        (music.now_playing_timer / 0.9).clamp(0.0, 1.0)
+    } else if music.now_playing_timer > 4.0 {
+        ((4.4 - music.now_playing_timer) / 0.4).clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    set_bg(&mut bg, Color::srgba(0.035, 0.039, 0.051, 0.86 * fade));
+    set_border(
+        &mut border,
+        BorderColor {
+            left: Color::NONE,
+            top: Color::NONE,
+            right: Color::NONE,
+            bottom: ACCENT_AMBER_DIM.with_alpha(0.5 * fade),
+        },
+    );
+    if let Ok((mut txt, mut col)) = text_q.single_mut() {
+        set_text_str(&mut txt, &music.now_playing_text);
+        set_text_color(&mut col, Color::srgba(0.957, 0.957, 0.941, fade));
+    }
+}
+
+// =============================================================================
+// LOADING SCREEN (Z_MODAL = 50)
+// =============================================================================
+fn spawn_loading_ui(mut commands: Commands, fonts: Res<UiFonts>) {
+    commands
+        .spawn((
+            LoadingUiRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(14.0),
+                ..default()
+            },
+            BackgroundColor(Color::srgb(0.035, 0.039, 0.051)),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Text::new("PROJECT RICOCHET"),
+                fonts.display(58.0),
+                TextColor(TEXT_PRIMARY),
+            ));
+            root.spawn((
+                Node {
+                    width: Val::Px(96.0),
+                    height: Val::Px(3.0),
+                    ..default()
+                },
+                BackgroundColor(ACCENT_AMBER),
+            ));
+            root.spawn((
+                Text::new("INITIALIZING PROVING GROUND  ·  AUDIO  ·  RIGS"),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+        });
+}
+
+// =============================================================================
+// PASS 3: MAIN MENU — VERTICAL LEFT FPS NAV RAIL OVER LIVE 3D ARENA
+// =============================================================================
+#[allow(clippy::too_many_arguments)]
+fn spawn_main_menu_ui(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    records: Res<PlayerRecords>,
+    selected_diff: Res<SelectedDifficulty>,
+    selected_char: Res<SelectedCharacter>,
+    selected_oc: Res<SelectedOverclock>,
+    mutators: Res<RunMutators>,
+    subpanel: Res<MenuSubpanel>,
+) {
+    let summary = format_deploy_summary(selected_char.0, selected_diff.0, selected_oc.0, &mutators);
+
+    commands
+        .spawn((
+            MainMenuRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(56.0),
+                top: Val::Px(0.0),
+                bottom: Val::Px(0.0),
+                width: Val::Px(332.0),
+                max_width: Val::Vw(26.0),
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Stretch,
+                row_gap: Val::Px(8.0),
+                padding: UiRect::right(Val::Px(16.0)),
+                ..default()
+            },
+            BackgroundGradient(vec![
+                LinearGradient::to_right(vec![
+                    ColorStop::new(BG_OBSIDIAN, Val::Percent(0.0)),
+                    ColorStop::new(BG_OBSIDIAN_LIGHT, Val::Percent(45.0)),
+                    ColorStop::new(Color::NONE, Val::Percent(100.0)),
+                ])
+                .into(),
+            ]),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|rail| {
+            // Minimal floating Brand Lockup
+            rail.spawn((Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(2.0),
+                margin: UiRect::bottom(Val::Px(16.0)),
+                padding: UiRect::left(Val::Px(18.0)),
+                ..default()
+            },))
+                .with_children(|brand| {
+                    brand.spawn((
+                        Text::new("PROJECT"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    brand.spawn((
+                        Text::new("RICOCHET"),
+                        fonts.display(62.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                    brand.spawn((
+                        MenuDeploySummaryText,
+                        Text::new(summary),
+                        fonts.heading(13.0),
+                        TextColor(TEXT_MUTED),
+                    ));
+                    brand.spawn((
+                        MenuCoresText,
+                        Text::new(format!("KINETIC CORES  {}", records.kinetic_cores)),
+                        fonts.heading(14.0),
+                        TextColor(ACCENT_GOLD),
+                    ));
+                });
+
+            // Primary PLAY CTA
+            spawn_action_button(
+                rail,
+                &fonts,
+                if cfg!(feature = "public_slice") {
+                    "PLAY ACT I"
+                } else {
+                    "PLAY"
+                },
+                UiAction::Play,
+                Val::Percent(100.0),
+                ACCENT_AMBER,
+                true,
+            );
+
+            // Sleek Vertical Navigation Rail
+            let nav_items = [
+                ("LOADOUT", MenuSubpanel::Loadout),
+                ("OVERCLOCK & MODS", MenuSubpanel::OverclockMods),
+                ("CODEX / STATS", MenuSubpanel::CodexStats),
+                ("SETTINGS", MenuSubpanel::Settings),
+            ];
+            for (label, target) in nav_items {
+                let active = *subpanel == target;
+                rail.spawn((
+                    MenuNavItem(target),
+                    UiHoverMotion {
+                        slide_px: 6.0,
+                        ..default()
+                    },
+                    UiAction::ToggleNavPanel(target),
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Val::Px(42.0),
+                        justify_content: JustifyContent::FlexStart,
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(Val::Px(20.0)),
+                        border: UiRect::bottom(Val::Px(1.0)),
+                        ..default()
+                    },
+                    UiButtonColors::row(active).components(),
+                ))
+                .with_children(|btn| {
+                    btn.spawn((
+                        Pickable::IGNORE,
+                        Text::new(label),
+                        fonts.heading(17.0),
+                        TextColor(if active { ACCENT_AMBER } else { TEXT_PRIMARY }),
+                    ));
+                });
+            }
+
+            // Quiet bottom Quit item
+            rail.spawn(Node {
+                margin: UiRect::top(Val::Px(10.0)),
+                width: Val::Percent(100.0),
+                ..default()
+            })
+            .with_children(|q| {
+                spawn_action_button(
+                    q,
+                    &fonts,
+                    "QUIT",
+                    UiAction::Quit,
+                    Val::Percent(100.0),
+                    ACCENT_CRIMSON,
+                    false,
+                );
+            });
+        });
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn refresh_main_menu_rail(
+    subpanel: Res<MenuSubpanel>,
+    records: Res<PlayerRecords>,
+    selected_diff: Res<SelectedDifficulty>,
+    selected_char: Res<SelectedCharacter>,
+    selected_oc: Res<SelectedOverclock>,
+    mutators: Res<RunMutators>,
+    mut nav_q: Query<(&MenuNavItem, &mut UiButtonColors, &Children)>,
+    mut texts: ParamSet<(
+        Query<&mut Text, With<MenuDeploySummaryText>>,
+        Query<&mut Text, With<MenuCoresText>>,
+        Query<&mut TextColor, (Without<MenuDeploySummaryText>, Without<MenuCoresText>)>,
+    )>,
+) {
+    if !subpanel.is_changed()
+        && !records.is_changed()
+        && !selected_diff.is_changed()
+        && !selected_char.is_changed()
+        && !selected_oc.is_changed()
+        && !mutators.is_changed()
+    {
+        return;
+    }
+
+    for (item, mut colors, kids) in &mut nav_q {
+        let active = item.0 == *subpanel;
+        colors.set_if_neq(UiButtonColors::row(active));
+        for &kid in kids {
+            if let Ok(mut tc) = texts.p2().get_mut(kid) {
+                set_text_color(&mut tc, if active { ACCENT_AMBER } else { TEXT_PRIMARY });
+            }
+        }
+    }
+
+    if let Ok(mut txt) = texts.p0().single_mut() {
+        let s = format_deploy_summary(selected_char.0, selected_diff.0, selected_oc.0, &mutators);
+        set_text_str(&mut txt, &s);
+    }
+    if let Ok(mut txt) = texts.p1().single_mut() {
+        let s = format!("KINETIC CORES  {}", records.kinetic_cores);
+        set_text_str(&mut txt, &s);
+    }
+}
+
+// =============================================================================
+// PASS 2: PROFESSIONAL IN-GAME HUD (BORDERLESS, LAYERED, ZERO CLUTTER)
+// =============================================================================
+fn centered_hud_row(top: Val, bottom: Val) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        top,
+        bottom,
+        width: Val::Percent(100.0),
+        justify_content: JustifyContent::Center,
+        ..default()
+    }
+}
+
