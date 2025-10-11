@@ -4116,3 +4116,570 @@ fn domino_and_hazard_collisions(
         }
     }
 
+    for &(target, new_vel, next_chain, from_brute, from_od) in domino_transfers.iter() {
+        if let Ok((e, pos, mut vel, mut enemy, mut friction, mut gravity)) = enemy_q.get_mut(target) {
+            if enemy.being_glory_killed || enemy.pinning_player || enemy.kind.is_boss() {
+                continue;
+            }
+            if enemy.kind == EnemyKind::Brute && !from_brute && new_vel.length() < 52.0 {
+                enemy.stagger_timer = 0.55;
+                if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS) {
+                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                }
+                vel.0 = new_vel * 0.35;
+                continue;
+            }
+            let is_brute = enemy.kind == EnemyKind::Brute;
+            vel.0 = new_vel;
+            launch_enemy_state(
+                &mut enemy,
+                &mut friction,
+                &mut gravity,
+                vel.0,
+                &upgrades,
+                next_chain,
+                from_od,
+            );
+            if is_brute {
+                out.quest_events.write(QuestEvent::BruteLaunched);
+            }
+            out.flashes.write(TriggerHitFlash {
+                entity: e,
+                duration: 0.08,
+            });
+            out.sparks.write(SpawnSparks::metal(
+                pos.0,
+                new_vel * 0.2,
+                6,
+            ));
+            out.sfx.write(PlaySfx::pitched(
+                SfxKind::HeavyStrike,
+                (1.0 + next_chain as f32 * 0.07).min(1.85),
+                0.55,
+            ));
+        }
+    }
+
+    if spike_victims.is_empty() && instant_shatter_victims.is_empty() {
+        return;
+    }
+
+    for &e in spike_victims.iter() {
+        all_instant.push((e, true));
+    }
+    for &e in instant_shatter_victims.iter() {
+        if !spike_victims.contains(&e) {
+            all_instant.push((e, false));
+        }
+    }
+    all_instant.sort_unstable_by_key(|(e, _)| *e);
+    all_instant.dedup_by_key(|(e, _)| *e);
+
+    if let Some(assets) = assets {
+        let mut p_opt = player_q.single_mut().ok();
+        for &(victim, was_spike) in all_instant.iter() {
+            if let Ok((e, pos, vel, enemy, _, _)) = enemy_q.get(victim) {
+                if was_spike {
+                    stats.add_style(65.0);
+                    hud_feedback.push_style_event("+SPIKE IMPALE", StyleFeedAccent::Crimson);
+                    out.quest_events.write(QuestEvent::SpikeImpale);
+                }
+                let player_ctx = p_opt
+                    .as_mut()
+                    .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                shatter_enemy(
+                    &mut commands,
+                    &assets,
+                    &upgrades,
+                    &mut stats,
+                    &mut combat,
+                    &mut debris_pool,
+                    &mut hud_feedback,
+                    player_ctx,
+                    &mut out.sfx,
+                    &mut out.sparks,
+                    &mut out.shockwaves,
+                    &mut out.blasts,
+                    &mut out.cam_impulses,
+                    &mut out.quest_events,
+                    &mut out.hit_stop,
+                    &mut out.physics_time,
+                    e,
+                    pos.0,
+                    vel.0,
+                    enemy,
+                );
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn check_barrel_impacts(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    reactive_containers: Option<Res<crate::roadmap::ReactiveContainers>>,
+    mut debris_pool: ResMut<DebrisPool>,
+    mut barrel_sched: ResMut<BarrelRespawnSchedule>,
+    stats: Res<RunStats>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut barrel_q: Query<(
+        Entity,
+        &Position,
+        &Rotation,
+        &LinearVelocity,
+        &mut ExplosiveBarrel,
+        Option<&crate::roadmap::ReactiveContainer>,
+    )>,
+) {
+    if assets.is_none() && reactive_containers.is_none() {
+        return;
+    }
+    for (entity, b_pos, rotation, vel, mut barrel, reactive) in &mut barrel_q {
+        if barrel.detonated {
+            continue;
+        }
+        let delta_v = (barrel.prev_velocity - vel.0).length();
+        let high_speed_hit = (barrel.armed && delta_v >= 11.0) || delta_v >= 19.0;
+        if high_speed_hit {
+            barrel.detonated = true;
+            if let Some(slot) = barrel
+                .spawner_index
+                .and_then(|idx| barrel_sched.timers.get_mut(idx))
+            {
+                *slot = Some(BARREL_RESPAWN_SECS);
+            }
+            commands.entity(entity).try_despawn();
+            if let (Some(containers), Some(reactive)) = (reactive_containers.as_deref(), reactive) {
+                crate::roadmap::spawn_container_rupture(
+                    &mut commands,
+                    containers,
+                    reactive,
+                    b_pos.0,
+                    rotation.0,
+                    barrel.prev_velocity,
+                    stats.run_id,
+                );
+            } else if let Some(assets) = assets.as_deref() {
+                spawn_debris_burst(
+                    &mut commands,
+                    assets,
+                    &mut debris_pool,
+                    b_pos.0,
+                    barrel.prev_velocity,
+                    stats.run_id,
+                );
+            }
+            blasts.write(RadialBlastMessage {
+                origin: b_pos.0,
+                radius: 11.0,
+                speed: 52.0,
+                launches_brutes: true,
+                style: ShockwaveStyle::Explosion,
+                play_explosion_sfx: true,
+                chain_depth: 2,
+                source: BlastSource::Barrel,
+                is_overdrive: false,
+            });
+            continue;
+        }
+        barrel.prev_velocity = vel.0;
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn add_barrel_scenario_systems(app: &mut App) {
+    app.add_systems(
+        FixedUpdate,
+        (resolve_radial_blasts, check_barrel_impacts).chain(),
+    );
+}
+
+#[derive(SystemParam)]
+struct ShatterCheckRes<'w> {
+    time: Res<'w, Time>,
+    assets: Option<Res<'w, GameAssets>>,
+    layout: Res<'w, ArenaLayout>,
+    director: Res<'w, WaveDirector>,
+    upgrades: Res<'w, ActiveUpgrades>,
+    records: Res<'w, PlayerRecords>,
+    stats: ResMut<'w, RunStats>,
+    combat: ResMut<'w, CombatState>,
+    debris_pool: ResMut<'w, DebrisPool>,
+    hud_feedback: ResMut<'w, HudFeedbackState>,
+}
+
+#[derive(Default)]
+struct ShatterScratch {
+    live_enemies: Vec<(Entity, Vec3)>,
+}
+
+/// Blends a reflected bounce direction toward the nearest live enemy within `max_range`
+/// so pinballing enemies aggressively seek and chain-detonate packs instead of flying into corners.
+fn steer_toward_nearest_enemy(
+    origin: Vec3,
+    base_dir: Vec3,
+    self_entity: Entity,
+    live_enemies: &[(Entity, Vec3)],
+    max_range: f32,
+    blend: f32,
+) -> Vec3 {
+    let max_range_sq = max_range * max_range;
+    let mut best_dist_sq = max_range_sq;
+    let mut best_pos: Option<Vec3> = None;
+    for &(other, other_pos) in live_enemies {
+        if other == self_entity {
+            continue;
+        }
+        let d_sq = (other_pos - origin).length_squared();
+        if d_sq > 0.25 && d_sq < best_dist_sq {
+            best_dist_sq = d_sq;
+            best_pos = Some(other_pos);
+        }
+    }
+    let Some(target_pos) = best_pos else {
+        return base_dir;
+    };
+    let diff = target_pos - origin;
+    let to_target = Vec3::new(diff.x, diff.y.clamp(-2.5, 2.5), diff.z).normalize_or_zero();
+    if to_target.length_squared() < 0.01 {
+        return base_dir;
+    }
+    let b = blend.clamp(0.0, 0.92);
+    let steered = (base_dir * (1.0 - b) + to_target * b).normalize_or_zero();
+    if steered.length_squared() > 0.01 {
+        steered
+    } else {
+        base_dir
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn check_kinetic_shatter_and_explosions(
+    mut commands: Commands,
+    mut r: ShatterCheckRes,
+    mut out: ShatterOutputs,
+    mut player_q: Query<(&Position, &mut Player, &mut PlayerHealth)>,
+    mut bumper_q: Query<
+        (&Transform, &mut PinballBumper),
+        (Without<Enemy>, Without<ExplosiveBarrel>, Without<Player>),
+    >,
+    mut enemy_q: Query<
+        (
+            Entity,
+            &Position,
+            &mut LinearVelocity,
+            &mut GravityScale,
+            &mut Enemy,
+            Option<&mut BossHealth>,
+        ),
+        Without<ExplosiveBarrel>,
+    >,
+    mut scratch: Local<ShatterScratch>,
+) {
+    let Some(assets) = r.assets.as_deref() else {
+        return;
+    };
+    let time = &*r.time;
+    let layout = &*r.layout;
+    let director = &*r.director;
+    let upgrades = &*r.upgrades;
+    let records = &*r.records;
+    let stats = &mut *r.stats;
+    let combat = &mut *r.combat;
+    let debris_pool = &mut *r.debris_pool;
+    let hud_feedback = &mut *r.hud_feedback;
+    let mut p_opt = player_q.single_mut().ok();
+
+    // Reuse a live enemy snapshot when steering rebounds.
+    let dt = time.delta_secs();
+    scratch.live_enemies.clear();
+    for (entity, e_pos, _, _, enemy, _) in &enemy_q {
+        if !enemy.being_glory_killed
+            && !enemy.pinning_player
+            && enemy.pending_wall_shatter <= 0.0
+        {
+            scratch.live_enemies.push((entity, e_pos.0));
+        }
+    }
+    let total_live_enemies = scratch.live_enemies.len();
+    let homing_blend = upgrades.ricochet_homing_blend();
+    let pinball_radius_mult = upgrades.pinball_shockwave_radius_mult();
+    let excess_bounces = upgrades.excess_wall_bounces();
+
+    for (entity, e_pos, mut vel, mut gravity, mut enemy, boss_opt) in &mut enemy_q {
+        if enemy.being_glory_killed || enemy.pinning_player {
+            enemy.launched_timer = 0.0;
+            enemy.airborne_launch_timer = 0.0;
+            enemy.bounces_taken = 0;
+            continue;
+        }
+
+        let pos = e_pos.0;
+        let floor_y = layout.ground_y_at(pos.x, pos.z);
+        let is_airborne = pos.y > floor_y + 1.4;
+
+        // Track launched & airborne launch timers
+        if enemy.launched {
+            enemy.launched_timer += dt;
+            if is_airborne {
+                enemy.airborne_launch_timer += dt;
+            } else {
+                enemy.airborne_launch_timer = 0.0;
+            }
+        } else {
+            enemy.launched_timer = 0.0;
+            enemy.airborne_launch_timer = 0.0;
+            enemy.bounces_taken = 0;
+        }
+
+        // Complete pending brief wall-splat squash -> shatter!
+        if enemy.pending_wall_shatter > 0.0 {
+            enemy.pending_wall_shatter -= dt;
+            vel.0 = Vec3::ZERO;
+            if enemy.pending_wall_shatter <= 0.0 {
+                let impact_vel = enemy.pending_wall_vel;
+                let player_ctx = p_opt
+                    .as_mut()
+                    .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                shatter_enemy(
+                    &mut commands,
+                    assets,
+                    upgrades,
+                    stats,
+                    combat,
+                    debris_pool,
+                    hud_feedback,
+                    player_ctx,
+                    &mut out.sfx,
+                    &mut out.sparks,
+                    &mut out.shockwaves,
+                    &mut out.blasts,
+                    &mut out.cam_impulses,
+                    &mut out.quest_events,
+                    &mut out.hit_stop,
+                    &mut out.physics_time,
+                    entity,
+                    pos,
+                    impact_vel,
+                    &enemy,
+                );
+            }
+            continue;
+        }
+
+        if enemy.kind == EnemyKind::VolatileOrb
+            && enemy.critical_fuse > 0.0
+            && enemy.critical_fuse <= 0.02
+        {
+            let player_ctx = p_opt
+                .as_mut()
+                .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+            shatter_enemy(
+                &mut commands,
+                assets,
+                upgrades,
+                stats,
+                combat,
+                debris_pool,
+                hud_feedback,
+                player_ctx,
+                &mut out.sfx,
+                &mut out.sparks,
+                &mut out.shockwaves,
+                &mut out.blasts,
+                &mut out.cam_impulses,
+                &mut out.quest_events,
+                &mut out.hit_stop,
+                &mut out.physics_time,
+                entity,
+                pos,
+                enemy.prev_velocity,
+                &enemy,
+            );
+            continue;
+        }
+
+        if enemy.launched {
+            // 5-Second Airborne Ragdoll Drop Fix: clear remaining wall bounces and firmly drop the enemy!
+            if enemy.airborne_launch_timer >= 5.0 {
+                enemy.bounces_remaining = 0;
+                vel.x *= 0.45;
+                vel.z *= 0.45;
+                if vel.y > 0.0 {
+                    vel.y = 0.0;
+                }
+                vel.y = vel.y.min(-18.0);
+                gravity.0 = gravity.0.max(5.5);
+                enemy.prev_velocity = vel.0;
+                continue;
+            }
+
+            // Frictionless Avalanche Synergy: accelerate launched enemies slightly while sliding across the floor!
+            if upgrades.has(UpgradeId::FrictionlessAvalanche) && !is_airborne {
+                let horiz = Vec3::new(vel.x, 0.0, vel.z);
+                let hs = horiz.length();
+                if hs > 6.0 && hs < 74.0 {
+                    let boosted = (hs * (1.0 + 0.85 * dt)).min(74.0);
+                    let dir = horiz / hs;
+                    vel.x = dir.x * boosted;
+                    vel.z = dir.z * boosted;
+                }
+            }
+
+            // Mid-Air Dunk crater shatter on floor impact!
+            if enemy.airborne_dunked
+                && (!is_airborne
+                    || pos.y <= floor_y + 1.45
+                    || (enemy.prev_velocity - vel.0).length() >= LETHAL_DELTA_V)
+            {
+                let impact_pos = Vec3::new(pos.x, floor_y + 0.25, pos.z);
+                out.blasts.write(RadialBlastMessage {
+                    origin: impact_pos,
+                    radius: 8.5,
+                    speed: 48.0 * upgrades.power_mult(),
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Overdrive,
+                    play_explosion_sfx: true,
+                    chain_depth: enemy.chain_depth.max(2),
+                    source: BlastSource::MeteorSlam,
+                    is_overdrive: enemy.launched_by_overdrive,
+                });
+                let impact_vel = enemy.prev_velocity;
+                let player_ctx = p_opt
+                    .as_mut()
+                    .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                shatter_enemy(
+                    &mut commands,
+                    assets,
+                    upgrades,
+                    stats,
+                    combat,
+                    debris_pool,
+                    hud_feedback,
+                    player_ctx,
+                    &mut out.sfx,
+                    &mut out.sparks,
+                    &mut out.shockwaves,
+                    &mut out.blasts,
+                    &mut out.cam_impulses,
+                    &mut out.quest_events,
+                    &mut out.hit_stop,
+                    &mut out.physics_time,
+                    entity,
+                    impact_pos,
+                    impact_vel,
+                    &enemy,
+                );
+                continue;
+            }
+
+            // Auto-Finish Stragglers: never force the player to chase distant bouncing stragglers across the 160m arena!
+            if !enemy.kind.is_boss() {
+                let dist_to_player = p_opt
+                    .as_ref()
+                    .map(|(ppos, _, _)| pos.distance(ppos.0))
+                    .unwrap_or(0.0);
+                let is_last_wave_straggler =
+                    director.remaining_to_spawn == 0 && total_live_enemies <= 4;
+                let auto_finish_far = enemy.launched_timer >= AUTO_FINISH_LAUNCH_SECS
+                    && dist_to_player > AUTO_FINISH_DIST;
+                let auto_finish_last = is_last_wave_straggler
+                    && enemy.bounces_taken >= 1
+                    && enemy.bounce_cooldown <= 0.0;
+                if auto_finish_far || auto_finish_last {
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: pos,
+                        max_radius: 7.5 * pinball_radius_mult,
+                        duration: 0.30,
+                        style: ShockwaveStyle::GoldRelic,
+                    });
+                    out.sparks.write(SpawnSparks::metal(pos, Vec3::Y * 14.0, 14));
+                    let impact_vel = if enemy.prev_velocity.length_squared() > 1.0 {
+                        enemy.prev_velocity
+                    } else {
+                        vel.0
+                    };
+                    let player_ctx = p_opt
+                        .as_mut()
+                        .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                    shatter_enemy(
+                        &mut commands,
+                        assets,
+                        upgrades,
+                        stats,
+                        combat,
+                        debris_pool,
+                        hud_feedback,
+                        player_ctx,
+                        &mut out.sfx,
+                        &mut out.sparks,
+                        &mut out.shockwaves,
+                        &mut out.blasts,
+                        &mut out.cam_impulses,
+                        &mut out.quest_events,
+                        &mut out.hit_stop,
+                        &mut out.physics_time,
+                        entity,
+                        pos,
+                        impact_vel,
+                        &enemy,
+                    );
+                    continue;
+                }
+            }
+
+            // Arena Pinball Bumpers: rebound with aggressive enemy homing, or Supernova Shatter once bounce cap is hit!
+            if enemy.bounce_cooldown <= 0.0
+                && !enemy.kind.is_boss()
+                && enemy.airborne_launch_timer < 5.0
+            {
+                let mut hit_bumper = false;
+                let mut bumper_supernova = false;
+                for (b_tf, mut bumper) in &mut bumper_q {
+                    let diff = Vec3::new(
+                        pos.x - b_tf.translation.x,
+                        0.0,
+                        pos.z - b_tf.translation.z,
+                    );
+                    let dist = diff.length();
+                    if dist <= bumper.radius + 0.75
+                        && (pos.y - b_tf.translation.y).abs() <= 2.4
+                    {
+                        hit_bumper = true;
+                        bumper.pulse_timer = 0.35;
+                        if enemy.bounces_taken >= ActiveUpgrades::MAX_EFFECTIVE_WALL_BOUNCES
+                            || enemy.launched_timer >= MAX_LAUNCH_PING_PONG_SECS
+                        {
+                            bumper_supernova = true;
+                            break;
+                        }
+                        let raw_out_dir = if dist > 0.05 {
+                            diff / dist
+                        } else {
+                            Vec3::new(-vel.x, 0.0, -vel.z).normalize_or_zero()
+                        };
+                        let out_dir = steer_toward_nearest_enemy(
+                            pos,
+                            raw_out_dir,
+                            entity,
+                            &scratch.live_enemies,
+                            RICOCHET_HOMING_RANGE,
+                            homing_blend,
+                        );
+                        let cur_speed = vel.0.length().max(enemy.prev_velocity.length());
+                        let new_speed = (cur_speed
+                            * bumper.boost_mult
+                            * records.hazard_mastery_mult())
+                        .clamp(38.0, 76.0);
+                        let lift = if enemy.airborne_launch_timer < 2.5 {
+                            3.0
+                        } else {
+                            0.0
+                        };
+                        vel.0 = out_dir * new_speed + Vec3::Y * lift;
+                        enemy.prev_velocity = vel.0;
+                        enemy.bounce_cooldown = 0.24;
+                        enemy.bounces_taken = enemy.bounces_taken.saturating_add(1);
+                        enemy.chain_depth = enemy.chain_depth.saturating_add(1);
+
