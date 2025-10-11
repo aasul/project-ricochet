@@ -4428,3 +4428,927 @@ fn spawn_overclock_panel(
 
             spawn_divider(panel, 2.0);
 
+            // Heat Mutators
+            panel.spawn((
+                Text::new("HEAT MUTATORS"),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                    column_gap: Val::Px(10.0),
+                    row_gap: Val::Px(8.0),
+                    ..default()
+                })
+                .with_children(|grid| {
+                    for m in MutatorKind::ALL {
+                        let unlocked = records.is_mutator_unlocked(m);
+                        let on = unlocked && mutators.is_enabled(m);
+                        let lbl = mutator_label(m, unlocked, on);
+                        grid.spawn((
+                            UiAction::ToggleMutator(m),
+                            Node {
+                                height: Val::Px(40.0),
+                                justify_content: JustifyContent::FlexStart,
+                                align_items: AlignItems::Center,
+                                padding: UiRect::horizontal(Val::Px(14.0)),
+                                border: UiRect::bottom(Val::Px(1.0)),
+                                ..default()
+                            },
+                            mutator_button_colors(on).components(),
+                        ))
+                        .with_children(|chip| {
+                            chip.spawn((
+                                Pickable::IGNORE,
+                                Text::new(lbl),
+                                fonts.heading(14.0),
+                                TextColor(if on {
+                                    ACCENT_AMBER
+                                } else if unlocked {
+                                    TEXT_PRIMARY
+                                } else {
+                                    TEXT_MUTED
+                                }),
+                            ));
+                        });
+                    }
+                });
+            panel.spawn((
+                DrawerSelectionText::HeatSummary,
+                Text::new(heat_summary(mutators)),
+                fonts.heading(14.0),
+                TextColor(if mutators.active_count() > 0 {
+                    ACCENT_CRIMSON
+                } else {
+                    TEXT_MUTED
+                }),
+            ));
+        } else {
+            // 8 Challenge Trials
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                    column_gap: Val::Px(10.0),
+                    row_gap: Val::Px(10.0),
+                    ..default()
+                })
+                .with_children(|grid| {
+                    for &ch in ChallengeId::ALL {
+                        let done = records.is_challenge_completed(ch);
+                        grid.spawn((
+                            Node {
+                                justify_content: JustifyContent::SpaceBetween,
+                                align_items: AlignItems::Center,
+                                padding: UiRect::all(Val::Px(14.0)),
+                                border: UiRect::bottom(Val::Px(1.0)),
+                                ..default()
+                            },
+                            BorderColor::all(LINE_HAIR),
+                        ))
+                        .with_children(|card| {
+                            card.spawn(Node {
+                                flex_direction: FlexDirection::Column,
+                                row_gap: Val::Px(3.0),
+                                max_width: Val::Px(225.0),
+                                ..default()
+                            })
+                            .with_children(|info| {
+                                info.spawn((
+                                    Text::new(if done {
+                                        format!("{}  [CLEARED]", ch.name())
+                                    } else {
+                                        format!("{}  +{}C", ch.name(), ch.core_reward())
+                                    }),
+                                    fonts.heading(14.0),
+                                    TextColor(if done { ACCENT_GOLD } else { TEXT_PRIMARY }),
+                                ));
+                                info.spawn((
+                                    Text::new(ch.rules()),
+                                    fonts.body(13.0),
+                                    TextColor(TEXT_MUTED),
+                                ));
+                            });
+
+                            spawn_compact_btn(
+                                card,
+                                fonts,
+                                "DEPLOY",
+                                UiAction::StartChallenge(ch),
+                                Val::Px(84.0),
+                                ACCENT_AMBER,
+                                !done,
+                            );
+                        });
+                    }
+                });
+        }
+    });
+}
+
+fn spawn_codex_stats_panel(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    records: &PlayerRecords,
+    view: CodexViewState,
+    show_stats: bool,
+    position: ScrollPosition,
+) {
+    let unlocked_total = records.unlocked_milestone_count();
+    let best_rank = StyleRank::from_index(records.best_style_rank);
+
+    spawn_menu_drawer_shell(commands, textures, 780.0, false, Z_MODAL + 1, |panel| {
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|hdr| {
+                hdr.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|l| {
+                    l.spawn((
+                        Text::new("PROGRESSION & TELEMETRY"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    l.spawn((
+                        Text::new("CODEX & CAREER STATS"),
+                        fonts.display(30.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                spawn_compact_btn(
+                    hdr,
+                    fonts,
+                    "CLOSE",
+                    UiAction::CloseSubpanel,
+                    Val::Px(120.0),
+                    TEXT_MUTED,
+                    false,
+                )
+                .with_children(|btn| spawn_keycap(btn, fonts, textures, "ESC"));
+            });
+
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                column_gap: Val::Px(8.0),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            })
+            .with_children(|tabs| {
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    &format!("CODEX ({unlocked_total}/{})", CodexMilestoneId::COUNT),
+                    UiAction::SetCodexStatsView(false),
+                    !show_stats,
+                );
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    "CAREER STATS",
+                    UiAction::SetCodexStatsView(true),
+                    show_stats,
+                );
+            });
+
+        let panel = &mut spawn_drawer_body(panel, MenuSubpanel::CodexStats, position);
+        if show_stats {
+            // Career Telemetry Grid
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(3, 1.0),
+                    column_gap: Val::Px(12.0),
+                    row_gap: Val::Px(12.0),
+                    ..default()
+                })
+                .with_children(|grid| {
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "PEAK STYLE RANK",
+                        best_rank.badge(),
+                        style_rank_color(best_rank),
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "KINETIC CORES",
+                        &format!("{}", records.kinetic_cores),
+                        ACCENT_GOLD,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "OVERCLOCK UNLOCKED",
+                        &format!("OC-{} / {}", records.highest_overclock_unlocked, MAX_OVERCLOCK_TIER),
+                        ACCENT_AMBER,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "BEST SCORE",
+                        &format!("{}", records.best_score),
+                        ACCENT_AMBER,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "MAX CHAIN",
+                        &format!("x{}", records.max_chain),
+                        TEXT_PRIMARY,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "BEST SURVIVAL",
+                        &format_time(records.best_time_secs),
+                        TEXT_PRIMARY,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "TOTAL SHATTERS",
+                        &format!("{}", records.total_kills),
+                        TEXT_PRIMARY,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "BOSSES SLAIN",
+                        &format!("{}", records.bosses_defeated),
+                        ACCENT_CRIMSON,
+                    );
+                    spawn_stat_tile(
+                        grid,
+                        fonts,
+                        "ARENAS CLEARED",
+                        &format!("{}", records.runs_completed),
+                        ACCENT_GOLD,
+                    );
+                });
+        } else {
+            // Codex Milestones with Category Filters + Paging
+            let (page, total_pages) = view.pagination();
+
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    column_gap: Val::Px(6.0),
+                    ..default()
+                })
+                .with_children(|filters| {
+                    let defs = [
+                        (None, "ALL"),
+                        (Some(CodexCategory::Upgrades), "UPGRADES"),
+                        (Some(CodexCategory::Relics), "RELICS"),
+                        (Some(CodexCategory::ModsAndMutators), "MODS & HEAT"),
+                        (Some(CodexCategory::Mastery), "MASTERY"),
+                    ];
+                    for (cat, lbl) in defs {
+                        spawn_compact_btn(
+                            filters,
+                            fonts,
+                            lbl,
+                            UiAction::SetCodexFilter(cat),
+                            Val::Percent(19.2),
+                            ACCENT_AMBER,
+                            view.filter == cat,
+                        );
+                    }
+                });
+
+            panel
+                .spawn((
+                    CodexMilestoneGrid,
+                    Node {
+                        width: Val::Percent(100.0),
+                        display: Display::Grid,
+                        grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                        column_gap: Val::Px(10.0),
+                        row_gap: Val::Px(8.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|grid| spawn_codex_milestones(grid, fonts, records, view));
+
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|ftr| {
+                    spawn_compact_btn(
+                        ftr,
+                        fonts,
+                        "PREV",
+                        UiAction::CodexPage(-1),
+                        Val::Px(96.0),
+                        ACCENT_AMBER,
+                        false,
+                    );
+                    ftr.spawn((
+                        CodexPageText,
+                        Text::new(format!("PAGE {} / {}", page + 1, total_pages)),
+                        fonts.heading(14.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                    spawn_compact_btn(
+                        ftr,
+                        fonts,
+                        "NEXT",
+                        UiAction::CodexPage(1),
+                        Val::Px(96.0),
+                        ACCENT_AMBER,
+                        false,
+                    );
+                });
+        }
+    });
+}
+
+fn spawn_codex_milestones(
+    grid: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    records: &PlayerRecords,
+    view: CodexViewState,
+) {
+    let (page, _) = view.pagination();
+    for m in view
+        .milestones()
+        .skip(page * CodexViewState::PER_PAGE)
+        .take(CodexViewState::PER_PAGE)
+    {
+        let unlocked = records.is_milestone_unlocked(m);
+        grid.spawn((
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(3.0),
+                padding: UiRect::axes(Val::Px(14.0), Val::Px(10.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            },
+            BorderColor::all(LINE_HAIR),
+        ))
+        .with_children(|card| {
+            card.spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                ..default()
+            })
+            .with_children(|top| {
+                top.spawn((
+                    Text::new(m.title()),
+                    fonts.heading(14.0),
+                    TextColor(if unlocked { ACCENT_GOLD } else { TEXT_PRIMARY }),
+                ));
+                top.spawn((
+                    Text::new(if unlocked {
+                        "UNLOCKED".into()
+                    } else {
+                        format!("+{}C", m.core_bonus())
+                    }),
+                    fonts.heading(13.0),
+                    TextColor(ACCENT_GOLD),
+                ));
+            });
+            card.spawn((
+                Text::new(m.condition_desc()),
+                fonts.body(13.0),
+                TextColor(TEXT_MUTED),
+            ));
+            card.spawn((
+                Text::new(format!("REWARD: {}", m.reward_label())),
+                fonts.heading(13.0),
+                TextColor(if unlocked { TEXT_PRIMARY } else { ACCENT_AMBER }),
+            ));
+        });
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn refresh_codex_page(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    records: Res<PlayerRecords>,
+    view: Res<CodexViewState>,
+    grids: Query<Entity, With<CodexMilestoneGrid>>,
+    mut page_text: Query<&mut Text, With<CodexPageText>>,
+    mut filters: Query<(&UiAction, &mut UiButtonColors, &Children)>,
+    mut label_colors: Query<&mut TextColor>,
+) {
+    if !view.is_changed() {
+        return;
+    }
+    let Ok(grid) = grids.single() else {
+        return;
+    };
+
+    commands
+        .entity(grid)
+        .despawn_children()
+        .with_children(|cards| {
+            spawn_codex_milestones(cards, &fonts, &records, *view);
+        });
+    if let Ok(mut text) = page_text.single_mut() {
+        let (page, total_pages) = view.pagination();
+        set_text_str(&mut text, &format!("PAGE {} / {}", page + 1, total_pages));
+    }
+    for (action, mut colors, children) in &mut filters {
+        if let UiAction::SetCodexFilter(filter) = action {
+            let active = *filter == view.filter;
+            let palette = UiButtonColors::row(active);
+            colors.set_if_neq(palette);
+            if let Some(&child) = children.first()
+                && let Ok(mut color) = label_colors.get_mut(child)
+            {
+                set_text_color(&mut color, if active { ACCENT_AMBER } else { TEXT_PRIMARY });
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn refresh_drawer_selection(
+    records: Res<PlayerRecords>,
+    character: Res<SelectedCharacter>,
+    gauntlet_mod: Res<SelectedGauntletMod>,
+    difficulty: Res<SelectedDifficulty>,
+    overclock: Res<SelectedOverclock>,
+    mutators: Res<RunMutators>,
+    mut buttons: Query<(&UiAction, &mut UiButtonColors, &Children)>,
+    mut text: Query<(
+        &mut Text,
+        &mut TextColor,
+        Option<&DrawerSelectionText>,
+        &ChildOf,
+    )>,
+    mut tier_border: Query<&mut BorderColor, Without<UiButtonColors>>,
+) {
+    if !(character.is_changed()
+        || gauntlet_mod.is_changed()
+        || difficulty.is_changed()
+        || overclock.is_changed()
+        || mutators.is_changed())
+    {
+        return;
+    }
+
+    for (action, mut colors, children) in &mut buttons {
+        let mut label = None;
+        let (palette, fg) = match *action {
+            UiAction::SelectCharacter(id) | UiAction::UnlockCharacter(id)
+                if character.is_changed() =>
+            {
+                let active = id == character.0;
+                let unlocked = records.is_character_unlocked(id);
+                let fg = if active {
+                    ACCENT_AMBER
+                } else if unlocked {
+                    TEXT_PRIMARY
+                } else {
+                    TEXT_MUTED
+                };
+                (UiButtonColors::row(active), fg)
+            }
+            UiAction::SelectGauntletMod(id) if gauntlet_mod.is_changed() => {
+                let active = id == gauntlet_mod.0;
+                let fg = if active { ACCENT_AMBER } else { TEXT_PRIMARY };
+                (UiButtonColors::row(active), fg)
+            }
+            UiAction::SelectDifficulty(id) if difficulty.is_changed() => {
+                let active = id == difficulty.0;
+                let accent = difficulty_color(id);
+                (
+                    UiButtonColors::row(active),
+                    if active { accent } else { TEXT_PRIMARY },
+                )
+            }
+            UiAction::ToggleMutator(id) if mutators.is_changed() => {
+                let unlocked = records.is_mutator_unlocked(id);
+                let active = unlocked && mutators.is_enabled(id);
+                label = Some(mutator_label(id, unlocked, active));
+                let fg = if active {
+                    ACCENT_AMBER
+                } else if unlocked {
+                    TEXT_PRIMARY
+                } else {
+                    TEXT_MUTED
+                };
+                (mutator_button_colors(active), fg)
+            }
+            _ => continue,
+        };
+        colors.set_if_neq(palette);
+        if let Some(&child) = children.first()
+            && let Ok((mut text, mut text_color, _, _)) = text.get_mut(child)
+        {
+            set_text_color(&mut text_color, fg);
+            if let Some(label) = label {
+                set_text_str(&mut text, &label);
+            }
+        }
+    }
+
+    for (mut text, mut color, kind, parent) in &mut text {
+        match kind {
+            Some(DrawerSelectionText::RigStats) if character.is_changed() => {
+                set_text_str(&mut text, character.0.stats_summary());
+            }
+            Some(DrawerSelectionText::RigRecord) if character.is_changed() => {
+                set_text_str(&mut text, &format_character_record(&records, character.0));
+            }
+            Some(DrawerSelectionText::GauntletMod) if gauntlet_mod.is_changed() => {
+                set_text_str(&mut text, gauntlet_mod.0.description());
+            }
+            Some(DrawerSelectionText::Difficulty) if difficulty.is_changed() => {
+                set_text_str(&mut text, difficulty.0.subtitle());
+                set_text_color(&mut color, difficulty_color(difficulty.0));
+            }
+            Some(DrawerSelectionText::OverclockTier) if overclock.is_changed() => {
+                set_text_str(&mut text, SelectedOverclock::tier_name(overclock.0));
+                let active = overclock.0 > 0;
+                set_text_color(&mut color, if active { ACCENT_AMBER } else { TEXT_PRIMARY });
+                if let Ok(mut border) = tier_border.get_mut(parent.parent()) {
+                    border.bottom = if active { ACCENT_CRIMSON } else { LINE_HAIR };
+                }
+            }
+            Some(DrawerSelectionText::OverclockDescription) if overclock.is_changed() => {
+                set_text_str(&mut text, SelectedOverclock::tier_desc(overclock.0));
+                set_text_color(
+                    &mut color,
+                    if overclock.0 > 0 {
+                        ACCENT_AMBER
+                    } else {
+                        TEXT_MUTED
+                    },
+                );
+            }
+            Some(DrawerSelectionText::HeatSummary) if mutators.is_changed() => {
+                set_text_str(&mut text, &heat_summary(&mutators));
+                set_text_color(
+                    &mut color,
+                    if mutators.active_count() > 0 {
+                        ACCENT_CRIMSON
+                    } else {
+                        TEXT_MUTED
+                    },
+                );
+            }
+            _ => {}
+        }
+    }
+}
+
+fn setting_ratio(settings: &UserSettings, field: SettingField) -> f32 {
+    match field {
+        SettingField::Sensitivity => {
+            ((settings.mouse_sensitivity - 0.0005) / (0.0080 - 0.0005)).clamp(0.0, 1.0)
+        }
+        SettingField::Fov => ((settings.base_fov_deg - 85.0) / (120.0 - 85.0)).clamp(0.0, 1.0),
+        SettingField::MasterVol => settings.master_volume.clamp(0.0, 1.0),
+        SettingField::MusicVol => settings.music_volume.clamp(0.0, 1.0),
+        SettingField::SfxVol => settings.sfx_volume.clamp(0.0, 1.0),
+        SettingField::AmbienceVol => settings.ambience_volume.clamp(0.0, 1.0),
+        _ => 1.0,
+    }
+}
+
+fn setting_value_string(settings: &UserSettings, field: SettingField) -> String {
+    let mut value = String::new();
+    write_setting_value(&mut value, settings, field);
+    value
+}
+
+fn write_setting_value(value: &mut String, settings: &UserSettings, field: SettingField) {
+    use std::fmt::Write;
+
+    value.clear();
+    match field {
+        SettingField::Sensitivity => {
+            let _ = write!(value, "{:.4}", settings.mouse_sensitivity);
+        }
+        SettingField::Fov => {
+            let _ = write!(value, "{:.0} DEG", settings.base_fov_deg);
+        }
+        SettingField::WindowMode => value.push_str(if settings.borderless_fullscreen {
+            "BORDERLESS"
+        } else {
+            "WINDOWED"
+        }),
+        SettingField::Vsync => value.push_str(if settings.vsync {
+            "ENABLED"
+        } else {
+            "DISABLED"
+        }),
+        SettingField::GraphicsQuality => value.push_str(settings.graphics_quality.label()),
+        SettingField::ShadowQuality => value.push_str(settings.shadow_quality.label()),
+        SettingField::BloomEnabled => value.push_str(if settings.bloom_enabled {
+            "ENABLED"
+        } else {
+            "OFF"
+        }),
+        SettingField::AtmosphericFog => value.push_str(if settings.atmospheric_fog {
+            "ENABLED"
+        } else {
+            "OFF"
+        }),
+        SettingField::AntiAliasing => value.push_str(settings.anti_aliasing.label()),
+        SettingField::ParticleDensity => value.push_str(settings.particle_density.label()),
+        SettingField::LightingQuality => value.push_str(settings.lighting_quality.label()),
+        SettingField::TextureQuality => value.push_str(settings.texture_quality.label()),
+        SettingField::RenderScale => {
+            let _ = write!(value, "{}%", settings.render_scale_pct);
+        }
+        _ => {
+            let _ = write!(value, "{:.0}%", setting_ratio(settings, field) * 100.0);
+        }
+    }
+}
+
+fn spawn_settings_panel(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    settings: &UserSettings,
+    docked_right: bool,
+    show_controls: bool,
+    position: ScrollPosition,
+) {
+    let subpanel = if !docked_right && show_controls {
+        MenuSubpanel::Controls
+    } else {
+        MenuSubpanel::Settings
+    };
+    let z = if docked_right {
+        Z_MODAL + 1
+    } else {
+        Z_SUBMODAL
+    };
+    spawn_menu_drawer_shell(commands, textures, 760.0, !docked_right, z, |panel| {
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|hdr| {
+                hdr.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|l| {
+                    l.spawn((
+                        Text::new("CHANGES SAVE AUTOMATICALLY"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    l.spawn((
+                        Text::new(if show_controls {
+                            "COMBAT CONTROLS"
+                        } else {
+                            "SYSTEM SETTINGS"
+                        }),
+                        fonts.display(30.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                spawn_compact_btn(
+                    hdr,
+                    fonts,
+                    "DONE",
+                    UiAction::CloseSubpanel,
+                    Val::Px(120.0),
+                    ACCENT_AMBER,
+                    true,
+                )
+                .with_children(|btn| spawn_keycap(btn, fonts, textures, "ESC"));
+            });
+
+        if docked_right {
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    column_gap: Val::Px(8.0),
+                    border: UiRect::bottom(Val::Px(1.0)),
+                    ..default()
+                })
+                .with_children(|tabs| {
+                    spawn_tab_btn(
+                        tabs,
+                        fonts,
+                        "VIDEO, INPUT & AUDIO",
+                        UiAction::SetSettingsControlsView(false),
+                        !show_controls,
+                    );
+                    spawn_tab_btn(
+                        tabs,
+                        fonts,
+                        "COMBAT CONTROLS",
+                        UiAction::SetSettingsControlsView(true),
+                        show_controls,
+                    );
+                });
+        }
+
+        let panel = &mut spawn_drawer_body(panel, subpanel, position);
+        if show_controls {
+            let bindings = [
+                ("WASD", "Move with zero inertia"),
+                ("SPACE", "Jump or wall-kick near a wall"),
+                ("LEFT SHIFT", "Dash in your movement direction"),
+                ("LEFT CLICK", "Heavy strike, parry, or air dunk"),
+                ("RIGHT CLICK", "Use Kinetic Grapple"),
+                ("LEFT CTRL / C", "Meteor Slam while airborne"),
+                ("Q", "Use your signature ability"),
+                ("E / F / PUNCH", "Glory kill a staggered enemy"),
+                ("E / PUNCH", "Open a supply cache or claim a relic"),
+                ("E", "Accept a blood altar sacrifice"),
+                ("G", "Trigger an elite ambush"),
+                ("1–4", "Select an augment"),
+                ("R", "Reroll the draft"),
+                ("ESC", "Pause or resume"),
+            ];
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|list| {
+                    for (k, desc) in bindings {
+                        spawn_keybind_row(list, fonts, textures, k, desc);
+                    }
+                });
+        } else {
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    column_gap: Val::Px(28.0),
+                    ..default()
+                })
+                .with_children(|cols| {
+                    cols.spawn(Node {
+                        flex_grow: 1.0,
+                        flex_basis: Val::Percent(50.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(14.0),
+                        ..default()
+                    })
+                    .with_children(|left| {
+                        left.spawn((
+                            Text::new("INPUT & DISPLAY"),
+                            fonts.heading(14.0),
+                            TextColor(ACCENT_AMBER),
+                        ));
+                        spawn_slider_row(left, fonts, "MOUSE SENSITIVITY", SettingField::Sensitivity, settings);
+                        spawn_slider_row(left, fonts, "FIELD OF VIEW", SettingField::Fov, settings);
+                        spawn_toggle_row(left, fonts, "WINDOW MODE", SettingField::WindowMode, settings);
+                        spawn_toggle_row(left, fonts, "VSYNC", SettingField::Vsync, settings);
+                        spawn_toggle_row(left, fonts, "GRAPHICS QUALITY", SettingField::GraphicsQuality, settings);
+                        spawn_toggle_row(left, fonts, "SHADOWS", SettingField::ShadowQuality, settings);
+                        spawn_toggle_row(left, fonts, "BLOOM", SettingField::BloomEnabled, settings);
+                        spawn_toggle_row(left, fonts, "ATMOSPHERIC FOG", SettingField::AtmosphericFog, settings);
+                        spawn_toggle_row(left, fonts, "ANTI-ALIASING", SettingField::AntiAliasing, settings);
+                        spawn_toggle_row(left, fonts, "PARTICLES & GORE", SettingField::ParticleDensity, settings);
+                        spawn_toggle_row(left, fonts, "LIGHTING", SettingField::LightingQuality, settings);
+                        spawn_toggle_row(left, fonts, "TEXTURES", SettingField::TextureQuality, settings);
+                        spawn_toggle_row(left, fonts, "RENDER SCALE", SettingField::RenderScale, settings);
+                    });
+
+                    cols.spawn(Node {
+                        flex_grow: 1.0,
+                        flex_basis: Val::Percent(50.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(14.0),
+                        ..default()
+                    })
+                    .with_children(|right| {
+                        right.spawn((
+                            Text::new("AUDIO MIX"),
+                            fonts.heading(14.0),
+                            TextColor(ACCENT_AMBER),
+                        ));
+                        spawn_slider_row(right, fonts, "MASTER VOLUME", SettingField::MasterVol, settings);
+                        spawn_slider_row(right, fonts, "MUSIC VOLUME", SettingField::MusicVol, settings);
+                        spawn_slider_row(right, fonts, "SFX VOLUME", SettingField::SfxVol, settings);
+                        spawn_slider_row(right, fonts, "AMBIENCE BED", SettingField::AmbienceVol, settings);
+                    });
+                });
+        }
+    });
+}
+
+fn spawn_slider_row(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    field: SettingField,
+    settings: &UserSettings,
+) {
+    let ratio = setting_ratio(settings, field);
+    let val_str = setting_value_string(settings, field);
+
+    parent
+        .spawn((
+            Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(6.0),
+                padding: UiRect::bottom(Val::Px(8.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            },
+            BorderColor::all(LINE_HAIR),
+        ))
+        .with_children(|col| {
+            col.spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|hdr| {
+                hdr.spawn((
+                    Text::new(label),
+                    fonts.heading(13.0),
+                    TextColor(TEXT_MUTED),
+                ));
+                hdr.spawn((
+                    SettingValueText(field),
+                    Text::new(val_str),
+                    fonts.heading(15.0),
+                    TextColor(TEXT_PRIMARY),
+                ));
+            });
+
+            col.spawn(Node {
+                width: Val::Percent(100.0),
+                align_items: AlignItems::Center,
+                column_gap: Val::Px(8.0),
+                ..default()
+            })
+            .with_children(|row| {
+                spawn_compact_btn(
+                    row,
+                    fonts,
+                    "-",
+                    UiAction::AdjustSetting(field, -1),
+                    Val::Px(38.0),
+                    ACCENT_AMBER,
+                    false,
+                );
+                row.spawn((
+                    SettingSliderTrack(field),
+                    RelativeCursorPosition::default(),
+                    Node {
+                        flex_grow: 1.0,
+                        height: Val::Px(8.0),
+                        ..default()
+                    },
+                    BackgroundColor(TRACK_BG),
+                ))
+                .with_children(|track| {
+                    track.spawn((
+                        SettingSliderFill(field),
+                        Pickable::IGNORE,
+                        Node {
+                            width: Val::Percent(ratio * 100.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(ACCENT_AMBER),
+                    ));
+                });
+                spawn_compact_btn(
+                    row,
+                    fonts,
+                    "+",
+                    UiAction::AdjustSetting(field, 1),
+                    Val::Px(38.0),
+                    ACCENT_AMBER,
+                    false,
+                );
+            });
+        });
+}
+
