@@ -2124,3 +2124,900 @@ fn ensure_hud_spawned(
                 });
             });
 
+            // 5. BOTTOM-CENTER MINIMAL XP BAR + AUGMENTS STRIP (Floating)
+            hud.spawn((
+                centered_hud_row(Val::Auto, Val::Px(26.0)),
+                Pickable::IGNORE,
+                ZIndex(1),
+            ))
+            .with_children(|center| {
+                center
+                    .spawn((
+                        Pickable::IGNORE,
+                        HudTrailerHide,
+                        Node {
+                            width: Val::Px(400.0),
+                            max_width: Val::Percent(100.0),
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::Center,
+                            row_gap: Val::Px(5.0),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|bc| {
+                        bc.spawn((
+                            Pickable::IGNORE,
+                            HudUpgradesStripText,
+                            HUD_SHADOW,
+                            Text::new(""),
+                            fonts.body(13.0),
+                            TextColor(TEXT_MUTED),
+                        ));
+                        bc.spawn((
+                            Pickable::IGNORE,
+                            HudLevelText,
+                            HUD_SHADOW,
+                            Text::new("LVL 1"),
+                            fonts.heading(13.0),
+                            TextColor(TEXT_PRIMARY),
+                        ));
+                        bc.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(4.0),
+                                ..default()
+                            },
+                            BackgroundColor(BG_OBSIDIAN_LIGHT),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                Pickable::IGNORE,
+                                HudXpFill,
+                                Node {
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_AMBER),
+                            ));
+                        });
+                    });
+            });
+
+            // 6. BOSS HEALTH BAR (Hidden until Boss Active)
+            hud.spawn((
+                centered_hud_row(Val::Px(104.0), Val::Auto),
+                Pickable::IGNORE,
+                ZIndex(3),
+            ))
+            .with_children(|center| {
+                center
+                    .spawn((
+                        Pickable::IGNORE,
+                        HudBossBarRoot,
+                        Node {
+                            width: Val::Px(500.0),
+                            max_width: Val::Percent(100.0),
+                            display: Display::None,
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(6.0),
+                            padding: UiRect::axes(Val::Px(18.0), Val::Px(12.0)),
+                            ..default()
+                        },
+                        panel_image(&textures),
+                    ))
+                    .with_children(|boss| {
+                        boss.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                width: Val::Percent(100.0),
+                                justify_content: JustifyContent::SpaceBetween,
+                                align_items: AlignItems::Baseline,
+                                ..default()
+                            },
+                        ))
+                        .with_children(|hdr| {
+                            hdr.spawn((
+                                Pickable::IGNORE,
+                                HudBossName,
+                                HUD_SHADOW,
+                                Text::new("THE IRON WARDEN"),
+                                fonts.display(20.0),
+                                TextColor(TEXT_PRIMARY),
+                            ));
+                            hdr.spawn((
+                                Pickable::IGNORE,
+                                HudBossPhaseText,
+                                HUD_SHADOW,
+                                Text::new("PHASE I"),
+                                fonts.heading(14.0),
+                                TextColor(ACCENT_GOLD),
+                            ));
+                        });
+                        boss.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(10.0),
+                                ..default()
+                            },
+                            BackgroundColor(TRACK_BG),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                HudBossGhost,
+                                HudGhostBar::default(),
+                                Pickable::IGNORE,
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    top: Val::Px(0.0),
+                                    left: Val::Px(0.0),
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_GOLD.with_alpha(0.75)),
+                            ));
+                            track.spawn((
+                                Pickable::IGNORE,
+                                HudBossHpFill,
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_CRIMSON),
+                            ));
+                        });
+                        boss.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(4.0),
+                                ..default()
+                            },
+                            BackgroundColor(TRACK_BG),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                Pickable::IGNORE,
+                                HudBossStaggerFill,
+                                Node {
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_AMBER),
+                            ));
+                        });
+                        boss.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                align_items: AlignItems::Center,
+                                column_gap: Val::Px(8.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|status| {
+                            status.spawn((
+                                HudBossStatusText,
+                                HUD_SHADOW,
+                                Text::new(""),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            status
+                                .spawn((
+                                    HudBossGloryKeys,
+                                    Pickable::IGNORE,
+                                    Node {
+                                        display: Display::None,
+                                        align_items: AlignItems::Center,
+                                        column_gap: Val::Px(5.0),
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|keys| {
+                                    spawn_keycap(keys, &fonts, &textures, "E");
+                                    keys.spawn((
+                                        HUD_SHADOW,
+                                        Text::new("or"),
+                                        fonts.body(13.0),
+                                        TextColor(TEXT_MUTED),
+                                    ));
+                                    spawn_keycap(keys, &fonts, &textures, "F");
+                                });
+                        });
+                    });
+            });
+        });
+
+    // -------------------------------------------------------------------------
+    // LAYER 3: GEOMETRIC CROSSHAIR, THREAT BARS & INTERACT PILL (Z_CROSSHAIR = 20)
+    // -------------------------------------------------------------------------
+    commands
+        .spawn((
+            HudRoot,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(50.0),
+                top: Val::Percent(50.0),
+                width: Val::Px(0.0),
+                height: Val::Px(0.0),
+                ..default()
+            },
+            GlobalZIndex(Z_CROSSHAIR),
+        ))
+        .with_children(|ch| {
+            // Crisp center dot
+            ch.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-1.5),
+                    top: Val::Px(-1.5),
+                    width: Val::Px(3.0),
+                    height: Val::Px(3.0),
+                    ..default()
+                },
+                BackgroundColor(TEXT_PRIMARY),
+                ZIndex(2),
+            ));
+
+            // 4 geometric crosshair ticks
+            let ticks = [
+                (Vec2::new(-1.0, -14.0), Vec2::new(0.0, -1.0), 2.0, 8.0),
+                (Vec2::new(-1.0, 6.0), Vec2::new(0.0, 1.0), 2.0, 8.0),
+                (Vec2::new(-14.0, -1.0), Vec2::new(-1.0, 0.0), 8.0, 2.0),
+                (Vec2::new(6.0, -1.0), Vec2::new(1.0, 0.0), 8.0, 2.0),
+            ];
+            for (base, dir, w, h) in ticks {
+                ch.spawn((
+                    HudCrosshairTick {
+                        base_offset: base,
+                        dir,
+                    },
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(base.x),
+                        top: Val::Px(base.y),
+                        width: Val::Px(w),
+                        height: Val::Px(h),
+                        ..default()
+                    },
+                    BackgroundColor(Color::srgba(0.957, 0.957, 0.941, 0.88)),
+                    ZIndex(2),
+                ));
+            }
+
+            // Geometric Hitmarker (4 crisp corner ticks around reticle)
+            let hm_ticks = [
+                (-10.0f32, -10.0f32, 6.0f32, 2.0f32),
+                (-10.0, -10.0, 2.0, 6.0),
+                (4.0, -10.0, 6.0, 2.0),
+                (8.0, -10.0, 2.0, 6.0),
+                (-10.0, 8.0, 6.0, 2.0),
+                (-10.0, 4.0, 2.0, 6.0),
+                (4.0, 8.0, 6.0, 2.0),
+                (8.0, 4.0, 2.0, 6.0),
+            ];
+            ch.spawn((
+                HudHitMarkerGroup,
+                UiScalePop::default(),
+                Pickable::IGNORE,
+                ZIndex(3),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(0.0),
+                    top: Val::Px(0.0),
+                    width: Val::Px(0.0),
+                    height: Val::Px(0.0),
+                    ..default()
+                },
+            ))
+            .with_children(|group| {
+                for (x, y, w, h) in hm_ticks {
+                    group.spawn((
+                        HudHitMarkerTick,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(x),
+                            top: Val::Px(y),
+                            width: Val::Px(w),
+                            height: Val::Px(h),
+                            ..default()
+                        },
+                        BackgroundColor(Color::NONE),
+                        ZIndex(3),
+                    ));
+                }
+            });
+
+            // Geometric Grapple Lock Brackets
+            ch.spawn((
+                HudGrappleBracket,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-22.0),
+                    top: Val::Px(-14.0),
+                    width: Val::Px(7.0),
+                    height: Val::Px(28.0),
+                    border: UiRect {
+                        left: Val::Px(2.0),
+                        top: Val::Px(2.0),
+                        bottom: Val::Px(2.0),
+                        right: Val::Px(0.0),
+                    },
+                    ..default()
+                },
+                BorderColor::all(Color::NONE),
+                ZIndex(3),
+            ));
+            ch.spawn((
+                HudGrappleBracket,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(15.0),
+                    top: Val::Px(-14.0),
+                    width: Val::Px(7.0),
+                    height: Val::Px(28.0),
+                    border: UiRect {
+                        right: Val::Px(2.0),
+                        top: Val::Px(2.0),
+                        bottom: Val::Px(2.0),
+                        left: Val::Px(0.0),
+                    },
+                    ..default()
+                },
+                BorderColor::all(Color::NONE),
+                ZIndex(3),
+            ));
+
+            ch.spawn((
+                HudDamageArc,
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-64.0),
+                    top: Val::Px(-32.0),
+                    width: Val::Px(128.0),
+                    height: Val::Px(64.0),
+                    ..default()
+                },
+                UiTransform::default(),
+                ImageNode {
+                    color: Color::NONE,
+                    ..ImageNode::new(textures.damage_arc.clone())
+                },
+                ZIndex(1),
+            ));
+
+            for index in 0..MAX_THREAT_CUES {
+                ch.spawn((
+                    HudThreatChevron(index),
+                    Pickable::IGNORE,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(-THREAT_SIZE / 2.0),
+                        top: Val::Px(-THREAT_SIZE / 2.0),
+                        width: Val::Px(THREAT_SIZE),
+                        height: Val::Px(THREAT_SIZE),
+                        ..default()
+                    },
+                    UiTransform::default(),
+                    ImageNode {
+                        color: Color::NONE,
+                        ..ImageNode::new(textures.threat_chevron.clone())
+                    },
+                    ZIndex(1),
+                ));
+            }
+
+            ch.spawn((
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Val::Px(26.0),
+                    left: Val::Px(-18.0),
+                    width: Val::Px(36.0),
+                    justify_content: JustifyContent::Center,
+                    column_gap: Val::Px(3.0),
+                    ..default()
+                },
+            ))
+            .with_children(|meters| {
+                for slot in 0..MAX_DASH_BARS {
+                    meters.spawn((
+                        ReticleMeter::Dash(slot),
+                        Pickable::IGNORE,
+                        Node {
+                            width: Val::Px(4.0),
+                            height: Val::Px(2.0),
+                            ..default()
+                        },
+                        BackgroundColor(Color::NONE),
+                    ));
+                }
+            });
+            ch.spawn((
+                ReticleMeter::Ability,
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(26.0),
+                    top: Val::Px(-1.5),
+                    width: Val::Px(3.0),
+                    height: Val::Px(3.0),
+                    ..default()
+                },
+                BackgroundColor(Color::NONE),
+            ));
+
+            // Parry Flash Label
+            ch.spawn((
+                HudParryFlash,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-60.0),
+                    top: Val::Px(-52.0),
+                    width: Val::Px(120.0),
+                    display: Display::None,
+                    ..default()
+                },
+                HUD_SHADOW,
+                Text::new("PARRY"),
+                TextLayout {
+                    justify: Justify::Center,
+                    ..default()
+                },
+                fonts.display(18.0),
+                TextColor(Color::NONE),
+                ZIndex(4),
+            ));
+
+            ch.spawn((
+                HudInteractPill,
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-250.0),
+                    top: Val::Px(96.0),
+                    width: Val::Px(500.0),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    column_gap: Val::Px(18.0),
+                    display: Display::None,
+                    ..default()
+                },
+                ZIndex(4),
+            ))
+            .with_children(|slot| {
+                slot.spawn((
+                    Pickable::IGNORE,
+                    Node {
+                        align_items: AlignItems::Center,
+                        column_gap: Val::Px(6.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|row| {
+                    spawn_keycap(row, &fonts, &textures, "E");
+                    row.spawn((
+                        HudInteractText,
+                        HUD_SHADOW,
+                        Text::new(""),
+                        fonts.heading(15.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                slot.spawn((
+                    HudAltInteract,
+                    Pickable::IGNORE,
+                    Node {
+                        align_items: AlignItems::Center,
+                        column_gap: Val::Px(6.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|row| {
+                    spawn_keycap(row, &fonts, &textures, "G");
+                    row.spawn((
+                        HUD_SHADOW,
+                        Text::new("Elite ambush"),
+                        fonts.heading(15.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+            });
+        });
+
+    // -------------------------------------------------------------------------
+    // LAYER 4: UNIFIED CENTER-TOP CALLOUT SLOT + PIN STRUGGLE (Z_CALLOUT = 30)
+    // -------------------------------------------------------------------------
+    commands
+        .spawn((
+            HudRoot,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            GlobalZIndex(Z_CALLOUT),
+        ))
+        .with_children(|layer| {
+            // Single Prioritized Center-Top Callout Slot (generous breathing room above crosshair)
+            layer
+                .spawn((
+                    centered_hud_row(Val::Px(26.0), Val::Auto),
+                    Pickable::IGNORE,
+                    ZIndex(1),
+                ))
+                .with_children(|center| {
+                    center
+                        .spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                width: Val::Px(520.0),
+                                max_width: Val::Percent(100.0),
+                                flex_direction: FlexDirection::Column,
+                                align_items: AlignItems::Center,
+                                row_gap: Val::Px(5.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|slot| {
+                            slot.spawn((
+                                Pickable::IGNORE,
+                                HudCalloutPrimary,
+                                UiScalePop::default(),
+                                HUD_SHADOW,
+                                Text::new(""),
+                                TextLayout {
+                                    justify: Justify::Center,
+                                    ..default()
+                                },
+                                fonts.display(28.0),
+                                TextColor(ACCENT_AMBER),
+                            ));
+                            slot.spawn((
+                                Pickable::IGNORE,
+                                HudChainTrack,
+                                Node {
+                                    width: Val::Px(200.0),
+                                    height: Val::Px(3.0),
+                                    display: Display::None,
+                                    ..default()
+                                },
+                                BackgroundColor(BG_OBSIDIAN_LIGHT),
+                            ))
+                            .with_children(|track| {
+                                track.spawn((
+                                    Pickable::IGNORE,
+                                    HudChainBarFill,
+                                    Node {
+                                        width: Val::Percent(0.0),
+                                        height: Val::Percent(100.0),
+                                        ..default()
+                                    },
+                                    BackgroundColor(ACCENT_AMBER),
+                                ));
+                            });
+                            slot.spawn((
+                                Pickable::IGNORE,
+                                HudCalloutSub,
+                                HUD_SHADOW,
+                                Text::new(""),
+                                TextLayout {
+                                    justify: Justify::Center,
+                                    ..default()
+                                },
+                                fonts.heading(14.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                        });
+                });
+
+            // Center-Bottom Pin-Down Struggle Meter
+            layer
+                .spawn((
+                    centered_hud_row(Val::Auto, Val::Px(132.0)),
+                    Pickable::IGNORE,
+                    ZIndex(2),
+                ))
+                .with_children(|center| {
+                    center
+                        .spawn((
+                            Pickable::IGNORE,
+                            HudPinStruggleRoot,
+                            Node {
+                                width: Val::Px(440.0),
+                                max_width: Val::Percent(100.0),
+                                flex_direction: FlexDirection::Column,
+                                align_items: AlignItems::Center,
+                                row_gap: Val::Px(8.0),
+                                padding: UiRect::axes(Val::Px(22.0), Val::Px(14.0)),
+                                border: UiRect::top(Val::Px(1.0)),
+                                display: Display::None,
+                                ..default()
+                            },
+                            panel_image(&textures),
+                            BorderColor::all(LINE_HAIR),
+                        ))
+                        .with_children(|pin| {
+                            pin.spawn((
+                                Pickable::IGNORE,
+                                Node {
+                                    align_items: AlignItems::Center,
+                                    column_gap: Val::Px(8.0),
+                                    ..default()
+                                },
+                            ))
+                            .with_children(|prompt| {
+                                prompt.spawn((
+                                    HudPinStruggleTitle,
+                                    HUD_SHADOW,
+                                    Text::new("Mash"),
+                                    fonts.display(20.0),
+                                    TextColor(ACCENT_CRIMSON),
+                                ));
+                                spawn_keycap(prompt, &fonts, &textures, "E");
+                                prompt.spawn((
+                                    HUD_SHADOW,
+                                    Text::new("to break free"),
+                                    fonts.display(20.0),
+                                    TextColor(TEXT_PRIMARY),
+                                ));
+                            });
+                            pin.spawn((
+                                Pickable::IGNORE,
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Px(12.0),
+                                    padding: UiRect::all(Val::Px(2.0)),
+                                    ..default()
+                                },
+                                BackgroundColor(TRACK_BG),
+                            ))
+                            .with_children(|track| {
+                                track.spawn((
+                                    Pickable::IGNORE,
+                                    HudPinStruggleFill,
+                                    Node {
+                                        width: Val::Percent(0.0),
+                                        height: Val::Percent(100.0),
+                                        ..default()
+                                    },
+                                    BackgroundColor(ACCENT_AMBER),
+                                ));
+                            });
+                            pin.spawn((
+                                Pickable::IGNORE,
+                                HudPinStrugglePercent,
+                                HUD_SHADOW,
+                                Text::new("ESCAPE 0%"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_PRIMARY),
+                            ));
+                        });
+                });
+        });
+}
+
+// =============================================================================
+// PASS 3: PAUSE, LEVEL-UP DRAFT, MID-RUN FORGE, GAME OVER / VICTORY
+// =============================================================================
+fn spawn_pause_ui(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    map_seed: Res<MapSeed>,
+    layout: Res<ArenaLayout>,
+) {
+    commands
+        .spawn((
+            PauseUiRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(BG_OVERLAY),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Node {
+                    width: Val::Px(400.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(10.0),
+                    padding: UiRect::all(Val::Px(32.0)),
+                    ..default()
+                },
+                UiSlideIn::from_offset(Vec2::new(0.0, 24.0), 0.0),
+                panel_image(&textures),
+            ))
+            .with_children(|panel| {
+                panel.spawn((
+                    Text::new("COMBAT LINK SUSPENDED"),
+                    fonts.heading(13.0),
+                    TextColor(ACCENT_AMBER),
+                ));
+                panel.spawn((
+                    Text::new("PAUSED"),
+                    fonts.display(44.0),
+                    TextColor(TEXT_PRIMARY),
+                ));
+                panel.spawn((
+                    Text::new(format!(
+                        "{}  ·  SEED #{}",
+                        layout.archetype.label(),
+                        map_seed.short_hex()
+                    )),
+                    fonts.body(13.0),
+                    TextColor(TEXT_MUTED),
+                ));
+                spawn_divider(panel, 8.0);
+                spawn_action_button(
+                    panel,
+                    &fonts,
+                    "RESUME",
+                    UiAction::Resume,
+                    Val::Percent(100.0),
+                    ACCENT_AMBER,
+                    true,
+                )
+                .with_children(|btn| spawn_keycap(btn, &fonts, &textures, "ESC"));
+                spawn_action_button(
+                    panel,
+                    &fonts,
+                    "RESTART RUN",
+                    UiAction::Restart,
+                    Val::Percent(100.0),
+                    TEXT_PRIMARY,
+                    false,
+                );
+                spawn_action_button(
+                    panel,
+                    &fonts,
+                    "SETTINGS",
+                    UiAction::OpenSettings,
+                    Val::Percent(100.0),
+                    TEXT_MUTED,
+                    false,
+                );
+                spawn_action_button(
+                    panel,
+                    &fonts,
+                    "CONTROLS",
+                    UiAction::OpenControls,
+                    Val::Percent(100.0),
+                    TEXT_MUTED,
+                    false,
+                );
+                spawn_action_button(
+                    panel,
+                    &fonts,
+                    "MAIN MENU",
+                    UiAction::MainMenu,
+                    Val::Percent(100.0),
+                    ACCENT_CRIMSON,
+                    false,
+                );
+            });
+        });
+}
+
+fn spawn_level_up_ui(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    stats: Res<RunStats>,
+    upgrades: Res<ActiveUpgrades>,
+    draft: Res<PendingUpgradeDraft>,
+    showcase: Res<ShowcaseState>,
+) {
+    if showcase.is_showcase_active() {
+        return;
+    }
+    build_level_up_ui(&mut commands, &fonts, &textures, &stats, &upgrades, &draft);
+}
+
+fn rebuild_level_up_ui_on_draft_change(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    stats: Res<RunStats>,
+    upgrades: Res<ActiveUpgrades>,
+    draft: Res<PendingUpgradeDraft>,
+    existing: Query<Entity, With<LevelUpUiRoot>>,
+) {
+    if !draft.is_changed() || draft.choices.is_empty() {
+        return;
+    }
+    for e in &existing {
+        commands.entity(e).try_despawn();
+    }
+    build_level_up_ui(&mut commands, &fonts, &textures, &stats, &upgrades, &draft);
+}
+
+fn build_level_up_ui(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    stats: &RunStats,
+    upgrades: &ActiveUpgrades,
+    draft: &PendingUpgradeDraft,
+) {
+    let header_tag = if draft.is_relic_draft {
+        "CURSED RELIC VAULT".to_string()
+    } else {
+        format!("KINETIC AUGMENTATION · LEVEL {}", stats.level)
+    };
+    let title = if draft.draft_title.is_empty() {
+        "SELECT AUGMENT"
+    } else {
+        draft.draft_title.as_str()
+    };
+
+    commands
+        .spawn((
+            LevelUpUiRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(16.0),
+                padding: UiRect::all(Val::Px(32.0)),
+                ..default()
+            },
+            BackgroundColor(BG_OVERLAY),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Text::new(header_tag),
+                fonts.heading(14.0),
+                TextColor(if draft.is_relic_draft {
+                    ACCENT_GOLD
+                } else {
+                    ACCENT_AMBER
+                }),
+            ));
+            root.spawn((
+                Text::new(title),
+                fonts.display(42.0),
+                TextColor(TEXT_PRIMARY),
+            ));
+            let card_w = if draft.choices.len() >= 4 {
+                268.0
+            } else {
+                316.0
+            };
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                column_gap: Val::Px(if draft.choices.len() >= 4 { 16.0 } else { 22.0 }),
+                margin: UiRect::top(Val::Px(8.0)),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Stretch,
+                ..default()
+            })
+            .with_children(|row| {
+                for (idx, &id) in draft.choices.iter().enumerate() {
+                    let rarity = id.rarity();
+                    let cur = upgrades.count(id);
+                    let accent = rarity_color(rarity);
+                    let cta = if draft.is_relic_draft {
+                        ACCENT_GOLD
+                    } else {
+                        ACCENT_AMBER
+                    };
+
