@@ -3741,3 +3741,690 @@ fn rebuild_subpanel_on_change(
         commands.entity(e).try_despawn();
     }
 
+    let in_menu = *state.get() == GameState::MainMenu;
+    match *subpanel {
+        MenuSubpanel::None => {}
+        MenuSubpanel::Loadout => spawn_loadout_panel(
+            &mut commands,
+            &fonts,
+            &textures,
+            &records,
+            selected_char.0,
+            selected_mod.0,
+            tabs.loadout_armory,
+            position,
+        ),
+        MenuSubpanel::OverclockMods => spawn_overclock_panel(
+            &mut commands,
+            &fonts,
+            &textures,
+            &records,
+            selected_diff.0,
+            selected_oc.0,
+            &mutators,
+            tabs.overclock_challenges,
+            position,
+        ),
+        MenuSubpanel::CodexStats => spawn_codex_stats_panel(
+            &mut commands,
+            &fonts,
+            &textures,
+            &records,
+            *codex_view,
+            tabs.codex_stats_view,
+            position,
+        ),
+        MenuSubpanel::Settings => spawn_settings_panel(
+            &mut commands,
+            &fonts,
+            &textures,
+            &settings,
+            in_menu,
+            in_menu && tabs.settings_controls_view,
+            position,
+        ),
+        MenuSubpanel::Controls => spawn_settings_panel(
+            &mut commands,
+            &fonts,
+            &textures,
+            &settings,
+            in_menu,
+            true,
+            position,
+        ),
+    }
+}
+
+fn spawn_menu_drawer_shell(
+    commands: &mut Commands,
+    textures: &UiTextures,
+    width: f32,
+    centered: bool,
+    z_index: i32,
+    build: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    if centered {
+        commands
+            .spawn((
+                SubpanelOverlayRoot,
+                Node {
+                    position_type: PositionType::Absolute,
+                    width: Val::Percent(100.0),
+                    height: Val::Percent(100.0),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    ..default()
+                },
+                BackgroundColor(BG_OVERLAY),
+                GlobalZIndex(z_index),
+            ))
+            .with_children(|root| {
+                root.spawn((
+                    Node {
+                        width: Val::Px(width),
+                        max_width: Val::Vw(94.0),
+                        max_height: Val::Vh(90.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(16.0),
+                        padding: UiRect::all(Val::Px(28.0)),
+                        ..default()
+                    },
+                    UiSlideIn::from_offset(Vec2::new(0.0, 24.0), 0.0),
+                    panel_image(textures),
+                ))
+                .with_children(build);
+            });
+    } else {
+        // Right-side contextual panel anchored cleanly over the live 3D arena
+        commands
+            .spawn((
+                SubpanelOverlayRoot,
+                UiSlideIn::from_offset(Vec2::new(24.0, 0.0), 0.0),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(48.0),
+                    top: Val::Px(36.0),
+                    bottom: Val::Px(36.0),
+                    width: Val::Px(width),
+                    max_width: Val::Vw(62.0),
+                    flex_direction: FlexDirection::Column,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+                GlobalZIndex(z_index),
+            ))
+            .with_children(|anchor| {
+                anchor
+                    .spawn((
+                        Node {
+                            width: Val::Percent(100.0),
+                            max_height: Val::Percent(100.0),
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(16.0),
+                            padding: UiRect::all(Val::Px(26.0)),
+                            ..default()
+                        },
+                        panel_image(textures),
+                    ))
+                    .with_children(build);
+            });
+    }
+}
+
+fn spawn_drawer_body<'a>(
+    panel: &'a mut ChildSpawnerCommands,
+    subpanel: MenuSubpanel,
+    position: ScrollPosition,
+) -> ChildSpawnerCommands<'a> {
+    let viewport = panel
+        .spawn((
+            DrawerBody(subpanel),
+            ScrollArea,
+            position,
+            Node {
+                width: Val::Percent(100.0),
+                min_height: Val::Px(0.0),
+                flex_direction: FlexDirection::Column,
+                overflow: Overflow::scroll_y(),
+                ..default()
+            },
+        ))
+        .id();
+    let content = panel
+        .commands()
+        .spawn((
+            ChildOf(viewport),
+            Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Column,
+                flex_shrink: 0.0,
+                row_gap: Val::Px(16.0),
+                ..default()
+            },
+        ))
+        .id();
+    ChildSpawnerCommands::new(panel.commands(), content)
+}
+
+fn mutator_button_colors(active: bool) -> UiButtonColors {
+    UiButtonColors::new(
+        if active {
+            BG_SURFACE_DANGER
+        } else {
+            Color::NONE
+        },
+        BorderColor::all(LINE_HAIR),
+    )
+}
+
+fn mutator_label(mutator: MutatorKind, unlocked: bool, active: bool) -> String {
+    let label = mutator.label();
+    if !unlocked {
+        format!("{label}  [LOCKED]")
+    } else if active {
+        format!("{label}  [ACTIVE]")
+    } else {
+        label.to_string()
+    }
+}
+
+fn heat_summary(mutators: &RunMutators) -> String {
+    format!(
+        "ACTIVE HEAT: {}   ·   SCORE x{:.2}   ·   CORES x{:.2}",
+        mutators.active_count(),
+        mutators.score_multiplier(),
+        mutators.core_multiplier()
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spawn_loadout_panel(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    records: &PlayerRecords,
+    selected_char: CharacterId,
+    selected_mod: GauntletModId,
+    show_armory: bool,
+    position: ScrollPosition,
+) {
+    spawn_menu_drawer_shell(commands, textures, 760.0, false, Z_MODAL + 1, |panel| {
+        // Header + Cores + Close
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|hdr| {
+                hdr.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|l| {
+                    l.spawn((
+                        Text::new("OPERATIVE CONFIGURATION"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    l.spawn((
+                        Text::new("LOADOUT & ARMORY"),
+                        fonts.display(30.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                hdr.spawn(Node {
+                    align_items: AlignItems::Center,
+                    column_gap: Val::Px(14.0),
+                    ..default()
+                })
+                .with_children(|r| {
+                    r.spawn((
+                        Text::new(format!("CORES  {}", records.kinetic_cores)),
+                        fonts.display(22.0),
+                        TextColor(ACCENT_GOLD),
+                    ));
+                    spawn_compact_btn(
+                        r,
+                        fonts,
+                        "CLOSE",
+                        UiAction::CloseSubpanel,
+                        Val::Px(120.0),
+                        TEXT_MUTED,
+                        false,
+                    )
+                    .with_children(|btn| spawn_keycap(btn, fonts, textures, "ESC"));
+                });
+            });
+
+        // Clean 2-tab bar
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                column_gap: Val::Px(8.0),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            })
+            .with_children(|tabs| {
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    "RIGS & GAUNTLET MODS",
+                    UiAction::SetLoadoutArmory(false),
+                    !show_armory,
+                );
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    "PERMANENT FORGE (14)",
+                    UiAction::SetLoadoutArmory(true),
+                    show_armory,
+                );
+            });
+
+        let panel = &mut spawn_drawer_body(panel, MenuSubpanel::Loadout, position);
+        if !show_armory {
+            // Section 1: 6 Operative Rigs
+            panel.spawn((
+                Text::new("OPERATIVE RIG"),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(3, 1.0),
+                    column_gap: Val::Px(8.0),
+                    row_gap: Val::Px(8.0),
+                    ..default()
+                })
+                .with_children(|grid| {
+                    for ch in CharacterId::ALL {
+                        let unlocked = records.is_character_unlocked(ch);
+                        let active = ch == selected_char;
+                        let cost = ch.unlock_cost();
+                        let mastery = records.character_record(ch).highest_overclock_cleared;
+                        let tag = if !unlocked {
+                            format!("UNLOCK {}C", cost)
+                        } else if mastery >= 0 {
+                            format!("OC-{}", mastery)
+                        } else {
+                            ch.role_tag().to_string()
+                        };
+
+                        grid.spawn((
+                            if unlocked {
+                                UiAction::SelectCharacter(ch)
+                            } else {
+                                UiAction::UnlockCharacter(ch)
+                            },
+                            Node {
+                                flex_direction: FlexDirection::Column,
+                                row_gap: Val::Px(3.0),
+                                padding: UiRect::axes(Val::Px(14.0), Val::Px(11.0)),
+                                border: UiRect::bottom(Val::Px(1.0)),
+                                ..default()
+                            },
+                            UiButtonColors::row(active).components(),
+                        ))
+                        .with_children(|card| {
+                            card.spawn((
+                                Pickable::IGNORE,
+                                Text::new(ch.name()),
+                                fonts.display(19.0),
+                                TextColor(if active {
+                                    ACCENT_AMBER
+                                } else if unlocked {
+                                    TEXT_PRIMARY
+                                } else {
+                                    TEXT_MUTED
+                                }),
+                            ));
+                            card.spawn((
+                                Pickable::IGNORE,
+                                Text::new(tag),
+                                fonts.heading(13.0),
+                                TextColor(if !unlocked || mastery >= 0 {
+                                    ACCENT_GOLD
+                                } else {
+                                    TEXT_MUTED
+                                }),
+                            ));
+                        });
+                    }
+                });
+
+            // Selected Rig Summary Banner
+            panel
+                .spawn((
+                    Node {
+                        width: Val::Percent(100.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(4.0),
+                        padding: UiRect::axes(Val::Px(16.0), Val::Px(12.0)),
+                        border: UiRect::bottom(Val::Px(1.0)),
+                        ..default()
+                    },
+                    BorderColor::all(LINE_HAIR),
+                ))
+                .with_children(|info| {
+                    info.spawn((
+                        DrawerSelectionText::RigStats,
+                        Text::new(selected_char.stats_summary()),
+                        fonts.body(14.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                    info.spawn((
+                        DrawerSelectionText::RigRecord,
+                        Text::new(format_character_record(records, selected_char)),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_GOLD),
+                    ));
+                });
+
+            // Section 2: Gauntlet Loadout Mods
+            panel.spawn((
+                Text::new("GAUNTLET LOADOUT MOD"),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    column_gap: Val::Px(8.0),
+                    ..default()
+                })
+                .with_children(|row| {
+                    for m in GauntletModId::ALL {
+                        let unlocked = records.is_gauntlet_mod_unlocked(m);
+                        let active = m == selected_mod;
+                        let lbl = if unlocked {
+                            m.short_label().to_string()
+                        } else {
+                            format!("{} [LOCKED]", m.short_label())
+                        };
+                        spawn_compact_btn(
+                            row,
+                            fonts,
+                            &lbl,
+                            UiAction::SelectGauntletMod(m),
+                            Val::Percent(24.0),
+                            ACCENT_AMBER,
+                            active,
+                        );
+                    }
+                });
+            panel.spawn((
+                DrawerSelectionText::GauntletMod,
+                Text::new(selected_mod.description()),
+                fonts.body(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+        } else {
+            // 14 Permanent Meta-Forge Nodes in clean 2-column list
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                    column_gap: Val::Px(10.0),
+                    row_gap: Val::Px(8.0),
+                    ..default()
+                })
+                .with_children(|grid| {
+                    for id in MetaUpgradeId::ALL {
+                        let rank = records.meta_rank(id);
+                        let max_rank = id.max_rank();
+                        let maxed = rank >= max_rank;
+                        let cost = id.cost_for_rank(rank);
+                        let can_afford = !maxed && records.kinetic_cores >= cost;
+
+                        grid.spawn((
+                            Node {
+                                justify_content: JustifyContent::SpaceBetween,
+                                align_items: AlignItems::Center,
+                                padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)),
+                                border: UiRect::bottom(Val::Px(1.0)),
+                                ..default()
+                            },
+                            BorderColor::all(LINE_HAIR),
+                        ))
+                        .with_children(|row| {
+                            row.spawn(Node {
+                                flex_direction: FlexDirection::Column,
+                                row_gap: Val::Px(2.0),
+                                max_width: Val::Px(240.0),
+                                ..default()
+                            })
+                            .with_children(|info| {
+                                info.spawn((
+                                    Text::new(format!("{}  ·  {rank}/{max_rank}", id.name())),
+                                    fonts.heading(14.0),
+                                    TextColor(if maxed { ACCENT_GOLD } else { TEXT_PRIMARY }),
+                                ));
+                                info.spawn((
+                                    Text::new(id.bonus_desc()),
+                                    fonts.body(13.0),
+                                    TextColor(TEXT_MUTED),
+                                ));
+                            });
+
+                            let lbl = if maxed {
+                                "MAX".into()
+                            } else {
+                                format!("{cost}C")
+                            };
+                            spawn_compact_btn(
+                                row,
+                                fonts,
+                                &lbl,
+                                UiAction::BuyMetaUpgrade(id),
+                                Val::Px(74.0),
+                                if maxed {
+                                    ACCENT_GOLD
+                                } else if can_afford {
+                                    ACCENT_AMBER
+                                } else {
+                                    TEXT_MUTED
+                                },
+                                false,
+                            );
+                        });
+                    }
+                });
+        }
+    });
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spawn_overclock_panel(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    records: &PlayerRecords,
+    selected_diff: Difficulty,
+    selected_oc: u8,
+    mutators: &RunMutators,
+    show_challenges: bool,
+    position: ScrollPosition,
+) {
+    spawn_menu_drawer_shell(commands, textures, 760.0, false, Z_MODAL + 1, |panel| {
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|hdr| {
+                hdr.spawn(Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|l| {
+                    l.spawn((
+                        Text::new("DIFFICULTY SCALING & COMBAT TRIALS"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    l.spawn((
+                        Text::new("OVERCLOCK & MODS"),
+                        fonts.display(30.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                spawn_compact_btn(
+                    hdr,
+                    fonts,
+                    "CLOSE",
+                    UiAction::CloseSubpanel,
+                    Val::Px(120.0),
+                    TEXT_MUTED,
+                    false,
+                )
+                .with_children(|btn| spawn_keycap(btn, fonts, textures, "ESC"));
+            });
+
+        panel
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                column_gap: Val::Px(8.0),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            })
+            .with_children(|tabs| {
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    "THREAT, OVERCLOCK & HEAT",
+                    UiAction::SetOverclockChallenges(false),
+                    !show_challenges,
+                );
+                spawn_tab_btn(
+                    tabs,
+                    fonts,
+                    &format!(
+                        "CHALLENGES ({}/{})",
+                        records.completed_challenge_count(),
+                        ChallengeId::ALL.len()
+                    ),
+                    UiAction::SetOverclockChallenges(true),
+                    show_challenges,
+                );
+            });
+
+        let panel = &mut spawn_drawer_body(panel, MenuSubpanel::OverclockMods, position);
+        if !show_challenges {
+            // Threat Tier
+            panel.spawn((
+                Text::new("THREAT TIER"),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    display: Display::Grid,
+                    grid_template_columns: RepeatedGridTrack::flex(3, 1.0),
+                    column_gap: Val::Px(10.0),
+                    ..default()
+                })
+                .with_children(|row| {
+                    for diff in Difficulty::ALL {
+                        let active = diff == selected_diff;
+                        spawn_compact_btn(
+                            row,
+                            fonts,
+                            diff.label(),
+                            UiAction::SelectDifficulty(diff),
+                            Val::Auto,
+                            difficulty_color(diff),
+                            active,
+                        );
+                    }
+                });
+            panel.spawn((
+                DrawerSelectionText::Difficulty,
+                Text::new(selected_diff.subtitle()),
+                fonts.body(14.0),
+                TextColor(difficulty_color(selected_diff)),
+            ));
+
+            spawn_divider(panel, 2.0);
+
+            // Overclock Ladder (OC 0-10)
+            panel.spawn((
+                Text::new(format!(
+                    "OVERCLOCK LADDER  (UNLOCKED OC-{} / {})",
+                    records.highest_overclock_unlocked, MAX_OVERCLOCK_TIER
+                )),
+                fonts.heading(14.0),
+                TextColor(TEXT_MUTED),
+            ));
+            panel
+                .spawn(Node {
+                    width: Val::Percent(100.0),
+                    align_items: AlignItems::Center,
+                    column_gap: Val::Px(10.0),
+                    ..default()
+                })
+                .with_children(|row| {
+                    spawn_compact_btn(
+                        row,
+                        fonts,
+                        "-",
+                        UiAction::AdjustOverclock(-1),
+                        Val::Px(48.0),
+                        ACCENT_AMBER,
+                        false,
+                    );
+                    row.spawn((
+                        Node {
+                            flex_grow: 1.0,
+                            height: Val::Px(40.0),
+                            justify_content: JustifyContent::Center,
+                            align_items: AlignItems::Center,
+                            border: UiRect::bottom(Val::Px(1.0)),
+                            ..default()
+                        },
+                        BorderColor::all(LINE_HAIR),
+                    ))
+                    .with_children(|box_node| {
+                        box_node.spawn((
+                            DrawerSelectionText::OverclockTier,
+                            Text::new(SelectedOverclock::tier_name(selected_oc)),
+                            fonts.heading(16.0),
+                            TextColor(if selected_oc > 0 {
+                                ACCENT_AMBER
+                            } else {
+                                TEXT_PRIMARY
+                            }),
+                        ));
+                    });
+                    spawn_compact_btn(
+                        row,
+                        fonts,
+                        "+",
+                        UiAction::AdjustOverclock(1),
+                        Val::Px(48.0),
+                        ACCENT_AMBER,
+                        false,
+                    );
+                });
+            panel.spawn((
+                DrawerSelectionText::OverclockDescription,
+                Text::new(SelectedOverclock::tier_desc(selected_oc)),
+                fonts.body(14.0),
+                TextColor(if selected_oc > 0 {
+                    ACCENT_AMBER
+                } else {
+                    TEXT_MUTED
+                }),
+            ));
+
+            spawn_divider(panel, 2.0);
+

@@ -487,3 +487,605 @@ impl UpgradeId {
         }
     }
 
+    pub fn stat_delta(self) -> &'static str {
+        match self {
+            Self::SuperElasticity => "+1 WALL BOUNCE  •  115% REBOUND VEL",
+            Self::DominoMultiplier => "+25% CHAIN VELOCITY PER COLLISION",
+            Self::ZeroFriction => "NEAR-ZERO FLOOR FRICTION ON LAUNCH",
+            Self::RicochetAccelerator => "+25% BOUNCE & WALL-SLAM DAMAGE",
+            Self::ImplosionSlam => "0.35s GRAVITY VORTEX ON SLAM / OVERDRIVE",
+            Self::KineticAftershock => "+4.8m RADIAL SHOCKWAVE ON SHATTER",
+            Self::SeismicTremor => "+25% SLAM RADIUS  •  +20% SLAM SPEED",
+            Self::CraterQuake => "SLAM SHATTERS SHIELDS & LAUNCHES BRUTES",
+            Self::GrappleDetonator => "FREE 6.5m SHOCKWAVE ON GRAPPLE ARRIVAL",
+            Self::MagneticTether => "-20% GRAPPLE CD  •  +10m RANGE",
+            Self::VortexPull => "8m INWARD PULL ON GRAPPLE ARRIVAL",
+            Self::SkyhookMomentum => "+1 DASH CHARGE ON GRAPPLE ARRIVAL",
+            Self::AegisCounter => "+35% PARRY FORCE  •  +30% BOSS PARRY DMG",
+            Self::MirrorPlating => "+12 HP & 6m RING ON PARRY",
+            Self::RiposteOvercharge => "+2 OVERDRIVE  •  +100 STYLE ON PARRY",
+            Self::DeflectorField => "+50% REFLECTED MORTAR BLAST & BOSS DMG",
+            Self::OverweightDash => "DASH LAUNCHES SWARMERS  •  STAGGERS BRUTES",
+            Self::OverclockedThrusters => "+1 MAX DASH  •  -20% COOLDOWN",
+            Self::SlipstreamBoost => "+12% MOVE SPEED  •  +14% DASH SPEED",
+            Self::KineticCharge => "+25% NEXT STRIKE SPEED AFTER DASH",
+            Self::BloodSiphon => "+25 MAX HP  •  +35 HEAL  •  2x MAGNET",
+            Self::ExecutionerRush => "3.5s FRENZY + 1 DASH ON GLORY KILL",
+            Self::SanguineBurst => "7.5m STAGGER WAVE ON GLORY KILL",
+            Self::MercilessHarvest => "+50% XP  •  +3 SCRAP  •  +10 HP ON GK",
+            Self::PinballNova => "WALL BOUNCE NOVA  •  +1 BONUS BOUNCE",
+            Self::CrimsonJuggernaut => "DASH HEALS +8 HP  •  LAUNCHES BRUTES",
+            Self::SingularityTether => "GRAPPLE SPAWNS GRAVITY SINGULARITY",
+            Self::FrictionlessAvalanche => "FLOOR SLIDE ACCEL  •  +40% CHAIN VELOCITY",
+            Self::SonicBoom => "6.5m KINETIC SHOCKWAVE ON EVERY DASH",
+            Self::HyperRicochet => "+2 BOUNCES  •  ARC LIGHTNING ON BOUNCE",
+            Self::TectonicCataclysm => "16m DOUBLE-WAVE SEISMIC METEOR SLAM",
+            Self::EventHorizon => "1.6x IMPLOSION PULL  •  AUTO-STAGGER BOSS",
+            Self::AegisTempest => "11m PARRY SHOCKWAVE  •  AUTO-REFLECT",
+            Self::PhantomVelocity => "DASH RESETS PUNCH CD  •  +15% SPEED",
+            Self::BloodEngine => "GLORY KILL: -50% [Q] CD  •  +4 OVERDRIVE",
+            Self::OrbitalHook => "GRAPPLE CRATER SLAM ON ENEMY ARRIVAL",
+            Self::ReflectorNova => "PARRY INSTANTLY FILLS 100% OVERDRIVE",
+            Self::ReaperHarvest => "EVERY 5TH SHATTER: +15 HP & SCRAP BURST",
+            Self::GlassCannon => "-30% MAX HP  •  +55% POWER  •  +50% SCORE",
+            Self::VampiricOverclock => "-1.8 HP/s  •  2x OVERDRIVE  •  +15 GK HEAL",
+            Self::VolatileBlood => "RETALIATION BLAST  •  40% ORB SHATTERS",
+            Self::KineticOverload => "-35% DASH & [Q] CD  •  +20% ENEMY SPEED",
+            Self::TitanShackles => "-14% SPEED  •  +80% POWER  •  +45 MAX HP",
+            Self::BloodContract => "NO HEALTH SHARDS  •  +40 GK HP  •  +45% SCORE",
+            Self::OverclockedCore => "+25% DMG TAKEN  •  2x OVERDRIVE RATE",
+            Self::GravityInverter => "PERMANENT LOW-G  •  +40% AIR POWER  •  +35% SCORE",
+            Self::ShatterCurse => "+20% ENEMY DMG  •  8.5m ALL-SHATTER NOVA",
+            Self::BerserkerEngine => "WHIFF -2 HP  •  -30% PUNCH CD  •  +40% BOSS DMG",
+        }
+    }
+
+    pub fn rarity(self) -> UpgradeRarity {
+        match self {
+            Self::OverclockedThrusters
+            | Self::BloodSiphon
+            | Self::DominoMultiplier
+            | Self::SeismicTremor
+            | Self::MagneticTether
+            | Self::AegisCounter
+            | Self::SlipstreamBoost
+            | Self::MercilessHarvest => UpgradeRarity::Common,
+
+            Self::ZeroFriction
+            | Self::OverweightDash
+            | Self::KineticAftershock
+            | Self::RicochetAccelerator
+            | Self::CraterQuake
+            | Self::MirrorPlating
+            | Self::KineticCharge
+            | Self::ExecutionerRush => UpgradeRarity::Uncommon,
+
+            Self::SuperElasticity
+            | Self::ImplosionSlam
+            | Self::GrappleDetonator
+            | Self::VortexPull
+            | Self::SkyhookMomentum
+            | Self::RiposteOvercharge
+            | Self::DeflectorField
+            | Self::SanguineBurst => UpgradeRarity::Rare,
+
+            Self::PinballNova
+            | Self::CrimsonJuggernaut
+            | Self::SingularityTether
+            | Self::FrictionlessAvalanche
+            | Self::SonicBoom
+            | Self::HyperRicochet
+            | Self::TectonicCataclysm
+            | Self::EventHorizon
+            | Self::AegisTempest
+            | Self::PhantomVelocity
+            | Self::BloodEngine
+            | Self::OrbitalHook
+            | Self::ReflectorNova
+            | Self::ReaperHarvest => UpgradeRarity::Synergy,
+
+            Self::GlassCannon
+            | Self::VampiricOverclock
+            | Self::VolatileBlood
+            | Self::KineticOverload
+            | Self::TitanShackles
+            | Self::BloodContract
+            | Self::OverclockedCore
+            | Self::GravityInverter
+            | Self::ShatterCurse
+            | Self::BerserkerEngine => UpgradeRarity::Cursed,
+        }
+    }
+
+    pub fn max_stacks(self) -> u8 {
+        match self {
+            Self::SuperElasticity | Self::OverclockedThrusters => 3,
+            Self::ZeroFriction => 2,
+            id if matches!(id.rarity(), UpgradeRarity::Synergy | UpgradeRarity::Cursed) => 1,
+            _ => 4,
+        }
+    }
+
+    pub fn synergy_parents(self) -> Option<(UpgradeId, UpgradeId)> {
+        match self {
+            Self::PinballNova => Some((UpgradeId::SuperElasticity, UpgradeId::KineticAftershock)),
+            Self::CrimsonJuggernaut => Some((UpgradeId::BloodSiphon, UpgradeId::OverweightDash)),
+            Self::SingularityTether => Some((UpgradeId::ImplosionSlam, UpgradeId::GrappleDetonator)),
+            Self::FrictionlessAvalanche => Some((UpgradeId::DominoMultiplier, UpgradeId::ZeroFriction)),
+            Self::SonicBoom => Some((UpgradeId::OverclockedThrusters, UpgradeId::KineticAftershock)),
+            Self::HyperRicochet => Some((UpgradeId::SuperElasticity, UpgradeId::RicochetAccelerator)),
+            Self::TectonicCataclysm => Some((UpgradeId::SeismicTremor, UpgradeId::CraterQuake)),
+            Self::EventHorizon => Some((UpgradeId::VortexPull, UpgradeId::ImplosionSlam)),
+            Self::AegisTempest => Some((UpgradeId::AegisCounter, UpgradeId::MirrorPlating)),
+            Self::PhantomVelocity => Some((UpgradeId::SlipstreamBoost, UpgradeId::OverclockedThrusters)),
+            Self::BloodEngine => Some((UpgradeId::ExecutionerRush, UpgradeId::SanguineBurst)),
+            Self::OrbitalHook => Some((UpgradeId::MagneticTether, UpgradeId::SkyhookMomentum)),
+            Self::ReflectorNova => Some((UpgradeId::RiposteOvercharge, UpgradeId::DeflectorField)),
+            Self::ReaperHarvest => Some((UpgradeId::MercilessHarvest, UpgradeId::BloodSiphon)),
+            _ => None,
+        }
+    }
+
+    /// ~60% of the 30 new expansion upgrades/synergies/relics are gated behind Codex milestones!
+    /// All 18 original upgrades remain unlocked by default.
+    pub fn required_milestone(self) -> Option<CodexMilestoneId> {
+        match self {
+            Self::RicochetAccelerator => Some(CodexMilestoneId::FirstShatters),
+            Self::SeismicTremor => Some(CodexMilestoneId::CenturySlayer),
+            Self::CraterQuake => Some(CodexMilestoneId::DominoChain6),
+            Self::SlipstreamBoost => Some(CodexMilestoneId::StyleRankA),
+            Self::AegisCounter => Some(CodexMilestoneId::ParryApprentice),
+            Self::MirrorPlating => Some(CodexMilestoneId::ParryVirtuoso),
+            Self::ExecutionerRush => Some(CodexMilestoneId::Executioner10),
+            Self::KineticCharge => Some(CodexMilestoneId::PinBreakSurvivor),
+            Self::SanguineBurst => Some(CodexMilestoneId::EliteHunter),
+            Self::VortexPull => Some(CodexMilestoneId::SplitterShatterer),
+            Self::MercilessHarvest => Some(CodexMilestoneId::ScrapCollector),
+            Self::MagneticTether => Some(CodexMilestoneId::ForgeApprentice),
+            Self::SkyhookMomentum => Some(CodexMilestoneId::ArmoryInvestor),
+            Self::RiposteOvercharge => Some(CodexMilestoneId::OverclockTier1),
+            Self::DeflectorField => Some(CodexMilestoneId::OverclockTier3),
+            // New Synergies
+            Self::HyperRicochet => Some(CodexMilestoneId::FoundryReaper),
+            Self::TectonicCataclysm => Some(CodexMilestoneId::DominoChain12),
+            Self::PhantomVelocity => Some(CodexMilestoneId::StyleRankS),
+            Self::AegisTempest => Some(CodexMilestoneId::ParryLegend),
+            Self::BloodEngine => Some(CodexMilestoneId::Executioner35),
+            Self::EventHorizon => Some(CodexMilestoneId::PhaserHunter),
+            Self::ReaperHarvest => Some(CodexMilestoneId::ScrapMagnate),
+            Self::OrbitalHook => Some(CodexMilestoneId::ForgeMaster),
+            Self::ReflectorNova => Some(CodexMilestoneId::OverclockTier5),
+            // New Cursed Relics
+            Self::BerserkerEngine => Some(CodexMilestoneId::StyleRankRicochet),
+            Self::TitanShackles => Some(CodexMilestoneId::PinBreakMaster),
+            Self::OverclockedCore => Some(CodexMilestoneId::EliteBane),
+            Self::ShatterCurse => Some(CodexMilestoneId::BossHunter15),
+            Self::GravityInverter => Some(CodexMilestoneId::OverclockTier8),
+            Self::BloodContract => Some(CodexMilestoneId::OverclockTier10),
+            _ => None,
+        }
+    }
+
+    pub fn is_unlocked(self, records: &PlayerRecords) -> bool {
+        match self.required_milestone() {
+            Some(m) => records.is_milestone_unlocked(m),
+            None => true,
+        }
+    }
+}
+
+#[derive(Resource, Reflect, Clone, Debug)]
+#[reflect(Resource)]
+pub struct ActiveUpgrades {
+    pub counts: [u8; UPGRADE_COUNT],
+    pub relic_attunement_mult: f32,
+}
+
+impl Default for ActiveUpgrades {
+    fn default() -> Self {
+        Self {
+            counts: [0; UPGRADE_COUNT],
+            relic_attunement_mult: 1.0,
+        }
+    }
+}
+
+impl ActiveUpgrades {
+    pub fn reset(&mut self) {
+        self.counts = [0; UPGRADE_COUNT];
+        self.relic_attunement_mult = 1.0;
+    }
+
+    #[inline]
+    pub fn count(&self, id: UpgradeId) -> u8 {
+        self.counts[id as usize]
+    }
+
+    #[inline]
+    pub fn has(&self, id: UpgradeId) -> bool {
+        self.counts[id as usize] > 0
+    }
+
+    pub fn is_synergy_unlocked(&self, id: UpgradeId) -> bool {
+        if self.count(id) >= id.max_stacks() {
+            return false;
+        }
+        if let Some((a, b)) = id.synergy_parents() {
+            self.count(a) > 0 && self.count(b) > 0
+        } else {
+            false
+        }
+    }
+
+    pub fn apply(
+        &mut self,
+        id: UpgradeId,
+        player: Option<&mut Player>,
+        health: Option<&mut PlayerHealth>,
+    ) {
+        let slot = &mut self.counts[id as usize];
+        if *slot < id.max_stacks() {
+            *slot += 1;
+        }
+
+        let p_cfg = crate::balance::PlayerBalance::default();
+        let h_cfg = crate::balance::HealingBalance::default();
+        let new_count = self.counts[id as usize];
+
+        match id {
+            UpgradeId::OverclockedThrusters => {
+                if let Some(p) = player {
+                    p.max_dash_charges = p.max_dash_charges.saturating_add(1).min(5);
+                    p.dash_charges = p.max_dash_charges;
+                    p.dash_cooldown =
+                        (p.dash_cooldown * 0.86).max(p_cfg.min_dash_cooldown_secs);
+                }
+            }
+            UpgradeId::MagneticTether => {
+                if let Some(p) = player {
+                    p.grapple_cd_mult =
+                        (p.grapple_cd_mult * 0.86).max(p_cfg.min_grapple_cd_mult);
+                }
+            }
+            UpgradeId::BloodSiphon => {
+                if let Some(hp) = health {
+                    let decay = 0.78f32.powi((new_count.saturating_sub(1)) as i32);
+                    let add_hp = (h_cfg.blood_siphon_base_max_hp * decay).round();
+                    let heal_amt = (h_cfg.blood_siphon_base_heal * decay).round();
+                    hp.max += add_hp;
+                    hp.heal(heal_amt);
+                }
+            }
+            UpgradeId::GlassCannon => {
+                if let Some(hp) = health {
+                    hp.max = (hp.max * 0.70).max(1.0);
+                    hp.current = hp.current.min(hp.max);
+                }
+            }
+            UpgradeId::TitanShackles => {
+                if let Some(hp) = health {
+                    hp.max += 30.0;
+                    hp.heal(25.0);
+                    hp.add_armor(15.0);
+                }
+            }
+            UpgradeId::KineticOverload => {
+                if let Some(p) = player {
+                    p.dash_cooldown =
+                        (p.dash_cooldown * 0.78).max(p_cfg.min_dash_cooldown_secs);
+                    p.ability_max_cooldown =
+                        (p.ability_max_cooldown * 0.78).max(p_cfg.min_ability_cooldown_secs);
+                    p.ability_cooldown = p.ability_cooldown.min(p.ability_max_cooldown);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Mid-Run Forge helper: upgrades an owned base card by +1 stack (returns upgraded ID).
+    pub fn upgrade_random_owned(
+        &mut self,
+        player: Option<&mut Player>,
+        health: Option<&mut PlayerHealth>,
+    ) -> Option<UpgradeId> {
+        let candidates: Vec<UpgradeId> = BASE_UPGRADES
+            .iter()
+            .copied()
+            .filter(|&id| {
+                let c = self.count(id);
+                c > 0 && c < id.max_stacks()
+            })
+            .collect();
+        if candidates.is_empty() {
+            return None;
+        }
+        let chosen = candidates[fastrand::usize(0..candidates.len())];
+        self.apply(chosen, player, health);
+        Some(chosen)
+    }
+
+    pub const MAX_EFFECTIVE_WALL_BOUNCES: u8 = 3;
+
+    pub fn max_wall_bounces(&self) -> u8 {
+        self.count(UpgradeId::SuperElasticity)
+            .saturating_add(self.count(UpgradeId::PinballNova))
+            .saturating_add(self.count(UpgradeId::HyperRicochet) * 2)
+    }
+
+    /// Effective bounces capped at 3 so launched enemies never ping-pong endlessly.
+    pub fn effective_wall_bounces(&self) -> u8 {
+        self.max_wall_bounces().min(Self::MAX_EFFECTIVE_WALL_BOUNCES)
+    }
+
+    /// Excess bounce stacks beyond 3 convert into explosive Pinball shockwave radius & ricochet homing.
+    pub fn excess_wall_bounces(&self) -> u8 {
+        self.max_wall_bounces()
+            .saturating_sub(Self::MAX_EFFECTIVE_WALL_BOUNCES)
+    }
+
+    /// +25% Pinball Shockwave Radius per excess wall-bounce stack beyond 3.
+    pub fn pinball_shockwave_radius_mult(&self) -> f32 {
+        1.0 + (self.excess_wall_bounces() as f32) * 0.25
+    }
+
+    /// 45% base ricochet homing blend toward nearest live enemy, boosted +30% per excess stack beyond 3.
+    pub fn ricochet_homing_blend(&self) -> f32 {
+        (0.45 * (1.0 + (self.excess_wall_bounces() as f32) * 0.30)).clamp(0.45, 0.90)
+    }
+
+    pub fn domino_velocity_mult(&self, chain_depth: u32) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let stack_bonus = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::DominoMultiplier),
+            0.14,
+            0.72,
+        );
+        let depth = chain_depth.clamp(1, cfg.max_domino_chain_counted) as f32;
+        let mut mult = 1.0 + stack_bonus * (1.0 + (depth - 1.0) * 0.45);
+        if self.has(UpgradeId::FrictionlessAvalanche) {
+            mult += 0.28 * self.relic_attunement_mult;
+        }
+        mult.min(cfg.max_domino_velocity_mult)
+    }
+
+    pub fn magnet_radius(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let bonus = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::BloodSiphon),
+            0.45,
+            0.70,
+        );
+        (14.0 * (1.0 + bonus)).min(cfg.max_magnet_radius_m)
+    }
+
+    /// Additive run-level knockback / kinetic offense bonus (before soft-cap).
+    pub fn run_power_bonus(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let att = self.relic_attunement_mult.clamp(1.0, 1.20);
+        let mut bonus = 0.0;
+        if self.has(UpgradeId::GlassCannon) {
+            bonus += cfg.glass_cannon_power_bonus * att;
+        }
+        if self.has(UpgradeId::TitanShackles) {
+            bonus += cfg.titan_shackles_power_bonus * att;
+        }
+        bonus
+    }
+
+    /// Additive run-level Boss damage bonus (before soft-cap).
+    pub fn run_boss_damage_bonus(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let att = self.relic_attunement_mult.clamp(1.0, 1.20);
+        let mut bonus = self.run_power_bonus();
+        if self.has(UpgradeId::BerserkerEngine) {
+            bonus += cfg.berserker_boss_bonus * att;
+        }
+        bonus
+    }
+
+    /// Controlled knockback/force power multiplier (soft-capped via `BalanceConfig`).
+    pub fn power_mult(&self) -> f32 {
+        let cfg = crate::balance::BalanceConfig::default();
+        cfg.compute_power_mult(0.0, self.run_power_bonus())
+    }
+
+    /// Controlled knockback/force power multiplier including character identity bonus.
+    pub fn power_mult_for_char(&self, character: crate::state::CharacterId) -> f32 {
+        let cfg = crate::balance::BalanceConfig::default();
+        cfg.compute_power_mult(character.power_bonus(), self.run_power_bonus())
+    }
+
+    /// Controlled Boss damage multiplier (soft-capped via `BalanceConfig`, no multi-layer explosion).
+    pub fn boss_damage_mult(&self) -> f32 {
+        let cfg = crate::balance::BalanceConfig::default();
+        cfg.compute_boss_damage_mult(0.0, 0.0, self.run_boss_damage_bonus(), 0.0)
+    }
+
+    /// Complete controlled Boss damage multiplier integrating character, gauntlet mod, run upgrades,
+    /// and situational triggers (parry, kinetic charge, aerial) inside one soft-capped pipeline.
+    pub fn boss_damage_mult_full(
+        &self,
+        character: crate::state::CharacterId,
+        gauntlet_mod: crate::state::GauntletModId,
+        situational_bonus: f32,
+    ) -> f32 {
+        let cfg = crate::balance::BalanceConfig::default();
+        cfg.compute_boss_damage_mult(
+            character.boss_damage_bonus(),
+            gauntlet_mod.boss_damage_bonus(),
+            self.run_boss_damage_bonus(),
+            situational_bonus,
+        )
+    }
+
+    pub fn aegis_parry_kb_mult(&self) -> f32 {
+        1.0 + crate::balance::diminishing_stack_sum(self.count(UpgradeId::AegisCounter), 0.22, 0.65)
+    }
+
+    pub fn aegis_boss_parry_bonus(&self) -> f32 {
+        crate::balance::diminishing_stack_sum(self.count(UpgradeId::AegisCounter), 0.18, 0.65)
+    }
+
+    pub fn deflector_mortar_radius_mult(&self) -> f32 {
+        1.0 + crate::balance::diminishing_stack_sum(self.count(UpgradeId::DeflectorField), 0.35, 0.65)
+            .min(0.85)
+    }
+
+    pub fn deflector_mortar_boss_mult(&self) -> f32 {
+        1.0 + crate::balance::diminishing_stack_sum(self.count(UpgradeId::DeflectorField), 0.30, 0.65)
+            .min(0.75)
+    }
+
+    pub fn kinetic_charge_speed_bonus(&self) -> f32 {
+        let count = self.count(UpgradeId::KineticCharge);
+        if count > 0 {
+            crate::balance::diminishing_stack_sum(count, 0.18, 0.70)
+        } else if self.has(UpgradeId::PhantomVelocity) {
+            0.14
+        } else {
+            0.0
+        }
+    }
+
+    pub fn kinetic_charge_boss_bonus(&self) -> f32 {
+        let count = self.count(UpgradeId::KineticCharge);
+        if count > 0 {
+            crate::balance::diminishing_stack_sum(count, 0.16, 0.70)
+        } else {
+            0.0
+        }
+    }
+
+    pub fn move_speed_mult(&self) -> f32 {
+        let p_cfg = crate::balance::PlayerBalance::default();
+        let slip = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::SlipstreamBoost),
+            0.09,
+            0.70,
+        );
+        let mut m = 1.0 + slip;
+        if self.has(UpgradeId::PhantomVelocity) {
+            m += 0.12;
+        }
+        if self.has(UpgradeId::TitanShackles) {
+            m *= 0.86;
+        }
+        m.clamp(0.70, p_cfg.max_move_speed_mult)
+    }
+
+    pub fn dash_speed_mult(&self) -> f32 {
+        let p_cfg = crate::balance::PlayerBalance::default();
+        let slip = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::SlipstreamBoost),
+            0.10,
+            0.70,
+        );
+        (1.0 + slip).min(p_cfg.max_dash_speed_mult)
+    }
+
+    pub fn punch_cd_mult(&self) -> f32 {
+        if self.has(UpgradeId::BerserkerEngine) {
+            0.80
+        } else {
+            1.0
+        }
+    }
+
+    pub fn slam_radius_mult(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let tremor = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::SeismicTremor),
+            0.18,
+            0.70,
+        );
+        let mut m = 1.0 + tremor;
+        if self.has(UpgradeId::TectonicCataclysm) {
+            m += 0.28;
+        }
+        m.min(cfg.max_slam_radius_mult)
+    }
+
+    pub fn slam_speed_mult(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let tremor = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::SeismicTremor),
+            0.15,
+            0.70,
+        );
+        let mut m = 1.0 + tremor;
+        if self.has(UpgradeId::GravityInverter) {
+            m += 0.28;
+        }
+        m.min(cfg.max_slam_speed_mult)
+    }
+
+    pub fn grapple_range_bonus(&self) -> f32 {
+        crate::balance::diminishing_stack_sum(self.count(UpgradeId::MagneticTether), 8.0, 0.75)
+    }
+
+    pub fn bounce_damage_mult(&self) -> f32 {
+        let cfg = crate::balance::PowerScalingBalance::default();
+        let bonus = crate::balance::diminishing_stack_sum(
+            self.count(UpgradeId::RicochetAccelerator),
+            0.18,
+            0.70,
+        );
+        (1.0 + bonus).min(cfg.max_bounce_damage_mult)
+    }
+
+    pub fn incoming_damage_mult(&self) -> f32 {
+        let mut m = 1.0;
+        if self.has(UpgradeId::OverclockedCore) {
+            m *= 1.25;
+        }
+        if self.has(UpgradeId::ShatterCurse) {
+            m *= 1.22;
+        }
+        m
+    }
+
+    pub fn score_mult(&self) -> f32 {
+        let mut m = 1.0;
+        if self.has(UpgradeId::GlassCannon) {
+            m *= 1.45;
+        }
+        if self.has(UpgradeId::BloodContract) {
+            m *= 1.45;
+        }
+        if self.has(UpgradeId::GravityInverter) {
+            m *= 1.35;
+        }
+        m
+    }
+
+    pub fn enemy_speed_mult(&self) -> f32 {
+        if self.has(UpgradeId::KineticOverload) {
+            1.18
+        } else {
+            1.0
+        }
+    }
+
+    pub fn active_list(&self) -> Vec<(UpgradeId, u8)> {
+        ALL_UPGRADES
+            .iter()
+            .filter_map(|&id| {
+                let c = self.count(id);
+                (c > 0).then_some((id, c))
+            })
+            .collect()
+    }
+}
+
+#[derive(Resource, Default, Debug)]
+pub struct PendingUpgradeDraft {
+    pub choices: Vec<UpgradeId>,
+    pub rerolls_remaining: u8,
+    pub banishes_remaining: u8,
+    pub card_slots: usize,
+    pub banished: Vec<UpgradeId>,
+    pub is_relic_draft: bool,
+    pub draft_title: String,
+    pub draft_version: u32,
+}
+
