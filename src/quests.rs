@@ -1249,3 +1249,681 @@ fn check_player_world_interacts(
     p.hud_feedback.nearby_portal = closest_portal.is_some();
     p.hud_feedback.nearby_cursed_shrine = closest_cursed.is_some();
 
+    // [G] Elite Ambush option at Blood Altar: spawns Elites + drops 2 Supply Caches!
+    if p.buf.shrine_alt_pressed {
+        p.buf.shrine_alt_pressed = false;
+        if let Some((sh_e, _)) = closest_shrine
+            && let Ok((_, sh_tf, mut sh, kids)) = shrine_q.get_mut(sh_e)
+                && !sh.used {
+                    sh.used = true;
+                    sh.phase = ShrinePhase::Activating;
+                    sh.timer = 1.58;
+                    if let Some(kids) = kids {
+                        for &c in kids {
+                            if shrine_beacon_q.contains(c) {
+                                commands.entity(c).try_despawn();
+                            }
+                        }
+                    }
+                    let origin = sh_tf.translation;
+                    if let Some(assets) = p.assets.as_deref() {
+                        let offsets = [
+                            Vec3::new(-7.0, 0.0, 0.0),
+                            Vec3::new(7.0, 0.0, 0.0),
+                            Vec3::new(0.0, 0.0, -7.0),
+                            Vec3::new(0.0, 0.0, 7.0),
+                        ];
+                        let kinds = [
+                            (EnemyKind::Brute, true),
+                            (EnemyKind::Shieldbearer, false),
+                            (EnemyKind::Stalker, false),
+                            (EnemyKind::Stalker, false),
+                        ];
+                        let clamp_lim = ARENA_HALF_SIZE - 8.0;
+                        for (off, (k, el)) in offsets.into_iter().zip(kinds) {
+                            let sp = origin + off;
+                            let cx = sp.x.clamp(-clamp_lim, clamp_lim);
+                            let cz = sp.z.clamp(-clamp_lim, clamp_lim);
+                            let gp = Vec3::new(cx, p.layout.ground_y_at(cx, cz), cz);
+                            spawn_enemy_telegraph(&mut commands, assets, k, el, gp, p.stats.run_id);
+                        }
+                    }
+                    p.lootbox_writer.write(SpawnLootboxRequest {
+                        position: Some(origin + Vec3::new(-3.2, 0.0, 0.0)),
+                        reward: Some(LootboxReward::UpgradeDraft),
+                    });
+                    p.lootbox_writer.write(SpawnLootboxRequest {
+                        position: Some(origin + Vec3::new(3.2, 0.0, 0.0)),
+                        reward: Some(LootboxReward::OverdriveFountain),
+                    });
+                    p.sfx.write(PlaySfx::simple(SfxKind::ShrineActivate));
+                    p.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                    p.shockwaves.write(SpawnShockwave {
+                        origin: origin + Vec3::Y * 0.4,
+                        max_radius: 9.0,
+                        duration: 0.45,
+                        style: ShockwaveStyle::BloodMist,
+                    });
+                    p.hud_feedback.lootbox_banner_timer = 3.2;
+                    p.hud_feedback.lootbox_banner_text =
+                        "BLOOD ALTAR AMBUSH  •  ELITES INBOUND + DOUBLE CACHE!".into();
+                }
+    }
+
+    if p.buf.interact_pressed {
+        p.buf.interact_pressed = false;
+        if let Some((e, _)) = closest_relic {
+            p.claim_relic_writer
+                .write(ClaimRelicPedestalRequest { entity: e });
+        } else if let Some((e, _)) = closest_lb {
+            p.open_writer.write(OpenLootboxRequest { entity: e });
+        } else if closest_forge.is_some() {
+            p.sfx.write(PlaySfx::simple(SfxKind::UiClick));
+            p.next_state.set(GameState::Forge);
+        } else if let Some((portal_e, _)) = closest_portal {
+            if let Ok((_, _, mut bp)) = portal_q.get_mut(portal_e)
+                && !bp.entered
+            {
+                bp.entered = true;
+                p.sfx.write(PlaySfx::simple(SfxKind::PortalActivate));
+                p.advance_act_writer.write(AdvanceActRequest {
+                    target_act: bp.target_act,
+                });
+            }
+        } else if let Some((cs_e, _)) = closest_cursed {
+            let can_pay_scrap = p.stats.scrap_cells >= 25;
+            let can_pay_hp = player_hp.current > 25.0;
+            if !can_pay_scrap && !can_pay_hp {
+                p.hud_feedback.lootbox_banner_timer = 2.4;
+                p.hud_feedback.lootbox_banner_text =
+                    "CURSED CONTRACT REQUIRES 25 SCRAP OR >25 HP!".into();
+                return;
+            }
+            if let Ok((_, cs_tf, mut cs, kids)) = cursed_q.get_mut(cs_e)
+                && !cs.used
+            {
+                if can_pay_scrap {
+                    p.stats.scrap_cells -= 25;
+                } else {
+                    player_hp.current = (player_hp.current - 25.0).max(1.0);
+                    player_hp.damage_flash = 0.75;
+                }
+                cs.used = true;
+                cs.phase = ShrinePhase::Activating;
+                cs.timer = 1.4;
+                if let Some(kids) = kids {
+                    for &c in kids {
+                        if cursed_beacon_q.contains(c) {
+                            commands.entity(c).try_despawn();
+                        }
+                    }
+                }
+                if let Some(assets) = p.assets.as_deref() {
+                    let pos = cs_tf.translation + Vec3::Y * 0.9;
+                    for _ in 0..3 {
+                        spawn_pickup_shard(
+                            &mut commands,
+                            assets,
+                            pos,
+                            PickupKind::Scrap(12),
+                            p.stats.run_id,
+                        );
+                    }
+                }
+                p.sfx.write(PlaySfx::simple(SfxKind::ShrineActivate));
+                p.shockwaves.write(SpawnShockwave {
+                    origin: cs_tf.translation + Vec3::Y * 0.5,
+                    max_radius: 9.0,
+                    duration: 0.48,
+                    style: ShockwaveStyle::Overdrive,
+                });
+                p.draft.roll_relics_with_records(
+                    &p.upgrades,
+                    Some(&p.records),
+                    "CURSED CONTRACT PACT",
+                );
+                p.next_state.set(GameState::LevelUp);
+            }
+        } else if let Some((sh_e, _)) = closest_shrine {
+            if player_hp.current <= 30.0 {
+                p.hud_feedback.lootbox_banner_timer = 2.4;
+                p.hud_feedback.lootbox_banner_text =
+                    "NEED >30 HP FOR BLOOD SACRIFICE  •  USE [G] FOR ELITE AMBUSH".into();
+                return;
+            }
+            if let Ok((_, sh_tf, mut sh, kids)) = shrine_q.get_mut(sh_e)
+                && !sh.used
+            {
+                player_hp.current = (player_hp.current - 30.0).max(1.0);
+                player_hp.damage_flash = 0.75;
+                sh.used = true;
+                sh.phase = ShrinePhase::Activating;
+                sh.timer = 1.58;
+                if let Some(kids) = kids {
+                    for &c in kids {
+                        if shrine_beacon_q.contains(c) {
+                            commands.entity(c).try_despawn();
+                        }
+                    }
+                }
+                p.sfx.write(PlaySfx::simple(SfxKind::ShrineActivate));
+                p.shockwaves.write(SpawnShockwave {
+                    origin: sh_tf.translation + Vec3::Y * 0.4,
+                    max_radius: 8.5,
+                    duration: 0.45,
+                    style: ShockwaveStyle::BloodMist,
+                });
+                p.draft.roll_relics_with_records(
+                    &p.upgrades,
+                    Some(&p.records),
+                    "BLOOD ALTAR OFFERING",
+                );
+                p.next_state.set(GameState::LevelUp);
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_claim_relic_pedestals(
+    mut commands: Commands,
+    mut reader: MessageReader<ClaimRelicPedestalRequest>,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mut stats: ResMut<RunStats>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut pedestal_q: Query<(&Transform, &mut RelicPedestal, Option<&Children>)>,
+    beacon_q: Query<(), With<RelicBeacon>>,
+) {
+    for req in reader.read() {
+        let Ok((tf, mut rp, children)) = pedestal_q.get_mut(req.entity) else {
+            continue;
+        };
+        if rp.claimed {
+            continue;
+        }
+        rp.claimed = true;
+        rp.phase = RelicPedestalPhase::Claiming;
+        rp.timer = 1.33;
+        rp.reward_granted = true;
+
+        if let Some(kids) = children {
+            for &c in kids {
+                if beacon_q.contains(c) {
+                    commands.entity(c).try_despawn();
+                }
+            }
+        }
+
+        let pos = tf.translation + Vec3::Y * 0.9;
+        stats.award_bonus_score(500);
+        stats.add_style(140.0);
+        sfx.write(PlaySfx::simple(SfxKind::RelicClaim));
+        shockwaves.write(SpawnShockwave {
+            origin: pos,
+            max_radius: 8.0,
+            duration: 0.45,
+            style: ShockwaveStyle::GoldRelic,
+        });
+        sparks.write(SpawnSparks::metal(pos, Vec3::Y * 14.0, 18));
+        hud_feedback.lootbox_banner_timer = 2.6;
+        hud_feedback.lootbox_banner_text = "RELIC VAULT OPENED  •  CHOOSE YOUR CURSED RELIC!".into();
+
+        draft.roll_relics_with_records(&upgrades, Some(&records), "BOSS RELIC VAULT");
+        next_state.set(GameState::LevelUp);
+    }
+}
+
+fn update_shrines_and_pedestals(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut shrine_q: Query<&mut BloodShrine>,
+    mut pedestal_q: Query<(Entity, &mut RelicPedestal)>,
+    mut cursed_q: Query<&mut CursedContractShrine>,
+    mut forge_q: Query<&mut ForgeTerminal>,
+    mut portal_q: Query<&mut BiomePortal>,
+) {
+    let dt = time.delta_secs();
+    for mut sh in &mut shrine_q {
+        if sh.phase == ShrinePhase::Activating {
+            sh.timer -= dt;
+            if sh.timer <= 0.0 {
+                sh.phase = ShrinePhase::Depleted;
+                sh.timer = 0.0;
+            }
+        }
+    }
+    for mut cs in &mut cursed_q {
+        if cs.phase == ShrinePhase::Activating {
+            cs.timer -= dt;
+            if cs.timer <= 0.0 {
+                cs.phase = ShrinePhase::Depleted;
+                cs.timer = 0.0;
+            }
+        }
+    }
+    for mut ft in &mut forge_q {
+        if ft.phase == ForgePhase::Hammering {
+            ft.timer -= dt;
+            if ft.timer <= 0.0 {
+                ft.phase = if ft.uses_remaining == 0 {
+                    ForgePhase::Depleted
+                } else {
+                    ForgePhase::Active
+                };
+                ft.timer = 0.0;
+            }
+        }
+    }
+    for mut bp in &mut portal_q {
+        if bp.phase == PortalPhase::Activating {
+            bp.timer -= dt;
+            if bp.timer <= 0.0 {
+                bp.phase = PortalPhase::Open;
+                bp.timer = 0.0;
+            }
+        }
+    }
+    for (e, mut rp) in &mut pedestal_q {
+        match rp.phase {
+            RelicPedestalPhase::Hovering => {}
+            RelicPedestalPhase::Claiming => {
+                rp.timer -= dt;
+                if rp.timer <= 0.0 {
+                    rp.phase = RelicPedestalPhase::Claimed;
+                    rp.timer = 4.0;
+                }
+            }
+            RelicPedestalPhase::Claimed => {
+                rp.timer -= dt;
+                if rp.timer <= 0.0 {
+                    commands.entity(e).try_despawn();
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn sync_sanctuary_animations(
+    assets: Option<Res<GameAssets>>,
+    mut forge_q: Query<
+        (&ForgeTerminal, &mut BoundAnimationPlayer),
+        (Without<BiomePortal>, Without<CursedContractShrine>),
+    >,
+    mut portal_q: Query<
+        (&BiomePortal, &mut BoundAnimationPlayer),
+        (Without<ForgeTerminal>, Without<CursedContractShrine>),
+    >,
+    mut cursed_q: Query<
+        (&CursedContractShrine, &mut BoundAnimationPlayer),
+        (Without<ForgeTerminal>, Without<BiomePortal>),
+    >,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    for (ft, mut bound) in &mut forge_q {
+        let (target_clip, looping) = match ft.phase {
+            ForgePhase::Active => (assets.forge_terminal_clips.idle_active, true),
+            ForgePhase::Hammering => (assets.forge_terminal_clips.forge_hammer, false),
+            ForgePhase::Depleted => (assets.forge_terminal_clips.idle_depleted, true),
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(80));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+    for (bp, mut bound) in &mut portal_q {
+        let (target_clip, looping) = match bp.phase {
+            PortalPhase::Dormant => (assets.biome_portal_clips.idle_dormant, true),
+            PortalPhase::Activating => (assets.biome_portal_clips.activate, false),
+            PortalPhase::Open => (assets.biome_portal_clips.idle_open, true),
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(90));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+    for (cs, mut bound) in &mut cursed_q {
+        let (target_clip, looping) = match cs.phase {
+            ShrinePhase::Active => (assets.cursed_contract_clips.idle_active, true),
+            ShrinePhase::Activating => (assets.cursed_contract_clips.activate, false),
+            ShrinePhase::Depleted => (assets.cursed_contract_clips.idle_depleted, true),
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(80));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+}
+
+fn sync_shrine_and_pedestal_animations(
+    assets: Option<Res<GameAssets>>,
+    mut shrine_q: Query<(&BloodShrine, &mut BoundAnimationPlayer), Without<RelicPedestal>>,
+    mut pedestal_q: Query<(&RelicPedestal, &mut BoundAnimationPlayer), Without<BloodShrine>>,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    for (sh, mut bound) in &mut shrine_q {
+        let (target_clip, looping) = match sh.phase {
+            ShrinePhase::Active => (assets.shrine_clips.idle_active, true),
+            ShrinePhase::Activating => (assets.shrine_clips.activate, false),
+            ShrinePhase::Depleted => (assets.shrine_clips.idle_depleted, true),
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(80));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+
+    for (rp, mut bound) in &mut pedestal_q {
+        let (target_clip, looping) = match rp.phase {
+            RelicPedestalPhase::Hovering => (assets.relic_pedestal_clips.idle_hover, true),
+            RelicPedestalPhase::Claiming | RelicPedestalPhase::Claimed => {
+                (assets.relic_pedestal_clips.claim, false)
+            }
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(80));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_open_lootboxes(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    mut reader: MessageReader<OpenLootboxRequest>,
+    mut stats: ResMut<RunStats>,
+    mut combat: ResMut<CombatState>,
+    mut tracker: ResMut<QuestTracker>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut lootbox_q: Query<(&Transform, &mut Lootbox, Option<&Children>)>,
+    beacon_q: Query<(), With<LootboxBeacon>>,
+) {
+    let Some(assets) = assets else {
+        reader.clear();
+        return;
+    };
+
+    for req in reader.read() {
+        let Ok((tf, mut lb, children)) = lootbox_q.get_mut(req.entity) else {
+            continue;
+        };
+        if lb.opened {
+            continue;
+        }
+        lb.opened = true;
+        lb.phase = LootboxPhase::Opening;
+        lb.timer = 0.95; // 24 frames @ 24fps = 1.0s
+        tracker.lootboxes_opened += 1;
+
+        // Despawn the sky-beacon beam once opened
+        if let Some(kids) = children {
+            for &child in kids {
+                if beacon_q.contains(child) {
+                    commands.entity(child).try_despawn();
+                }
+            }
+        }
+
+        let pos = tf.translation + Vec3::Y * 0.7;
+        stats.add_style(110.0);
+        stats.award_bonus_score(350);
+
+        sfx.write(PlaySfx::simple(SfxKind::LootboxOpen));
+        shockwaves.write(SpawnShockwave {
+            origin: pos,
+            max_radius: 7.5,
+            duration: 0.45,
+            style: ShockwaveStyle::Lootbox,
+        });
+        sparks.write(SpawnSparks::metal(pos, Vec3::Y * 14.0, 18));
+
+        // Fountain reward bursts immediately; UpgradeDraft opens cleanly right after the lid snaps open!
+        match lb.reward {
+            LootboxReward::OverdriveFountain => {
+                lb.reward_granted = true;
+                combat.fill_overdrive();
+                for _ in 0..4 {
+                    spawn_pickup_shard(&mut commands, &assets, pos, PickupKind::Health(16.0), stats.run_id);
+                }
+                for _ in 0..5 {
+                    spawn_pickup_shard(&mut commands, &assets, pos, PickupKind::Xp(22), stats.run_id);
+                }
+                hud_feedback.lootbox_banner_timer = 2.6;
+                hud_feedback.lootbox_banner_text =
+                    "CACHE OPENED  •  OVERDRIVE CHARGED + VITALS FOUNTAIN!".into();
+            }
+            LootboxReward::UpgradeDraft => {
+                // Burst 2 bonus health shards immediately too, then open the free upgrade draft after lid pops!
+                for _ in 0..2 {
+                    spawn_pickup_shard(&mut commands, &assets, pos, PickupKind::Health(14.0), stats.run_id);
+                }
+                hud_feedback.lootbox_banner_timer = 2.2;
+                hud_feedback.lootbox_banner_text =
+                    "CACHE OPENED  •  FREE KINETIC AUGMENT DRAFT!".into();
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_lootboxes(
+    time: Res<Time>,
+    mut commands: Commands,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut q: Query<(Entity, &mut Lootbox)>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut lb) in &mut q {
+        match lb.phase {
+            LootboxPhase::Dropping => {
+                lb.timer -= dt;
+                if lb.timer <= 0.0 {
+                    lb.phase = LootboxPhase::Closed;
+                    lb.timer = 0.0;
+                }
+            }
+            LootboxPhase::Closed => {}
+            LootboxPhase::Opening => {
+                lb.timer -= dt;
+                if !lb.reward_granted && lb.reward == LootboxReward::UpgradeDraft && lb.timer <= 0.55 {
+                    lb.reward_granted = true;
+                    draft.roll_with_records(&upgrades, Some(&records));
+                    sfx.write(PlaySfx::simple(SfxKind::LevelUp));
+                    next_state.set(GameState::LevelUp);
+                }
+                if lb.timer <= 0.0 {
+                    lb.phase = LootboxPhase::Open;
+                    lb.timer = 14.0; // Linger open for visual flair, then clean up
+                }
+            }
+            LootboxPhase::Open => {
+                lb.timer -= dt;
+                if lb.timer <= 0.0 {
+                    commands.entity(entity).try_despawn();
+                }
+            }
+        }
+    }
+}
+
+fn sync_lootbox_animations(
+    assets: Option<Res<GameAssets>>,
+    mut q: Query<(&Lootbox, &mut BoundAnimationPlayer)>,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    for (lb, mut bound) in &mut q {
+        let (target_clip, looping) = match lb.phase {
+            LootboxPhase::Dropping => (assets.lootbox_clips.spawn_drop, false),
+            LootboxPhase::Closed => (assets.lootbox_clips.idle_closed, true),
+            LootboxPhase::Opening => (assets.lootbox_clips.open, false),
+            LootboxPhase::Open => (assets.lootbox_clips.idle_open, true),
+        };
+        if bound.current_clip == Some(target_clip) {
+            continue;
+        }
+        if let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(bound.player_entity) {
+            let active = transitions.play(&mut anim_player, target_clip, Duration::from_millis(80));
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+}
+
+fn pulse_lootbox_beacons(
+    time: Res<Time>,
+    mut q: Query<&mut Transform, (With<LootboxBeacon>, With<Mesh3d>)>,
+) {
+    let t = time.elapsed_secs();
+    let s = 0.85 + (t * 4.2).sin() * 0.20;
+    for mut tf in &mut q {
+        tf.scale = Vec3::new(s, 1.0, s);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn process_quest_events(
+    time: Res<Time>,
+    mut reader: MessageReader<QuestEvent>,
+    mut tracker: ResMut<QuestTracker>,
+    mut stats: ResMut<RunStats>,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut spawn_lootbox_writer: MessageWriter<SpawnLootboxRequest>,
+) {
+    let dt = time.delta_secs();
+    if tracker.completion_banner_timer > 0.0 {
+        tracker.completion_banner_timer = (tracker.completion_banner_timer - dt).max(0.0);
+    }
+
+    let mut leveled_up = false;
+
+    for ev in reader.read() {
+        let updated = match (tracker.active, *ev) {
+            (QuestKind::Impaler, QuestEvent::SpikeImpale) => {
+                tracker.progress += 1;
+                true
+            }
+            (QuestKind::ChainReaction, QuestEvent::ChainReached(chain)) => {
+                if chain > tracker.progress {
+                    tracker.progress = chain;
+                    true
+                } else {
+                    false
+                }
+            }
+            (QuestKind::Demolitionist, QuestEvent::BarrelDetonatedHit) => {
+                tracker.progress += 1;
+                true
+            }
+            (QuestKind::Skybreaker, QuestEvent::MeteorSlamLaunched(count)) => {
+                if count > tracker.progress {
+                    tracker.progress = count;
+                    true
+                } else {
+                    false
+                }
+            }
+            (QuestKind::Bullfighter, QuestEvent::BruteLaunched) => {
+                tracker.progress += 1;
+                true
+            }
+            (QuestKind::Airborne, QuestEvent::AirborneKill) => {
+                tracker.progress += 1;
+                true
+            }
+            (QuestKind::Executioner, QuestEvent::GloryKill) => {
+                tracker.progress += 1;
+                true
+            }
+            _ => false,
+        };
+
+        if updated && tracker.progress >= tracker.target() {
+            let completed = tracker.active;
+            tracker.completed_count += 1;
+            tracker.last_completed_title = completed.title().into();
+            tracker.completion_banner_timer = 3.0;
+            stats.quests_completed += 1;
+            stats.award_bonus_score(completed.score_reward());
+            stats.add_style(135.0);
+            if stats.add_xp(45) {
+                leveled_up = true;
+            }
+
+            sfx.write(PlaySfx::simple(SfxKind::QuestComplete));
+            spawn_lootbox_writer.write(SpawnLootboxRequest {
+                position: None,
+                reward: None,
+            });
+
+            // Auto-cycle cleanly to next contract
+            tracker.active = QuestKind::ALL[tracker.next_index % QuestKind::ALL.len()];
+            tracker.next_index = (tracker.next_index + 1) % QuestKind::ALL.len();
+            tracker.progress = 0;
+        }
+    }
+
+    if leveled_up {
+        draft.roll_with_records(&upgrades, Some(&records));
+        sfx.write(PlaySfx::simple(SfxKind::LevelUp));
+        next_state.set(GameState::LevelUp);
+    }
+}
