@@ -3021,3 +3021,723 @@ fn build_level_up_ui(
                         ACCENT_AMBER
                     };
 
+                    row.spawn((
+                        UiSlideIn::from_offset(Vec2::new(0.0, 24.0), idx as f32 * 0.04),
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(8.0),
+                            align_items: AlignItems::Stretch,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|slot| {
+                        slot.spawn((
+                            UiAction::PickUpgrade(idx),
+                            Node {
+                                width: Val::Px(card_w),
+                                min_height: Val::Px(300.0),
+                                flex_direction: FlexDirection::Column,
+                                justify_content: JustifyContent::SpaceBetween,
+                                padding: UiRect::all(Val::Px(24.0)),
+                                border: UiRect::top(Val::Px(1.0)),
+                                ..default()
+                            },
+                            panel_image(textures),
+                            UiButtonColors {
+                                hover_border: BorderColor::all(accent),
+                                ..UiButtonColors::new(Color::NONE, BorderColor::all(Color::NONE))
+                            }
+                            .components(),
+                        ))
+                        .with_children(|card| {
+                            card.spawn(Node {
+                                flex_direction: FlexDirection::Column,
+                                row_gap: Val::Px(12.0),
+                                ..default()
+                            })
+                            .with_children(|top| {
+                                // 1. Category Tag + Tier
+                                top.spawn(Node {
+                                    width: Val::Percent(100.0),
+                                    justify_content: JustifyContent::SpaceBetween,
+                                    align_items: AlignItems::Center,
+                                    ..default()
+                                })
+                                .with_children(|hdr| {
+                                    hdr.spawn(Node {
+                                        align_items: AlignItems::Center,
+                                        column_gap: Val::Px(8.0),
+                                        ..default()
+                                    })
+                                    .with_children(|tag| {
+                                        tag.spawn((
+                                            Node {
+                                                width: Val::Px(20.0),
+                                                height: Val::Px(2.0),
+                                                ..default()
+                                            },
+                                            BackgroundColor(accent),
+                                        ));
+                                        tag.spawn((
+                                            Text::new(rarity.label()),
+                                            fonts.heading(13.0),
+                                            TextColor(accent),
+                                        ));
+                                    });
+                                    hdr.spawn((
+                                        Text::new(format!("T{} → T{}", cur, cur + 1)),
+                                        fonts.heading(13.0),
+                                        TextColor(TEXT_MUTED),
+                                    ));
+                                });
+
+                                // 2. Bold Title
+                                top.spawn((
+                                    Text::new(id.name()),
+                                    fonts.display(24.0),
+                                    TextColor(TEXT_PRIMARY),
+                                ));
+
+                                // 3. Concise 1-line Stat Impact
+                                top.spawn((
+                                    Node {
+                                        width: Val::Percent(100.0),
+                                        padding: UiRect::axes(Val::Px(12.0), Val::Px(8.0)),
+                                        border: UiRect::vertical(Val::Px(1.0)),
+                                        ..default()
+                                    },
+                                    BorderColor::all(LINE_HAIR),
+                                ))
+                                .with_children(|pill| {
+                                    pill.spawn((
+                                        Text::new(id.stat_delta()),
+                                        fonts.heading(14.0),
+                                        TextColor(accent),
+                                    ));
+                                });
+
+                                top.spawn((
+                                    Text::new(id.description()),
+                                    fonts.body(14.0),
+                                    TextColor(TEXT_MUTED),
+                                ));
+                            });
+
+                            card.spawn((
+                                Pickable::IGNORE,
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Px(40.0),
+                                    padding: UiRect::horizontal(Val::Px(10.0)),
+                                    justify_content: JustifyContent::SpaceBetween,
+                                    align_items: AlignItems::Center,
+                                    margin: UiRect::top(Val::Px(16.0)),
+                                    ..default()
+                                },
+                                BackgroundColor(cta),
+                            ))
+                            .with_children(|footer| {
+                                footer.spawn((
+                                    Pickable::IGNORE,
+                                    Text::new("INSTALL"),
+                                    fonts.display(16.0),
+                                    TextColor(OBSIDIAN),
+                                ));
+                                spawn_keycap(footer, fonts, textures, &(idx + 1).to_string());
+                            });
+                        });
+
+                        // Subtle Banish Button underneath
+                        let banish_lbl = if draft.banishes_remaining > 0 {
+                            format!("BANISH  ({} LEFT)", draft.banishes_remaining)
+                        } else {
+                            "NO BANISHES".into()
+                        };
+                        spawn_compact_btn(
+                            slot,
+                            fonts,
+                            &banish_lbl,
+                            UiAction::BanishUpgrade(idx),
+                            Val::Percent(100.0),
+                            if draft.banishes_remaining > 0 {
+                                ACCENT_CRIMSON
+                            } else {
+                                TEXT_MUTED
+                            },
+                            false,
+                        );
+                    });
+                }
+            });
+
+            // Reroll Action Bar
+            root.spawn(Node {
+                margin: UiRect::top(Val::Px(10.0)),
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|bar| {
+                let reroll_label = if draft.rerolls_remaining > 0 {
+                    format!("REROLL DRAFT  ·  {} LEFT", draft.rerolls_remaining)
+                } else {
+                    "NO REROLLS REMAINING".into()
+                };
+                spawn_action_button(
+                    bar,
+                    fonts,
+                    &reroll_label,
+                    UiAction::RerollDraft,
+                    Val::Px(300.0),
+                    if draft.rerolls_remaining > 0 {
+                        ACCENT_AMBER
+                    } else {
+                        TEXT_MUTED
+                    },
+                    false,
+                )
+                .with_children(|button| spawn_keycap(button, fonts, textures, "R"));
+            });
+        });
+}
+
+fn spawn_forge_ui(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    stats: Res<RunStats>,
+    records: Res<PlayerRecords>,
+) {
+    build_forge_ui(&mut commands, &fonts, &textures, &stats, &records);
+}
+
+fn forge_offer(action: ForgePurchaseAction, discount: f32, scrap: u32) -> (u32, bool, Color) {
+    let cost = action.cost_with_discount(discount);
+    let affordable = scrap >= cost;
+    let accent = if matches!(action, ForgePurchaseAction::BuyCursedRelic) {
+        ACCENT_GOLD
+    } else if affordable {
+        ACCENT_AMBER
+    } else {
+        TEXT_MUTED
+    };
+    (cost, affordable, accent)
+}
+
+fn forge_header(stats: &RunStats, discount: f32) -> String {
+    let discount_pct = ((1.0 - discount) * 100.0).round().max(0.0) as i32;
+    format!(
+        "SANCTUARY TERMINAL  ·  {}  ·  DISCOUNT -{discount_pct}%",
+        stats.act.label()
+    )
+}
+
+#[allow(clippy::type_complexity)]
+fn refresh_forge_ui(
+    stats: Res<RunStats>,
+    records: Res<PlayerRecords>,
+    mut text: Query<(&mut Text, &mut TextColor, Option<&ForgeText>)>,
+    mut buttons: Query<(&UiAction, &mut UiButtonColors, &Children)>,
+) {
+    if !stats.is_changed() && !records.is_changed() {
+        return;
+    }
+    let discount = records.forge_cost_mult();
+    for (mut text, mut color, kind) in &mut text {
+        match kind {
+            Some(ForgeText::Discount) => set_text_str(&mut text, &forge_header(&stats, discount)),
+            Some(ForgeText::Scrap) => set_text_str(&mut text, &stats.scrap_cells.to_string()),
+            Some(ForgeText::Category(action)) => {
+                let (_, _, accent) = forge_offer(*action, discount, stats.scrap_cells);
+                set_text_color(&mut color, accent);
+            }
+            None => {}
+        }
+    }
+    for (action, mut colors, children) in &mut buttons {
+        let UiAction::ForgePurchase(action) = *action else {
+            continue;
+        };
+        let (cost, affordable, _) = forge_offer(action, discount, stats.scrap_cells);
+        let palette = UiButtonColors::row(affordable);
+        colors.set_if_neq(palette);
+
+        if let Some(&label) = children.first()
+            && let Ok((mut text, mut color, _)) = text.get_mut(label)
+        {
+            set_text_str(&mut text, &format!("FORGE  ·  {cost} SCRAP"));
+            set_text_color(
+                &mut color,
+                if affordable {
+                    ACCENT_GOLD
+                } else {
+                    TEXT_PRIMARY
+                },
+            );
+        }
+    }
+}
+
+fn build_forge_ui(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    textures: &UiTextures,
+    stats: &RunStats,
+    records: &PlayerRecords,
+) {
+    let discount_mult = records.forge_cost_mult();
+    let actions = [
+        (ForgePurchaseAction::UpgradeOwnedCard, "AUGMENT"),
+        (ForgePurchaseAction::HullRepair, "INTEGRITY"),
+        (ForgePurchaseAction::BuyCursedRelic, "RELIC VAULT"),
+        (ForgePurchaseAction::RefillRerollsOverdrive, "KINETIC SURGE"),
+    ];
+
+    commands
+        .spawn((
+            ForgeUiRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(BG_OVERLAY),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Node {
+                    width: Val::Px(820.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(18.0),
+                    padding: UiRect::all(Val::Px(32.0)),
+                    ..default()
+                },
+                UiSlideIn::from_offset(Vec2::new(0.0, 24.0), 0.0),
+                panel_image(textures),
+            ))
+            .with_children(|panel| {
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::FlexEnd,
+                        ..default()
+                    })
+                    .with_children(|hdr| {
+                        hdr.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(2.0),
+                            ..default()
+                        })
+                        .with_children(|l| {
+                            l.spawn((
+                                ForgeText::Discount,
+                                Text::new(forge_header(stats, discount_mult)),
+                                fonts.heading(13.0),
+                                TextColor(ACCENT_AMBER),
+                            ));
+                            l.spawn((
+                                Text::new("MID-RUN KINETIC FORGE"),
+                                fonts.display(34.0),
+                                TextColor(TEXT_PRIMARY),
+                            ));
+                        });
+                        hdr.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::FlexEnd,
+                            row_gap: Val::Px(1.0),
+                            ..default()
+                        })
+                        .with_children(|bank| {
+                            bank.spawn((
+                                Text::new("SCRAP CELLS"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            bank.spawn((
+                                ForgeText::Scrap,
+                                Text::new(stats.scrap_cells.to_string()),
+                                fonts.display(32.0),
+                                TextColor(ACCENT_GOLD),
+                            ));
+                        });
+                    });
+
+                spawn_divider(panel, 2.0);
+
+                // 2x2 Grid of Structured Forge Cards
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        display: Display::Grid,
+                        grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                        column_gap: Val::Px(14.0),
+                        row_gap: Val::Px(14.0),
+                        ..default()
+                    })
+                    .with_children(|grid| {
+                        for (action, category) in actions {
+                            let (cost, can_afford, accent) =
+                                forge_offer(action, discount_mult, stats.scrap_cells);
+
+                            grid.spawn((
+                                Node {
+                                    flex_direction: FlexDirection::Column,
+                                    justify_content: JustifyContent::SpaceBetween,
+                                    row_gap: Val::Px(12.0),
+                                    padding: UiRect::all(Val::Px(18.0)),
+                                    border: UiRect::bottom(Val::Px(1.0)),
+                                    ..default()
+                                },
+                                BorderColor::all(LINE_HAIR),
+                            ))
+                            .with_children(|card| {
+                                card.spawn(Node {
+                                    flex_direction: FlexDirection::Column,
+                                    row_gap: Val::Px(5.0),
+                                    ..default()
+                                })
+                                .with_children(|info| {
+                                    info.spawn((
+                                        ForgeText::Category(action),
+                                        Text::new(category),
+                                        fonts.heading(13.0),
+                                        TextColor(accent),
+                                    ));
+                                    info.spawn((
+                                        Text::new(action.title()),
+                                        fonts.display(20.0),
+                                        TextColor(TEXT_PRIMARY),
+                                    ));
+                                    info.spawn((
+                                        Text::new(action.description()),
+                                        fonts.body(14.0),
+                                        TextColor(TEXT_MUTED),
+                                    ));
+                                });
+
+                                spawn_compact_btn(
+                                    card,
+                                    fonts,
+                                    &format!("FORGE  ·  {cost} SCRAP"),
+                                    UiAction::ForgePurchase(action),
+                                    Val::Percent(100.0),
+                                    ACCENT_GOLD,
+                                    can_afford,
+                                );
+                            });
+                        }
+                    });
+
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        justify_content: JustifyContent::FlexEnd,
+                        margin: UiRect::top(Val::Px(4.0)),
+                        ..default()
+                    })
+                    .with_children(|ftr| {
+                        spawn_action_button(
+                            ftr,
+                            fonts,
+                            "RETURN TO SANCTUARY",
+                            UiAction::CloseForge,
+                            Val::Px(340.0),
+                            TEXT_PRIMARY,
+                            false,
+                        )
+                        .with_children(|btn| spawn_keycap(btn, fonts, textures, "ESC"));
+                    });
+            });
+        });
+}
+
+fn spawn_summary_ui(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    state: Res<State<GameState>>,
+    stats: Res<RunStats>,
+    map_seed: Res<MapSeed>,
+) {
+    let victory = *state.get() == GameState::Victory;
+    let (title, subtitle) = match (victory, cfg!(feature = "public_slice")) {
+        (true, true) => ("ACT I COMPLETE", "ENDLESS MODE UNLOCKED"),
+        (true, false) => ("VICTORY", "PROVING GROUND CONQUERED"),
+        (false, _) => ("RUN TERMINATED", "INTEGRITY DEPLETED"),
+    };
+    let accent = if victory { ACCENT_GOLD } else { ACCENT_CRIMSON };
+    let best_rank = StyleRank::from_index(stats.best_style_rank);
+
+    commands
+        .spawn((
+            SummaryUiRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(BG_OVERLAY),
+            GlobalZIndex(Z_MODAL),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Node {
+                    width: Val::Px(640.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(16.0),
+                    padding: UiRect::all(Val::Px(32.0)),
+                    ..default()
+                },
+                UiSlideIn::from_offset(Vec2::new(0.0, 24.0), 0.0),
+                panel_image(&textures),
+            ))
+            .with_children(|panel| {
+                // Header + Peak Style Badge
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    })
+                    .with_children(|hdr| {
+                        hdr.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(3.0),
+                            ..default()
+                        })
+                        .with_children(|l| {
+                            l.spawn((
+                                Text::new(format!(
+                                    "{}  ·  {}  ·  #{}",
+                                    subtitle,
+                                    stats.difficulty.label(),
+                                    map_seed.short_hex()
+                                )),
+                                fonts.heading(13.0),
+                                TextColor(accent),
+                            ));
+                            l.spawn((
+                                Text::new(title),
+                                fonts.display(46.0),
+                                TextColor(TEXT_PRIMARY),
+                            ));
+                            let mode_tag = if let Some(ch) = stats.challenge {
+                                format!("{}  ·  {}", stats.character.name(), ch.name())
+                            } else {
+                                format!(
+                                    "{}  ·  {}  ·  OC-{}  ·  x{:.2}",
+                                    stats.character.name(),
+                                    stats.act.label(),
+                                    stats.overclock_tier,
+                                    stats.mutator_score_mult
+                                )
+                            };
+                            l.spawn((
+                                Text::new(mode_tag),
+                                fonts.body(14.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                        });
+                        hdr.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::FlexEnd,
+                            row_gap: Val::Px(2.0),
+                            ..default()
+                        })
+                        .with_children(|b| {
+                            b.spawn((
+                                Text::new("PEAK STYLE"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            b.spawn((
+                                Text::new(best_rank.badge()),
+                                fonts.display(46.0),
+                                TextColor(style_rank_color(best_rank)),
+                            ));
+                        });
+                    });
+
+                spawn_divider(panel, 2.0);
+
+                // Crisp 2-column Stat Grid
+                let score_str = if stats.new_best_score {
+                    format!("{}  NEW BEST", stats.score)
+                } else {
+                    format!("{}", stats.score)
+                };
+                let chain_str = if stats.new_best_chain {
+                    format!("x{}  NEW BEST", stats.max_chain)
+                } else {
+                    format!("x{}", stats.max_chain)
+                };
+                let time_str = if stats.new_best_time {
+                    format!("{}  NEW BEST", format_time(stats.elapsed_secs))
+                } else {
+                    format_time(stats.elapsed_secs)
+                };
+
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        display: Display::Grid,
+                        grid_template_columns: RepeatedGridTrack::flex(2, 1.0),
+                        column_gap: Val::Px(10.0),
+                        row_gap: Val::Px(10.0),
+                        ..default()
+                    })
+                    .with_children(|grid| {
+                        spawn_stat_tile(grid, &fonts, "FINAL SCORE", &score_str, ACCENT_AMBER);
+                        spawn_stat_tile(
+                            grid,
+                            &fonts,
+                            "KINETIC CORES EARNED",
+                            &format!("+{}", stats.cores_earned),
+                            ACCENT_GOLD,
+                        );
+                        spawn_stat_tile(
+                            grid,
+                            &fonts,
+                            "WAVE REACHED",
+                            &format!("WAVE {:02}", stats.wave),
+                            TEXT_PRIMARY,
+                        );
+                        spawn_stat_tile(grid, &fonts, "SURVIVAL TIME", &time_str, TEXT_PRIMARY);
+                        spawn_stat_tile(
+                            grid,
+                            &fonts,
+                            "SHATTERS / BOSSES",
+                            &format!("{}  ·  {}", stats.kills, stats.bosses_defeated),
+                            TEXT_PRIMARY,
+                        );
+                        spawn_stat_tile(
+                            grid,
+                            &fonts,
+                            "MAX CHAIN / PARRIES",
+                            &format!("{}  ·  {}", chain_str, stats.parries),
+                            ACCENT_AMBER,
+                        );
+                    });
+
+                if !stats.newly_unlocked_milestones.is_empty() {
+                    let joined = stats.newly_unlocked_milestones.join("  ·  ");
+                    panel
+                        .spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                padding: UiRect::axes(Val::Px(14.0), Val::Px(10.0)),
+                                border: UiRect::bottom(Val::Px(1.0)),
+                                ..default()
+                            },
+                            BackgroundColor(BG_SURFACE_ACTIVE),
+                            BorderColor::all(LINE_HAIR),
+                        ))
+                        .with_children(|b| {
+                            b.spawn((
+                                Text::new(format!("MILESTONE UNLOCKED:  {joined}")),
+                                fonts.heading(14.0),
+                                TextColor(ACCENT_GOLD),
+                            ));
+                        });
+                }
+
+                spawn_divider(panel, 2.0);
+
+                // Clear Primary / Secondary Action Hierarchy
+                panel
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(8.0),
+                        ..default()
+                    })
+                    .with_children(|btns| {
+                        if victory {
+                            spawn_action_button(
+                                btns,
+                                &fonts,
+                                "CONTINUE ENDLESS OVERDRIVE",
+                                UiAction::ContinueEndless,
+                                Val::Percent(100.0),
+                                ACCENT_GOLD,
+                                true,
+                            );
+                        }
+                        spawn_action_button(
+                            btns,
+                            &fonts,
+                            "REDEPLOY",
+                            UiAction::Restart,
+                            Val::Percent(100.0),
+                            if victory { ACCENT_GOLD } else { ACCENT_AMBER },
+                            true,
+                        )
+                        .with_children(|btn| spawn_keycap(btn, &fonts, &textures, "R"));
+                        spawn_action_button(
+                            btns,
+                            &fonts,
+                            "MAIN MENU",
+                            UiAction::MainMenu,
+                            Val::Percent(100.0),
+                            TEXT_MUTED,
+                            false,
+                        );
+                    });
+            });
+        });
+}
+
+// =============================================================================
+// PASS 3: CONTEXTUAL RIGHT-SIDE PANELS (MAIN MENU) & PAUSE SUB-MODALS
+// =============================================================================
+#[allow(clippy::too_many_arguments)]
+fn rebuild_subpanel_on_change(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    state: Res<State<GameState>>,
+    subpanel: Res<MenuSubpanel>,
+    tabs: Res<MenuTabState>,
+    codex_view: Res<CodexViewState>,
+    settings: Res<UserSettings>,
+    records: Res<PlayerRecords>,
+    selected_diff: Res<SelectedDifficulty>,
+    selected_char: Res<SelectedCharacter>,
+    selected_mod: Res<SelectedGauntletMod>,
+    selected_oc: Res<SelectedOverclock>,
+    mutators: Res<RunMutators>,
+    existing: Query<Entity, With<SubpanelOverlayRoot>>,
+    bodies: Query<(&DrawerBody, &ScrollPosition)>,
+) {
+    let records_changed = records.is_changed()
+        && matches!(
+            *subpanel,
+            MenuSubpanel::Loadout | MenuSubpanel::OverclockMods | MenuSubpanel::CodexStats
+        );
+    if !subpanel.is_changed() && !tabs.is_changed() && !records_changed {
+        return;
+    }
+    if *subpanel == MenuSubpanel::None && existing.is_empty() {
+        return;
+    }
+    let position = if tabs.is_changed() {
+        ScrollPosition::default()
+    } else {
+        bodies
+            .single()
+            .ok()
+            .filter(|(body, _)| body.0 == *subpanel)
+            .map_or_else(ScrollPosition::default, |(_, position)| position.clone())
+    };
+    for e in &existing {
+        commands.entity(e).try_despawn();
+    }
+
