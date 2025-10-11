@@ -1482,3 +1482,645 @@ fn centered_hud_row(top: Val, bottom: Val) -> Node {
     }
 }
 
+fn ensure_hud_spawned(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    textures: Res<UiTextures>,
+    existing: Query<Entity, With<HudRoot>>,
+) {
+    if !existing.is_empty() {
+        return;
+    }
+
+    // -------------------------------------------------------------------------
+    // LAYER 1: SCREEN-EDGE VIGNETTES (Z_VIGNETTE = 1)
+    // -------------------------------------------------------------------------
+    commands
+        .spawn((
+            HudRoot,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            GlobalZIndex(Z_VIGNETTE),
+        ))
+        .with_children(|layer| {
+            for (kind, z) in [
+                (HudVignette::Tension, 1),
+                (HudVignette::Speed, 2),
+                (HudVignette::Glory, 3),
+            ] {
+                layer.spawn((
+                    kind,
+                    Pickable::IGNORE,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        width: Val::Percent(100.0),
+                        height: Val::Percent(100.0),
+                        ..default()
+                    },
+                    ImageNode {
+                        color: Color::NONE,
+                        ..ImageNode::new(textures.vignette_radial.clone())
+                    },
+                    ZIndex(z),
+                ));
+            }
+        });
+
+    // -------------------------------------------------------------------------
+    // LAYER 2: MAIN HUD CLUSTERS (Z_HUD = 10)
+    // -------------------------------------------------------------------------
+    commands
+        .spawn((
+            HudRoot,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            GlobalZIndex(Z_HUD),
+        ))
+        .with_children(|hud| {
+            // 1. TOP-LEFT FLOATING RUN STATUS STRIP (Zero boxes!)
+            hud.spawn((
+                HudTrailerHide,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(32.0),
+                    top: Val::Px(24.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(6.0),
+                    ..default()
+                },
+                ZIndex(1),
+            ))
+            .with_children(|tl| {
+                tl.spawn(Node {
+                    align_items: AlignItems::FlexEnd,
+                    column_gap: Val::Px(22.0),
+                    ..default()
+                })
+                .with_children(|strip| {
+                    strip
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            ..default()
+                        })
+                        .with_children(|wave| {
+                            wave.spawn((
+                                HudDiffTag,
+                                HUD_SHADOW,
+                                Text::new("STANDARD"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            wave.spawn((
+                                HudWaveText,
+                                HUD_SHADOW,
+                                Text::new("WAVE 01"),
+                                fonts.display(30.0),
+                                TextColor(ACCENT_AMBER),
+                            ));
+                        });
+                    strip
+                        .spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            ..default()
+                        })
+                        .with_children(|enemies| {
+                            enemies.spawn((
+                                HUD_SHADOW,
+                                Text::new("ENEMIES"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            enemies.spawn((
+                                HudEnemiesText,
+                                HUD_SHADOW,
+                                Text::new("00"),
+                                fonts.display(30.0),
+                                TextColor(TEXT_PRIMARY),
+                            ));
+                        });
+                });
+
+                tl.spawn(Node {
+                    column_gap: Val::Px(10.0),
+                    ..default()
+                })
+                .with_children(|metadata| {
+                    metadata.spawn((
+                        HudScrapText,
+                        HUD_SHADOW,
+                        Text::new("SCRAP 0"),
+                        fonts.heading(13.0),
+                        TextColor(TEXT_MUTED),
+                    ));
+                    metadata.spawn((
+                        HudScoreText,
+                        Node {
+                            width: Val::Px(124.0),
+                            ..default()
+                        },
+                        HUD_SHADOW,
+                        Text::new("SCORE 0"),
+                        fonts.heading(13.0),
+                        TextColor(TEXT_MUTED),
+                    ));
+                    metadata.spawn((
+                        HudTimerText,
+                        Node {
+                            width: Val::Px(104.0),
+                            ..default()
+                        },
+                        HUD_SHADOW,
+                        Text::new("TIME 00:00"),
+                        fonts.heading(13.0),
+                        TextColor(TEXT_MUTED),
+                    ));
+                });
+                tl.spawn((
+                    HudMapSeedText,
+                    HUD_SHADOW,
+                    Text::new("SUNKEN FOUNDRY · #00000000"),
+                    fonts.body(13.0),
+                    TextColor(TEXT_MUTED),
+                ));
+            });
+
+            // 2. TOP-RIGHT FLOATING CONTRACT INDICATOR (Borderless, clean right accent)
+            hud.spawn((
+                HudTrailerHide,
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Val::Px(24.0),
+                    right: Val::Px(32.0),
+                    width: Val::Px(276.0),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::FlexEnd,
+                    row_gap: Val::Px(4.0),
+                    padding: UiRect::right(Val::Px(12.0)),
+                    border: UiRect::right(Val::Px(3.0)),
+                    ..default()
+                },
+                BorderColor {
+                    right: ACCENT_AMBER,
+                    top: Color::NONE,
+                    left: Color::NONE,
+                    bottom: Color::NONE,
+                },
+                ZIndex(1),
+            ))
+            .with_children(|q| {
+                q.spawn(Node {
+                    width: Val::Percent(100.0),
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|hdr| {
+                    hdr.spawn((
+                        HUD_SHADOW,
+                        Text::new("CONTRACT"),
+                        fonts.heading(13.0),
+                        TextColor(ACCENT_AMBER),
+                    ));
+                    hdr.spawn((
+                        HudQuestCounter,
+                        HUD_SHADOW,
+                        Text::new("0 / 4"),
+                        fonts.heading(15.0),
+                        TextColor(TEXT_PRIMARY),
+                    ));
+                });
+                q.spawn((
+                    HudQuestTitle,
+                    HUD_SHADOW,
+                    Text::new("IMPALER"),
+                    fonts.display(19.0),
+                    TextColor(TEXT_PRIMARY),
+                ));
+                q.spawn((
+                    HudQuestObjective,
+                    HUD_SHADOW,
+                    Text::new("Shatter 4 enemies on Spike Pillars"),
+                    fonts.body(13.0),
+                    TextColor(TEXT_MUTED),
+                ));
+                q.spawn((
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Val::Px(4.0),
+                        margin: UiRect::top(Val::Px(2.0)),
+                        ..default()
+                    },
+                    BackgroundColor(BG_OBSIDIAN_LIGHT),
+                ))
+                .with_children(|track| {
+                    track.spawn((
+                        HudQuestBarFill,
+                        Node {
+                            width: Val::Percent(0.0),
+                            height: Val::Percent(100.0),
+                            ..default()
+                        },
+                        BackgroundColor(ACCENT_AMBER),
+                    ));
+                });
+            });
+
+            // 3. RIGHT-MIDDLE FLOATING STYLE RANK + BORDERLESS FEED
+            hud.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(32.0),
+                    top: Val::Percent(34.0),
+                    width: Val::Px(240.0),
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::FlexEnd,
+                    row_gap: Val::Px(8.0),
+                    ..default()
+                },
+                ZIndex(2),
+            ))
+            .with_children(|right_col| {
+                right_col
+                    .spawn((
+                        HudStyleAccentBar,
+                        Node {
+                            width: Val::Px(192.0),
+                            flex_direction: FlexDirection::Column,
+                            align_items: AlignItems::FlexEnd,
+                            row_gap: Val::Px(3.0),
+                            padding: UiRect::right(Val::Px(14.0)),
+                            border: UiRect::right(Val::Px(4.0)),
+                            ..default()
+                        },
+                        BorderColor {
+                            right: style_rank_color(StyleRank::D),
+                            top: Color::NONE,
+                            left: Color::NONE,
+                            bottom: Color::NONE,
+                        },
+                    ))
+                    .with_children(|st| {
+                        st.spawn((
+                            HudStyleBadge,
+                            UiScalePop::default(),
+                            HUD_SHADOW,
+                            Text::new("D"),
+                            fonts.display(50.0),
+                            TextColor(style_rank_color(StyleRank::D)),
+                        ));
+                        st.spawn(Node {
+                            width: Val::Percent(100.0),
+                            justify_content: JustifyContent::FlexEnd,
+                            align_items: AlignItems::Baseline,
+                            column_gap: Val::Px(10.0),
+                            ..default()
+                        })
+                        .with_children(|meta| {
+                            meta.spawn((
+                                HudStyleTitle,
+                                HUD_SHADOW,
+                                Text::new("DORMANT"),
+                                fonts.heading(14.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                            meta.spawn((
+                                HudStyleMult,
+                                HUD_SHADOW,
+                                Text::new("1.00x"),
+                                fonts.heading(15.0),
+                                TextColor(ACCENT_AMBER),
+                            ));
+                        });
+                        st.spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(4.0),
+                                margin: UiRect::top(Val::Px(4.0)),
+                                ..default()
+                            },
+                            BackgroundColor(BG_OBSIDIAN_LIGHT),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                HudStyleBarFill,
+                                Node {
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(style_rank_color(StyleRank::D)),
+                            ));
+                        });
+                    });
+
+                // Borderless fading style feed lines
+                right_col
+                    .spawn(Node {
+                        width: Val::Percent(100.0),
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::FlexEnd,
+                        row_gap: Val::Px(3.0),
+                        margin: UiRect::top(Val::Px(4.0)),
+                        ..default()
+                    })
+                    .with_children(|feed| {
+                        for idx in 0..5 {
+                            feed.spawn((
+                                HudStyleFeedLine(idx),
+                                HUD_SHADOW,
+                                Text::new(""),
+                                fonts.heading(14.0),
+                                TextColor(Color::NONE),
+                            ));
+                        }
+                    });
+            });
+
+            // 4. BOTTOM-LEFT COMPACT VITALS & MOBILITY CLUSTER (Floating, zero box outlines!)
+            hud.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(32.0),
+                    bottom: Val::Px(28.0),
+                    width: Val::Px(324.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(10.0),
+                    ..default()
+                },
+                ZIndex(2),
+            ))
+            .with_children(|bl| {
+                // High-contrast floating HP readout + borderless geometric health bar
+                bl.spawn(Node {
+                    width: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(5.0),
+                    ..default()
+                })
+                .with_children(|hp_col| {
+                    hp_col
+                        .spawn(Node {
+                            width: Val::Percent(100.0),
+                            justify_content: JustifyContent::SpaceBetween,
+                            align_items: AlignItems::Baseline,
+                            ..default()
+                        })
+                        .with_children(|r| {
+                            r.spawn(Node {
+                                align_items: AlignItems::Baseline,
+                                column_gap: Val::Px(6.0),
+                                ..default()
+                            })
+                            .with_children(|nums| {
+                                nums.spawn((
+                                    HudHealthText,
+                                    Node {
+                                        width: Val::Px(90.0),
+                                        ..default()
+                                    },
+                                    HUD_SHADOW,
+                                    Text::new("100"),
+                                    fonts.display(36.0),
+                                    TextColor(TEXT_PRIMARY),
+                                ));
+                                nums.spawn((
+                                    HudHealthMaxText,
+                                    HUD_SHADOW,
+                                    Text::new("/ 100"),
+                                    fonts.heading(16.0),
+                                    TextColor(TEXT_MUTED),
+                                ));
+                            });
+                            r.spawn((
+                                HUD_SHADOW,
+                                Text::new("INTEGRITY"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                        });
+
+                    // Sleek borderless geometric HP bar with subtle matte backplate
+                    hp_col
+                        .spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(12.0),
+                                border: UiRect::all(Val::Px(2.0)),
+                                ..default()
+                            },
+                            BackgroundColor(BG_OBSIDIAN),
+                            BorderColor::all(BG_OBSIDIAN),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                HudPlayerGhost,
+                                HudGhostBar::default(),
+                                Pickable::IGNORE,
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    top: Val::Px(0.0),
+                                    left: Val::Px(0.0),
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(TEXT_PRIMARY.with_alpha(0.75)),
+                            ));
+                            track.spawn((
+                                HudHealthBarFill,
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(TEXT_PRIMARY),
+                            ));
+                        });
+                });
+
+                // Geometric Segmented Dash Bars (replaces raw Unicode squares!)
+                bl.spawn(Node {
+                    width: Val::Percent(100.0),
+                    flex_direction: FlexDirection::Column,
+                    row_gap: Val::Px(4.0),
+                    ..default()
+                })
+                .with_children(|dash_col| {
+                    dash_col
+                        .spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                align_items: AlignItems::Center,
+                                column_gap: Val::Px(6.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|label| {
+                            spawn_keycap(label, &fonts, &textures, "SHIFT");
+                            label.spawn((
+                                HUD_SHADOW,
+                                Text::new("DASH"),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                        });
+                    dash_col
+                        .spawn(Node {
+                            width: Val::Percent(100.0),
+                            height: Val::Px(8.0),
+                            column_gap: Val::Px(5.0),
+                            ..default()
+                        })
+                        .with_children(|seg_row| {
+                            for idx in 0..MAX_DASH_BARS {
+                                seg_row
+                                    .spawn((
+                                        HudDashSlot(idx),
+                                        Node {
+                                            flex_grow: 1.0,
+                                            height: Val::Percent(100.0),
+                                            padding: UiRect::all(Val::Px(1.0)),
+                                            display: if idx < 2 {
+                                                Display::Flex
+                                            } else {
+                                                Display::None
+                                            },
+                                            ..default()
+                                        },
+                                        BackgroundColor(BG_OBSIDIAN),
+                                    ))
+                                    .with_children(|slot| {
+                                        slot.spawn((
+                                            HudDashBarFill(idx),
+                                            Node {
+                                                width: Val::Percent(100.0),
+                                                height: Val::Percent(100.0),
+                                                ..default()
+                                            },
+                                            BackgroundColor(ACCENT_AMBER),
+                                        ));
+                                    });
+                            }
+                        });
+                });
+
+                // Signature ability and overdrive meters
+                bl.spawn(Node {
+                    width: Val::Percent(100.0),
+                    column_gap: Val::Px(12.0),
+                    ..default()
+                })
+                .with_children(|row| {
+                    // Signature ability
+                    row.spawn(Node {
+                        flex_grow: 1.0,
+                        flex_basis: Val::Percent(50.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(4.0),
+                        ..default()
+                    })
+                    .with_children(|ab| {
+                        ab.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                align_items: AlignItems::Center,
+                                column_gap: Val::Px(6.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|label| {
+                            spawn_keycap(label, &fonts, &textures, "Q");
+                            label.spawn((
+                                HudAbilityText,
+                                Node {
+                                    width: Val::Px(122.0),
+                                    ..default()
+                                },
+                                TextLayout::no_wrap(),
+                                HUD_SHADOW,
+                                Text::new("READY"),
+                                fonts.heading(13.0),
+                                TextColor(ACCENT_AMBER),
+                            ));
+                        });
+                        ab.spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(6.0),
+                                ..default()
+                            },
+                            BackgroundColor(BG_OBSIDIAN),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                HudAbilityFill,
+                                Node {
+                                    width: Val::Percent(100.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_AMBER),
+                            ));
+                        });
+                    });
+
+                    // Overdrive charge
+                    row.spawn(Node {
+                        flex_grow: 1.0,
+                        flex_basis: Val::Percent(50.0),
+                        flex_direction: FlexDirection::Column,
+                        row_gap: Val::Px(4.0),
+                        ..default()
+                    })
+                    .with_children(|od| {
+                        od.spawn((
+                            Pickable::IGNORE,
+                            Node {
+                                align_items: AlignItems::Center,
+                                column_gap: Val::Px(6.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|label| {
+                            spawn_keycap(label, &fonts, &textures, "F");
+                            label.spawn((
+                                HudOverdriveText,
+                                HUD_SHADOW,
+                                Text::new(format!("OVERDRIVE 0/{OVERDRIVE_KILLS_REQUIRED}")),
+                                fonts.heading(13.0),
+                                TextColor(TEXT_MUTED),
+                            ));
+                        });
+                        od.spawn((
+                            Node {
+                                width: Val::Percent(100.0),
+                                height: Val::Px(6.0),
+                                ..default()
+                            },
+                            BackgroundColor(BG_OBSIDIAN),
+                        ))
+                        .with_children(|track| {
+                            track.spawn((
+                                HudOverdriveFill,
+                                Node {
+                                    width: Val::Percent(0.0),
+                                    height: Val::Percent(100.0),
+                                    ..default()
+                                },
+                                BackgroundColor(ACCENT_AMBER),
+                            ));
+                        });
+                    });
+                });
+            });
+
