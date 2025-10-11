@@ -1089,3 +1089,539 @@ pub struct PendingUpgradeDraft {
     pub draft_version: u32,
 }
 
+impl PendingUpgradeDraft {
+    #[cfg(feature = "dev")]
+    pub fn reset_for_new_run(&mut self, starting_rerolls: u8) {
+        self.reset_for_new_run_with_meta(starting_rerolls, 2, 3);
+    }
+
+    pub fn reset_for_new_run_with_meta(
+        &mut self,
+        starting_rerolls: u8,
+        starting_banishes: u8,
+        card_slots: usize,
+    ) {
+        self.choices.clear();
+        self.rerolls_remaining = starting_rerolls;
+        self.banishes_remaining = starting_banishes;
+        self.card_slots = card_slots.clamp(3, 4);
+        self.banished.clear();
+        self.is_relic_draft = false;
+        self.draft_title.clear();
+        self.draft_version = 0;
+    }
+
+    #[cfg(feature = "dev")]
+    pub fn roll(&mut self, active: &ActiveUpgrades) {
+        self.roll_with_records(active, None);
+    }
+
+    pub fn roll_with_records(&mut self, active: &ActiveUpgrades, records: Option<&PlayerRecords>) {
+        self.is_relic_draft = false;
+        self.draft_title = "SELECT MODULE".into();
+        self.roll_standard_internal(active, records);
+        self.draft_version = self.draft_version.wrapping_add(1);
+    }
+
+    pub fn roll_relics_with_records(
+        &mut self,
+        active: &ActiveUpgrades,
+        records: Option<&PlayerRecords>,
+        title: &str,
+    ) {
+        self.is_relic_draft = true;
+        self.draft_title = title.into();
+        self.choices.clear();
+
+        let is_ok = |id: UpgradeId| records.is_none_or(|r| id.is_unlocked(r));
+
+        let mut pool: Vec<(UpgradeId, u32)> = CURSED_RELICS
+            .iter()
+            .filter(|&&id| {
+                is_ok(id) && active.count(id) < id.max_stacks() && !self.banished.contains(&id)
+            })
+            .map(|&id| (id, 80))
+            .collect();
+
+        for &syn in &SYNERGY_UPGRADES {
+            if is_ok(syn) && active.is_synergy_unlocked(syn) && !self.banished.contains(&syn) {
+                pool.push((syn, 90));
+            }
+        }
+        let target_slots = self.card_slots.clamp(3, 4);
+        if pool.len() < target_slots {
+            for &id in &BASE_UPGRADES {
+                if is_ok(id)
+                    && id.rarity() == UpgradeRarity::Rare
+                    && active.count(id) < id.max_stacks()
+                    && !self.banished.contains(&id)
+                {
+                    pool.push((id, 30));
+                }
+            }
+        }
+        if pool.len() < target_slots {
+            for &id in &BASE_UPGRADES {
+                if is_ok(id)
+                    && !pool.iter().any(|(x, _)| *x == id)
+                    && active.count(id) < id.max_stacks()
+                {
+                    pool.push((id, 20));
+                }
+            }
+        }
+
+        self.pick_weighted(pool, target_slots);
+        self.draft_version = self.draft_version.wrapping_add(1);
+    }
+
+    #[cfg(feature = "dev")]
+    pub fn reroll(&mut self, active: &ActiveUpgrades) -> bool {
+        self.reroll_with_records(active, None)
+    }
+
+    pub fn reroll_with_records(
+        &mut self,
+        active: &ActiveUpgrades,
+        records: Option<&PlayerRecords>,
+    ) -> bool {
+        if self.rerolls_remaining == 0 {
+            return false;
+        }
+        self.rerolls_remaining -= 1;
+        if self.is_relic_draft {
+            let title = self.draft_title.clone();
+            self.roll_relics_with_records(active, records, &title);
+        } else {
+            self.roll_with_records(active, records);
+        }
+        true
+    }
+
+    #[cfg(feature = "dev")]
+    pub fn banish_choice(&mut self, index: usize, active: &ActiveUpgrades) -> bool {
+        self.banish_choice_with_records(index, active, None)
+    }
+
+    pub fn banish_choice_with_records(
+        &mut self,
+        index: usize,
+        active: &ActiveUpgrades,
+        records: Option<&PlayerRecords>,
+    ) -> bool {
+        if self.banishes_remaining == 0 {
+            return false;
+        }
+        let Some(&id) = self.choices.get(index) else {
+            return false;
+        };
+        self.banishes_remaining -= 1;
+        if !self.banished.contains(&id) {
+            self.banished.push(id);
+        }
+        let is_ok = |c: UpgradeId| records.is_none_or(|r| c.is_unlocked(r));
+        let mut candidates: Vec<UpgradeId> = if self.is_relic_draft {
+            CURSED_RELICS
+                .iter()
+                .chain(BASE_UPGRADES.iter())
+                .copied()
+                .filter(|&c| {
+                    is_ok(c)
+                        && active.count(c) < c.max_stacks()
+                        && !self.banished.contains(&c)
+                        && !self.choices.contains(&c)
+                })
+                .collect()
+        } else {
+            SYNERGY_UPGRADES
+                .iter()
+                .copied()
+                .filter(|&s| is_ok(s) && active.is_synergy_unlocked(s))
+                .chain(
+                    BASE_UPGRADES
+                        .iter()
+                        .copied()
+                        .filter(|&b| is_ok(b) && active.count(b) < b.max_stacks()),
+                )
+                .filter(|c| !self.banished.contains(c) && !self.choices.contains(c))
+                .collect()
+        };
+
+        if candidates.is_empty() {
+            self.choices.remove(index);
+        } else {
+            let pick = fastrand::usize(0..candidates.len());
+            self.choices[index] = candidates.swap_remove(pick);
+        }
+        self.draft_version = self.draft_version.wrapping_add(1);
+        true
+    }
+
+    fn roll_standard_internal(
+        &mut self,
+        active: &ActiveUpgrades,
+        records: Option<&PlayerRecords>,
+    ) {
+        self.choices.clear();
+        let mut pool: Vec<(UpgradeId, u32)> = Vec::new();
+        let is_ok = |id: UpgradeId| records.is_none_or(|r| id.is_unlocked(r));
+
+        for &syn in &SYNERGY_UPGRADES {
+            if is_ok(syn) && active.is_synergy_unlocked(syn) && !self.banished.contains(&syn) {
+                pool.push((syn, syn.rarity().weight()));
+            }
+        }
+        for &id in &BASE_UPGRADES {
+            if is_ok(id) && active.count(id) < id.max_stacks() && !self.banished.contains(&id) {
+                pool.push((id, id.rarity().weight()));
+            }
+        }
+
+        if pool.is_empty() {
+            pool = vec![
+                (UpgradeId::BloodSiphon, 10),
+                (UpgradeId::DominoMultiplier, 10),
+                (UpgradeId::KineticAftershock, 10),
+            ];
+        }
+
+        let target_slots = self.card_slots.clamp(3, 4);
+        self.pick_weighted(pool, target_slots);
+    }
+
+    fn pick_weighted(&mut self, mut pool: Vec<(UpgradeId, u32)>, count: usize) {
+        if let Some(syn_pos) = pool
+            .iter()
+            .position(|(id, _)| id.rarity() == UpgradeRarity::Synergy)
+        {
+            let (id, _) = pool.swap_remove(syn_pos);
+            self.choices.push(id);
+        }
+
+        while self.choices.len() < count && !pool.is_empty() {
+            let total: u32 = pool.iter().map(|(_, w)| *w).sum();
+            let mut pick = fastrand::u32(0..total.max(1));
+            let mut chosen_idx = 0;
+            for (i, &(_, w)) in pool.iter().enumerate() {
+                if pick < w {
+                    chosen_idx = i;
+                    break;
+                }
+                pick -= w;
+            }
+            let (id, _) = pool.swap_remove(chosen_idx);
+            self.choices.push(id);
+        }
+    }
+}
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct SelectUpgradeMessage {
+    pub index: usize,
+}
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct RerollDraftMessage;
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct BanishUpgradeMessage {
+    pub index: usize,
+}
+
+#[derive(Reflect, Clone, Copy, Debug, PartialEq)]
+pub enum PickupKind {
+    Xp(u32),
+    Health(f32),
+    GloryHealth(f32),
+    Scrap(u32),
+}
+
+#[derive(Component, Reflect, Debug)]
+#[reflect(Component)]
+pub struct PickupShard {
+    pub kind: PickupKind,
+    pub lifetime: f32,
+    pub spin_phase: f32,
+}
+
+pub struct UpgradesPlugin;
+
+impl Plugin for UpgradesPlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<ActiveUpgrades>()
+            .register_type::<PickupShard>()
+            .init_resource::<ActiveUpgrades>()
+            .init_resource::<PendingUpgradeDraft>()
+            .add_message::<SelectUpgradeMessage>()
+            .add_message::<RerollDraftMessage>()
+            .add_message::<BanishUpgradeMessage>()
+            .add_systems(
+                FixedUpdate,
+                (update_and_collect_pickups, tick_vampiric_overclock).in_set(SimSet::Cleanup),
+            )
+            .add_systems(
+                Update,
+                (
+                    handle_level_up_hotkeys.run_if(in_state(GameState::LevelUp)),
+                    handle_draft_reroll_and_banish.run_if(in_state(GameState::LevelUp)),
+                    apply_selected_upgrade,
+                ),
+            );
+    }
+}
+
+pub fn spawn_pickup_shard(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    pos: Vec3,
+    kind: PickupKind,
+    run_id: u32,
+) {
+    let jitter = Vec3::new(
+        (fastrand::f32() - 0.5) * 1.6,
+        0.55 + fastrand::f32() * 0.45,
+        (fastrand::f32() - 0.5) * 1.6,
+    );
+
+    if matches!(kind, PickupKind::Scrap(_)) {
+        commands.spawn((
+            Name::new("ScrapCellPickup"),
+            ArenaEntity { run_id },
+            PickupShard {
+                kind,
+                lifetime: 35.0,
+                spin_phase: fastrand::f32() * std::f32::consts::TAU,
+            },
+            WorldAssetRoot(assets.scrap_cell_scene.clone()),
+            RigAnimationBinding {
+                graph: None,
+                initial_clip: None,
+                loop_initial: false,
+                render_layer: None,
+                disable_shadows: true,
+                owner_entity: None,
+            },
+            Transform::from_translation(pos + jitter).with_scale(Vec3::splat(1.25)),
+            TransformInterpolation,
+            Collider::sphere(0.36),
+            Sensor,
+            CollisionLayers::new(GameLayer::Pickup, [GameLayer::Player]),
+        ));
+        return;
+    }
+
+    let mat = match kind {
+        PickupKind::Xp(_) => assets.xp_shard_mat.clone(),
+        PickupKind::Health(_) | PickupKind::GloryHealth(_) => assets.health_shard_mat.clone(),
+        PickupKind::Scrap(_) => unreachable!(),
+    };
+    commands.spawn((
+        Name::new("PickupShard"),
+        ArenaEntity { run_id },
+        PickupShard {
+            kind,
+            lifetime: 28.0,
+            spin_phase: fastrand::f32() * std::f32::consts::TAU,
+        },
+        Mesh3d(assets.shard_mesh.clone()),
+        MeshMaterial3d(mat),
+        NotShadowCaster,
+        Transform::from_translation(pos + jitter),
+        TransformInterpolation,
+        Collider::sphere(0.32),
+        Sensor,
+        CollisionLayers::new(GameLayer::Pickup, [GameLayer::Player]),
+    ));
+}
+
+fn tick_vampiric_overclock(
+    time: Res<Time>,
+    upgrades: Res<ActiveUpgrades>,
+    mut player_q: Query<(&Player, &mut PlayerHealth)>,
+) {
+    if !upgrades.has(UpgradeId::VampiricOverclock) {
+        return;
+    }
+    let Ok((player, mut hp)) = player_q.single_mut() else {
+        return;
+    };
+    if player.glory_kill_active {
+        return;
+    }
+    if hp.current > 10.0 {
+        hp.current = (hp.current - 2.0 * time.delta_secs()).max(10.0);
+    }
+}
+
+#[derive(Default)]
+struct PickupChimeState {
+    streak: u32,
+    reset_timer: f32,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_and_collect_pickups(
+    time: Res<Time>,
+    mut commands: Commands,
+    layout: Res<ArenaLayout>,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mutators: Res<RunMutators>,
+    showcase: Res<ShowcaseState>,
+    mut stats: ResMut<RunStats>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut player_q: Query<(&Position, &mut PlayerHealth), With<Player>>,
+    mut shard_q: Query<(Entity, &mut Transform, &mut PickupShard), Without<Player>>,
+    mut chime: Local<PickupChimeState>,
+) {
+    let Ok((player_pos_comp, mut health)) = player_q.single_mut() else {
+        return;
+    };
+    let dt = time.delta_secs();
+    if chime.reset_timer > 0.0 {
+        chime.reset_timer = (chime.reset_timer - dt).max(0.0);
+        if chime.reset_timer == 0.0 {
+            chime.streak = 0;
+        }
+    }
+    let magnet_r = upgrades.magnet_radius();
+    let player_pos = player_pos_comp.0;
+    let oc_heal_mult = SelectedOverclock::heal_mult(stats.overclock_tier);
+    let no_std_heal = mutators.glory_kills_only_healing
+        || upgrades.has(UpgradeId::BloodContract)
+        || stats.challenge == Some(ChallengeId::BloodOath);
+    let mut leveled_up = false;
+
+    for (entity, mut tf, mut shard) in &mut shard_q {
+        shard.lifetime -= dt;
+        if shard.lifetime <= 0.0 {
+            commands.entity(entity).try_despawn();
+            continue;
+        }
+
+        shard.spin_phase += dt * 4.2;
+        tf.rotation = Quat::from_rotation_y(shard.spin_phase) * Quat::from_rotation_x(0.35);
+
+        let to_player = player_pos - tf.translation;
+        let dist = to_player.length();
+
+        if dist <= 1.45 {
+            let climb = (chime.streak.min(18) as f32) * 0.045;
+            chime.streak = chime.streak.saturating_add(1).min(24);
+            chime.reset_timer = 0.55;
+            match shard.kind {
+                PickupKind::Xp(amount) => {
+                    if stats.add_xp(amount) {
+                        leveled_up = true;
+                    }
+                    sfx.write(PlaySfx::pitched(SfxKind::Pickup, 1.05 + climb, 0.44));
+                }
+                PickupKind::Health(amount) => {
+                    if !no_std_heal {
+                        health.heal_with_source(amount * oc_heal_mult, false);
+                        sfx.write(PlaySfx::pitched(SfxKind::Pickup, 1.30 + climb, 0.56));
+                    }
+                }
+                PickupKind::GloryHealth(amount) => {
+                    health.heal_with_source(amount, true);
+                    sfx.write(PlaySfx::pitched(SfxKind::Pickup, 1.38 + climb, 0.60));
+                }
+                PickupKind::Scrap(amount) => {
+                    let bonus = if upgrades.has(UpgradeId::BloodContract) {
+                        ((amount as f32) * 1.45).round() as u32
+                    } else {
+                        amount
+                    };
+                    stats.scrap_cells = stats.scrap_cells.saturating_add(bonus);
+                    stats.scrap_collected_total =
+                        stats.scrap_collected_total.saturating_add(bonus);
+                    sfx.write(PlaySfx::pitched(SfxKind::Pickup, 1.18 + climb, 0.65));
+                }
+            }
+            commands.entity(entity).try_despawn();
+            continue;
+        }
+
+        if dist <= magnet_r {
+            let pull_speed = 36.0 + (1.0 - dist / magnet_r) * 52.0;
+            let step = (pull_speed * dt).min(dist);
+            tf.translation += (to_player / dist.max(0.01)) * step;
+        } else {
+            let floor = layout.ground_y_at(tf.translation.x, tf.translation.z);
+            let target_y = floor + 0.72 + (shard.spin_phase * 0.8).sin() * 0.16;
+            tf.translation.y += (target_y - tf.translation.y) * (dt * 4.0).min(1.0);
+        }
+    }
+
+    if leveled_up && !showcase.is_showcase_active() {
+        draft.roll_with_records(&upgrades, Some(&records));
+        sfx.write(PlaySfx::simple(SfxKind::LevelUp));
+        next_state.set(GameState::LevelUp);
+    }
+}
+
+fn handle_level_up_hotkeys(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut writer: MessageWriter<SelectUpgradeMessage>,
+    mut reroll_writer: MessageWriter<RerollDraftMessage>,
+) {
+    if keys.just_pressed(KeyCode::Digit1) {
+        writer.write(SelectUpgradeMessage { index: 0 });
+    } else if keys.just_pressed(KeyCode::Digit2) {
+        writer.write(SelectUpgradeMessage { index: 1 });
+    } else if keys.just_pressed(KeyCode::Digit3) {
+        writer.write(SelectUpgradeMessage { index: 2 });
+    } else if keys.just_pressed(KeyCode::Digit4) {
+        writer.write(SelectUpgradeMessage { index: 3 });
+    } else if keys.just_pressed(KeyCode::KeyR) {
+        reroll_writer.write(RerollDraftMessage);
+    }
+}
+
+fn handle_draft_reroll_and_banish(
+    mut rerolls: MessageReader<RerollDraftMessage>,
+    mut banishes: MessageReader<BanishUpgradeMessage>,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    for _ in rerolls.read() {
+        if draft.reroll_with_records(&upgrades, Some(&records)) {
+            sfx.write(PlaySfx::pitched(SfxKind::UiClick, 1.25, 0.8));
+        }
+    }
+    for msg in banishes.read() {
+        if draft.banish_choice_with_records(msg.index, &upgrades, Some(&records)) {
+            sfx.write(PlaySfx::pitched(SfxKind::UiClick, 0.78, 0.8));
+        }
+    }
+}
+
+fn apply_selected_upgrade(
+    mut reader: MessageReader<SelectUpgradeMessage>,
+    mut upgrades: ResMut<ActiveUpgrades>,
+    mut stats: ResMut<RunStats>,
+    mut draft: ResMut<PendingUpgradeDraft>,
+    mut player_q: Query<(&mut Player, &mut PlayerHealth)>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    for msg in reader.read() {
+        let Some(&chosen) = draft.choices.get(msg.index) else {
+            continue;
+        };
+        if let Ok((mut player, mut health)) = player_q.single_mut() {
+            upgrades.apply(chosen, Some(&mut player), Some(&mut health));
+        } else {
+            upgrades.apply(chosen, None, None);
+        }
+        stats.relic_score_mult = upgrades.score_mult();
+        draft.choices.clear();
+        sfx.write(PlaySfx::simple(SfxKind::UiClick));
+        next_state.set(GameState::Playing);
+        break;
+    }
+}
