@@ -353,3 +353,459 @@ pub struct EnemyArchetypeBalance {
     pub volatile_orb_splash_dmg: f32,
 }
 
+impl Default for EnemyArchetypeBalance {
+    fn default() -> Self {
+        Self {
+            difficulty_damage_mult: [0.95, 1.15, 1.38],
+            difficulty_speed_mult: [1.0, 1.14, 1.28],
+            difficulty_aggro_mult: [1.0, 1.20, 1.42],
+            min_telegraph_windup_secs: 0.28,
+            offscreen_windup_grace_secs: 0.14,
+            max_concurrent_melee_attackers: 4,
+            predictive_aim_lead_secs: 0.42,
+            brute_base_plates: 1,
+            heavy_stagger_immunity_secs: 1.5,
+            lethal_delta_v: 15.0,
+            armored_plate_delta_v: 22.0,
+            swarmer_dmg: 15.0,
+            stalker_pounce_dmg: 20.0,
+            stalker_melee_dmg: 16.0,
+            shieldbearer_bash_dmg: 22.0,
+            bombardier_mortar_dmg: 22.0,
+            siphon_latch_dmg: 13.0,
+            brute_charge_dmg: 28.0,
+            brute_elite_charge_dmg: 35.0,
+            brute_slam_dmg: 21.0,
+            splitter_ram_dmg: 19.0,
+            phaser_slash_dmg: 21.0,
+            volatile_orb_splash_dmg: 24.0,
+        }
+    }
+}
+
+/// Elite enemy modifier scaling and fairness caps.
+#[derive(Reflect, Serialize, Deserialize, Clone, Debug)]
+pub struct EliteBalance {
+    /// Base Kinetic Armor Plates granted to any non-boss Elite enemy.
+    pub base_elite_plates: u8,
+    /// Extra plates granted by the `Armored` elite affix.
+    pub armored_extra_plates: u8,
+    /// Move speed multiplier for `Frenzied` elites.
+    pub frenzied_speed_mult: f32,
+    /// Attack cadence multiplier for `Frenzied` elites.
+    pub frenzied_aggro_mult: f32,
+    /// Seconds without impact before a `Regenerating` elite restores 1 cracked plate (up to max).
+    pub regenerating_plate_interval_secs: f32,
+    /// Cooldown for `SupportAegis` elite protective pulse to nearby allies.
+    pub support_aegis_interval_secs: f32,
+    /// Radius for `SupportAegis` elite pulse.
+    pub support_aegis_radius_m: f32,
+    /// Stagger immunity duration for `Juggernaut` / stagger-resistant elites.
+    pub juggernaut_stagger_immunity_secs: f32,
+    /// Threat cost multiplier when the encounter director promotes a unit to Elite.
+    pub elite_threat_cost_mult: f32,
+}
+
+impl Default for EliteBalance {
+    fn default() -> Self {
+        Self {
+            base_elite_plates: 1,
+            armored_extra_plates: 1,
+            frenzied_speed_mult: 1.22,
+            frenzied_aggro_mult: 1.28,
+            regenerating_plate_interval_secs: 5.5,
+            support_aegis_interval_secs: 5.0,
+            support_aegis_radius_m: 12.0,
+            juggernaut_stagger_immunity_secs: 2.2,
+            elite_threat_cost_mult: 1.75,
+        }
+    }
+}
+
+/// Boss durability, stagger escalation, weak-point riposte, and attack damage parameters.
+#[derive(Reflect, Serialize, Deserialize, Clone, Debug)]
+pub struct BossBalance {
+    /// Base Max HP for Act I Boss: The Iron Warden.
+    pub iron_warden_hp: f32,
+    /// Base Max HP for Act II Boss: The Cryo Archon.
+    pub cryo_archon_hp: f32,
+    /// Base Max HP for Endless/Act III Alt Boss: The Ricochet Overlord.
+    pub ricochet_overlord_hp: f32,
+    /// Base Max HP for Act III Final Boss: The Apex Dreadnought.
+    pub apex_colossus_hp: f32,
+    /// Base stagger bar capacity before first Weak-Point Break.
+    pub base_stagger_max: f32,
+    /// Multiplicative stagger bar escalation per completed stagger break (+25% each break).
+    pub stagger_escalation_per_break: f32,
+    /// Maximum stagger escalation multiplier (prevents stagger from becoming unreachable).
+    pub max_stagger_escalation_mult: f32,
+    /// Duration of Weak-Point Expose / Stagger Break window when stagger reaches 100% above execute HP.
+    pub stagger_expose_secs: f32,
+    /// Damage multiplier taken by a boss during Weak-Point Expose / Stagger Break.
+    pub stagger_weakpoint_damage_mult: f32,
+    /// Duration of post-stagger resistance where stagger buildup is halved.
+    pub post_stagger_resist_secs: f32,
+    /// HP fraction below which the boss enters lethal Glory-Kill execution threshold (0.18 = 18%).
+    pub execute_hp_threshold: f32,
+    /// Fraction of Max HP dealt by a non-lethal Riposte Finisher (`[E]/[F]` while staggered > 18% HP).
+    pub riposte_hp_fraction: f32,
+    /// Phase 3 (Enraged) HP fraction threshold (0.30 = 30%).
+    pub phase3_hp_threshold: f32,
+    /// Minimum cooldown between separate radial blasts damaging the same boss (prevents mob-explosion deletes).
+    pub blast_damage_icd_secs: f32,
+    /// Minimum cooldown between wall-slam chunk hits on the same boss.
+    pub wall_slam_icd_secs: f32,
+    /// Base boss damage values per attack type (before controlled `boss_damage_mult`).
+    pub punch_base_dmg: f32,
+    pub punch_staggered_dmg: f32,
+    pub parry_base_dmg: f32,
+    pub overdrive_base_dmg: f32,
+    pub wall_slam_base_dmg: f32,
+    pub barrel_orb_blast_dmg: f32,
+    pub meteor_slam_blast_dmg: f32,
+    pub minor_blast_dmg: f32,
+    pub reflected_mortar_dmg: f32,
+    /// Base boss stagger values per attack type.
+    pub punch_stagger: f32,
+    pub parry_stagger: f32,
+    pub overdrive_stagger: f32,
+    pub wall_slam_stagger: f32,
+    pub barrel_orb_stagger: f32,
+    pub meteor_slam_stagger: f32,
+    pub minor_blast_stagger: f32,
+    pub reflected_mortar_stagger: f32,
+    /// Base damage of boss attacks against player.
+    pub boss_slam_dmg: f32,
+    pub apex_slam_dmg: f32,
+    pub boss_barrage_dmg: f32,
+}
+
+impl Default for BossBalance {
+    fn default() -> Self {
+        Self {
+            iron_warden_hp: 1150.0,
+            cryo_archon_hp: 1550.0,
+            ricochet_overlord_hp: 1850.0,
+            apex_colossus_hp: 2250.0,
+            base_stagger_max: 120.0,
+            stagger_escalation_per_break: 0.25,
+            max_stagger_escalation_mult: 2.25,
+            stagger_expose_secs: 2.8,
+            stagger_weakpoint_damage_mult: 1.35,
+            post_stagger_resist_secs: 4.5,
+            execute_hp_threshold: 0.18,
+            riposte_hp_fraction: 0.14,
+            phase3_hp_threshold: 0.30,
+            blast_damage_icd_secs: 0.45,
+            wall_slam_icd_secs: 1.80,
+            punch_base_dmg: 12.0,
+            punch_staggered_dmg: 22.0,
+            parry_base_dmg: 60.0,
+            overdrive_base_dmg: 66.0,
+            wall_slam_base_dmg: 76.0,
+            barrel_orb_blast_dmg: 64.0,
+            meteor_slam_blast_dmg: 48.0,
+            minor_blast_dmg: 24.0,
+            reflected_mortar_dmg: 86.0,
+            punch_stagger: 5.5,
+            parry_stagger: 28.0,
+            overdrive_stagger: 26.0,
+            wall_slam_stagger: 30.0,
+            barrel_orb_stagger: 24.0,
+            meteor_slam_stagger: 20.0,
+            minor_blast_stagger: 10.0,
+            reflected_mortar_stagger: 30.0,
+            boss_slam_dmg: 28.0,
+            apex_slam_dmg: 34.0,
+            boss_barrage_dmg: 22.0,
+        }
+    }
+}
+
+/// Data-driven threat budgets, archetype costs, and arena concurrency caps for `WaveDirector`.
+#[derive(Reflect, Serialize, Deserialize, Clone, Debug)]
+pub struct EncounterDirectorBalance {
+    /// Maximum simultaneous live enemies in normal waves (protects readability & frame time).
+    pub max_active_enemies: usize,
+    /// Minimum fraction of non-boss wave spawns kept as light/fodder enemies for Glory Kills & ricochet fuel.
+    pub min_fodder_fraction: f32,
+    /// Threat costs per enemy archetype (used to assemble balanced waves instead of raw enemy spam).
+    pub cost_swarmer: f32,
+    pub cost_volatile_orb: f32,
+    pub cost_stalker: f32,
+    pub cost_splitter: f32,
+    pub cost_shieldbearer: f32,
+    pub cost_bombardier: f32,
+    pub cost_phaser: f32,
+    pub cost_siphon_weaver: f32,
+    pub cost_brute: f32,
+}
+
+impl Default for EncounterDirectorBalance {
+    fn default() -> Self {
+        Self {
+            max_active_enemies: 52,
+            min_fodder_fraction: 0.28,
+            cost_swarmer: 1.0,
+            cost_volatile_orb: 1.8,
+            cost_stalker: 2.0,
+            cost_splitter: 2.5,
+            cost_shieldbearer: 2.8,
+            cost_bombardier: 2.8,
+            cost_phaser: 3.2,
+            cost_siphon_weaver: 3.4,
+            cost_brute: 4.0,
+        }
+    }
+}
+
+/// Predictable wave-driven progression curves across Acts I–III and Endless Mode (Wave 13+).
+#[derive(Reflect, Serialize, Deserialize, Clone, Debug)]
+pub struct EndlessScalingBalance {
+    /// Incoming enemy damage increase per wave in Acts I–III (Wave 1..=12).
+    pub campaign_damage_per_wave: f32,
+    /// Incoming enemy damage increase per Endless wave (Wave 13+).
+    pub endless_damage_per_wave: f32,
+    /// Hard cap on wave-based incoming damage multiplier to avoid unavoidable 1-shots.
+    pub max_wave_damage_mult: f32,
+    /// Enemy movement speed increase per wave.
+    pub speed_per_wave: f32,
+    /// Hard cap on wave-based enemy movement speed multiplier.
+    pub max_wave_speed_mult: f32,
+    /// Enemy aggression / attack cadence increase per wave.
+    pub aggro_per_wave: f32,
+    /// Hard cap on wave-based aggression multiplier.
+    pub max_wave_aggro_mult: f32,
+    /// Boss HP linear scaling per endless wave past Wave 12.
+    pub endless_boss_hp_per_wave: f32,
+    /// Boss HP mild power-curve component per endless wave past Wave 12.
+    pub endless_boss_hp_curve: f32,
+    /// Base elite promotion chance in Wave 12 (end of Act III).
+    pub wave12_elite_chance: f32,
+    /// Additional elite chance per Endless wave.
+    pub endless_elite_chance_per_wave: f32,
+    /// Hard cap on elite promotion chance (preserves ordinary enemies for Glory Kills).
+    pub max_elite_chance: f32,
+    /// Extra hazard cadence multiplier per 4 endless waves (periodic complexity spikes).
+    pub endless_hazard_rate_per_tier: f32,
+}
+
+impl Default for EndlessScalingBalance {
+    fn default() -> Self {
+        Self {
+            campaign_damage_per_wave: 0.028,
+            endless_damage_per_wave: 0.045,
+            max_wave_damage_mult: 2.45,
+            speed_per_wave: 0.014,
+            max_wave_speed_mult: 1.42,
+            aggro_per_wave: 0.022,
+            max_wave_aggro_mult: 1.65,
+            endless_boss_hp_per_wave: 0.09,
+            endless_boss_hp_curve: 0.008,
+            wave12_elite_chance: 0.20,
+            endless_elite_chance_per_wave: 0.016,
+            max_elite_chance: 0.50,
+            endless_hazard_rate_per_tier: 0.08,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// PURE MATHEMATICAL HELPERS (SHARED BY GAMEPLAY & DETERMINISTIC SIMULATIONS)
+// ---------------------------------------------------------------------------
+
+/// Smooth hyperbolic soft-cap for positive multipliers (`raw >= 1.0`).
+/// Linear below `knee`; smoothly approaches `cap` above `knee` without an abrupt cliff.
+#[inline]
+pub fn soft_cap_mult(raw: f32, knee: f32, cap: f32) -> f32 {
+    if raw <= knee || cap <= knee {
+        return raw.min(cap);
+    }
+    let excess = raw - knee;
+    let headroom = cap - knee;
+    knee + headroom * (excess / (excess + headroom))
+}
+
+/// Diminishing returns sum for a stacked upgrade (`count` stacks).
+/// Stack 1 grants `first`, and each subsequent stack decays multiplicatively by `decay` (e.g. 0.72).
+#[inline]
+pub fn diminishing_stack_sum(count: u8, first: f32, decay: f32) -> f32 {
+    let mut sum = 0.0;
+    let mut step = first;
+    for _ in 0..count {
+        sum += step;
+        step *= decay;
+    }
+    sum
+}
+
+/// Sums the first `rank` entries of a diminishing-returns meta table.
+#[inline]
+pub fn sum_rank_table(table: &[f32], rank: u8) -> f32 {
+    table.iter().take(rank as usize).copied().sum()
+}
+
+/// Computes effective damage resistance multiplier (`1.0 - DR`) clamped by `max_damage_resistance`.
+#[inline]
+pub fn effective_dr_mult(raw_dr: f32, max_dr: f32) -> f32 {
+    1.0 - raw_dr.clamp(0.0, max_dr.clamp(0.0, 0.75))
+}
+
+impl BalanceConfig {
+    /// Wave-based incoming enemy damage multiplier (1.0 at Wave 1, steadily climbing through Endless).
+    pub fn wave_damage_mult(&self, wave: u32) -> f32 {
+        let w = wave.max(1);
+        let campaign_steps = (w.min(12) - 1) as f32;
+        let endless_steps = w.saturating_sub(12) as f32;
+        let raw = 1.0
+            + campaign_steps * self.endless.campaign_damage_per_wave
+            + endless_steps * self.endless.endless_damage_per_wave;
+        raw.min(self.endless.max_wave_damage_mult)
+    }
+
+    /// Wave-based enemy movement speed multiplier (gentle, readable, capped at `max_wave_speed_mult`).
+    pub fn wave_speed_mult(&self, wave: u32) -> f32 {
+        let steps = wave.saturating_sub(1) as f32;
+        (1.0 + steps * self.endless.speed_per_wave).min(self.endless.max_wave_speed_mult)
+    }
+
+    /// Wave-based enemy aggression / attack frequency multiplier.
+    pub fn wave_aggro_mult(&self, wave: u32) -> f32 {
+        let steps = wave.saturating_sub(1) as f32;
+        (1.0 + steps * self.endless.aggro_per_wave).min(self.endless.max_wave_aggro_mult)
+    }
+
+    /// Wave-based boss HP scaling multiplier across campaign loops and endless rounds.
+    /// Combined with Overclock boss HP multiplier at spawn time.
+    pub fn wave_boss_hp_mult(&self, wave: u32, act_loop: u32) -> f32 {
+        let endless_waves = wave.saturating_sub(12) as f32;
+        let loop_bonus = (act_loop as f32) * 0.12;
+        if endless_waves <= 0.0 {
+            1.0 + loop_bonus
+        } else {
+            1.0 + loop_bonus
+                + endless_waves * self.endless.endless_boss_hp_per_wave
+                + endless_waves.powf(1.45) * self.endless.endless_boss_hp_curve
+        }
+    }
+
+    /// Wave-based elite promotion probability (before Overclock and Elite Hunt bonuses).
+    pub fn wave_elite_chance(&self, wave: u32) -> f32 {
+        let raw = match wave {
+            0..=1 => 0.0,
+            2 => 0.04,
+            3 => 0.08,
+            4 => 0.11,
+            5..=8 => 0.11 + (wave - 4) as f32 * 0.018,
+            9..=12 => 0.18 + (wave - 8) as f32 * 0.008,
+            w => {
+                self.endless.wave12_elite_chance
+                    + (w - 12) as f32 * self.endless.endless_elite_chance_per_wave
+            }
+        };
+        raw.min(self.endless.max_elite_chance)
+    }
+
+    /// Wave threat budget used by the Encounter Director to compose complementary enemy squads.
+    pub fn wave_threat_budget(&self, wave: u32, is_boss_wave: bool) -> f32 {
+        let base = match wave {
+            0..=1 => 16.0,
+            2 => 26.0,
+            3 => 36.0,
+            4 => 34.0,  // Act I Boss + balanced escort
+            5 => 48.0,  // Act II begins
+            6 => 60.0,
+            7 => 74.0,
+            8 => 56.0,  // Act II Boss + escort
+            9 => 86.0,  // Act III begins
+            10 => 102.0,
+            11 => 118.0,
+            12 => 84.0, // Act III Boss + escort
+            w => {
+                let e = (w - 12) as f32;
+                let endless_raw = 115.0 + e * 18.0 + e.powf(1.42) * 1.45;
+                if is_boss_wave {
+                    endless_raw * 0.68
+                } else {
+                    endless_raw
+                }
+            }
+        };
+        base
+    }
+
+    /// Simultaneous active enemy concurrency cap for a given wave (strictly <= `max_active_enemies`).
+    pub fn wave_active_cap(&self, wave: u32) -> usize {
+        let target = match wave {
+            0..=1 => 14,
+            2 => 18,
+            3 => 22,
+            4 => 20,
+            5..=8 => 24 + ((wave - 5) as usize) * 3,
+            9..=12 => 36 + ((wave - 9) as usize) * 3,
+            w => 46 + (((w - 12) / 3) as usize),
+        };
+        target.min(self.director.max_active_enemies)
+    }
+
+    /// Periodic endless complexity tier (0 in Waves 1–12, increments every 4 endless waves: W13+, W17+, W21+...).
+    pub fn endless_complexity_tier(&self, wave: u32) -> u32 {
+        if wave <= 12 {
+            0
+        } else {
+            1 + (wave - 13) / 4
+        }
+    }
+
+    /// Combined hazard cycle rate multiplier from Overclock and Endless complexity tier.
+    pub fn wave_hazard_rate_mult(&self, wave: u32) -> f32 {
+        let tier = self.endless_complexity_tier(wave);
+        (1.0 + (tier as f32) * self.endless.endless_hazard_rate_per_tier).min(1.65)
+    }
+
+    /// Computes controlled total Boss Damage Multiplier combining additive character, gauntlet mod,
+    /// run upgrades/relics, and situational bonuses through a smooth soft cap.
+    /// Eliminates unintended 13x multiplicative stacking while preserving dramatic build growth.
+    pub fn compute_boss_damage_mult(
+        &self,
+        char_bonus: f32,
+        mod_bonus: f32,
+        run_offense_bonus: f32,
+        situational_bonus: f32,
+    ) -> f32 {
+        let raw = 1.0 + char_bonus + mod_bonus + run_offense_bonus + situational_bonus;
+        soft_cap_mult(
+            raw.max(0.5),
+            self.scaling.boss_damage_mult_knee,
+            self.scaling.boss_damage_mult_cap,
+        )
+    }
+
+    /// Computes controlled total Kinetic Knockback / Force Power Multiplier.
+    pub fn compute_power_mult(&self, char_bonus: f32, run_power_bonus: f32) -> f32 {
+        let raw = 1.0 + char_bonus + run_power_bonus;
+        soft_cap_mult(
+            raw.max(0.5),
+            self.scaling.power_mult_knee,
+            self.scaling.power_mult_cap,
+        )
+    }
+}
+
+pub struct BalancePlugin;
+
+impl Plugin for BalancePlugin {
+    fn build(&self, app: &mut App) {
+        app.register_type::<BalanceConfig>()
+            .register_type::<PlayerBalance>()
+            .register_type::<PowerScalingBalance>()
+            .register_type::<PermanentMetaBalance>()
+            .register_type::<HealingBalance>()
+            .register_type::<EnemyArchetypeBalance>()
+            .register_type::<EliteBalance>()
+            .register_type::<BossBalance>()
+            .register_type::<EncounterDirectorBalance>()
+            .register_type::<EndlessScalingBalance>()
+            .init_resource::<BalanceConfig>();
+    }
+}
