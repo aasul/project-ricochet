@@ -3158,3 +3158,629 @@ fn spawn_authored_arena(
             .as_ref()
             .and_then(|h| gltfs.get(h));
 
+        for vmod in &vmap.modules {
+            for cm in &vmod.collision {
+                let surface_kind = if cm.surface == "guard" {
+                    RicochetSurfaceKind::Guard
+                } else {
+                    RicochetSurfaceKind::Ricochet
+                };
+                if cm.shape == "cuboid" {
+                    if let (Some(pos), Some(sz)) = (cm.position, cm.size_m) {
+                        vert_cuboid_count += 1;
+                        commands.spawn((
+                            Name::new(format!("Vert_{}", cm.id)),
+                            ArenaEntity { run_id },
+                            Transform::from_translation(Vec3::from_array(pos)),
+                            RigidBody::Static,
+                            Collider::cuboid(sz[0], sz[1], sz[2]),
+                            Friction::new(0.42),
+                            Restitution::new(0.25),
+                            RicochetSurface { kind: surface_kind },
+                            AuthoredColliderDebug {
+                                kind: surface_kind,
+                                size: Vec3::from_array(sz),
+                                is_trimesh: false,
+                            },
+                            arena_layers,
+                        ));
+                    }
+                } else if cm.shape == "trimesh" {
+                    let mut spawned_tm = false;
+                    if let Some(cg) = vcoll_gltf
+                        && let Some(node_h) = cg.named_nodes.get(cm.id.as_str())
+                        && let Some(node) = gltf_nodes.get(node_h)
+                        && let Some(mesh_h) = &node.mesh
+                        && let Some(gmesh) = gltf_meshes.get(mesh_h)
+                    {
+                        for prim in &gmesh.primitives {
+                            if let Some(mesh) = meshes.get(&prim.mesh)
+                                && let Some(collider) = Collider::trimesh_from_mesh_with_config(
+                                    mesh,
+                                    TrimeshFlags::FIX_INTERNAL_EDGES
+                                        | TrimeshFlags::DELETE_DEGENERATE_TRIANGLES,
+                                )
+                            {
+                                vert_trimesh_count += 1;
+                                commands.spawn((
+                                    Name::new(format!("Vert_{}", cm.id)),
+                                    ArenaEntity { run_id },
+                                    node.transform,
+                                    RigidBody::Static,
+                                    collider,
+                                    Friction::new(0.45),
+                                    Restitution::new(0.18),
+                                    RicochetSurface { kind: surface_kind },
+                                    AuthoredColliderDebug {
+                                        kind: surface_kind,
+                                        size: Vec3::from_array(vmod.size_m),
+                                        is_trimesh: true,
+                                    },
+                                    arena_layers,
+                                ));
+                                spawned_tm = true;
+                            }
+                        }
+                    }
+                    if !spawned_tm {
+                        warn!(
+                            "Vertical trimesh collider `{}` could not be extracted from `{}`",
+                            cm.id, vmap.collision_file
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    info!(
+        "Spawned authored arena `{}` ({}) — {} cuboid + {} trimesh base colliders, {} cuboid + {} trimesh vertical colliders, {} climb surfaces, {} ledges, {} grapple anchors, {} encounters, {} terminals",
+        map_spec.id,
+        map_spec.title,
+        cuboid_count,
+        trimesh_count,
+        vert_cuboid_count,
+        vert_trimesh_count,
+        layout.climb_surfaces.len(),
+        layout.ledges.len(),
+        layout.grapple_anchors.len(),
+        layout.encounter_zones.len(),
+        layout.terminals.len(),
+    );
+
+    // -------------------------------------------------------------------------
+    // 3. CALIBRATED INDUSTRIAL HORROR LIGHTING FROM MANIFEST LIGHTS
+    // -------------------------------------------------------------------------
+    // Convert Blender wattage into calibrated Bevy lumens (capped to keep GPU clustering fast
+    // and combat readability crisp without excessive darkness or blown-out bloom).
+    let mut spawned_lights = 0usize;
+    let max_authored_lights = 14usize;
+    for (idx, light) in map_spec.lights.iter().enumerate() {
+        if spawned_lights >= max_authored_lights {
+            break;
+        }
+        // Skip global render-rig studio bounce area lights (covered by Bevy directional sun + fill)
+        if matches!(
+            light.id.as_str(),
+            "high_sodium" | "cold_rim" | "front_bounce" | "far_wall_bounce"
+        ) {
+            continue;
+        }
+        let col = Color::linear_rgb(
+            light.color_linear[0].clamp(0.02, 1.0),
+            light.color_linear[1].clamp(0.02, 1.0),
+            light.color_linear[2].clamp(0.02, 1.0),
+        );
+        let pos = Vec3::from_array(light.position);
+        // Calibrate Blender point/area wattage to crisp Bevy lumens
+        let (intensity, range) = if light.kind == "area" {
+            let lum = (light.blender_power_w * 28.0).clamp(320_000.0, 1_100_000.0);
+            let rng = (light.radius_m * 8.0 + 36.0).clamp(42.0, 78.0);
+            (lum, rng)
+        } else {
+            let lum = (light.blender_power_w * 110.0).clamp(95_000.0, 820_000.0);
+            let rng = (light.radius_m * 14.0 + 22.0).clamp(24.0, 66.0);
+            (lum, rng)
+        };
+        let is_pulsing = light.id.contains("exhaust")
+            || light.id.contains("quarantine")
+            || light.id.contains("core_column")
+            || light.id.contains("heatwash")
+            || light.id.contains("discharge");
+
+        let mut ecmd = commands.spawn((
+            Name::new(format!("AuthoredLight_{}", light.id)),
+            ArenaEntity { run_id },
+            PointLight {
+                color: col,
+                intensity,
+                range,
+                shadow_maps_enabled: false,
+                ..default()
+            },
+            Transform::from_translation(pos),
+        ));
+        if is_pulsing {
+            let (speed, amp) = if light.id.contains("quarantine") {
+                (3.4, 0.28)
+            } else if light.id.contains("core_column") {
+                (2.2, 0.22)
+            } else {
+                (1.7, 0.14)
+            };
+            ecmd.insert(IndustrialLightPulse {
+                base_intensity: intensity,
+                phase: (idx as f32) * 1.37,
+                speed,
+                amplitude: amp,
+            });
+        }
+        spawned_lights += 1;
+    }
+
+    // Add 2 subtle ambient fill pools in corners if the authored map had very few point lights
+    if spawned_lights < 4 {
+        let prim_col = layout.biome_primary_light_color();
+        for &(x, z) in &[(-38.0, 38.0), (38.0, 38.0)] {
+            commands.spawn((
+                Name::new("ArenaSupplementLight"),
+                ArenaEntity { run_id },
+                PointLight {
+                    color: prim_col,
+                    intensity: 340_000.0,
+                    range: 64.0,
+                    shadow_maps_enabled: false,
+                    ..default()
+                },
+                Transform::from_xyz(x, 14.0, z),
+            ));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. AUTHORED GRAPPLE ANCHORS (`GR_*`) WITH GLOWING LATCH BEACONS
+    // -------------------------------------------------------------------------
+    for (idx, &pos) in layout.grapple_anchors.iter().enumerate() {
+        commands.spawn((
+            Name::new(format!("AuthoredGrappleAnchor_{idx}")),
+            ArenaEntity { run_id },
+            GrappleAnchor,
+            Mesh3d(assets.anchor_ring_mesh.clone()),
+            MeshMaterial3d(assets.pinball_bumper_mat.clone()),
+            NotShadowCaster,
+            Transform::from_translation(pos)
+                .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. INTERACTIVE INDUSTRIAL TERMINALS (`IO_*`)
+    // -------------------------------------------------------------------------
+    for term in &layout.terminals {
+        commands.spawn((
+            Name::new(format!("ArenaTerminal_{}", term.id)),
+            ArenaEntity { run_id },
+            ArenaTerminal {
+                id: term.id.clone(),
+                cooldown: 0.0,
+                max_cooldown: 24.0,
+            },
+            Mesh3d(assets.term_beacon_mesh.clone()),
+            MeshMaterial3d(assets.terminal_active_mat.clone()),
+            NotShadowCaster,
+            Transform::from_translation(term.position + Vec3::Y * 1.45),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. ICE ZONES (SUBTLE LOW-FRICTION FROST SHIMMER FOR ACT II COLD REGISTRY)
+    // -------------------------------------------------------------------------
+    for iz in &layout.ice_zones {
+        let c = iz.center();
+        let s = iz.size();
+        let ice_thick = 0.016f32;
+        commands.spawn((
+            Name::new("CryoIceZone"),
+            ArenaEntity { run_id },
+            Mesh3d(assets.unit_cuboid_mesh.clone()),
+            MeshMaterial3d(assets.cryo_ice_zone_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(
+                c.x,
+                iz.y + LAYER_SURFACE_OVERLAY_Y - ice_thick * 0.5,
+                c.y,
+            )
+            .with_scale(Vec3::new(s.x, ice_thick, s.y)),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SHARED GAMEPLAY HAZARDS, JUMP PADS, BUMPERS & SPIKE PILLARS
+    // -------------------------------------------------------------------------
+    spawn_shared_arena_gameplay_entities(
+        commands,
+        assets,
+        meshes,
+        layout,
+        arena_layers,
+        hazard_layers,
+        run_id,
+    );
+}
+
+fn spawn_shared_arena_gameplay_entities(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    meshes: &mut Assets<Mesh>,
+    layout: &ArenaLayout,
+    arena_layers: CollisionLayers,
+    hazard_layers: CollisionLayers,
+    run_id: u32,
+) {
+    // Spike pillars
+    for &pos in &layout.spike_pillars {
+        commands
+            .spawn((
+                Name::new("SpikePillar"),
+                ArenaEntity { run_id },
+                SpikePillar,
+                GrappleAnchor,
+                Transform::from_xyz(pos.x, pos.y + 1.5, pos.z),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cuboid(1.25, 3.0, 1.25),
+                CollisionEventsEnabled,
+                hazard_layers,
+            ))
+            .with_children(|parent| {
+                parent.spawn((
+                    WorldAssetRoot(assets.spike_pillar_scene.clone()),
+                    Transform::from_xyz(0.0, -1.5, 0.0),
+                ));
+            });
+    }
+
+    // Kinetic Jump Pads
+    for &pos in &layout.jump_pads {
+        commands.spawn((
+            Name::new("JumpPad"),
+            ArenaEntity { run_id },
+            JumpPad {
+                launch_velocity: 24.5,
+                radius: 2.35,
+            },
+            Mesh3d(assets.jump_pad_mesh.clone()),
+            MeshMaterial3d(assets.jump_pad_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(pos.x, pos.y + 0.11, pos.z),
+        ));
+    }
+
+    // Animated Bounce Bumpers
+    for &pos in &layout.pinball_bumpers {
+        let entity = commands
+            .spawn((
+                Name::new("PinballBumper"),
+                ArenaEntity { run_id },
+                PinballBumper {
+                    radius: 1.95,
+                    boost_mult: 1.35,
+                    pulse_timer: 0.0,
+                },
+                Transform::from_xyz(pos.x, pos.y + 0.95, pos.z),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cylinder(1.15, 1.9),
+                Restitution::new(0.85),
+                arena_layers,
+            ))
+            .id();
+        let visual = commands
+            .spawn((
+                WorldAssetRoot(assets.hazard_bounce_bumper_scene.clone()),
+                Transform::from_xyz(0.0, -0.95, 0.0),
+                RigAnimationBinding {
+                    graph: Some(assets.hazard_bounce_bumper_graph.clone()),
+                    initial_clip: Some(assets.hazard_bounce_bumper_clips.idle),
+                    loop_initial: true,
+                    render_layer: None,
+                    disable_shadows: true,
+                    owner_entity: Some(entity),
+                },
+            ))
+            .id();
+        commands.entity(entity).add_child(visual);
+    }
+
+    // Biome Hazards
+    for (idx, &pos) in layout.crusher_pistons.iter().enumerate() {
+        spawn_crusher_piston(commands, assets, pos, idx, run_id);
+    }
+    for (idx, &pos) in layout.laser_pylons.iter().enumerate() {
+        spawn_laser_pylon(commands, assets, meshes, pos, idx, run_id);
+    }
+    for &pos in &layout.cryo_mines {
+        spawn_cryo_mine(commands, assets, pos, run_id);
+    }
+    for (idx, &pos) in layout.gravity_wells.iter().enumerate() {
+        spawn_gravity_well(commands, assets, pos, idx, run_id);
+    }
+}
+
+/// Smoothly adapts directional sun, fill, ambient, sky clear color, and camera fog per BiomeAct.
+#[allow(clippy::type_complexity)]
+fn sync_act_atmosphere_lighting(
+    layout: Res<ArenaLayout>,
+    mut clear_color: ResMut<ClearColor>,
+    mut ambient: ResMut<GlobalAmbientLight>,
+    mut sun_q: Query<(&mut DirectionalLight, &mut Transform), With<ArenaSunLightMarker>>,
+    mut fill_q: Query<
+        &mut DirectionalLight,
+        (With<ArenaFillLightMarker>, Without<ArenaSunLightMarker>),
+    >,
+    mut fog_q: Query<&mut DistanceFog, With<crate::player::PlayerCamera>>,
+    mut last_act: Local<Option<BiomeAct>>,
+) {
+    if *last_act == Some(layout.act) {
+        return;
+    }
+    *last_act = Some(layout.act);
+
+    let (clear, amb_col, amb_bright, sun_col, sun_lux, sun_pos, fill_col, fill_lux, fog_start, fog_end) =
+        match layout.act {
+            BiomeAct::Act1Foundry => (
+                Color::srgb(0.036, 0.028, 0.030),
+                Color::srgb(0.46, 0.39, 0.36),
+                235.0,
+                Color::srgb(1.0, 0.86, 0.72),
+                12_500.0,
+                Vec3::new(-34.0, 62.0, 28.0),
+                Color::srgb(0.38, 0.58, 0.92),
+                3_000.0,
+                72.0,
+                225.0,
+            ),
+            BiomeAct::Act2CryoVault => (
+                Color::srgb(0.022, 0.044, 0.068),
+                Color::srgb(0.34, 0.48, 0.62),
+                245.0,
+                Color::srgb(0.84, 0.94, 1.0),
+                13_200.0,
+                Vec3::new(-28.0, 66.0, 32.0),
+                Color::srgb(0.28, 0.72, 0.98),
+                3_400.0,
+                66.0,
+                215.0,
+            ),
+            BiomeAct::Act3ReactorCore => (
+                Color::srgb(0.048, 0.022, 0.046),
+                Color::srgb(0.50, 0.32, 0.44),
+                238.0,
+                Color::srgb(1.0, 0.88, 0.82),
+                12_200.0,
+                Vec3::new(-30.0, 64.0, 24.0),
+                Color::srgb(0.68, 0.30, 0.86),
+                3_300.0,
+                68.0,
+                215.0,
+            ),
+        };
+
+    clear_color.0 = clear;
+    ambient.color = amb_col;
+    ambient.brightness = amb_bright;
+    if let Ok((mut sun, mut tf)) = sun_q.single_mut() {
+        sun.color = sun_col;
+        sun.illuminance = sun_lux;
+        *tf = Transform::from_translation(sun_pos).looking_at(Vec3::new(0.0, 2.0, -8.0), Vec3::Y);
+    }
+    if let Ok(mut fill) = fill_q.single_mut() {
+        fill.color = fill_col;
+        fill.illuminance = fill_lux;
+    }
+    if let Ok(mut fog) = fog_q.single_mut() {
+        fog.color = layout.biome_fog_color();
+        fog.falloff = FogFalloff::Linear {
+            start: fog_start,
+            end: fog_end,
+        };
+    }
+}
+
+fn animate_industrial_lights(
+    time: Res<Time>,
+    mut q: Query<(&IndustrialLightPulse, &mut PointLight, Option<&Visibility>)>,
+) {
+    let t = time.elapsed_secs();
+    for (pulse, mut light, vis) in &mut q {
+        if vis.is_some_and(|v| *v == Visibility::Hidden) {
+            continue;
+        }
+        let wave = (t * pulse.speed + pulse.phase).sin()
+            + 0.35 * (t * pulse.speed * 2.7 + pulse.phase * 1.9).cos();
+        let mult = (1.0 + wave * 0.5 * pulse.amplitude).clamp(0.55, 1.35);
+        light.intensity = pulse.base_intensity * mult;
+    }
+}
+
+/// Conservative frustum & range visibility culling for static arena point lights: hides lights
+/// whose influence sphere is strictly behind the camera or beyond visual attenuation range,
+/// cutting GPU light clustering & fragment shading work with zero visible popping.
+#[allow(clippy::type_complexity)]
+fn cull_distant_point_lights(
+    cam_q: Query<&GlobalTransform, With<crate::player::PlayerCamera>>,
+    mut light_q: Query<
+        (&GlobalTransform, &PointLight, &mut Visibility),
+        (Without<crate::vfx::TransientCombatLight>, Without<MenuBackdrop>),
+    >,
+    mut frame_tick: Local<u32>,
+) {
+    *frame_tick = frame_tick.wrapping_add(1);
+    if (*frame_tick & 3) != 1 {
+        return;
+    }
+    let Ok(cam_tf) = cam_q.single() else {
+        return;
+    };
+    let cam_pos = cam_tf.translation();
+    let cam_fwd = cam_tf.forward().as_vec3();
+
+    for (ltf, light, mut vis) in &mut light_q {
+        let to_l = ltf.translation() - cam_pos;
+        let max_dist = light.range + 46.0;
+        let behind = to_l.dot(cam_fwd) < -(light.range + 6.0);
+        let too_far = to_l.length_squared() > max_dist * max_dist;
+        let target = if behind || too_far {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
+        if *vis != target {
+            *vis = target;
+        }
+    }
+}
+
+/// Allows the player to activate authored industrial terminals (`IO_*`) with `[E]` to trigger a
+/// tactical facility overload pulse (radial blast + bonus Scrap Cells + audio feedback).
+#[allow(clippy::too_many_arguments)]
+fn tick_arena_terminals(
+    time: Res<Time>,
+    mut input_buf: ResMut<PlayerInputBuffer>,
+    mut stats: ResMut<RunStats>,
+    mut hud_feedback: ResMut<HudFeedbackState>,
+    player_q: Query<(&Position, &Player)>,
+    mut term_q: Query<(&Transform, &mut ArenaTerminal, &mut Visibility)>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let dt = time.delta_secs();
+    let p_opt = player_q.single().ok();
+    for (tf, mut term, mut vis) in &mut term_q {
+        if term.cooldown > 0.0 {
+            term.cooldown = (term.cooldown - dt).max(0.0);
+            *vis = if term.cooldown <= 0.0 {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
+            continue;
+        }
+        let Some((ppos, player)) = p_opt else {
+            continue;
+        };
+        if player.glory_kill_active || player.pin_active {
+            continue;
+        }
+        let d = Vec2::new(ppos.0.x - tf.translation.x, ppos.0.z - tf.translation.z).length();
+        let dy = (ppos.0.y - tf.translation.y).abs();
+        if d <= 3.6 && dy <= 2.5 && input_buf.interact_pressed {
+            input_buf.interact_pressed = false;
+            term.cooldown = term.max_cooldown;
+            *vis = Visibility::Hidden;
+            let origin = tf.translation;
+            blasts.write(RadialBlastMessage {
+                origin,
+                radius: 14.0,
+                speed: 52.0,
+                launches_brutes: true,
+                style: ShockwaveStyle::VoltLightning,
+                play_explosion_sfx: true,
+                chain_depth: 1,
+                source: BlastSource::Aftershock,
+                is_overdrive: false,
+            });
+            shockwaves.write(SpawnShockwave {
+                origin,
+                max_radius: 14.0,
+                duration: 0.45,
+                style: ShockwaveStyle::VoltLightning,
+            });
+            sfx.write(PlaySfx::spatial(SfxKind::ForgeHammer, origin, 1.15, 0.85));
+            stats.scrap_cells += 15;
+            stats.add_style(45.0);
+            hud_feedback.push_style_event("FACILITY OVERLOAD +15 SCRAP", StyleFeedAccent::Cyan);
+            break;
+        }
+    }
+}
+
+/// Spawns the entire procedural 160m × 160m arena for a run, tagging every entity with `ArenaEntity { run_id }`.
+pub fn spawn_procedural_arena(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    meshes: &mut Assets<Mesh>,
+    layout: &ArenaLayout,
+    run_id: u32,
+) {
+    let arena_layers = CollisionLayers::new(
+        GameLayer::Arena,
+        [
+            GameLayer::Player,
+            GameLayer::Enemy,
+            GameLayer::Debris,
+            GameLayer::Hazard,
+        ],
+    );
+    let hazard_layers = CollisionLayers::new(
+        GameLayer::Hazard,
+        [GameLayer::Player, GameLayer::Enemy, GameLayer::Arena],
+    );
+
+    // -------------------------------------------------------------------------
+    // 1. BIOME ACT SECTOR LIGHTING ACCENTS (5 focused point lights for crisp performance)
+    // -------------------------------------------------------------------------
+    let prim_col = layout.biome_primary_light_color();
+    let sec_col = layout.biome_secondary_light_color();
+    let deck_floor_mat = match layout.act {
+        BiomeAct::Act1Foundry => assets.floor_mat.clone(),
+        BiomeAct::Act2CryoVault => assets.cryo_floor_mat.clone(),
+        BiomeAct::Act3ReactorCore => assets.reactor_floor_mat.clone(),
+    };
+    for &(x, z) in &[(-52.0, -52.0), (52.0, -52.0), (-52.0, 52.0), (52.0, 52.0)] {
+        commands.spawn((
+            Name::new("SectorBeaconLight"),
+            ArenaEntity { run_id },
+            PointLight {
+                color: prim_col,
+                intensity: 520_000.0,
+                range: 78.0,
+                shadow_maps_enabled: false,
+                ..default()
+            },
+            Transform::from_xyz(x, 15.0, z),
+        ));
+    }
+    commands.spawn((
+        Name::new("ArenaFloodLight"),
+        ArenaEntity { run_id },
+        PointLight {
+            color: sec_col,
+            intensity: 440_000.0,
+            range: 72.0,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        Transform::from_xyz(0.0, 16.0, 0.0),
+    ));
+
+    // -------------------------------------------------------------------------
+    // 2. MULTI-TIER FLOORS: SUNKEN KILLBOXES + MAIN DECK SLABS
+    // -------------------------------------------------------------------------
+    for sz in &layout.sunken_zones {
+        let c = sz.center();
+        let s = sz.size() + Vec2::splat(2.4); // tucked cleanly under deck walls (which extend to -2.16)
+        commands.spawn((
+            Name::new("SunkenPitFloor"),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::new(s.x, 2.0, s.y))),
+            MeshMaterial3d(assets.pit_floor_mat.clone()),
+            Transform::from_xyz(c.x, sz.y - 1.0, c.y),
+            RigidBody::Static,
+            Collider::cuboid(s.x, 2.0, s.y),
+            Friction::new(0.55),
+            Restitution::new(0.15),
+            arena_layers,
+        ));
+
