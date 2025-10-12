@@ -2633,3 +2633,454 @@ fn enemy_ai_steering(
                     enemy.anim_state = EnemyAnimState::Stagger;
                     rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
 
+                    if enemy.lunge_windup_timer <= 0.0 {
+                        enemy.lunge_timer = 0.30;
+                        let leap_speed = 23.5 * speed_mult;
+                        vel.x = enemy.lunge_dir.x * leap_speed;
+                        vel.z = enemy.lunge_dir.z * leap_speed;
+                        vel.y = 5.2;
+                        sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.45, 0.36));
+                    }
+                    continue;
+                }
+
+                if enemy.lunge_timer > 0.0 {
+                    enemy.lunge_timer -= dt;
+                    let leap_speed = 22.0 * speed_mult;
+                    vel.x = enemy.lunge_dir.x * leap_speed;
+                    vel.z = enemy.lunge_dir.z * leap_speed;
+                    enemy.anim_state = EnemyAnimState::Flail;
+
+                    if horiz_dist < 1.85
+                        && to_player.y.abs() < 2.0
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        enemy.lunge_timer = 0.0;
+                        enemy.attack_cooldown = 1.05 / aggro_mult;
+                        if pin_globally_eligible
+                            && !pin_requested_this_tick
+                            && fastrand::f32() < 0.18
+                        {
+                            pin_requested_this_tick = true;
+                            pin_requests.write(StartPinDownRequest {
+                                attacker: entity,
+                                attacker_kind: enemy.kind,
+                            });
+                            continue;
+                        }
+                        let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                        if player_hp.apply_damage(cfg.enemies.swarmer_dmg * dmg_mult, rel) {
+                            player_took_hit = true;
+                            if enemy.affix == EliteAffix::Vampiric {
+                                enemy.siphon_buff_timer = 2.5;
+                                enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                            }
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.055,
+                                recoil_roll: 0.055,
+                                landing_dip: -0.10,
+                                trauma: 0.42,
+                            });
+                        }
+                    }
+                    continue;
+                }
+
+                let flank_weight = ((horiz_dist - 3.8) / 10.0).clamp(0.0, 1.0);
+                let flank_angle = enemy.flank_sign * 0.48 * flank_weight;
+                let flanked_seek = Quat::from_rotation_y(flank_angle) * seek_dir;
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.6);
+                let steer = (flanked_seek + sep3 * 1.2 + avoid).normalize_or_zero();
+                let speed = 12.8 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = EnemyAnimState::Move;
+
+                if steer.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                }
+
+                if (2.5..=5.4).contains(&horiz_dist)
+                    && to_player.y.abs() < 2.4
+                    && enemy.attack_cooldown <= 0.0
+                    && active_melee_attackers < max_melee_slots
+                    && !player.pin_active
+                {
+                    active_melee_attackers += 1;
+                    enemy.lunge_windup_timer =
+                        ((0.30 / aggro_mult).max(min_windup) + windup_awareness_bonus).min(0.48);
+                    enemy.attack_cooldown = 1.55 / aggro_mult;
+                    enemy.lunge_dir = lead_dir;
+                } else if horiz_dist < 1.75
+                    && to_player.y.abs() < 1.8
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.is_dashing()
+                    && !player.pin_active
+                {
+                    enemy.attack_cooldown = 0.85 / aggro_mult;
+                    if pin_globally_eligible && !pin_requested_this_tick && fastrand::f32() < 0.18 {
+                        pin_requested_this_tick = true;
+                        pin_requests.write(StartPinDownRequest {
+                            attacker: entity,
+                            attacker_kind: enemy.kind,
+                        });
+                        continue;
+                    }
+                    let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                    if player_hp.apply_damage(cfg.enemies.swarmer_dmg * dmg_mult, rel) {
+                        player_took_hit = true;
+                        if enemy.affix == EliteAffix::Vampiric {
+                            enemy.siphon_buff_timer = 2.5;
+                            enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                        }
+                        stats.penalize_style_on_hit();
+                        sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                        cam_impulses.write(CameraImpulse {
+                            recoil_pitch: 0.045,
+                            recoil_roll: 0.045,
+                            landing_dip: -0.09,
+                            trauma: 0.38,
+                        });
+                    }
+                }
+            }
+            EnemyKind::Stalker => {
+                // Fast flanking mantis hunter (15.5 m/s) with telegraphed long-range parryable pounce!
+                if enemy.lunge_windup_timer > 0.0 {
+                    enemy.lunge_windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 11.0).max(0.0);
+                    vel.z *= (1.0 - dt * 11.0).max(0.0);
+                    // Track predictive lead early in windup, then commit cleanly in final 0.18s for fair dodge/parry!
+                    if enemy.lunge_windup_timer > 0.18 {
+                        enemy.lunge_dir = lead_dir;
+                    }
+                    enemy.anim_state = EnemyAnimState::AttackWindup;
+                    rot.0 = Quat::from_rotation_y((-enemy.lunge_dir.x).atan2(-enemy.lunge_dir.z));
+
+                    if enemy.lunge_windup_timer <= 0.0 {
+                        enemy.lunge_timer = 0.38;
+                        let pounce_speed = 31.0 * speed_mult;
+                        vel.x = enemy.lunge_dir.x * pounce_speed;
+                        vel.z = enemy.lunge_dir.z * pounce_speed;
+                        vel.y = 6.2;
+                        sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.75, 0.55));
+                    }
+                    continue;
+                }
+
+                if enemy.lunge_timer > 0.0 {
+                    enemy.lunge_timer -= dt;
+                    let pounce_speed = 29.0 * speed_mult;
+                    vel.x = enemy.lunge_dir.x * pounce_speed;
+                    vel.z = enemy.lunge_dir.z * pounce_speed;
+                    enemy.anim_state = EnemyAnimState::AttackStrike;
+
+                    if horiz_dist < 2.05
+                        && to_player.y.abs() < 2.2
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        enemy.lunge_timer = 0.0;
+                        enemy.attack_cooldown = 1.25 / aggro_mult;
+                        if pin_globally_eligible
+                            && !pin_requested_this_tick
+                            && fastrand::f32() < 0.18
+                        {
+                            pin_requested_this_tick = true;
+                            pin_requests.write(StartPinDownRequest {
+                                attacker: entity,
+                                attacker_kind: enemy.kind,
+                            });
+                            continue;
+                        }
+                        let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                        if player_hp.apply_damage(cfg.enemies.stalker_pounce_dmg * dmg_mult, rel) {
+                            player_took_hit = true;
+                            if enemy.affix == EliteAffix::Vampiric {
+                                enemy.siphon_buff_timer = 2.5;
+                                enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                            }
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.065,
+                                recoil_roll: 0.07,
+                                landing_dip: -0.11,
+                                trauma: 0.48,
+                            });
+                        }
+                    }
+                    continue;
+                }
+
+                let flank_weight = ((horiz_dist - 4.0) / 9.0).clamp(0.0, 1.0);
+                let flank_angle = enemy.flank_sign * 0.68 * flank_weight;
+                let flanked_seek = Quat::from_rotation_y(flank_angle) * seek_dir;
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.8);
+                let steer = (flanked_seek + sep3 * 1.1 + avoid).normalize_or_zero();
+                let speed = 15.5 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = EnemyAnimState::Move;
+
+                if steer.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                }
+
+                // Long-range 9.5m telegraphed predictive pounce!
+                if (4.2..=9.8).contains(&horiz_dist)
+                    && to_player.y.abs() < 3.0
+                    && enemy.attack_cooldown <= 0.0
+                    && active_melee_attackers < max_melee_slots
+                    && !player.pin_active
+                {
+                    active_melee_attackers += 1;
+                    enemy.lunge_windup_timer =
+                        ((0.48 / aggro_mult.sqrt()).clamp(0.32, 0.50) + windup_awareness_bonus)
+                            .min(0.62);
+                    enemy.attack_cooldown = 1.9 / aggro_mult;
+                    enemy.lunge_dir = lead_dir;
+                    sfx.write(PlaySfx::pitched(SfxKind::BruteTelegraph, 1.95, 0.46));
+                } else if horiz_dist < 1.85
+                    && to_player.y.abs() < 1.9
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.is_dashing()
+                    && !player.pin_active
+                {
+                    enemy.attack_cooldown = 0.85 / aggro_mult;
+                    if pin_globally_eligible && !pin_requested_this_tick && fastrand::f32() < 0.18 {
+                        pin_requested_this_tick = true;
+                        pin_requests.write(StartPinDownRequest {
+                            attacker: entity,
+                            attacker_kind: enemy.kind,
+                        });
+                        continue;
+                    }
+                    let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                    if player_hp.apply_damage(16.0 * dmg_mult, rel) {
+                        player_took_hit = true;
+                        stats.penalize_style_on_hit();
+                        sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                    }
+                }
+            }
+            EnemyKind::Shieldbearer => {
+                // Armored phalanx: marches steadily facing the player, telegraphs parryable shield bash
+                if enemy.windup_timer > 0.0 {
+                    enemy.windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 9.0).max(0.0);
+                    vel.z *= (1.0 - dt * 9.0).max(0.0);
+                    enemy.charge_dir = seek_dir;
+                    enemy.anim_state = EnemyAnimState::AttackWindup;
+                    rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+                    if enemy.windup_timer <= 0.0 {
+                        enemy.attack_strike_timer = 0.34;
+                        vel.x = enemy.charge_dir.x * 18.0 * speed_mult;
+                        vel.z = enemy.charge_dir.z * 18.0 * speed_mult;
+                        sfx.write(PlaySfx::pitched(SfxKind::ShieldBlock, 0.82, 0.72));
+                    }
+                    continue;
+                }
+                if enemy.attack_strike_timer > 0.0 {
+                    enemy.attack_strike_timer -= dt;
+                    enemy.anim_state = EnemyAnimState::AttackStrike;
+                    if horiz_dist < 2.25
+                        && to_player.y.abs() < 2.1
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        enemy.attack_strike_timer = 0.0;
+                        enemy.attack_cooldown = 1.4 / aggro_mult;
+                        if pin_globally_eligible
+                            && !pin_requested_this_tick
+                            && fastrand::f32() < 0.18
+                        {
+                            pin_requested_this_tick = true;
+                            pin_requests.write(StartPinDownRequest {
+                                attacker: entity,
+                                attacker_kind: enemy.kind,
+                            });
+                            continue;
+                        }
+                        let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                        if player_hp.apply_damage(22.0 * dmg_mult, rel) {
+                            player_took_hit = true;
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.08,
+                                recoil_roll: 0.07,
+                                landing_dip: -0.15,
+                                trauma: 0.55,
+                            });
+                        }
+                    }
+                    continue;
+                }
+
+                let avoid = spike_avoidance_steer(layout, cur_pos, 4.0);
+                // Coordinated defense: Shieldbearers actively step between the player and nearby Bombardiers/SiphonWeavers!
+                let mut guard_steer = seek_dir;
+                if enemy.shield_intact && horiz_dist > 5.5 && horiz_dist < 22.0 {
+                    let mut best_ally: Option<(Vec3, f32)> = None;
+                    for &(ally_e, ally_pos) in ranged_allies.iter() {
+                        if ally_e == entity {
+                            continue;
+                        }
+                        let d = cur_pos.distance(ally_pos);
+                        if d < 12.0 && best_ally.map(|(_, bd)| d < bd).unwrap_or(true) {
+                            best_ally = Some((ally_pos, d));
+                        }
+                    }
+                    if let Some((ally_pos, _)) = best_ally {
+                        let screen_pt = ally_pos.lerp(player_pos, 0.38);
+                        let to_screen = Vec3::new(screen_pt.x - cur_pos.x, 0.0, screen_pt.z - cur_pos.z);
+                        if to_screen.length_squared() > 2.25 {
+                            guard_steer = (seek_dir * 0.45 + to_screen.normalize_or_zero() * 0.55)
+                                .normalize_or_zero();
+                        }
+                    }
+                }
+                let steer = (guard_steer + sep3 * 0.75 + avoid).normalize_or_zero();
+                let walk_speed = if enemy.shield_intact { 7.4 } else { 9.2 } * speed_mult;
+                vel.x = steer.x * walk_speed;
+                vel.z = steer.z * walk_speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = EnemyAnimState::Move;
+                // Always face player while shield is intact so flanking works intuitively!
+                let face = if enemy.shield_intact { seek_dir } else { steer };
+                if face.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-face.x).atan2(-face.z));
+                }
+
+                if horiz_dist < 4.6
+                    && to_player.y.abs() < 2.4
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.pin_active
+                {
+                    enemy.windup_timer = (0.62 / aggro_mult.sqrt()).clamp(0.42, 0.65);
+                    enemy.attack_cooldown = 2.0 / aggro_mult;
+                }
+            }
+            EnemyKind::Bombardier => {
+                // Keeps 18-28m range, plants tripod (`attack_windup`), fires glowing mortar shells!
+                if enemy.windup_timer > 0.0 {
+                    enemy.windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 10.0).max(0.0);
+                    vel.z *= (1.0 - dt * 10.0).max(0.0);
+                    enemy.anim_state = EnemyAnimState::AttackWindup;
+                    rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+                    if enemy.windup_timer <= 0.0 {
+                        enemy.attack_strike_timer = 0.50;
+                        enemy.attack_cooldown = (2.65 / aggro_mult).clamp(1.45, 2.85);
+                        if let Some(assets) = assets.as_deref() {
+                            // Predictive mortar lead (capped so changing direction/dashing cleanly dodges!)
+                            let mortar_lead = (player_horiz_vel * 0.52).clamp_length_max(8.0);
+                            let aim_x = (player_pos.x + mortar_lead.x + (fastrand::f32() - 0.5) * 1.8)
+                                .clamp(-ARENA_HALF_SIZE + 4.0, ARENA_HALF_SIZE - 4.0);
+                            let aim_z = (player_pos.z + mortar_lead.z + (fastrand::f32() - 0.5) * 1.8)
+                                .clamp(-ARENA_HALF_SIZE + 4.0, ARENA_HALF_SIZE - 4.0);
+                            let target_ground =
+                                Vec3::new(aim_x, layout.ground_y_at(aim_x, aim_z), aim_z);
+                            spawn_mortar_shell(
+                                &mut commands,
+                                assets,
+                                cur_pos + Vec3::Y * 1.15,
+                                target_ground,
+                                1.18,
+                                cfg.enemies.bombardier_mortar_dmg * dmg_mult,
+                                4.5,
+                                run_id,
+                            );
+                        }
+                        sfx.write(PlaySfx::pitched(SfxKind::Explosion, 1.55, 0.52));
+                    }
+                    continue;
+                }
+
+                if enemy.attack_strike_timer > 0.0 {
+                    enemy.attack_strike_timer -= dt;
+                    vel.x *= (1.0 - dt * 8.0).max(0.0);
+                    vel.z *= (1.0 - dt * 8.0).max(0.0);
+                    enemy.anim_state = EnemyAnimState::AttackStrike;
+                    continue;
+                }
+
+                let desired_dir = if horiz_dist < 12.0 && total_active_enemies > 3 {
+                    -seek_dir
+                } else if horiz_dist > 24.0 || total_active_enemies <= 3 {
+                    seek_dir
+                } else {
+                    Quat::from_rotation_y(enemy.flank_sign * 1.45) * seek_dir
+                };
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.8);
+                let steer = (desired_dir + sep3 * 0.9 + avoid).normalize_or_zero();
+                let speed = 6.8 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = if (14.0..=28.0).contains(&horiz_dist) {
+                    EnemyAnimState::Idle
+                } else {
+                    EnemyAnimState::Move
+                };
+                rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+
+                if horiz_dist < 2.35
+                    && to_player.y.abs() < 2.1
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.is_dashing()
+                    && !player.pin_active
+                {
+                    enemy.attack_cooldown = 1.8 / aggro_mult;
+                    if pin_globally_eligible && !pin_requested_this_tick && fastrand::f32() < 0.18 {
+                        pin_requested_this_tick = true;
+                        pin_requests.write(StartPinDownRequest {
+                            attacker: entity,
+                            attacker_kind: enemy.kind,
+                        });
+                        continue;
+                    }
+                    let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                    if player_hp.apply_damage(16.0 * dmg_mult, rel) {
+                        player_took_hit = true;
+                        stats.penalize_style_on_hit();
+                        sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                        cam_impulses.write(CameraImpulse {
+                            recoil_pitch: 0.06,
+                            recoil_roll: 0.05,
+                            landing_dip: -0.10,
+                            trauma: 0.42,
+                        });
+                    }
+                } else if (10.0..=38.0).contains(&horiz_dist)
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.pin_active
+                {
+                    enemy.windup_timer = 0.85;
+                    sfx.write(PlaySfx::pitched(SfxKind::SpawnTelegraph, 0.78, 0.55));
+                }
+            }
+            EnemyKind::SiphonWeaver => {
+                // Hovering support drone: orbits near allies / mid-range and channels violet buff tether
+                let target_y = layout.ground_y_at(cur_pos.x, cur_pos.z) + 2.85;
+                let desired_dir = if horiz_dist < 10.0 && total_active_enemies > 3 {
+                    -seek_dir
+                } else if horiz_dist > 20.0 || total_active_enemies <= 3 {
+                    seek_dir
+                } else {
+                    Quat::from_rotation_y(enemy.flank_sign * 1.55) * seek_dir
+                };
+                let steer = (desired_dir + sep3 * 1.2).normalize_or_zero();
+                let speed = 9.2 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                vel.y = (target_y - cur_pos.y) * 3.5;
+                enemy.anim_state = EnemyAnimState::Move;
+                rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+
