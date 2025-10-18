@@ -42,3 +42,47 @@ def _pixels(style, size, base, dark, light):
                     color = base
             elif style == "rust" and ((x // 4) * 11 + (y // 3) * 7) % 13 < 4:
                 color = dark if speck < 65 else light
+            elif style == "concrete":
+                color = dark if speck < 12 or (x + 3 * y) % 55 == 3 else base
+                if speck > 88:
+                    color = light
+            elif edge == 0 or speck < 5:
+                color = dark
+            elif (y == size - 2 and x % 10 < 7) or speck > 88:
+                color = light
+            else:
+                color = base
+            yield from (color[0] / 255, color[1] / 255, color[2] / 255, 1.0)
+
+
+def material(style):
+    name = f"ricochet_{style}"
+    existing = bpy.data.materials.get(name)
+    if existing:
+        return existing
+
+    size, base, dark, light, roughness, metallic, emission = SURFACES[style]
+    image = bpy.data.images.new(name, width=size, height=size, alpha=False)
+    image.colorspace_settings.name = "sRGB"
+    image.pixels.foreach_set(tuple(_pixels(style, size, base, dark, light)))
+    image.update()
+    image.pack()
+
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*[channel / 255 for channel in base], 1.0)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    shader = nodes.get("Principled BSDF")
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Metallic"].default_value = metallic
+
+    texture = nodes.new("ShaderNodeTexImage")
+    texture.image = image
+    texture.interpolation = "Closest"
+    texture.extension = "EXTEND"
+    texture.location = (-320, 40)
+    mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Base Color"])
+    if emission:
+        mat.node_tree.links.new(texture.outputs["Color"], shader.inputs["Emission Color"])
+        shader.inputs["Emission Strength"].default_value = emission
+    return mat
