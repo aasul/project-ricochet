@@ -47,3 +47,41 @@ def mount(rig, bone_name, parts):
     obj.matrix_parent_inverse = (rig.matrix_world @ tail_matrix).inverted()
     return obj
 
+
+def add_clip(rig, name, duration, motion):
+    """Key poses on frames 0 through duration and place the Action in a named NLA track."""
+
+    animation = rig.animation_data_create()
+    action = bpy.data.actions.new(name)
+    animation.action = action
+    for bone_name, keys in motion.items():
+        bone = rig.pose.bones[bone_name]
+        bone.rotation_mode = "QUATERNION"
+        basis = bone.bone.matrix_local.to_quaternion()
+        inverse = basis.inverted()
+        frames = {0: Pose(), duration: Pose(), **keys}
+        previous = None
+        for frame, pose in sorted(frames.items()):
+            rotation = Euler(tuple(radians(angle) for angle in pose.angles)).to_quaternion()
+            rotation = inverse @ rotation @ basis
+            if previous is not None:
+                rotation.make_compatible(previous)
+            previous = rotation
+            bone.location = inverse @ Vector(pose.offset)
+            bone.rotation_quaternion = rotation
+            bone.scale = (pose.scale,) * 3
+            for channel in ("location", "rotation_quaternion", "scale"):
+                bone.keyframe_insert(data_path=channel, frame=frame, group=bone_name)
+        bone.matrix_basis = Matrix.Identity(4)
+
+    start = 1 + max((int(strip.frame_end) for track in animation.nla_tracks
+                     for strip in track.strips), default=0)
+    slot = animation.action_slot if hasattr(animation, "action_slot") else None
+    animation.action = None
+    track = animation.nla_tracks.new()
+    track.name = name
+    strip = track.strips.new(name, start, action)
+    if slot is not None:
+        strip.action_slot = slot
+    strip.extrapolation = "NOTHING"
+    bpy.context.scene.frame_end = int(strip.frame_end)
