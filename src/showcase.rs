@@ -1070,3 +1070,357 @@ fn drive_showcase_director(
         }
     }
 
+    let eye_pos = player_pos.0 + Vec3::Y * EYE_HEIGHT;
+    let beat = showcase.beat;
+    let t = showcase.elapsed_secs;
+
+    // Hold a clean, readable 1.5s exit frame at 28.5s - 30.0s
+    let in_exit_hold = t >= 28.5;
+
+    // -------------------------------------------------------------------------
+    // 2. Beat-Aware Target Priority Utility Scoring
+    // -------------------------------------------------------------------------
+    let mut best_score = f32::NEG_INFINITY;
+    let mut best_entity: Option<Entity> = None;
+    let mut best_pos = Vec3::ZERO;
+    let mut best_vel = Vec3::ZERO;
+    let mut best_kind = EnemyKind::Swarmer;
+    let mut best_glory_ready = false;
+    let mut best_parryable = false;
+    let mut enemies_within_10m = 0u32;
+    let mut enemies_below_slam = 0u32;
+
+    for (entity, e_pos, e_vel, enemy) in &enemy_q {
+        if enemy.being_glory_killed {
+            continue;
+        }
+        let to_enemy = e_pos.0 - player_pos.0;
+        let dist = to_enemy.length();
+        if dist < 0.25 {
+            continue;
+        }
+        if dist <= 10.5 {
+            enemies_within_10m += 1;
+        }
+        let horiz_dist = Vec2::new(to_enemy.x, to_enemy.z).length();
+        if horiz_dist <= 8.0 && player_pos.0.y - e_pos.0.y > 3.2 {
+            enemies_below_slam += 1;
+        }
+
+        // Cluster density around this enemy
+        let mut neighbors = 0u32;
+        for other in &enemy_positions[..enemy_count] {
+            if other.distance_squared(e_pos.0) <= 5.5 * 5.5 {
+                neighbors += 1;
+            }
+        }
+
+        // Hazard line-of-sight alignment score: dot(player_to_enemy, enemy_to_hazard)
+        let dir_to_enemy = (to_enemy / dist).with_y(0.0).normalize_or_zero();
+        let mut hazard_align = 0.0f32;
+        for sp in &layout.spike_pillars {
+            let to_haz = (*sp - e_pos.0).with_y(0.0);
+            let hdist = to_haz.length();
+            if hdist > 0.5 && hdist < 16.0 {
+                let align = dir_to_enemy.dot(to_haz / hdist);
+                if align > hazard_align {
+                    hazard_align = align;
+                }
+            }
+        }
+        for bp in &barrel_positions[..barrel_count] {
+            let to_haz = (*bp - e_pos.0).with_y(0.0);
+            let hdist = to_haz.length();
+            if hdist > 0.3 && hdist < 11.0 {
+                let align = dir_to_enemy.dot(to_haz / hdist) * 1.35;
+                if align > hazard_align {
+                    hazard_align = align;
+                }
+            }
+        }
+
+        let mut score = (neighbors as f32) * 3.8 + hazard_align * 9.5 - dist * 0.55;
+
+        // Stickiness bonus to avoid jittery target thrashing
+        if entity.to_bits() == dir.target_entity_bits {
+            score += 4.0;
+        }
+
+        // Beat-specific tactical weights
+        match beat {
+            1 => {
+                if dist <= 14.0 {
+                    score += 6.0;
+                }
+            }
+            2 => {
+                if enemy.kind == EnemyKind::VolatileOrb {
+                    score += 18.0;
+                }
+            }
+            3 => {
+                if enemy.glory_ready_timer > 0.0 && dir.glory_kills_triggered == 0 {
+                    score += 26.0;
+                }
+                if enemy.kind == EnemyKind::Brute {
+                    score += 12.0;
+                }
+                if enemy.is_parryable() && dist <= 7.5 {
+                    score += 14.0;
+                }
+            }
+            _ => {
+                if enemy.kind == EnemyKind::IronWarden {
+                    score += 14.0;
+                }
+            }
+        }
+
+        if score > best_score {
+            best_score = score;
+            best_entity = Some(entity);
+            best_pos = e_pos.0;
+            best_vel = e_vel.0;
+            best_kind = enemy.kind;
+            best_glory_ready = enemy.glory_ready_timer > 0.0;
+            best_parryable = enemy.is_parryable();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Critically Damped Second-Order Spring Aim Controller
+    //    theta_ddot = omega^2 * delta_theta_shortest - 2 * zeta * omega * theta_dot
+    // -------------------------------------------------------------------------
+    let aim_point = if let Some(ent) = best_entity {
+        let ent_bits = ent.to_bits();
+        if ent_bits != dir.target_entity_bits {
+            dir.target_entity_bits = ent_bits;
+            // Subtle horizontal arc sweep bias when switching targets
+            dir.sweep_bias = dir.strafe_sign * 0.14;
+        }
+        dir.has_target = true;
+        let dist = best_pos.distance(eye_pos);
+        let lead_t = (dist / 42.0).clamp(0.04, 0.22);
+        let aim_y_offset = if best_kind.is_boss() {
+            1.1
+        } else if best_kind == EnemyKind::Brute {
+            0.55
+        } else {
+            0.25
+        };
+        best_pos + best_vel * lead_t + Vec3::Y * aim_y_offset
+    } else {
+        dir.has_target = false;
+        dir.target_entity_bits = 0;
+        // Look gently toward arena center
+        Vec3::new(0.0, layout.ground_y_at(0.0, 0.0) + 1.4, 0.0)
+    };
+    dir.target_pos = aim_point;
+
+    let to_aim = aim_point - eye_pos;
+    let horiz_len = Vec2::new(to_aim.x, to_aim.z).length().max(0.001);
+    let desired_yaw = (-to_aim.x).atan2(-to_aim.z)
+        + dir.sweep_bias
+        + (dir.micro_sway_phase).sin() * 0.010;
+    let desired_pitch = (to_aim.y.atan2(horiz_len) + (dir.micro_sway_phase * 1.3).cos() * 0.006)
+        .clamp(-1.05, 1.05);
+
+    let omega: f32 = if in_exit_hold { 6.5 } else { 12.5 };
+    let zeta: f32 = 1.05;
+    let max_ang_vel: f32 = if in_exit_hold { 2.8 } else { 6.5 };
+
+    let dyaw = shortest_angle_diff(desired_yaw, dir.yaw);
+    let dpitch = desired_pitch - dir.pitch;
+
+    let yaw_accel = omega * omega * dyaw - 2.0 * zeta * omega * dir.yaw_vel;
+    let pitch_accel = omega * omega * dpitch - 2.0 * zeta * omega * dir.pitch_vel;
+
+    dir.yaw_vel = (dir.yaw_vel + yaw_accel * dt).clamp(-max_ang_vel, max_ang_vel);
+    dir.pitch_vel = (dir.pitch_vel + pitch_accel * dt).clamp(-max_ang_vel, max_ang_vel);
+
+    dir.yaw += dir.yaw_vel * dt;
+    dir.pitch = (dir.pitch + dir.pitch_vel * dt).clamp(-1.25, 1.25);
+
+    action.target_yaw_pitch = Some(Vec2::new(dir.yaw, dir.pitch));
+
+    if in_exit_hold {
+        action.move_axis = Vec2::new(dir.strafe_sign * 0.25, -0.15);
+        return;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Movement, Obstacle Avoidance & Jump-Pad Routing
+    // -------------------------------------------------------------------------
+    let filter = SpatialQueryFilter::from_excluded_entities([player_entity])
+        .with_mask(GameLayer::Arena);
+    let fwd = player.horizontal_forward();
+    let right = player.horizontal_right();
+
+    let mut move_x = dir.strafe_sign * 0.72;
+    let mut move_y = 0.85f32;
+
+    if dir.has_target {
+        let dist = best_pos.distance(player_pos.0);
+        if player_hp.current < player_hp.max * 0.42 && dist < 5.0 {
+            move_y = -0.75;
+        } else if dist < 2.8 {
+            move_y = -0.35;
+        } else if dist < 4.4 {
+            move_y = 0.25;
+        } else {
+            move_y = 1.0;
+        }
+    }
+
+    // Beat 2: steer toward nearest jump pad when grounded for vertical Slam showcase
+    if beat == 2 && player.grounded && !player.grapple_active && !player.slam_active
+        && let Some(pad) = layout.jump_pads.iter().copied().min_by(|a, b| {
+            a.distance_squared(player_pos.0)
+                .total_cmp(&b.distance_squared(player_pos.0))
+        })
+    {
+        let to_pad = (pad - player_pos.0).with_y(0.0);
+        let pad_dist = to_pad.length();
+        if pad_dist > 1.2 && pad_dist < 14.0 {
+            let pad_dir = to_pad / pad_dist;
+            move_y = pad_dir.dot(fwd).clamp(-1.0, 1.0);
+            move_x = pad_dir.dot(right).clamp(-1.0, 1.0);
+        }
+    }
+
+    // Wall & pillar clearance raycasts
+    if let Ok(fwd_dir) = Dir3::new(fwd)
+        && spatial_query
+            .cast_ray(player_pos.0, fwd_dir, 2.4, true, &filter)
+            .is_some()
+    {
+        move_y = move_y.min(0.0);
+        move_x = dir.strafe_sign;
+    }
+    if let Ok(side_dir) = Dir3::new(right * dir.strafe_sign)
+        && spatial_query
+            .cast_ray(player_pos.0, side_dir, 2.0, true, &filter)
+            .is_some()
+    {
+        dir.strafe_sign = -dir.strafe_sign;
+        move_x = dir.strafe_sign * 0.85;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Anti-Stall Failsafe (< 0.5m over 0.6s -> lateral dash + jump away from wall)
+    // -------------------------------------------------------------------------
+    if player_pos.0.distance(dir.stall_anchor) >= 0.5 {
+        dir.stall_anchor = player_pos.0;
+        dir.stall_timer = 0.0;
+    } else {
+        dir.stall_timer += dt;
+        if dir.stall_timer >= 0.60 {
+            dir.stall_timer = 0.0;
+            dir.stall_anchor = player_pos.0;
+            showcase.stall_recoveries = showcase.stall_recoveries.saturating_add(1);
+            dir.strafe_sign = -dir.strafe_sign;
+            move_x = dir.strafe_sign;
+            move_y = -0.35;
+            action.dash = true;
+            action.jump = true;
+            dir.dash_cd = 0.6;
+        }
+    }
+
+    action.move_axis = Vec2::new(move_x, move_y).clamp_length_max(1.0);
+
+    // -------------------------------------------------------------------------
+    // 6. Ability Triggers (Strike, Parry, Grapple, Meteor Slam, Signature [Q], Glory Kill)
+    // -------------------------------------------------------------------------
+    let aim_error_rad = (dyaw * dyaw + dpitch * dpitch).sqrt();
+    let aim_aligned = aim_error_rad < 14.0f32.to_radians();
+
+    // Meteor Slam when airborne > 4.0m above an enemy cluster
+    let ground_y = layout.ground_y_at(player_pos.0.x, player_pos.0.z);
+    let height_above_ground = player_pos.0.y - ground_y;
+    if !player.grounded
+        && !player.slam_active
+        && height_above_ground > 4.0
+        && enemies_below_slam >= 2
+    {
+        action.slam = true;
+        return;
+    }
+
+    // Signature [Q] Kinetic Nova saved for Beat 3 Brutes & Beat 4 Climax clusters
+    if player.ability_cooldown <= 0.0 {
+        if beat == 3 && !dir.signature_used_beat3 && enemies_within_10m >= 4 {
+            dir.signature_used_beat3 = true;
+            action.signature = true;
+            return;
+        }
+        if beat == 4 && !dir.signature_used_beat4 && enemies_within_10m >= 5 {
+            dir.signature_used_beat4 = true;
+            action.signature = true;
+            return;
+        }
+    }
+
+    if !dir.has_target {
+        return;
+    }
+    let dist_to_target = best_pos.distance(player_pos.0);
+
+    // Glory Kill once during Beat 3 when a staggered target is in range + wall clearance check
+    if beat == 3
+        && dir.glory_kills_triggered == 0
+        && best_glory_ready
+        && dist_to_target <= GLORY_KILL_RANGE
+        && aim_aligned
+    {
+        let back_clear = Dir3::new(-fwd)
+            .ok()
+            .and_then(|d| spatial_query.cast_ray(player_pos.0, d, 1.8, true, &filter))
+            .is_none();
+        if back_clear {
+            dir.glory_kills_triggered += 1;
+            action.finisher = true;
+            return;
+        }
+    }
+
+    // Kinetic Grapple when target is 10m-26m away or airborne VolatileOrb
+    if dir.grapple_cd <= 0.0
+        && player.grapple_cooldown <= 0.0
+        && !player.grapple_active
+        && aim_aligned
+        && ((10.0..=26.0).contains(&dist_to_target)
+            || (best_kind == EnemyKind::VolatileOrb && (7.0..=28.0).contains(&dist_to_target)))
+    {
+        action.grapple = true;
+        dir.grapple_cd = 1.6;
+        return;
+    }
+
+    // Heavy Strike / Overdrive Blood Punch / Parry-Reflect
+    let strike_range = if combat.overdrive_ready {
+        OVERDRIVE_PUNCH_RANGE
+    } else {
+        PUNCH_RANGE + 0.6
+    };
+    if dir.strike_cd <= 0.0 && dist_to_target <= strike_range && aim_aligned {
+        if best_parryable {
+            action.parry = true;
+        } else {
+            action.strike = true;
+        }
+        dir.strike_cd = 0.22;
+        return;
+    }
+
+    // Directional Dash to close gap through Swarmer edges & keep high forward velocity
+    let horiz_speed = Vec2::new(player_vel.x, player_vel.z).length();
+    if dir.dash_cd <= 0.0
+        && player.dash_charges > 0
+        && !player.is_dashing()
+        && ((dist_to_target > 6.5 && dist_to_target < 15.0) || horiz_speed < 8.0)
+    {
+        action.dash = true;
+        dir.dash_cd = 1.35;
+    }
+}
