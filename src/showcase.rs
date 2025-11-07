@@ -564,3 +564,509 @@ fn handle_start_showcase_request(
     showcase.beat4_surge_spawned = false;
     showcase.exit_delay_timer = 0.0;
 
+    if req.armed {
+        showcase.ready_countdown = 0.0;
+        showcase.recording_active = false;
+    } else if showcase.instant_start {
+        showcase.ready_countdown = 0.0;
+        showcase.recording_active = true;
+    } else {
+        showcase.ready_countdown = SHOWCASE_READY_SECS;
+        showcase.recording_active = false;
+    }
+
+    *dir_state = DirectorState {
+        yaw: init_yaw,
+        pitch: -0.05,
+        stall_anchor: spawn_pos,
+        ..default()
+    };
+
+    if req.mode == ShowcaseMode::Director {
+        p.action_input.external_control = true;
+        p.action_input.camera_shake_scale = 0.45;
+    } else {
+        p.action_input.external_control = false;
+        p.action_input.camera_shake_scale = 1.0;
+    }
+
+    if let Ok(mut cursor) = cursor_q.single_mut() {
+        cursor.visible = false;
+        cursor.grab_mode = CursorGrabMode::Locked;
+    }
+
+    sfx.write(PlaySfx::pitched(SfxKind::UiClick, 1.15, 0.75));
+    next_state.set(GameState::Playing);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle_exit_showcase_request(
+    mut commands: Commands,
+    mut reader: MessageReader<ExitShowcaseRequest>,
+    mut showcase: ResMut<ShowcaseState>,
+    mut dir_state: ResMut<DirectorState>,
+    mut action_input: ResMut<ActionInput>,
+    mut input_buf: ResMut<PlayerInputBuffer>,
+    mut hit_stop: ResMut<HitStopState>,
+    mut physics_time: ResMut<Time<Physics>>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut cursor_q: Query<&mut CursorOptions, With<PrimaryWindow>>,
+    arena_entities: Query<Entity, With<ArenaEntity>>,
+) {
+    let mut should_exit = false;
+    for _ in reader.read() {
+        should_exit = true;
+    }
+    if !should_exit {
+        return;
+    }
+
+    for e in &arena_entities {
+        commands.entity(e).try_despawn();
+    }
+
+    showcase.active = false;
+    showcase.recording_active = false;
+    showcase.mode = ShowcaseMode::Off;
+    showcase.hud_mode = ShowcaseHudMode::Normal;
+    showcase.ready_countdown = 0.0;
+    showcase.post_banner_timer = 0.0;
+    showcase.post_banner_text.clear();
+
+    *dir_state = DirectorState::default();
+    action_input.reset_all();
+    *input_buf = PlayerInputBuffer::default();
+    hit_stop.remaining = 0.0;
+    physics_time.unpause();
+
+    if let Ok(mut cursor) = cursor_q.single_mut() {
+        cursor.visible = true;
+        cursor.grab_mode = CursorGrabMode::None;
+    }
+
+    next_state.set(GameState::MainMenu);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tick_showcase_clock_and_telemetry(
+    real_time: Res<Time<Real>>,
+    game_state: Res<State<GameState>>,
+    stats: Res<RunStats>,
+    mut showcase: ResMut<ShowcaseState>,
+    player_q: Query<(&Transform, &PlayerHealth), With<Player>>,
+    enemy_tf_q: Query<&Transform, With<Enemy>>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let dt = real_time.delta_secs();
+    if showcase.post_banner_timer > 0.0 {
+        showcase.post_banner_timer = (showcase.post_banner_timer - dt).max(0.0);
+    }
+
+    if !showcase.active || showcase.mode == ShowcaseMode::Off {
+        return;
+    }
+
+    if *game_state.get() == GameState::GameOver {
+        showcase.player_deaths = showcase.player_deaths.saturating_add(1);
+        showcase.recording_active = false;
+        return;
+    }
+    if *game_state.get() != GameState::Playing {
+        return;
+    }
+
+    // 1. Ready beat before flipping recording_active = true
+    if showcase.ready_countdown > 0.0 {
+        showcase.ready_countdown = (showcase.ready_countdown - dt).max(0.0);
+        if showcase.ready_countdown <= 0.0 && !showcase.completed {
+            showcase.recording_active = true;
+            sfx.write(PlaySfx::pitched(SfxKind::SpawnTelegraph, 1.12, 0.72));
+        }
+        return;
+    }
+
+    if showcase.completed {
+        return;
+    }
+
+    if !showcase.recording_active {
+        return;
+    }
+
+    // 3. Telemetry accumulation (zero heap allocations)
+    let frame_ms = (dt * 1000.0).min(100.0);
+    showcase.frame_count = showcase.frame_count.saturating_add(1);
+    showcase.frame_time_sum_ms += frame_ms;
+    showcase.mean_frame_ms = showcase.frame_time_sum_ms / (showcase.frame_count.max(1) as f32);
+    showcase.kills = stats.kills;
+    showcase.max_chain = stats.max_chain;
+
+    if let Ok((p_tf, _)) = player_q.single()
+        && (!p_tf.translation.is_finite() || !p_tf.rotation.is_finite())
+    {
+        showcase.nan_transforms = showcase.nan_transforms.saturating_add(1);
+    }
+    for e_tf in &enemy_tf_q {
+        if !e_tf.translation.is_finite() || !e_tf.rotation.is_finite() {
+            showcase.nan_transforms = showcase.nan_transforms.saturating_add(1);
+        }
+    }
+
+    // 4. Advance 30-second beat clock
+    showcase.elapsed_secs += dt;
+    showcase.beat = if showcase.elapsed_secs < 6.0 {
+        1
+    } else if showcase.elapsed_secs < 14.0 {
+        2
+    } else if showcase.elapsed_secs < 22.0 {
+        3
+    } else {
+        4
+    };
+
+    if showcase.elapsed_secs >= SHOWCASE_DURATION_SECS {
+        showcase.elapsed_secs = SHOWCASE_DURATION_SECS;
+        showcase.recording_active = false;
+        showcase.completed = true;
+        showcase.post_banner_timer = 4.0;
+        showcase.post_banner_text = format!(
+            "SHOWCASE COMPLETE (30.0s)  •  {} KILLS  •  x{} MAX CHAIN  •  F9 RETRY / ESC EXIT",
+            showcase.kills, showcase.max_chain
+        );
+        sfx.write(PlaySfx::pitched(SfxKind::UiClick, 0.92, 0.65));
+    }
+}
+
+/// Showcase takes must never stall on the module draft: auto-install the first offered augment.
+fn showcase_auto_pick_upgrade(
+    showcase: Res<ShowcaseState>,
+    mut writer: MessageWriter<SelectUpgradeMessage>,
+) {
+    if showcase.is_showcase_active() {
+        writer.write(SelectUpgradeMessage { index: 0 });
+    }
+}
+
+/// Headless auto-exit: after completion, tear down cleanly, then quit the app.
+fn showcase_auto_exit(
+    real_time: Res<Time<Real>>,
+    mut showcase: ResMut<ShowcaseState>,
+    mut exit_writer: MessageWriter<ExitShowcaseRequest>,
+    mut app_exit: MessageWriter<AppExit>,
+) {
+    if !showcase.completed || !showcase.exit_on_complete {
+        return;
+    }
+    let before = showcase.exit_delay_timer;
+    showcase.exit_delay_timer += real_time.delta_secs();
+    if before < 0.45 && showcase.exit_delay_timer >= 0.45 {
+        exit_writer.write(ExitShowcaseRequest);
+    }
+    if showcase.exit_delay_timer >= 1.2 {
+        app_exit.write(AppExit::Success);
+    }
+}
+
+fn clamp_arena_xz(p: Vec3, layout: &ArenaLayout) -> Vec3 {
+    let lim = ARENA_HALF_SIZE - 3.2;
+    let x = p.x.clamp(-lim, lim);
+    let z = p.z.clamp(-lim, lim);
+    Vec3::new(x, layout.ground_y_at(x, z), z)
+}
+
+/// Deterministic 4-beat 30-second enemy & barrel choreography.
+#[allow(clippy::too_many_arguments)]
+fn drive_showcase_beats(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    layout: Res<ArenaLayout>,
+    stats: Res<RunStats>,
+    mut showcase: ResMut<ShowcaseState>,
+    player_q: Query<(&Position, &Player)>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    if !showcase.active || showcase.completed || !showcase.recording_active {
+        return;
+    }
+    let Some(assets) = assets else {
+        return;
+    };
+    let Ok((player_pos, player)) = player_q.single() else {
+        return;
+    };
+    let run_id = stats.run_id;
+    let t = showcase.elapsed_secs;
+
+    // -------------------------------------------------------------------------
+    // BEAT 1 (0.0s - 6.0s): Immediate Kinetic Hook
+    // 10 Swarmers directly ahead framed against a Spike Pillar & Explosive Barrel
+    // -------------------------------------------------------------------------
+    if !showcase.beat1_spawned {
+        showcase.beat1_spawned = true;
+        let fwd = player.horizontal_forward();
+        let right = player.horizontal_right();
+        let cluster_center = clamp_arena_xz(player_pos.0 + fwd * 8.5, &layout);
+
+        // Place an explosive barrel right inside the pack for an instant chain detonation
+        let barrel_pos = clamp_arena_xz(cluster_center + fwd * 1.4, &layout);
+        spawn_single_barrel(&mut commands, &assets, None, barrel_pos, run_id, true);
+
+        const OFFSETS_B1: [(f32, f32); 10] = [
+            (0.0, -1.6),
+            (-1.3, -1.0),
+            (1.3, -1.0),
+            (-2.2, 0.2),
+            (0.0, 0.2),
+            (2.2, 0.2),
+            (-1.5, 1.5),
+            (1.5, 1.5),
+            (-0.7, 2.6),
+            (0.8, 2.6),
+        ];
+        for (ox, oz) in OFFSETS_B1 {
+            let p = clamp_arena_xz(cluster_center + right * ox + fwd * oz, &layout);
+            spawn_enemy(&mut commands, &assets, EnemyKind::Swarmer, false, p, run_id);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 2 (6.0s - 14.0s): Verticality & Grapple Flow
+    // Volatile Orb + 12 Swarmers near a jump pad & elevated platform
+    // -------------------------------------------------------------------------
+    if t >= 6.0 && !showcase.beat2_spawned {
+        showcase.beat2_spawned = true;
+        let pad_pos = layout
+            .jump_pads
+            .iter()
+            .copied()
+            .min_by(|a, b| {
+                a.distance_squared(player_pos.0)
+                    .total_cmp(&b.distance_squared(player_pos.0))
+            })
+            .unwrap_or(Vec3::new(0.0, layout.ground_y_at(0.0, 0.0), 0.0));
+
+        // Hovering Volatile Orb above/near the jump pad for crisp Grapple -> Slam setup
+        let orb_pos = clamp_arena_xz(pad_pos + Vec3::new(3.5, 0.0, 2.5), &layout);
+        spawn_enemy(
+            &mut commands,
+            &assets,
+            EnemyKind::VolatileOrb,
+            false,
+            orb_pos,
+            run_id,
+        );
+
+        let barrel_pos = clamp_arena_xz(pad_pos + Vec3::new(-2.5, 0.0, 3.0), &layout);
+        spawn_single_barrel(&mut commands, &assets, None, barrel_pos, run_id, true);
+
+        for i in 0..12 {
+            let angle = (i as f32 / 12.0) * std::f32::consts::TAU;
+            let radius = if i % 2 == 0 { 4.2 } else { 6.8 };
+            let offset = Vec3::new(angle.cos() * radius, 0.0, angle.sin() * radius);
+            let p = clamp_arena_xz(pad_pos + offset, &layout);
+            spawn_enemy(&mut commands, &assets, EnemyKind::Swarmer, false, p, run_id);
+        }
+        sfx.write(PlaySfx::pitched(SfxKind::SpawnTelegraph, 1.05, 0.65));
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 3 (14.0s - 22.0s): Heavy Power & Brutality
+    // 2 Brutes + Shieldbearer + 14 Swarmers in a bowling lane
+    // -------------------------------------------------------------------------
+    if t >= 14.0 && !showcase.beat3_spawned {
+        showcase.beat3_spawned = true;
+        let fwd = player.horizontal_forward();
+        let right = player.horizontal_right();
+        let lane_center = clamp_arena_xz(player_pos.0 + fwd * 10.5, &layout);
+
+        // Two Brutes up front to bowl through the Swarmer pack
+        let b1 = clamp_arena_xz(lane_center - right * 2.2 - fwd * 1.5, &layout);
+        let b2 = clamp_arena_xz(lane_center + right * 2.2 - fwd * 1.5, &layout);
+        spawn_enemy(&mut commands, &assets, EnemyKind::Brute, false, b1, run_id);
+        spawn_enemy(&mut commands, &assets, EnemyKind::Brute, false, b2, run_id);
+
+        let sb = clamp_arena_xz(lane_center + fwd * 1.8, &layout);
+        spawn_enemy(
+            &mut commands,
+            &assets,
+            EnemyKind::Shieldbearer,
+            false,
+            sb,
+            run_id,
+        );
+
+        let barrel_pos = clamp_arena_xz(lane_center + fwd * 3.8, &layout);
+        spawn_single_barrel(&mut commands, &assets, None, barrel_pos, run_id, true);
+
+        for i in 0..14 {
+            let row = (i / 5) as f32;
+            let col = (i % 5) as f32 - 2.0;
+            let p = clamp_arena_xz(
+                lane_center + right * (col * 1.9) + fwd * (1.2 + row * 2.0),
+                &layout,
+            );
+            spawn_enemy(&mut commands, &assets, EnemyKind::Swarmer, false, p, run_id);
+        }
+        sfx.write(PlaySfx::pitched(SfxKind::SpawnTelegraph, 0.94, 0.72));
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 4 (22.0s - 30.0s): Controlled Overstimulation Climax
+    // The Iron Warden + 20 Swarmers + 3 fresh barrels inside the pinball dome
+    // -------------------------------------------------------------------------
+    if t >= 22.0 && !showcase.beat4_spawned {
+        showcase.beat4_spawned = true;
+        let dome_center = clamp_arena_xz(Vec3::ZERO, &layout);
+
+        // Spawn The Iron Warden (tuned HP for high-impact 8s climax readability)
+        spawn_enemy_with_options(
+            &mut commands,
+            &assets,
+            EnemyKind::IronWarden,
+            false,
+            None,
+            0.65,
+            0.55,
+            dome_center,
+            run_id,
+        );
+
+        // 3 fresh barrels around the dome perimeter
+        for i in 0..3 {
+            let ang = (i as f32 / 3.0) * std::f32::consts::TAU + 0.4;
+            let bp = clamp_arena_xz(
+                dome_center + Vec3::new(ang.cos() * 6.0, 0.0, ang.sin() * 6.0),
+                &layout,
+            );
+            spawn_single_barrel(&mut commands, &assets, None, bp, run_id, true);
+        }
+
+        // 20 Swarmers ringing the pinball dome
+        for i in 0..20 {
+            let ang = (i as f32 / 20.0) * std::f32::consts::TAU;
+            let r = if i % 2 == 0 { 5.2 } else { 8.4 };
+            let p = clamp_arena_xz(
+                dome_center + Vec3::new(ang.cos() * r, 0.0, ang.sin() * r),
+                &layout,
+            );
+            spawn_enemy(&mut commands, &assets, EnemyKind::Swarmer, false, p, run_id);
+        }
+        sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+    }
+
+    // Mid-Beat-4 extra barrel & Swarmer reinforcement at 25.5s so carnage peaks at 28.5s
+    if t >= 25.5 && !showcase.beat4_surge_spawned {
+        showcase.beat4_surge_spawned = true;
+        let fwd = player.horizontal_forward();
+        let surge_center = clamp_arena_xz(player_pos.0 + fwd * 8.0, &layout);
+        spawn_single_barrel(&mut commands, &assets, None, surge_center, run_id, true);
+        for i in 0..6 {
+            let ang = (i as f32 / 6.0) * std::f32::consts::TAU;
+            let p = clamp_arena_xz(
+                surge_center + Vec3::new(ang.cos() * 3.0, 0.0, ang.sin() * 3.0),
+                &layout,
+            );
+            spawn_enemy(&mut commands, &assets, EnemyKind::Swarmer, false, p, run_id);
+        }
+    }
+}
+
+#[inline]
+fn shortest_angle_diff(target: f32, current: f32) -> f32 {
+    let diff = target - current;
+    diff.sin().atan2(diff.cos())
+}
+
+/// Critically damped second-order spring aim controller + beat-aware tactical utility AI.
+/// Zero heap allocations per frame.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn drive_showcase_director(
+    time: Res<Time>,
+    game_state: Res<State<GameState>>,
+    spatial_query: SpatialQuery,
+    layout: Res<ArenaLayout>,
+    combat: Res<CombatState>,
+    mut showcase: ResMut<ShowcaseState>,
+    mut dir: ResMut<DirectorState>,
+    mut action: ResMut<ActionInput>,
+    player_q: Query<
+        (Entity, &Position, &LinearVelocity, &Player, &PlayerHealth),
+        Without<Enemy>,
+    >,
+    enemy_q: Query<(Entity, &Position, &LinearVelocity, &Enemy), Without<Player>>,
+    barrel_q: Query<&Position, (With<ExplosiveBarrel>, Without<Player>, Without<Enemy>)>,
+    cam_q: Query<&CameraFeel, With<PlayerCamera>>,
+) {
+    if !showcase.is_director_active() || *game_state.get() != GameState::Playing {
+        return;
+    }
+    let Ok((player_entity, player_pos, player_vel, player, player_hp)) = player_q.single() else {
+        return;
+    };
+
+    let dt = time.delta_secs().clamp(0.001, 0.05);
+    action.external_control = true;
+    action.camera_shake_scale = 0.45;
+    let _ = cam_q;
+
+    // Wait cleanly during the 0.5s ready beat
+    if showcase.ready_countdown > 0.0 || showcase.completed {
+        action.move_axis = Vec2::ZERO;
+        action.target_yaw_pitch = Some(Vec2::new(dir.yaw, dir.pitch));
+        return;
+    }
+
+    // If pinned down by an enemy, immediately mash escape
+    if player.pin_active {
+        action.finisher = true;
+        action.interact = true;
+        action.strike = true;
+        action.move_axis = Vec2::ZERO;
+        return;
+    }
+
+    // During Glory Kill synced animation, keep spring synchronized with camera
+    if player.glory_kill_active {
+        dir.yaw = player.yaw;
+        dir.pitch = player.pitch;
+        dir.yaw_vel = 0.0;
+        dir.pitch_vel = 0.0;
+        action.move_axis = Vec2::ZERO;
+        return;
+    }
+
+    // Tick AI cooldowns
+    dir.grapple_cd = (dir.grapple_cd - dt).max(0.0);
+    dir.dash_cd = (dir.dash_cd - dt).max(0.0);
+    dir.strike_cd = (dir.strike_cd - dt).max(0.0);
+    dir.strafe_flip_timer -= dt;
+    if dir.strafe_flip_timer <= 0.0 {
+        dir.strafe_sign = -dir.strafe_sign;
+        dir.strafe_flip_timer = 1.65;
+    }
+    dir.micro_sway_phase += dt * 2.1;
+    dir.sweep_bias *= (1.0 - dt * 5.0).max(0.0);
+
+    // -------------------------------------------------------------------------
+    // 1. Collect up to 64 enemy positions & 16 barrel positions on the stack (zero alloc)
+    // -------------------------------------------------------------------------
+    const MAX_TRACKED_ENEMIES: usize = 64;
+    const MAX_TRACKED_BARRELS: usize = 16;
+    let mut enemy_positions = [Vec3::ZERO; MAX_TRACKED_ENEMIES];
+    let mut enemy_count = 0usize;
+    for (_, e_pos, _, e) in &enemy_q {
+        if !e.being_glory_killed && enemy_count < MAX_TRACKED_ENEMIES {
+            enemy_positions[enemy_count] = e_pos.0;
+            enemy_count += 1;
+        }
+    }
+
+    let mut barrel_positions = [Vec3::ZERO; MAX_TRACKED_BARRELS];
+    let mut barrel_count = 0usize;
+    for b_pos in &barrel_q {
+        if barrel_count < MAX_TRACKED_BARRELS {
+            barrel_positions[barrel_count] = b_pos.0;
+            barrel_count += 1;
+        }
+    }
+
