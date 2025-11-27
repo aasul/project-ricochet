@@ -3765,3 +3765,767 @@ fn solve_shared_execution_frame(
 // Exact Same-Frame World Transform Helper (Zero-Lag Hierarchical Traversal)
 // ============================================================================
 
+fn compute_entity_world_transform(
+    entity: Entity,
+    tf_q: &Query<&Transform>,
+    parent_q: &Query<&ChildOf>,
+) -> Option<GlobalTransform> {
+    let mut chain = [Transform::IDENTITY; 16];
+    let mut len = 0usize;
+    let mut curr = entity;
+    loop {
+        if len >= chain.len() {
+            break;
+        }
+        let Ok(tf) = tf_q.get(curr) else {
+            return None;
+        };
+        chain[len] = *tf;
+        len += 1;
+        if let Ok(parent) = parent_q.get(curr) {
+            curr = parent.parent();
+        } else {
+            break;
+        }
+    }
+    let mut accum = GlobalTransform::IDENTITY;
+    for i in (0..len).rev() {
+        accum = accum * chain[i];
+    }
+    Some(accum)
+}
+
+/// Evaluates an enemy attachment socket's exact current-frame world position and outward surface normal.
+pub fn resolve_enemy_socket_world(
+    victim_ent: Entity,
+    victim_kind: EnemyKind,
+    socket: EnemySocketKind,
+    bone_cache: Option<&EnemyBoneCache>,
+    tf_q: &Query<&Transform>,
+    parent_q: &Query<&ChildOf>,
+) -> Option<(Vec3, Vec3)> {
+    let victim_world = compute_entity_world_transform(victim_ent, tf_q, parent_q)?;
+    let (_, victim_rot, victim_pos) = victim_world.to_scale_rotation_translation();
+    let anchor = enemy_socket_anchor(victim_kind, socket);
+
+    if let Some(cache) = bone_cache {
+        // 1. Prefer exported `SOCKET_*` child nodes from milestone character GLBs (follows live bone directly!)
+        if let Some(sock_info) = cache.bones.get(socket.node_name())
+            && let Some(sock_world) =
+                compute_entity_world_transform(sock_info.entity, tf_q, parent_q)
+        {
+            let (_, sock_world_rot, sock_world_pos) = sock_world.to_scale_rotation_translation();
+            let rot_in_owner = victim_rot.inverse() * sock_world_rot;
+            let live_delta = rot_in_owner * sock_info.rest_rot_in_owner.inverse();
+            let world_delta = victim_rot * live_delta;
+            let world_normal = (world_delta * anchor.outward_normal).normalize_or_zero();
+            return Some((
+                sock_world_pos,
+                if world_normal.length_squared() > 0.5 {
+                    world_normal
+                } else {
+                    Vec3::NEG_Z
+                },
+            ));
+        }
+
+        // 2. Fallback to parent bone + canonical offset for any rig lacking explicit `SOCKET_*` nodes
+        let bone_info = cache.bones.get(anchor.bone_name).or_else(|| {
+            anchor
+                .fallback_bones
+                .iter()
+                .find_map(|name| cache.bones.get(*name))
+        });
+
+        if let Some(info) = bone_info
+            && let Some(bone_world) = compute_entity_world_transform(info.entity, tf_q, parent_q)
+        {
+            let (_, bone_world_rot, bone_world_pos) = bone_world.to_scale_rotation_translation();
+            // Convert bone's current live world rotation relative to its rest rotation in enemy space
+            // so `local_offset` and `outward_normal` in canonical enemy axes rotate accurately with animation!
+            let bone_rot_in_owner = victim_rot.inverse() * bone_world_rot;
+            let live_delta = bone_rot_in_owner * info.rest_rot_in_owner.inverse();
+            let world_delta = victim_rot * live_delta;
+
+            let s = cache.visual_scale;
+            let world_pos = bone_world_pos + world_delta * (anchor.local_offset * s);
+            let world_normal = (world_delta * anchor.outward_normal).normalize_or_zero();
+            return Some((
+                world_pos,
+                if world_normal.length_squared() > 0.5 {
+                    world_normal
+                } else {
+                    Vec3::NEG_Z
+                },
+            ));
+        }
+    }
+
+    // Fallback when bone cache isn't ready yet: derive from enemy body envelope
+    let env = enemy_body_envelope(victim_kind, 1.0);
+    let fallback_local = match socket {
+        EnemySocketKind::HeadCrown => Vec3::new(0.0, env.aim_y_offset + env.head_radius, -0.05),
+        EnemySocketKind::HeadLeftTemple => {
+            Vec3::new(-env.head_radius, env.aim_y_offset, -0.06)
+        }
+        EnemySocketKind::HeadRightTemple => {
+            Vec3::new(env.head_radius, env.aim_y_offset, -0.06)
+        }
+        EnemySocketKind::JawFront => Vec3::new(0.0, env.aim_y_offset - 0.04, -env.head_radius),
+        EnemySocketKind::NeckBack | EnemySocketKind::TorsoBack | EnemySocketKind::SpineMid => {
+            Vec3::new(0.0, env.aim_y_offset * 0.7, env.body_radius)
+        }
+        EnemySocketKind::ShoulderLeft | EnemySocketKind::ElbowLeft | EnemySocketKind::WeaponArm => {
+            Vec3::new(-env.body_radius, env.aim_y_offset * 0.8, -0.10)
+        }
+        EnemySocketKind::ShoulderRight | EnemySocketKind::ElbowRight => {
+            Vec3::new(env.body_radius, env.aim_y_offset * 0.8, -0.10)
+        }
+        EnemySocketKind::TorsoChest | EnemySocketKind::CoreFront => {
+            Vec3::new(0.0, env.aim_y_offset * 0.7, -env.body_radius)
+        }
+    };
+    let pos = victim_pos + victim_rot * fallback_local;
+    let normal = (victim_rot * anchor.outward_normal).normalize_or_zero();
+    Some((pos, normal))
+}
+
+// ============================================================================
+// Main FixedUpdate Glory Kill State Machine (Called from CombatPlugin)
+// ============================================================================
+
+#[derive(SystemParam)]
+pub struct GloryKillDriverParams<'w> {
+    pub time: Res<'w, Time>,
+    pub assets: Option<Res<'w, GameAssets>>,
+    pub milestone: Res<'w, MilestoneRegistry>,
+    pub layout: Res<'w, ArenaLayout>,
+    pub upgrades: Res<'w, ActiveUpgrades>,
+    pub buf: ResMut<'w, PlayerInputBuffer>,
+    pub combat: ResMut<'w, CombatState>,
+    pub stats: ResMut<'w, RunStats>,
+    pub hit_stop: ResMut<'w, HitStopState>,
+    pub physics_time: ResMut<'w, Time<Physics>>,
+    pub debris_pool: ResMut<'w, DebrisPool>,
+    pub hud_feedback: ResMut<'w, HudFeedbackState>,
+    pub active_gk: ResMut<'w, ActiveGloryKill>,
+    pub telemetry: ResMut<'w, GloryKillRuntimeTelemetry>,
+    pub debug_cfg: Res<'w, GloryKillDebugConfig>,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cleanup_and_abort_glory_kill(
+    commands: &mut Commands,
+    active_gk: &mut ActiveGloryKill,
+    telemetry: &mut GloryKillRuntimeTelemetry,
+    player_ent: Entity,
+    player: &mut Player,
+    player_hp: &mut PlayerHealth,
+    player_grav: &mut GravityScale,
+    out: &mut CombatOutputs,
+    restore_victim: Option<(Entity, &mut Enemy, &mut GravityScale)>,
+) {
+    player.glory_kill_active = false;
+    player_grav.0 = if telemetry.saved_player_gravity > 0.1 {
+        telemetry.saved_player_gravity
+    } else {
+        2.85
+    };
+    player_hp.invuln_timer = player_hp.invuln_timer.max(GLORY_KILL_POST_IFRAMES);
+    if let Some(layers) = telemetry.saved_player_layers {
+        commands.entity(player_ent).insert(layers);
+    } else {
+        commands.entity(player_ent).insert(CollisionLayers::new(
+            GameLayer::Player,
+            [GameLayer::Arena, GameLayer::Enemy, GameLayer::Hazard],
+        ));
+    }
+
+    if let Some((v_ent, v_enemy, v_grav)) = restore_victim {
+        v_enemy.being_glory_killed = false;
+        v_grav.0 = if telemetry.saved_victim_gravity >= 0.0 {
+            telemetry.saved_victim_gravity
+        } else {
+            v_enemy.kind.default_gravity_scale()
+        };
+        if let Some(v_layers) = telemetry.saved_victim_layers {
+            commands.entity(v_ent).insert(v_layers);
+        }
+    }
+
+    active_gk.active = false;
+    active_gk.phase = GloryKillPhase::Inactive;
+    active_gk.victim = None;
+    active_gk.victim_kind = None;
+    active_gk.kind = None;
+    active_gk.ik_weight = 0.0;
+    active_gk.fov_blend = 0.0;
+    active_gk.camera_offset_local = Vec3::ZERO;
+    active_gk.camera_euler_offset = Vec3::ZERO;
+    telemetry.clear_active_frame();
+    out.vm_anim.write(ViewmodelAnimRequest::Idle);
+}
+
+type PlayerGkQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static mut Position,
+        &'static mut Player,
+        &'static mut PlayerHealth,
+        &'static mut LinearVelocity,
+        &'static mut GravityScale,
+        &'static CollisionLayers,
+    ),
+    Without<Enemy>,
+>;
+
+type EnemyGkQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static mut Position,
+        &'static mut Rotation,
+        &'static mut LinearVelocity,
+        &'static mut Enemy,
+        &'static mut Friction,
+        &'static mut GravityScale,
+        &'static CollisionLayers,
+        Option<&'static mut BossHealth>,
+        Option<&'static EnemyBoneCache>,
+        Option<&'static Children>,
+    ),
+    Without<Player>,
+>;
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn drive_glory_kill_execution(
+    mut commands: Commands,
+    mut p: GloryKillDriverParams,
+    mut out: CombatOutputs,
+    mut world_q: ParamSet<(SpatialQuery, (PlayerGkQuery, EnemyGkQuery))>,
+    cam_q: Query<&GlobalTransform, (With<PlayerCamera>, Without<Player>, Without<Enemy>)>,
+    aura_child_q: Query<
+        Entity,
+        Or<(
+            With<GloryReadyAura>,
+            With<BruteTelegraphRing>,
+            With<Name>,
+        )>,
+    >,
+    name_q: Query<&Name>,
+    tf_q: Query<&Transform>,
+    parent_q: Query<&ChildOf>,
+) {
+    let Ok(cam_tf) = cam_q.single() else {
+        return;
+    };
+
+    // ========================================================================
+    // 1. INITIATE A NEW GLORY KILL
+    // ========================================================================
+    if !p.active_gk.active {
+        let want_glory = p.buf.glory_kill_pressed || p.buf.primary_fire_pressed;
+        if !want_glory {
+            return;
+        }
+
+        let origin = cam_tf.translation();
+        let forward = cam_tf.forward().as_vec3();
+
+        // Snapshot player & candidate enemies while holding `world_q.p1()` so `SpatialQuery`
+        // (`world_q.p0()`) can run with zero ECS aliasing conflicts.
+        let (
+            player_ent,
+            player_pos_val,
+            player_grounded,
+            player_slam_active,
+            player_grapple_active,
+            player_dashing,
+            candidates,
+        ) = {
+            let (player_q, enemy_q) = world_q.p1();
+            let Ok((p_ent, p_pos, pl, _, _, _, _)) = player_q.single() else {
+                return;
+            };
+            if pl.pin_active {
+                return;
+            }
+            let mut cands: Vec<(Entity, Vec3, Quat, EnemyKind, f32, f32, f32)> = Vec::new();
+            for (e, e_pos, e_rot, _, enemy, _, _, _, _, bone_cache, _) in &enemy_q {
+                let pos = e_pos.0;
+                let to = pos - origin;
+                let dist = to.length();
+                let base_range = if enemy.kind == EnemyKind::VolatileOrb {
+                    GLORY_KILL_ORB_RANGE
+                } else if enemy.kind.is_boss() {
+                    GLORY_KILL_RANGE + 2.2
+                } else {
+                    GLORY_KILL_RANGE
+                };
+                let max_range = base_range * pl.glory_range_mult;
+                if dist < 0.05 || dist > max_range {
+                    continue;
+                }
+                if !enemy.is_glory_executable(dist) {
+                    continue;
+                }
+                let dot = forward.dot(to / dist);
+                if dot >= GLORY_KILL_CONE_COS {
+                    let scale = bone_cache.map(|c| c.visual_scale).unwrap_or(if enemy.elite {
+                        1.14
+                    } else {
+                        1.0
+                    });
+                    let score = dot * 2.2 - (dist / max_range.max(1.0)) * 0.6;
+                    cands.push((e, pos, e_rot.0, enemy.kind, scale, dist, score));
+                }
+            }
+            (
+                p_ent,
+                p_pos.0,
+                pl.grounded,
+                pl.slam_active,
+                pl.grapple_active,
+                pl.is_dashing(),
+                cands,
+            )
+        };
+
+        // Resolve line-of-sight, ground probe, variant choice, and shared execution frame via SpatialQuery
+        let (victim_ent, victim_pos, victim_rot, victim_kind, victim_scale, sector, domain, final_variant, choreo, frame) = {
+            let spatial_query = world_q.p0();
+            let mut best: Option<(Entity, Vec3, Quat, EnemyKind, f32, f32)> = None;
+            for (e, pos, rot, kind, scale, dist, score) in candidates {
+                let to = pos - origin;
+                let los_filter = SpatialQueryFilter::from_excluded_entities([player_ent, e])
+                    .with_mask(GameLayer::Arena);
+                if let Ok(dir) = Dir3::new(to / dist)
+                    && dist > 1.2
+                    && spatial_query
+                        .cast_ray(origin, dir, dist - 0.55, true, &los_filter)
+                        .is_some()
+                {
+                    continue;
+                }
+                if best.map(|b| score > b.5).unwrap_or(true) {
+                    best = Some((e, pos, rot, kind, scale, score));
+                }
+            }
+
+            let Some((v_ent, v_pos, v_rot, v_kind, v_scale, _)) = best else {
+                p.buf.glory_kill_pressed = false;
+                return;
+            };
+
+            let env = enemy_body_envelope(v_kind, v_scale);
+            let victim_probe = probe_ground_below(
+                &spatial_query,
+                &p.layout,
+                v_pos,
+                env.grounded_center_h,
+                &[player_ent, v_ent],
+            );
+
+            let move_ctx = if player_slam_active {
+                PlayerMoveContext::Slamming
+            } else if player_grapple_active {
+                PlayerMoveContext::Grappling
+            } else if player_dashing {
+                PlayerMoveContext::Dashing
+            } else if !player_grounded {
+                PlayerMoveContext::Airborne
+            } else {
+                PlayerMoveContext::Standing
+            };
+
+            let sector = compute_approach_sector(
+                player_pos_val,
+                v_pos,
+                v_rot,
+                env.body_half_height * 1.4,
+            );
+
+            let domain = if v_kind.is_hovering() || !victim_probe.grounded {
+                ExecutionDomain::Airborne
+            } else if player_slam_active
+                || (!player_grounded && (player_pos_val.y - v_pos.y) > 0.85)
+            {
+                ExecutionDomain::AerialDrop
+            } else {
+                ExecutionDomain::Grounded
+            };
+
+            let variant = select_execution_variant(
+                v_kind,
+                sector,
+                domain,
+                move_ctx,
+                &p.telemetry.recent_history,
+                p.active_gk.execution_counter,
+            );
+            let mut choreo = choreography_for_context(variant, sector);
+
+            let Some(frame) = solve_shared_execution_frame(
+                &spatial_query,
+                &p.layout,
+                player_ent,
+                v_ent,
+                player_pos_val,
+                v_pos,
+                v_rot,
+                v_kind,
+                v_scale,
+                player_grounded,
+                player_slam_active,
+                &choreo,
+                &mut p.telemetry.tested_candidates,
+            ) else {
+                p.buf.glory_kill_pressed = false;
+                return;
+            };
+
+            let final_variant = if frame.is_airborne && choreo.domain == ExecutionDomain::Grounded {
+                let air_var = select_execution_variant(
+                    v_kind,
+                    sector,
+                    ExecutionDomain::Airborne,
+                    move_ctx,
+                    &p.telemetry.recent_history,
+                    p.active_gk.execution_counter,
+                );
+                choreo = choreography_for_context(air_var, sector);
+                air_var
+            } else {
+                variant
+            };
+
+            (
+                v_ent,
+                v_pos,
+                v_rot,
+                v_kind,
+                v_scale,
+                sector,
+                domain,
+                final_variant,
+                choreo,
+                frame,
+            )
+        };
+
+        let (mut player_q, mut enemy_q) = world_q.p1();
+        let Ok((
+            player_ent,
+            player_pos,
+            mut player,
+            mut player_hp,
+            mut player_vel,
+            mut player_grav,
+            player_layers,
+        )) = player_q.single_mut()
+        else {
+            return;
+        };
+
+        // Consume trigger inputs so regular punch / lootbox open don't double-fire
+        p.buf.glory_kill_pressed = false;
+        p.buf.primary_fire_pressed = false;
+        p.buf.interact_pressed = false;
+        p.buf.secondary_fire_released = false;
+
+        let kind = choreo.clip_kind;
+        p.active_gk.execution_counter = p.active_gk.execution_counter.wrapping_add(1);
+        p.telemetry.recent_history.push_back((victim_kind, final_variant));
+        while p.telemetry.recent_history.len() > RECENT_HISTORY_CAPACITY {
+            p.telemetry.recent_history.pop_front();
+        }
+
+        // Compute distance-proportional approach duration (smooth & fast, never teleporting!)
+        let approach_dist = player_pos.0.distance(frame.player_target_pos);
+        let lunge_duration =
+            (approach_dist / APPROACH_SPEED_MPS).clamp(APPROACH_MIN_SECS, APPROACH_MAX_SECS);
+
+        // Opt into synchronized milestone `rc_gk_*` execution pairs when `(victim_kind, variant)`
+        // has an authored pair and the player is equipped with the baseline `player_gauntlets` rig.
+        let use_baseline_gauntlets = player.character == CharacterId::Vanguard
+            && player.gauntlet_mod == GauntletModId::Standard;
+        let (staged_execution, duration, impact_time, staged_release_time) = if use_baseline_gauntlets
+            && let Some((idx, slot, variant_name)) = staged_execution_slot(victim_kind, final_variant)
+            && let Some(meta) = p.milestone.execution_for(victim_kind, variant_name)
+        {
+            (
+                Some((idx, slot)),
+                meta.duration_s.max(0.45),
+                meta.events.impact.clamp(0.15, meta.duration_s - 0.12),
+                Some(meta.events.release.clamp(meta.events.impact + 0.06, meta.duration_s)),
+            )
+        } else {
+            (None, kind.duration_secs(), kind.impact_time_secs(), None)
+        };
+
+        // Save original collision layers & gravity so cleanup/abort restores them accurately
+        p.telemetry.saved_player_layers = Some(*player_layers);
+        p.telemetry.saved_player_gravity = player_grav.0;
+        let victim_start_yaw = victim_rot.to_euler(EulerRot::YXZ).0;
+
+        if let Ok((_, _, _, mut v_vel, mut v_enemy, _, mut v_grav, v_layers, _, _, _)) =
+            enemy_q.get_mut(victim_ent)
+        {
+            p.telemetry.saved_victim_layers = Some(*v_layers);
+            p.telemetry.saved_victim_gravity = v_grav.0;
+
+            v_enemy.being_glory_killed = true;
+            v_enemy.launched = false;
+            v_enemy.glory_ready_timer = 0.0;
+            v_enemy.stagger_timer = 0.0;
+            v_enemy.windup_timer = 0.0;
+            v_enemy.charge_timer = 0.0;
+            v_enemy.lunge_windup_timer = 0.0;
+            v_enemy.lunge_timer = 0.0;
+            v_vel.0 = Vec3::ZERO;
+            v_grav.0 = 0.0;
+        }
+
+        // Disable Player <-> Victim collision fighting during execution while preserving Arena awareness
+        commands.entity(player_ent).insert(CollisionLayers::new(
+            GameLayer::Player,
+            [GameLayer::Arena],
+        ));
+        commands.entity(victim_ent).insert(CollisionLayers::new(
+            GameLayer::Enemy,
+            [GameLayer::Arena],
+        ));
+
+        let entry_vel = player_vel.0;
+        let preserved_exit = Vec3::new(entry_vel.x, 0.0, entry_vel.z).clamp_length_max(12.0) * 0.35;
+
+        player.glory_kill_active = true;
+        player.dash_active_timer = 0.0;
+        player.slam_active = false;
+        player.grapple_active = false;
+        player.grapple_target = None;
+        player_vel.0 = Vec3::ZERO;
+        player_grav.0 = 0.0;
+        player_hp.invuln_timer = player_hp.invuln_timer.max(
+            lunge_duration
+                + ALIGNMENT_SETTLE_SECS
+                + CONTACT_MAX_SECS
+                + duration
+                + RELEASE_SECS
+                + RECOVERY_SECS
+                + GLORY_KILL_POST_IFRAMES,
+        );
+
+        p.active_gk.active = true;
+        p.active_gk.phase = GloryKillPhase::Approach;
+        p.active_gk.victim = Some(victim_ent);
+        p.active_gk.victim_kind = Some(victim_kind);
+        p.active_gk.victim_scale = victim_scale;
+        p.active_gk.kind = Some(kind);
+        p.active_gk.variant = final_variant;
+        p.active_gk.approach_sector = sector;
+        p.active_gk.domain = if frame.is_airborne {
+            if domain == ExecutionDomain::AerialDrop {
+                out.vm_anim.write(ViewmodelAnimRequest::ParkourCombat(
+                    crate::vertical::FpPkClip::ElevatedGloryEntry,
+                ));
+                ExecutionDomain::AerialDrop
+            } else {
+                out.vm_anim.write(ViewmodelAnimRequest::ParkourCombat(
+                    crate::vertical::FpPkClip::AirGloryEntry,
+                ));
+                ExecutionDomain::Airborne
+            }
+        } else {
+            ExecutionDomain::Grounded
+        };
+        p.active_gk.frame = frame;
+        p.active_gk.phase_timer = 0.0;
+        p.active_gk.lunge_timer = 0.0;
+        p.active_gk.lunge_duration = lunge_duration;
+        p.active_gk.start_pos = player_pos.0;
+        p.active_gk.entry_velocity = entry_vel;
+        p.active_gk.target_pos = frame.player_target_pos;
+        p.active_gk.start_yaw = player.yaw;
+        p.active_gk.start_pitch = player.pitch;
+        p.active_gk.target_yaw = frame.player_target_yaw;
+        p.active_gk.target_pitch = frame.player_target_pitch;
+        p.active_gk.victim_start_pos = victim_pos;
+        p.active_gk.victim_pos = frame.victim_target_pos;
+        p.active_gk.victim_start_yaw = victim_start_yaw;
+        p.active_gk.victim_face_yaw = frame.victim_target_yaw;
+        p.active_gk.anim_started = false;
+        p.active_gk.anim_elapsed = 0.0;
+        p.active_gk.anim_duration = duration;
+        p.active_gk.impact_time = impact_time;
+        p.active_gk.impact_fired = false;
+        p.active_gk.fired_event_mask = 0;
+        p.active_gk.ik_weight = 0.0;
+        p.active_gk.fov_blend = 0.0;
+        p.active_gk.contact_verified = false;
+        p.active_gk.camera_offset_local = Vec3::ZERO;
+        p.active_gk.camera_euler_offset = Vec3::ZERO;
+        p.active_gk.preserved_exit_vel = preserved_exit;
+        p.active_gk.staged_execution = staged_execution;
+        p.active_gk.staged_release_time = staged_release_time;
+        p.active_gk.resolved_socket_node = false;
+
+        if p.debug_cfg.log_events {
+            info!(
+                "[GLORY KILL] Start {:?} on {:?} | sector={:?} domain={:?} dist={:.2}m",
+                final_variant, victim_kind, sector, p.active_gk.domain, approach_dist
+            );
+        }
+
+        out.sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.32, 0.70));
+        out.cam_impulses.write(CameraImpulse {
+            recoil_pitch: -0.025,
+            recoil_roll: 0.0,
+            landing_dip: 0.0,
+            trauma: 0.14,
+        });
+        return;
+    }
+
+    // ========================================================================
+    // 2. DRIVE ACTIVE GLORY KILL STATE MACHINE
+    // ========================================================================
+    let (mut player_q, mut enemy_q) = world_q.p1();
+    let Ok((
+        player_ent,
+        mut player_pos,
+        mut player,
+        mut player_hp,
+        mut player_vel,
+        mut player_grav,
+        _,
+    )) = player_q.single_mut()
+    else {
+        return;
+    };
+
+    let dt = p.time.delta_secs();
+    p.buf.primary_fire_pressed = false;
+    p.buf.secondary_fire_pressed = false;
+    p.buf.secondary_fire_released = false;
+    p.buf.slam_pressed = false;
+    p.buf.glory_kill_pressed = false;
+    p.buf.interact_pressed = false;
+    p.buf.ability_pressed = false;
+    p.buf.shrine_alt_pressed = false;
+
+    player.glory_kill_active = true;
+    player_vel.0 = Vec3::ZERO;
+    player_grav.0 = 0.0;
+    player_hp.invuln_timer = player_hp.invuln_timer.max(GLORY_KILL_POST_IFRAMES + 0.12);
+
+    let (Some(kind), Some(victim_ent), Some(victim_kind)) =
+        (p.active_gk.kind, p.active_gk.victim, p.active_gk.victim_kind)
+    else {
+        cleanup_and_abort_glory_kill(
+            &mut commands,
+            &mut p.active_gk,
+            &mut p.telemetry,
+            player_ent,
+            &mut player,
+            &mut player_hp,
+            &mut player_grav,
+            &mut out,
+            None,
+        );
+        return;
+    };
+
+    // Guard against victim disappearing or invalid NaN state before lethal impact (zero soft-lock!)
+    let victim_missing = !p.active_gk.impact_fired
+        && !matches!(
+            p.active_gk.phase,
+            GloryKillPhase::Release | GloryKillPhase::Recovery
+        )
+        && enemy_q.get(victim_ent).is_err();
+    if victim_missing || !player_pos.0.is_finite() || !p.active_gk.target_pos.is_finite() {
+        cleanup_and_abort_glory_kill(
+            &mut commands,
+            &mut p.active_gk,
+            &mut p.telemetry,
+            player_ent,
+            &mut player,
+            &mut player_hp,
+            &mut player_grav,
+            &mut out,
+            None,
+        );
+        return;
+    }
+
+    let choreo = choreography_for_context(p.active_gk.variant, p.active_gk.approach_sector);
+    let hitstop_active = p.hit_stop.remaining > 0.0;
+
+    // Update alignment telemetry every tick
+    p.telemetry.position_error = player_pos.0.distance(p.active_gk.target_pos);
+    p.telemetry.yaw_error_deg =
+        angle_diff_shortest(player.yaw, p.active_gk.target_yaw).to_degrees().abs();
+
+    match p.active_gk.phase {
+        // --------------------------------------------------------------------
+        // PHASE 1: APPROACH (Velocity-continuous Hermite close-in, smooth turn)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Approach => {
+            p.active_gk.lunge_timer =
+                (p.active_gk.lunge_timer + dt).min(p.active_gk.lunge_duration);
+            p.active_gk.phase_timer += dt;
+            let u = (p.active_gk.lunge_timer / p.active_gk.lunge_duration.max(0.001)).clamp(0.0, 1.0);
+            let s = u * u * (3.0 - 2.0 * u);
+
+            player_pos.0 = hermite_approach(
+                p.active_gk.start_pos,
+                p.active_gk.entry_velocity,
+                p.active_gk.target_pos,
+                p.active_gk.lunge_duration,
+                u,
+            );
+            player.yaw = lerp_angle_shortest(p.active_gk.start_yaw, p.active_gk.target_yaw, s);
+            player.pitch = p.active_gk.start_pitch
+                + (p.active_gk.target_pitch - p.active_gk.start_pitch) * s;
+            p.active_gk.fov_blend = (s * 0.75).clamp(0.0, 1.0);
+            p.active_gk.ik_weight = (s * 0.35).clamp(0.0, 0.35);
+
+            // Smoothly settle victim position & yaw into shared frame (NO sudden 1-frame snap!)
+            if let Ok((_, mut v_pos, mut v_rot, mut v_vel, _, _, mut v_grav, _, _, _, _)) =
+                enemy_q.get_mut(victim_ent)
+            {
+                v_pos.0 = p.active_gk.victim_start_pos.lerp(p.active_gk.victim_pos, s);
+                let cur_yaw = lerp_angle_shortest(
+                    p.active_gk.victim_start_yaw,
+                    p.active_gk.victim_face_yaw,
+                    s,
+                );
+                v_rot.0 = Quat::from_rotation_y(cur_yaw);
+                v_vel.0 = Vec3::ZERO;
+                v_grav.0 = 0.0;
+            }
+
+            if p.active_gk.lunge_timer >= p.active_gk.lunge_duration {
+                p.active_gk.phase = GloryKillPhase::Alignment;
+                p.active_gk.phase_timer = 0.0;
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // PHASE 2: ALIGNMENT (Fine settle into exact shared frame + start reach)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Alignment => {
+            p.active_gk.phase_timer += dt;
+            let u = (p.active_gk.phase_timer / ALIGNMENT_SETTLE_SECS).clamp(0.0, 1.0);
+            let s = u * u * (3.0 - 2.0 * u);
+
+            player_pos.0 = player_pos.0.lerp(p.active_gk.target_pos, (dt * 36.0).min(1.0));
+            player.yaw = lerp_angle_shortest(player.yaw, p.active_gk.target_yaw, (dt * 36.0).min(1.0));
+            player.pitch = player.pitch
+                + (p.active_gk.target_pitch - player.pitch) * (dt * 36.0).min(1.0);
+            p.active_gk.fov_blend = (0.75 + 0.25 * s).clamp(0.0, 1.0);
+            p.active_gk.ik_weight = (0.35 + 0.45 * s).clamp(0.0, 0.80);
+
