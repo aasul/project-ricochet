@@ -5352,3 +5352,791 @@ fn spawn_slider_row(
         });
 }
 
+fn spawn_toggle_row(
+    parent: &mut ChildSpawnerCommands,
+    fonts: &UiFonts,
+    label: &str,
+    field: SettingField,
+    settings: &UserSettings,
+) {
+    let val_str = setting_value_string(settings, field);
+    parent
+        .spawn((
+            Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
+                margin: UiRect::top(Val::Px(4.0)),
+                padding: UiRect::bottom(Val::Px(6.0)),
+                border: UiRect::bottom(Val::Px(1.0)),
+                ..default()
+            },
+            BorderColor::all(LINE_HAIR),
+        ))
+        .with_children(|row| {
+            row.spawn((
+                Text::new(label),
+                fonts.heading(13.0),
+                TextColor(TEXT_MUTED),
+            ));
+            row.spawn((
+                UiAction::ToggleSetting(field),
+                Node {
+                    width: Val::Px(150.0),
+                    height: Val::Px(36.0),
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    border: UiRect::bottom(Val::Px(1.0)),
+                    ..default()
+                },
+                UiButtonColors::row(false).components(),
+            ))
+            .with_children(|btn| {
+                btn.spawn((
+                    Pickable::IGNORE,
+                    SettingValueText(field),
+                    Text::new(val_str),
+                    fonts.heading(14.0),
+                    TextColor(TEXT_PRIMARY),
+                ));
+            });
+        });
+}
+
+// =============================================================================
+// INPUT & POINTER OBSERVERS
+// =============================================================================
+fn handle_escape_and_summary_hotkeys(
+    keys: Res<ButtonInput<KeyCode>>,
+    state: Res<State<GameState>>,
+    showcase: Res<ShowcaseState>,
+    mut next_state: ResMut<NextState<GameState>>,
+    mut subpanel: ResMut<MenuSubpanel>,
+    mut start_writer: MessageWriter<StartRunRequest>,
+) {
+    if keys.just_pressed(KeyCode::Escape) {
+        if showcase.is_showcase_active() {
+            return;
+        }
+        if *subpanel != MenuSubpanel::None {
+            *subpanel = MenuSubpanel::None;
+            return;
+        }
+        match state.get() {
+            GameState::Playing => next_state.set(GameState::Paused),
+            GameState::Paused | GameState::Forge => next_state.set(GameState::Playing),
+            _ => {}
+        }
+    }
+
+    if keys.just_pressed(KeyCode::KeyR)
+        && matches!(state.get(), GameState::GameOver | GameState::Victory)
+    {
+        start_writer.write(StartRunRequest {
+            endless_continue: false,
+        });
+    }
+}
+
+fn on_ui_button_over(
+    mut ev: On<PointerOver>,
+    mut buttons: Query<&mut UiHoverMotion>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    if let Ok(mut motion) = buttons.get_mut(ev.entity) {
+        ev.propagate(false);
+        if !motion.hovered {
+            motion.hovered = true;
+            sfx.write(PlaySfx::pitched(SfxKind::UiHover, 1.0, 0.30));
+        }
+    }
+}
+
+fn on_ui_button_out(mut ev: On<PointerOut>, mut buttons: Query<&mut UiHoverMotion>) {
+    if let Ok(mut motion) = buttons.get_mut(ev.entity) {
+        ev.propagate(false);
+        if motion.hovered || motion.pressed {
+            motion.hovered = false;
+            motion.pressed = false;
+        }
+    }
+}
+
+fn on_ui_button_press(mut ev: On<PointerPress>, mut buttons: Query<&mut UiHoverMotion>) {
+    if ev.button == PointerButton::Primary
+        && let Ok(mut motion) = buttons.get_mut(ev.entity)
+    {
+        ev.propagate(false);
+        if !motion.pressed {
+            motion.pressed = true;
+        }
+    }
+}
+
+fn on_ui_button_release(mut ev: On<PointerRelease>, mut buttons: Query<&mut UiHoverMotion>) {
+    if ev.button == PointerButton::Primary
+        && let Ok(mut motion) = buttons.get_mut(ev.entity)
+    {
+        ev.propagate(false);
+        if motion.pressed {
+            motion.pressed = false;
+        }
+    }
+}
+
+fn blend_color(rest: Color, hover: Color, t: f32) -> Color {
+    if t == 0.0 || rest == hover {
+        rest
+    } else if t == 1.0 {
+        hover
+    } else {
+        rest.mix(&hover, t)
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn animate_buttons(
+    time: Res<Time<Real>>,
+    focus: Res<UiMenuFocus>,
+    mut buttons: Query<(
+        Entity,
+        Ref<UiButtonColors>,
+        &mut UiHoverMotion,
+        &mut BackgroundColor,
+        &mut BorderColor,
+        Option<&Children>,
+    )>,
+    mut labels: Query<&mut UiTransform>,
+) {
+    let dt = time.delta_secs();
+    for (entity, colors, mut motion, mut bg, mut border, children) in &mut buttons {
+        let focused = focus.entity == Some(entity);
+        let speed = if motion.hovered || focused {
+            14.0
+        } else {
+            -9.0
+        };
+        let t = (motion.t + speed * dt).clamp(0.0, 1.0);
+        if t == motion.t && !motion.is_changed() && !colors.is_changed() && !focus.is_changed() {
+            continue;
+        }
+        if t != motion.t {
+            motion.t = t;
+        }
+        let pressed = motion.pressed || (focused && focus.pressed);
+        let fill = if pressed {
+            colors.press_bg
+        } else {
+            blend_color(colors.rest_bg, colors.hover_bg, t)
+        };
+        if bg.0 != fill {
+            bg.0 = fill;
+        }
+        let (a, b, factor) = (
+            colors.rest_border,
+            colors.hover_border,
+            if pressed { 1.0 } else { t },
+        );
+        let edge = BorderColor {
+            left: blend_color(a.left, b.left, factor),
+            right: blend_color(a.right, b.right, factor),
+            top: blend_color(a.top, b.top, factor),
+            bottom: blend_color(a.bottom, b.bottom, factor),
+        };
+        if *border != edge {
+            *border = edge;
+        }
+        // Move the nav label inside the stationary hit area.
+        if motion.slide_px != 0.0
+            && let Some(label) = children.and_then(|children| children.first())
+            && let Ok(mut transform) = labels.get_mut(*label)
+        {
+            let offset = Val2::new(Val::Px(motion.slide_px * t), Val::Px(0.0));
+            if transform.translation != offset {
+                transform.translation = offset;
+            }
+        }
+    }
+}
+
+#[derive(SystemParam)]
+struct UiClickParams<'w> {
+    next_state: ResMut<'w, NextState<GameState>>,
+    subpanel: ResMut<'w, MenuSubpanel>,
+    tabs: ResMut<'w, MenuTabState>,
+    codex_view: ResMut<'w, CodexViewState>,
+    settings: ResMut<'w, UserSettings>,
+    records: ResMut<'w, PlayerRecords>,
+    selected_diff: ResMut<'w, SelectedDifficulty>,
+    selected_char: ResMut<'w, SelectedCharacter>,
+    selected_mod: ResMut<'w, SelectedGauntletMod>,
+    selected_oc: ResMut<'w, SelectedOverclock>,
+    selected_challenge: ResMut<'w, SelectedChallenge>,
+    mutators: ResMut<'w, RunMutators>,
+    start_writer: MessageWriter<'w, StartRunRequest>,
+    forge_writer: MessageWriter<'w, ForgePurchaseAction>,
+    upgrade_writer: MessageWriter<'w, SelectUpgradeMessage>,
+    reroll_writer: MessageWriter<'w, RerollDraftMessage>,
+    banish_writer: MessageWriter<'w, BanishUpgradeMessage>,
+    sfx: MessageWriter<'w, PlaySfx>,
+    exit: MessageWriter<'w, AppExit>,
+}
+
+fn on_ui_button_click(mut ev: On<PointerClick>, q: Query<&UiAction>, p: UiClickParams) {
+    let Ok(&action) = q.get(ev.entity) else {
+        return;
+    };
+    ev.propagate(false);
+    dispatch_ui_action(action, p);
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn navigate_menu(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut focus: ResMut<UiMenuFocus>,
+    roots: Query<
+        (Entity, Has<SubpanelOverlayRoot>),
+        Or<(
+            With<MainMenuRoot>,
+            With<PauseUiRoot>,
+            With<ForgeUiRoot>,
+            With<SummaryUiRoot>,
+            With<SubpanelOverlayRoot>,
+        )>,
+    >,
+    stack: Res<UiStack>,
+    parents: Query<&ChildOf>,
+    buttons: Query<&UiAction>,
+    mut p: UiClickParams,
+) {
+    let root = roots
+        .iter()
+        .max_by_key(|(_, overlay)| *overlay)
+        .map(|(entity, _)| entity);
+    if root != focus.root {
+        *focus = UiMenuFocus { root, ..default() };
+    } else if focus.entity.is_some_and(|entity| !buttons.contains(entity)) {
+        focus.entity = None;
+        focus.pressed = false;
+    }
+    let press = keys.any_just_pressed([KeyCode::Enter, KeyCode::Space]);
+    let held = keys.any_pressed([KeyCode::Enter, KeyCode::Space]);
+    if focus.pressed && !held {
+        focus.pressed = false;
+    }
+    let up = keys.any_just_pressed([KeyCode::ArrowUp, KeyCode::KeyW]);
+    let down = keys.any_just_pressed([KeyCode::ArrowDown, KeyCode::KeyS]);
+    let Some(root) = root.filter(|_| up || down || press) else {
+        return;
+    };
+    let candidates = || {
+        stack.uinodes.iter().copied().filter(|&entity| {
+            buttons.contains(entity) && parents.iter_ancestors(entity).any(|parent| parent == root)
+        })
+    };
+    let count = candidates().count();
+    if count == 0 {
+        return;
+    }
+    let index = match candidates().position(|entity| Some(entity) == focus.entity) {
+        Some(index) if up => (index + count - 1) % count,
+        Some(index) if down => (index + 1) % count,
+        Some(index) => index,
+        None if up => count - 1,
+        None => focus.index.min(count - 1),
+    };
+    if let Some(entity) = candidates().nth(index) {
+        if focus.entity != Some(entity) {
+            p.sfx.write(PlaySfx::pitched(SfxKind::UiHover, 1.0, 0.30));
+            commands.trigger(ScrollIntoView { entity });
+        }
+        focus.index = index;
+        focus.entity = Some(entity);
+        focus.pressed = press;
+        if press && let Ok(&action) = buttons.get(entity) {
+            dispatch_ui_action(action, p);
+        }
+    }
+}
+
+fn dispatch_ui_action(action: UiAction, mut p: UiClickParams) {
+    p.sfx.write(PlaySfx::simple(SfxKind::UiClick));
+    match action {
+        UiAction::Play => {
+            *p.subpanel = MenuSubpanel::None;
+            p.selected_challenge.0 = None;
+            p.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+        }
+        UiAction::Restart => {
+            *p.subpanel = MenuSubpanel::None;
+            p.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+        }
+        UiAction::ContinueEndless => {
+            p.start_writer.write(StartRunRequest {
+                endless_continue: true,
+            });
+        }
+        UiAction::Resume | UiAction::CloseForge => {
+            *p.subpanel = MenuSubpanel::None;
+            p.next_state.set(GameState::Playing);
+        }
+        UiAction::ForgePurchase(act) => {
+            p.forge_writer.write(act);
+        }
+        UiAction::ToggleNavPanel(target) => {
+            if *p.subpanel == target {
+                *p.subpanel = MenuSubpanel::None;
+            } else {
+                *p.subpanel = target;
+            }
+        }
+        UiAction::OpenSettings => *p.subpanel = MenuSubpanel::Settings,
+        UiAction::OpenControls => *p.subpanel = MenuSubpanel::Controls,
+        UiAction::CloseSubpanel => *p.subpanel = MenuSubpanel::None,
+        UiAction::SetLoadoutArmory(v) => {
+            p.tabs
+                .map_unchanged(|tabs| &mut tabs.loadout_armory)
+                .set_if_neq(v);
+        }
+        UiAction::SetOverclockChallenges(v) => {
+            p.tabs
+                .map_unchanged(|tabs| &mut tabs.overclock_challenges)
+                .set_if_neq(v);
+        }
+        UiAction::SetCodexStatsView(v) => {
+            p.tabs
+                .map_unchanged(|tabs| &mut tabs.codex_stats_view)
+                .set_if_neq(v);
+        }
+        UiAction::SetSettingsControlsView(v) => {
+            p.tabs
+                .map_unchanged(|tabs| &mut tabs.settings_controls_view)
+                .set_if_neq(v);
+        }
+        UiAction::SetCodexFilter(filter) => {
+            p.codex_view.set_if_neq(CodexViewState { filter, page: 0 });
+        }
+        UiAction::CodexPage(delta) => {
+            let (page, pages) = p.codex_view.pagination();
+            let page = page
+                .saturating_add_signed(isize::from(delta))
+                .min(pages - 1);
+            p.codex_view
+                .map_unchanged(|view| &mut view.page)
+                .set_if_neq(page);
+        }
+        UiAction::StartChallenge(ch) => {
+            *p.subpanel = MenuSubpanel::None;
+            p.selected_challenge.0 = Some(ch);
+            p.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+        }
+        UiAction::MainMenu => {
+            *p.subpanel = MenuSubpanel::None;
+            p.next_state.set(GameState::MainMenu);
+        }
+        UiAction::Quit => {
+            p.exit.write(AppExit::Success);
+        }
+        UiAction::SelectDifficulty(diff) => {
+            p.selected_diff.0 = diff;
+        }
+        UiAction::SelectCharacter(ch) => {
+            if p.records.is_character_unlocked(ch) {
+                p.selected_char.0 = ch;
+            } else if p.records.unlock_character(ch) {
+                p.selected_char.0 = ch;
+                p.sfx.write(PlaySfx::simple(SfxKind::RelicClaim));
+            }
+        }
+        UiAction::SelectGauntletMod(mod_id) => {
+            if p.records.is_gauntlet_mod_unlocked(mod_id) {
+                p.selected_mod.0 = mod_id;
+            } else {
+                p.codex_view.filter = Some(CodexCategory::ModsAndMutators);
+                p.codex_view.page = 0;
+                p.tabs.codex_stats_view = false;
+                *p.subpanel = MenuSubpanel::CodexStats;
+            }
+        }
+        UiAction::AdjustOverclock(delta) => {
+            let max_oc = p.records.highest_overclock_unlocked.min(MAX_OVERCLOCK_TIER);
+            let next = (p.selected_oc.0 as i16 + delta as i16).clamp(0, max_oc as i16) as u8;
+            p.selected_oc.0 = next;
+        }
+        UiAction::ToggleMutator(m) => {
+            if p.records.is_mutator_unlocked(m) {
+                p.mutators.toggle(m);
+            } else {
+                p.codex_view.filter = Some(CodexCategory::ModsAndMutators);
+                p.codex_view.page = 0;
+                p.tabs.codex_stats_view = false;
+                *p.subpanel = MenuSubpanel::CodexStats;
+            }
+        }
+        UiAction::UnlockCharacter(ch) => {
+            if p.records.unlock_character(ch) {
+                p.selected_char.0 = ch;
+                p.sfx.write(PlaySfx::simple(SfxKind::RelicClaim));
+            }
+        }
+        UiAction::BuyMetaUpgrade(id) => {
+            if p.records.buy_meta_upgrade(id) {
+                p.sfx.write(PlaySfx::simple(SfxKind::QuestComplete));
+            }
+        }
+        UiAction::PickUpgrade(idx) => {
+            p.upgrade_writer.write(SelectUpgradeMessage { index: idx });
+        }
+        UiAction::RerollDraft => {
+            p.reroll_writer.write(RerollDraftMessage);
+        }
+        UiAction::BanishUpgrade(idx) => {
+            p.banish_writer.write(BanishUpgradeMessage { index: idx });
+        }
+        UiAction::AdjustSetting(field, dir) => {
+            edit_slider(&mut p.settings, field, |value, _, _, step| {
+                value + f32::from(dir) * step
+            });
+        }
+        UiAction::ToggleSetting(field) => match field {
+            SettingField::WindowMode => {
+                p.settings.borderless_fullscreen = !p.settings.borderless_fullscreen;
+            }
+            SettingField::Vsync => {
+                p.settings.vsync = !p.settings.vsync;
+            }
+            SettingField::GraphicsQuality => {
+                let next = p.settings.graphics_quality.cycle_next();
+                p.settings.apply_quality_preset(next);
+            }
+            SettingField::ShadowQuality => {
+                p.settings.shadow_quality = p.settings.shadow_quality.cycle_next();
+            }
+            SettingField::BloomEnabled => {
+                p.settings.bloom_enabled = !p.settings.bloom_enabled;
+            }
+            SettingField::AtmosphericFog => {
+                p.settings.atmospheric_fog = !p.settings.atmospheric_fog;
+            }
+            SettingField::AntiAliasing => {
+                p.settings.anti_aliasing = p.settings.anti_aliasing.cycle_next();
+            }
+            SettingField::ParticleDensity => {
+                p.settings.particle_density = p.settings.particle_density.cycle_next();
+            }
+            SettingField::LightingQuality => {
+                p.settings.lighting_quality = p.settings.lighting_quality.cycle_next();
+            }
+            SettingField::TextureQuality => {
+                p.settings.texture_quality = p.settings.texture_quality.cycle_next();
+            }
+            SettingField::RenderScale => {
+                p.settings.cycle_render_scale();
+            }
+            _ => {}
+        },
+    }
+}
+
+fn edit_slider(
+    settings: &mut ResMut<UserSettings>,
+    field: SettingField,
+    edit: impl FnOnce(f32, f32, f32, f32) -> f32,
+) {
+    let settings_value = settings.bypass_change_detection();
+    let (value, min, max, step) = match field {
+        SettingField::Sensitivity => (
+            &mut settings_value.mouse_sensitivity,
+            0.0005,
+            0.0080,
+            0.0003,
+        ),
+        SettingField::Fov => (&mut settings_value.base_fov_deg, 85.0, 120.0, 2.0),
+        SettingField::MasterVol => (&mut settings_value.master_volume, 0.0, 1.0, 0.05),
+        SettingField::MusicVol => (&mut settings_value.music_volume, 0.0, 1.0, 0.05),
+        SettingField::SfxVol => (&mut settings_value.sfx_volume, 0.0, 1.0, 0.05),
+        SettingField::AmbienceVol => (&mut settings_value.ambience_volume, 0.0, 1.0, 0.05),
+        SettingField::WindowMode
+        | SettingField::Vsync
+        | SettingField::GraphicsQuality
+        | SettingField::ShadowQuality
+        | SettingField::BloomEnabled
+        | SettingField::AtmosphericFog
+        | SettingField::AntiAliasing
+        | SettingField::ParticleDensity
+        | SettingField::LightingQuality
+        | SettingField::TextureQuality
+        | SettingField::RenderScale => return,
+    };
+    let target = edit(*value, min, max, step).clamp(min, max);
+    if *value != target {
+        *value = target;
+        settings.set_changed();
+    }
+}
+
+fn slider_pointer(
+    entity: Entity,
+    sliders: &Query<(&SettingSliderTrack, &RelativeCursorPosition)>,
+    settings: &mut ResMut<UserSettings>,
+) -> bool {
+    let Ok((track, cursor)) = sliders.get(entity) else {
+        return false;
+    };
+    if let Some(pos) = cursor.normalized
+        && pos.x.is_finite()
+    {
+        edit_slider(settings, track.0, |_, min, max, _| {
+            min + (pos.x + 0.5) * (max - min)
+        });
+    }
+    true
+}
+
+fn on_slider_press(
+    mut ev: On<PointerPress>,
+    sliders: Query<(&SettingSliderTrack, &RelativeCursorPosition)>,
+    mut settings: ResMut<UserSettings>,
+) {
+    if ev.button == PointerButton::Primary && slider_pointer(ev.entity, &sliders, &mut settings) {
+        ev.propagate(false);
+    }
+}
+
+fn on_slider_drag(
+    mut ev: On<PointerDrag>,
+    sliders: Query<(&SettingSliderTrack, &RelativeCursorPosition)>,
+    mut settings: ResMut<UserSettings>,
+) {
+    if ev.button == PointerButton::Primary && slider_pointer(ev.entity, &sliders, &mut settings) {
+        ev.propagate(false);
+    }
+}
+
+fn refresh_settings_ui(
+    settings: Res<UserSettings>,
+    mut value: Local<String>,
+    mut txt_q: Query<(&SettingValueText, &mut Text)>,
+    mut fill_q: Query<(&SettingSliderFill, &mut Node)>,
+) {
+    if !settings.is_changed() {
+        return;
+    }
+    for (field, mut text) in &mut txt_q {
+        write_setting_value(&mut value, &settings, field.0);
+        if text.0 != *value {
+            set_text_str(&mut text, &value);
+        }
+    }
+    for (field, mut node) in &mut fill_q {
+        set_width_pct(&mut node, setting_ratio(&settings, field.0) * 100.0);
+    }
+}
+
+// =============================================================================
+// REAL-TIME HUD UPDATE SYSTEMS (DIRTY-CHECKED & ALLOCATION-LIGHT)
+// =============================================================================
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn update_hud_bars_and_crosshair(
+    time: Res<Time>,
+    stats: Res<RunStats>,
+    combat: Res<CombatState>,
+    feedback: Res<HudFeedbackState>,
+    player_q: Query<(&Player, &PlayerHealth)>,
+    mut hud_nodes: ParamSet<(
+        Query<(&HudCrosshairTick, &mut Node)>,
+        Query<
+            (&mut Node, &mut BackgroundColor, Option<&mut HudGhostBar>),
+            Or<(With<HudHealthBarFill>, With<HudPlayerGhost>)>,
+        >,
+        Query<(&HudDashSlot, &mut Node)>,
+        Query<(&HudDashBarFill, &mut Node, &mut BackgroundColor)>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudOverdriveFill>>,
+        Query<&mut Node, With<HudChainBarFill>>,
+        Query<&mut Node, With<HudXpFill>>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudAbilityFill>>,
+    )>,
+) {
+    let Ok((player, hp)) = player_q.single() else {
+        return;
+    };
+    let t = time.elapsed_secs();
+
+    // Dynamic crosshair bloom
+    let spread = (feedback.crosshair_bloom * 12.0 * 4.0).round() * 0.25;
+    for (tick, mut node) in &mut hud_nodes.p0() {
+        let nl = Val::Px(tick.base_offset.x + tick.dir.x * spread);
+        let nt = Val::Px(tick.base_offset.y + tick.dir.y * spread);
+        if node.left != nl {
+            node.left = nl;
+        }
+        if node.top != nt {
+            node.top = nt;
+        }
+    }
+
+    // Sleek borderless geometric HP bar
+    let hp_ratio = (hp.current / hp.max.max(1.0)).clamp(0.0, 1.0);
+    for (mut node, mut bg, ghost) in &mut hud_nodes.p1() {
+        if let Some(mut ghost) = ghost {
+            update_ghost_fill(&mut ghost, &mut node, hp_ratio * 100.0, time.delta_secs());
+            continue;
+        }
+        set_width_pct(&mut node, hp_ratio * 100.0);
+        let target_col = if hp.damage_flash > 0.1 {
+            ACCENT_CRIMSON
+        } else if hp.heal_flash > 0.1 {
+            ACCENT_GOLD
+        } else if hp_ratio <= 0.30 {
+            let p = (t * 8.0).sin() * 0.5 + 0.5;
+            Color::srgb(1.0, 0.16 + p * 0.18, 0.14)
+        } else if hp_ratio <= 0.55 {
+            ACCENT_AMBER
+        } else {
+            TEXT_PRIMARY
+        };
+        set_bg(&mut bg, target_col);
+    }
+
+    // Geometric segmented dash bars (visibility + smooth recharge fill)
+    let max_dashes = (player.max_dash_charges as usize).clamp(1, MAX_DASH_BARS);
+    let charges = player.dash_charges as usize;
+    let recharge_pct = (player.dash_recharge_timer / player.dash_cooldown.max(0.1)).clamp(0.0, 1.0) * 100.0;
+    for (slot, mut node) in &mut hud_nodes.p2() {
+        let target_disp = if slot.0 < max_dashes {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != target_disp {
+            node.display = target_disp;
+        }
+    }
+    for (fill, mut node, mut bg) in &mut hud_nodes.p3() {
+        if fill.0 < charges {
+            set_width_pct(&mut node, 100.0);
+            set_bg(&mut bg, ACCENT_AMBER);
+        } else if fill.0 == charges {
+            set_width_pct(&mut node, recharge_pct);
+            set_bg(&mut bg, ACCENT_AMBER_DIM);
+        } else {
+            set_width_pct(&mut node, 0.0);
+            set_bg(&mut bg, ACCENT_AMBER_DIM);
+        }
+    }
+
+    // Overdrive gauge
+    if let Ok((mut node, mut bg)) = hud_nodes.p4().single_mut() {
+        set_width_pct(&mut node, combat.charge_ratio() * 100.0);
+        let target = if combat.overdrive_ready {
+            let pulse = (t * 10.0).sin() * 0.5 + 0.5;
+            if pulse > 0.5 { ACCENT_GOLD } else { ACCENT_AMBER }
+        } else {
+            ACCENT_AMBER
+        };
+        set_bg(&mut bg, target);
+    }
+
+    // Chain decay track
+    if let Ok(mut node) = hud_nodes.p5().single_mut() {
+        let base_window = if stats.chain_kills >= 5 { 3.6 } else { 3.0 };
+        let max_window = base_window / stats.combo_decay_slow_mult.max(0.45);
+        let ratio = (stats.chain_timer / max_window).clamp(0.0, 1.0);
+        set_width_pct(&mut node, if stats.chain_kills >= 2 { ratio * 100.0 } else { 0.0 });
+    }
+
+    // XP progress bar
+    if let Ok(mut node) = hud_nodes.p6().single_mut() {
+        let xp_pct = (stats.xp as f32 / stats.xp_to_next.max(1) as f32 * 100.0).clamp(0.0, 100.0);
+        set_width_pct(&mut node, xp_pct);
+    }
+
+    // Ability gauge
+    if let Ok((mut node, mut bg)) = hud_nodes.p7().single_mut() {
+        let ready_ratio = if player.ability_cooldown <= 0.0 {
+            1.0
+        } else {
+            (1.0 - player.ability_cooldown / player.ability_max_cooldown.max(0.1)).clamp(0.0, 1.0)
+        };
+        set_width_pct(&mut node, ready_ratio * 100.0);
+        set_bg(
+            &mut bg,
+            if player.ability_cooldown <= 0.0 {
+                ACCENT_AMBER
+            } else {
+                TEXT_MUTED
+            },
+        );
+    }
+}
+
+#[derive(Default)]
+struct HudVitalsCache {
+    run_id: u32,
+    hp_ceil: i32,
+    hp_max: i32,
+    od_kills: u32,
+    od_ready: bool,
+    wave: u32,
+    total_waves: u32,
+    remaining: usize,
+    endless: bool,
+    timer_secs: u32,
+    score: u64,
+    scrap: u32,
+    initialized: bool,
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn update_hud_vitals_texts(
+    stats: Res<RunStats>,
+    combat: Res<CombatState>,
+    director: Res<WaveDirector>,
+    player_q: Query<&PlayerHealth, With<Player>>,
+    enemy_q: Query<(), With<Enemy>>,
+    telegraph_q: Query<(), With<SpawnTelegraph>>,
+    mut hud_texts: ParamSet<(
+        Query<(&mut Text, &mut TextColor), With<HudHealthText>>,
+        Query<&mut Text, With<HudHealthMaxText>>,
+        Query<(&mut Text, &mut TextColor), With<HudOverdriveText>>,
+        Query<&mut Text, With<HudWaveText>>,
+        Query<&mut Text, With<HudEnemiesText>>,
+        Query<(&mut Text, &mut TextColor), With<HudDiffTag>>,
+        Query<&mut Text, With<HudTimerText>>,
+        Query<&mut Text, With<HudScoreText>>,
+    )>,
+    mut scrap_q: Query<
+        &mut Text,
+        (
+            With<HudScrapText>,
+            Without<HudHealthText>,
+            Without<HudHealthMaxText>,
+            Without<HudOverdriveText>,
+            Without<HudWaveText>,
+            Without<HudEnemiesText>,
+            Without<HudDiffTag>,
+            Without<HudTimerText>,
+            Without<HudScoreText>,
+        ),
+    >,
+    mut cache: Local<HudVitalsCache>,
+) {
+    let Ok(hp) = player_q.single() else {
+        return;
+    };
+
+    let force = !cache.initialized || cache.run_id != stats.run_id;
+    let hp_ceil = hp.current.ceil() as i32;
+    let hp_max = hp.max.round() as i32;
+    let armor_ceil = hp.armor.ceil() as i32;
+    let remaining =
+        director.remaining_to_spawn as usize + enemy_q.iter().count() + telegraph_q.iter().count();
+    let timer_secs = stats.elapsed_secs.max(0.0) as u32;
+
