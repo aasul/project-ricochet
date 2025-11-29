@@ -1676,3 +1676,224 @@ fn drive_viewmodel_animations(
         machine.last_damage_flash = hp.damage_flash;
     }
 
+    if let Some(mut req) = chosen_req {
+        // Upgrade 3rd rapid punch within combo window to `rc_punch_combo`!
+        if matches!(
+            req,
+            ViewmodelAnimRequest::PunchLeft | ViewmodelAnimRequest::PunchRight
+        ) {
+            if machine.combo_window > 0.0 && machine.combo_count >= 2 {
+                req = ViewmodelAnimRequest::PunchCombo;
+                machine.combo_count = 0;
+                machine.combo_window = 0.0;
+            } else {
+                machine.combo_count = machine.combo_count.saturating_add(1);
+                machine.combo_window = 0.62;
+            }
+        }
+
+        let (clip, dur, looping, blend_ms, speed) = match req {
+            ViewmodelAnimRequest::PunchLeft => (clips.rc.punch_l, 0.36, false, 35, 1.15),
+            ViewmodelAnimRequest::PunchRight => (clips.rc.punch_r, 0.36, false, 35, 1.15),
+            ViewmodelAnimRequest::PunchCombo => (clips.rc.punch_combo, 0.52, false, 35, 1.35),
+            ViewmodelAnimRequest::ParryLeft => (clips.rc.parry_l, 0.36, false, 25, 1.15),
+            ViewmodelAnimRequest::ParryRight => (clips.rc.parry_r, 0.36, false, 25, 1.15),
+            ViewmodelAnimRequest::DashLeft => (clips.rc.dash_l, 0.24, false, 25, 1.35),
+            ViewmodelAnimRequest::DashRight => (clips.rc.dash_r, 0.24, false, 25, 1.35),
+            ViewmodelAnimRequest::DashForward => (clips.rc.dash_forward, 0.24, false, 25, 1.35),
+            ViewmodelAnimRequest::DashBack => (clips.rc.dash_back, 0.24, false, 25, 1.35),
+            ViewmodelAnimRequest::SlamDown => (clips.rc.meteor_slam, 0.78, false, 30, 1.10),
+            ViewmodelAnimRequest::GrappleFire => (clips.rc.grapple_deploy, 0.34, false, 30, 1.25),
+            ViewmodelAnimRequest::GrappleRelease => {
+                (clips.rc.grapple_release, 0.32, false, 40, 1.15)
+            }
+            ViewmodelAnimRequest::HurtLeft => (clips.rc.hurt_l, 0.30, false, 30, 1.2),
+            ViewmodelAnimRequest::HurtRight => (clips.rc.hurt_r, 0.30, false, 30, 1.2),
+            ViewmodelAnimRequest::Recovery => (clips.rc.recovery, 0.34, false, 45, 1.1),
+            ViewmodelAnimRequest::AbilitySpecial => (clips.ability_special, 0.88, false, 35, 1.0),
+            ViewmodelAnimRequest::GloryKill(gk) => {
+                (gk.gauntlet_clip(clips), gk.duration_secs(), false, 25, 1.0)
+            }
+            ViewmodelAnimRequest::StagedGloryKill(idx, clip_dur) => {
+                let c = clips.rc.staged_executions[idx.min(13)];
+                (c, clip_dur, false, 25, 1.0)
+            }
+            ViewmodelAnimRequest::PinClip(pin) => {
+                (pin.gauntlet_clip(clips), 0.0, pin.is_looping(), 25, 1.0)
+            }
+            ViewmodelAnimRequest::ParkourCombat(pk_c) => {
+                if let Some(pk_nodes) = clips.rc.pk {
+                    let dur = match pk_c {
+                        FpPkClip::AirParry => 0.34,
+                        FpPkClip::ElevatedGloryEntry | FpPkClip::AirGloryEntry => 0.24,
+                        _ => 0.36,
+                    };
+                    (pk_nodes.get(pk_c), dur, false, 30, 1.15)
+                } else {
+                    (clips.rc.punch_l, 0.34, false, 35, 1.15)
+                }
+            }
+            ViewmodelAnimRequest::Idle => (clips.rc.breathe, 0.0, true, 85, 1.0),
+        };
+        if *was_pin_paused {
+            anim_player.resume_all();
+            *was_pin_paused = false;
+        }
+        // Force clean replay from t=0 on repeated identical non-looping clips
+        if !looping && bound.current_clip == Some(clip) {
+            anim_player.stop(clip);
+        }
+        let active = transitions.play(&mut anim_player, clip, Duration::from_millis(blend_ms));
+        active.set_speed(speed);
+        if looping {
+            active.repeat();
+        }
+        bound.current_clip = Some(clip);
+        rig.action_timer = dur;
+        machine.action_timer = dur;
+        machine.active_priority = chosen_prio;
+        machine.trigger_gen = machine.trigger_gen.wrapping_add(1);
+        machine.last_played_gen = machine.trigger_gen;
+        machine.cursor.reset();
+    } else if !active_gk.active && !active_pin.active {
+        if machine.action_timer > 0.0 {
+            machine.action_timer = (machine.action_timer - dt).max(0.0);
+            rig.action_timer = machine.action_timer;
+            if machine.action_timer <= 0.0 {
+                machine.active_priority = AnimPriority::Locomotion;
+            }
+        }
+
+        // Continuous first-person locomotion / parkour state machine when no higher-priority action holds the rig
+        if machine.action_timer <= 0.0
+            && let Ok((player, parkour_opt, _hp, pos, vel)) = player_q.single()
+        {
+            if let Some(pk_clips) = clips.rc.pk
+                && let Some(pk_state) = parkour_opt
+                && let Some((pk_clip, pk_speed, pk_loop)) = pk_state.desired_pk_clip()
+            {
+                let target_clip = pk_clips.get(pk_clip);
+                if bound.current_clip != Some(target_clip) {
+                    if *was_pin_paused {
+                        anim_player.resume_all();
+                        *was_pin_paused = false;
+                    }
+                    if !pk_loop {
+                        anim_player.stop(target_clip);
+                    }
+                    let active = transitions.play(
+                        &mut anim_player,
+                        target_clip,
+                        Duration::from_millis(45),
+                    );
+                    active.set_speed(pk_speed);
+                    if pk_loop {
+                        active.repeat();
+                    }
+                    bound.current_clip = Some(target_clip);
+                } else if let Some(active) = anim_player.animation_mut(target_clip) {
+                    active.set_speed(pk_speed);
+                }
+            } else {
+            let fwd = player.horizontal_forward();
+            let right = player.horizontal_right();
+            let horiz_vel = Vec3::new(vel.x, 0.0, vel.z);
+            let horiz_speed = horiz_vel.length();
+            let fwd_speed = horiz_vel.dot(fwd);
+            let right_speed = horiz_vel.dot(right);
+
+            let (target_clip, target_speed, blend_ms) = if player.grapple_active {
+                if let Some(pk_clips) = clips.rc.pk
+                    && !player.grounded
+                {
+                    (pk_clips.get(FpPkClip::GrappleAir), 1.12, 50)
+                } else {
+                    (clips.rc.grapple_pull, 1.15, 50)
+                }
+            } else if !player.grounded {
+                if let Some(pk_clips) = clips.rc.pk
+                    && horiz_speed > MOVE_SPEED * 1.12
+                    && vel.y > -8.0
+                {
+                    (pk_clips.get(FpPkClip::AirSpeed), 1.0, 55)
+                } else if vel.y > 2.5 {
+                    (clips.rc.jump, 1.0, 55)
+                } else {
+                    (clips.rc.fall, 1.0, 75)
+                }
+            } else if horiz_speed < 1.2 {
+                (clips.rc.breathe, 1.0, 110)
+            } else if fwd_speed < -2.5 && fwd_speed.abs() >= right_speed.abs() * 0.75 {
+                (
+                    clips.rc.backpedal,
+                    (horiz_speed / MOVE_SPEED).clamp(0.75, 1.35),
+                    85,
+                )
+            } else if right_speed.abs() > fwd_speed.abs() * 0.85 && right_speed.abs() > 2.5 {
+                let c = if right_speed > 0.0 {
+                    clips.rc.strafe_r
+                } else {
+                    clips.rc.strafe_l
+                };
+                (c, (horiz_speed / MOVE_SPEED).clamp(0.75, 1.35), 80)
+            } else if horiz_speed > 17.5 || player.blood_frenzy_timer > 0.0 {
+                (
+                    clips.rc.sprint,
+                    (horiz_speed / MOVE_SPEED).clamp(0.85, 1.45),
+                    80,
+                )
+            } else {
+                (
+                    clips.rc.walk,
+                    (horiz_speed / (MOVE_SPEED * 0.65)).clamp(0.75, 1.35),
+                    90,
+                )
+            };
+
+            if bound.current_clip != Some(target_clip) {
+                if *was_pin_paused {
+                    anim_player.resume_all();
+                    *was_pin_paused = false;
+                }
+                let active = transitions.play(
+                    &mut anim_player,
+                    target_clip,
+                    Duration::from_millis(blend_ms),
+                );
+                active.set_speed(target_speed).repeat();
+                bound.current_clip = Some(target_clip);
+            } else if let Some(active) = anim_player.animation_mut(target_clip) {
+                active.set_speed(target_speed);
+            }
+
+            // Surface-dependent procedural footstep cadence during grounded movement
+            if player.grounded && horiz_speed > 3.5 && !player.is_dashing() {
+                machine.footstep_phase += dt * (horiz_speed * 0.24).clamp(1.6, 4.2);
+                if machine.footstep_phase >= 1.0 {
+                    machine.footstep_phase -= 1.0;
+                    let on_ice = layout.is_on_ice(pos.0.x, pos.0.z);
+                    let in_pit = pos.0.y < -0.5;
+                    let pitch = if on_ice {
+                        1.48 + fastrand::f32() * 0.14
+                    } else if in_pit {
+                        0.66 + fastrand::f32() * 0.10
+                    } else {
+                        0.96 + fastrand::f32() * 0.12
+                    };
+                    sfx.write(PlaySfx::pitched(SfxKind::Footstep, pitch, 0.22));
+                }
+            }
+            }
+        }
+    }
+
+    let should_pause = active_pin.active && active_pin.hold_paused;
+    if should_pause != *was_pin_paused {
+        if should_pause {
+            anim_player.pause_all();
+        } else {
+            anim_player.resume_all();
+        }
+        *was_pin_paused = should_pause;
+    }
+}
