@@ -1076,3 +1076,138 @@ pub struct HitStopState {
     pub remaining: f32,
 }
 
+impl HitStopState {
+    pub fn trigger(&mut self, duration: f32, physics_time: &mut Time<Physics>) {
+        let clamped = duration.clamp(0.0, 0.12);
+        if clamped > self.remaining {
+            self.remaining = clamped;
+        }
+        if self.remaining > 0.0 {
+            physics_time.pause();
+        }
+    }
+}
+
+pub struct StatePlugin;
+
+impl Plugin for StatePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_state::<GameState>()
+            .register_type::<GameState>()
+            .register_type::<BiomeAct>()
+            .register_type::<Difficulty>()
+            .register_type::<SelectedDifficulty>()
+            .register_type::<SelectedOverclock>()
+            .register_type::<CharacterId>()
+            .register_type::<SelectedCharacter>()
+            .register_type::<GauntletModId>()
+            .register_type::<SelectedGauntletMod>()
+            .register_type::<ChallengeId>()
+            .register_type::<SelectedChallenge>()
+            .register_type::<MutatorKind>()
+            .register_type::<RunMutators>()
+            .register_type::<StyleRank>()
+            .register_type::<ArenaEntity>()
+            .register_type::<RunStats>()
+            .register_type::<HitStopState>()
+            .init_resource::<SelectedDifficulty>()
+            .init_resource::<SelectedOverclock>()
+            .init_resource::<SelectedCharacter>()
+            .init_resource::<SelectedGauntletMod>()
+            .init_resource::<SelectedChallenge>()
+            .init_resource::<RunMutators>()
+            .init_resource::<RunStats>()
+            .init_resource::<HitStopState>()
+            .add_message::<StartRunRequest>()
+            .add_message::<AdvanceActRequest>()
+            .configure_sets(
+                FixedUpdate,
+                (
+                    SimSet::Input,
+                    SimSet::Movement,
+                    SimSet::Combat,
+                    SimSet::Ai,
+                    SimSet::KineticDamage,
+                    SimSet::Cleanup,
+                )
+                    .chain()
+                    .run_if(in_state(GameState::Playing)),
+            )
+            .add_systems(OnEnter(GameState::Loading), pause_physics_and_clear_hitstop)
+            .add_systems(
+                OnEnter(GameState::MainMenu),
+                (pause_physics_and_clear_hitstop, despawn_all_arena_entities),
+            )
+            .add_systems(OnEnter(GameState::Paused), pause_physics_and_clear_hitstop)
+            .add_systems(OnEnter(GameState::LevelUp), pause_physics_and_clear_hitstop)
+            .add_systems(OnEnter(GameState::Forge), pause_physics_and_clear_hitstop)
+            .add_systems(OnEnter(GameState::GameOver), pause_physics_and_clear_hitstop)
+            .add_systems(OnEnter(GameState::Victory), pause_physics_and_clear_hitstop)
+            .add_systems(OnEnter(GameState::Playing), resume_physics_cleanly)
+            .add_systems(Update, tick_hit_stop.run_if(in_state(GameState::Playing)))
+            .add_systems(FixedUpdate, tick_run_timers.in_set(SimSet::Cleanup));
+    }
+}
+
+pub fn pause_physics_and_clear_hitstop(
+    mut hit_stop: ResMut<HitStopState>,
+    mut physics_time: ResMut<Time<Physics>>,
+) {
+    hit_stop.remaining = 0.0;
+    physics_time.pause();
+}
+
+pub fn resume_physics_cleanly(
+    mut hit_stop: ResMut<HitStopState>,
+    mut physics_time: ResMut<Time<Physics>>,
+) {
+    hit_stop.remaining = 0.0;
+    physics_time.unpause();
+}
+
+pub fn despawn_all_arena_entities(
+    mut commands: Commands,
+    q: Query<Entity, With<ArenaEntity>>,
+) {
+    for entity in &q {
+        commands.entity(entity).try_despawn();
+    }
+}
+
+fn tick_hit_stop(
+    real_time: Res<Time<Real>>,
+    mut hit_stop: ResMut<HitStopState>,
+    mut physics_time: ResMut<Time<Physics>>,
+) {
+    if hit_stop.remaining > 0.0 {
+        hit_stop.remaining -= real_time.delta_secs();
+        if hit_stop.remaining <= 0.0 {
+            hit_stop.remaining = 0.0;
+            physics_time.unpause();
+        }
+    } else if physics_time.is_paused() {
+        physics_time.unpause();
+    }
+}
+
+fn tick_run_timers(time: Res<Time>, mut stats: ResMut<RunStats>) {
+    let dt = time.delta_secs();
+    stats.elapsed_secs += dt;
+    if stats.shatter_health_drop_cd > 0.0 {
+        stats.shatter_health_drop_cd = (stats.shatter_health_drop_cd - dt).max(0.0);
+    }
+    if stats.surge_refund_cd > 0.0 {
+        stats.surge_refund_cd = (stats.surge_refund_cd - dt).max(0.0);
+    }
+    if stats.chain_timer > 0.0 {
+        stats.chain_timer = (stats.chain_timer - dt).max(0.0);
+        if stats.chain_timer == 0.0 {
+            stats.chain_kills = 0;
+            stats.last_surge_chain_tier = 0;
+        }
+    }
+    if stats.style_points > 0.0 {
+        let decay = stats.style_rank().decay_per_sec() * stats.combo_decay_slow_mult;
+        stats.style_points = (stats.style_points - decay * dt).max(0.0);
+    }
+}
