@@ -64,3 +64,53 @@ STEAM_IMPACTS = {
     "boss_apex_colossus": {"gk_boss_finisher": ("root", FINISHERS["gk_boss_finisher"][1])},
 }
 
+ENEMY_REACTIONS = dict(stagger=16, stagger_glory_ready=24, ragdoll_tumble=18, ragdoll_wall_splat=12)
+BOSS_REACTIONS = dict(idle_phase_2=48, stagger_glory_ready=32,
+                      gk_boss_finisher=FINISHERS["gk_boss_finisher"][0])
+STEAM_CLIPS = {
+    **{name: VIEW_COMBAT | {clip: duration for clip, (duration, _) in
+                            (LEGACY_FINISHERS | FINISHERS | PIN_CLIPS).items()}
+       for name in STEAM_VIEWMODELS},
+    "forge_terminal": dict(idle_active=60, forge_hammer=36, idle_depleted=72),
+    "biome_portal": dict(idle_dormant=60, activate=42, idle_open=48),
+    "shrine_cursed_contract": dict(idle_active=60, activate=38, idle_depleted=72),
+    "hazard_laser_pylon": dict(idle_spin=48, overcharge=24),
+    "hazard_crusher_piston": dict(idle_raised=30, windup=20, slam_impact=24),
+    "hazard_gravity_well": dict(idle_pull=48, pulse_eject=24),
+    "hazard_cryo_mine": dict(idle_pulse=36),
+    "hazard_bounce_bumper": dict(idle=36, rebound_hit=16),
+    "enemy_splitter": dict(idle=48, move=24, attack_windup=18, attack_strike=16,
+                           **ENEMY_REACTIONS, gk_splitter_finisher=FINISHERS["gk_splitter_finisher"][0]),
+    "enemy_phaser": dict(idle=40, move=18, attack_windup=14, attack_strike=14,
+                         **ENEMY_REACTIONS, gk_phaser_finisher=FINISHERS["gk_phaser_finisher"][0]),
+    "boss_cryo_archon": dict(idle=60, move=40, windup_slam=36, windup_barrage=38,
+                             phase_transition=52, **BOSS_REACTIONS, death=56),
+    "boss_apex_colossus": dict(idle=64, move=44, windup_slam=38, windup_barrage=40,
+                              phase_transition=56, **BOSS_REACTIONS, death=64),
+    "debris_cryo_shard": {},
+    "debris_reactor_coil": {},
+    "pickup_scrap_cell": {},
+}
+
+PIN_VIEWMODELS = (
+    "player_gauntlets", "char_reaper_claws", "char_volt_tethers", "char_colossus_hammers",
+    *STEAM_VIEWMODELS,
+)
+PIN_VICTIMS = {
+    "swarmer": "swarmer",
+    "enemy_stalker": "stalker",
+    "brute": "brute",
+    "volatile_orb": "orb",
+    "enemy_siphon": "siphon",
+    "enemy_shieldbearer": "shield",
+    "enemy_mortar": "mortar",
+}
+
+
+def pin_timings(asset):
+    if asset in PIN_VIEWMODELS:
+        return PIN_CLIPS
+    if asset not in PIN_VICTIMS:
+        return {}
+    prefix = f"pin_{PIN_VICTIMS[asset]}_"
+    return {name: timing for name, timing in PIN_CLIPS.items() if name.startswith(prefix)}
