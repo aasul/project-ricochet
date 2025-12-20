@@ -76,3 +76,61 @@ def blood():
                    72: Pose(angles=(0, 15, 0))},
     })
 
+
+def relic():
+    rig = armature("relic_pedestal_rig", {
+        "root": ((0, 0, 0), (0, 0, 0.35), None),
+        "relic": ((0, 0, 1.54), (0, 0, 1.70), "root"),
+        "gimbal": ((0, 0, 1.28), (0, 0, 1.5), "root"),
+    })
+    base = Parts()
+    base.shell((0, 0, 0), ((0, 0.52), (0.075, 0.56), (0.16, 0.51),
+                          (0.21, 0.41), (0.96, 0.325), (1.04, 0.46)), "obsidian", sides=8)
+    base.shell((0, 0, 0), ((0.10, 0.54), (0.17, 0.515)), "gold", sides=8)
+    base.shell((0, 0, 0), ((0.955, 0.348), (1.043, 0.465), (1.095, 0.425)), "gold", sides=8)
+    ring(base, (0, 0, 1.099), 0.381, 0.016, "cyan", sides=12)
+    base.box((0, -0.327, 0.57), (0.187, 0.052, 0.57), "gold", chamfer=0.019)
+    base.box((0, -0.361, 0.57), (0.066, 0.022, 0.482), "cyan", chamfer=0.011)
+    for i in range(3):
+        a = (i + 0.5) * tau / 3
+        x, y = cos(a), sin(a)
+        base.beam((x * 0.37, y * 0.37, 0.17), (x * 0.33, y * 0.33, 0.96),
+                  0.054, "steel", tip=0.041, sides=4)
+    mount(rig, "root", base)
+    gimbal = Parts()
+    ring(gimbal, (0, 0, 1.28), 0.398, 0.035, "gold", sides=12)
+    for i in range(3):
+        a = i * tau / 3
+        x, y = cos(a), sin(a)
+        gimbal.beam((x * 0.38, y * 0.38, 1.28), (x * 0.45, y * 0.45, 1.53),
+                    0.073, "gold", tip=0.032, sides=4)
+        gimbal.beam((x * 0.449, y * 0.449, 1.49), (x * 0.468, y * 0.468, 1.57),
+                    0.029, "cyan", tip=0.008, sides=4)
+    mount(rig, "gimbal", gimbal)
+    relic = Parts()
+    octahedron(relic, (0, 0, 1.54), 0.215, -0.25, 0.26, "cyan")
+    for i in range(4):
+        a = (i + 0.5) * tau / 4
+        x, y = 0.214 * cos(a), 0.214 * sin(a)
+        relic.beam((0, 0, 1.788), (x, y, 1.54), 0.009, "gold", sides=4)
+        relic.beam((x, y, 1.54), (0, 0, 1.298), 0.009, "gold", sides=4)
+    mount(rig, "relic", relic)
+
+    add_clip(rig, "idle_hover", 72, {
+        "relic": {18: Pose((0, 0, 0.071), (0, 0, 90)), 36: Pose(angles=(0, 0, 180)),
+                  54: Pose((0, 0, 0.071), (0, 0, 270)), 72: Pose(angles=(0, 0, 360))},
+        "gimbal": {18: Pose(angles=(9, 5, -90)), 36: Pose(angles=(0, 0, -180)),
+                   54: Pose(angles=(-9, -5, -270)), 72: Pose(angles=(0, 0, -360))},
+    })
+    add_clip(rig, "claim", 32, {
+        "relic": {8: Pose((0, 0, 0.20), (0, 0, 90), 1.12),
+                  15: Pose((0, 0, 0.36), (-8, 0, 180), 1.06),
+                  23: Pose((0, -0.14, 0.61), (-15, 0, 265), 0.36),
+                  32: Pose((0, -0.29, 0.85), (-18, 0, 360), 0.001)},
+        "gimbal": {9: Pose((0, 0, 0.066), (15, 0, 34), 1.12),
+                   17: Pose((0, 0, -0.07), (-12, 0, 73), 0.96),
+                   32: Pose((0, 0, -0.18), (0, 0, 90), 0.82)},
+    })
+
+
+ASSETS = {"shrine_blood": blood, "relic_pedestal": relic}
