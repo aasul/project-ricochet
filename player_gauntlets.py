@@ -209,3 +209,82 @@ def add_animations(rig, clip=add_clip):
         "elbow_R": {6: Pose(angles=(-20, 0, 0)), 15: Pose(angles=(32, 0, -22))},
     })
 
+    # 8. gk_brute_core_excision (28f = 1.17s, impact @ f16 = 0.67s)
+    clip(rig, "gk_brute_core_excision", 28, {
+        "view_root": {8: Pose((0, -0.14, -0.02), (8, 0, -4)),
+                      12: Pose((0, -0.16, -0.03), (10, 0, 5)),
+                      16: Pose((0, 0.10, 0.08), (-16, 0, 8)),
+                      21: Pose((0, 0.06, 0.05), (-10, 0, 4))},
+        "shoulder_L": {8: Pose((-0.14, -0.34, 0.06), (-4, 0, -14)),
+                       16: Pose((-0.08, -0.28, 0.04), (6, 0, -8))},
+        "shoulder_R": {4: Pose((0.04, 0.10, -0.02), (-16, 0, 8)),
+                       8: Pose((0.18, -0.48, 0.08), (12, 0, 18)),
+                       12: Pose((0.18, -0.48, 0.08), (12, 30, 18)),
+                       16: Pose((0.02, 0.04, 0.18), (-28, -24, -14)),
+                       21: Pose((0.04, -0.04, 0.14), (-18, -12, -8))},
+        "wrist_R": {8: Pose(angles=(-18, 0, 0)), 12: Pose(angles=(-22, 42, 0)),
+                    16: Pose(angles=(-30, -28, 0))},
+    })
+
+    # 9. gk_brute_uppercut_decap (24f = 1.00s, impact @ f13 = 0.54s)
+    clip(rig, "gk_brute_uppercut_decap", 24, {
+        "view_root": {6: Pose((0, 0.06, -0.14), (16, 0, 8)),
+                      13: Pose((0, -0.14, 0.24), (-32, 0, -10)),
+                      17: Pose((0, -0.08, 0.16), (-22, 0, -5))},
+        "shoulder_L": {6: Pose((-0.06, -0.16, -0.06), (12, 0, -10)),
+                       13: Pose((0.08, 0.08, -0.10), (16, 0, 12))},
+        "shoulder_R": {6: Pose((-0.06, 0.14, -0.24), (36, 0, -16)),
+                       13: Pose((0.20, -0.46, 0.34), (-44, 0, 22)),
+                       17: Pose((0.14, -0.34, 0.24), (-32, 0, 14))},
+        "elbow_R": {6: Pose(angles=(-48, 0, 0)), 13: Pose(angles=(18, 0, 0))},
+    })
+
+    # 10. gk_orb_core_shove (19f = 0.79s, impact @ f11 = 0.46s)
+    clip(rig, "gk_orb_core_shove", 19, {
+        "view_root": {5: Pose((0, -0.05, 0.0), (2, 0, 4)),
+                      11: Pose((0, -0.16, 0.02), (-8, 0, -6)),
+                      14: Pose((0, -0.10, 0.01), (-4, 0, -3))},
+        "shoulder_L": {5: Pose((-0.14, -0.36, 0.08), (-6, 0, -16)),
+                       9: Pose((-0.16, -0.34, 0.08), (-8, 0, -18)),
+                       11: Pose((0.06, -0.14, 0.04), (-4, 0, 14))},
+        "shoulder_R": {5: Pose((-0.06, 0.14, 0.02), (-18, 0, -10)),
+                       8: Pose((-0.08, 0.18, 0.04), (-22, 0, -12)),
+                       11: Pose((0.20, -0.52, 0.10), (14, 0, 18)),
+                       14: Pose((0.16, -0.44, 0.08), (10, 0, 12))},
+        "elbow_R": {8: Pose(angles=(-42, 0, 0)), 11: Pose(angles=(20, 0, 0))},
+    })
+
+
+def add_steam_finishers(rig, clip=add_clip):
+    name = "gk_splitter_finisher"
+    duration, impact = STEAM_FINISHERS[name]
+    clip(rig, name, duration, {
+        "view_root": {4: Pose((0, -0.025, 0.07), (-8, 0, 0)),
+                      impact: Pose((0, -0.16, -0.05), (15, 0, -7)),
+                      16: Pose((0, -0.09, -0.03), (8, 0, -3))},
+        "shoulder_L": {5: Pose((-0.16, -0.29, 0.08), (2, 0, -17)),
+                       9: Pose((0.09, -0.30, 0.15), (-8, 0, 28)),
+                       impact: Pose((0.12, -0.24, 0.16), (-10, 0, 31))},
+        "shoulder_R": {7: Pose((-0.07, 0.11, 0.12), (-17, 0, -17)),
+                       impact: Pose((0.20, -0.45, 0.06), (12, 0, 22)),
+                       16: Pose((0.14, -0.30, 0.02), (5, 0, 13))},
+        "elbow_L": {9: Pose(angles=(-28, 0, 19)), impact: Pose(angles=(-20, 0, 24))},
+        "elbow_R": {7: Pose(angles=(-37, 0, 0)), impact: Pose(angles=(17, 0, -5))},
+    })
+    name = "gk_phaser_finisher"
+    duration, impact = STEAM_FINISHERS[name]
+    clip(rig, name, duration, {
+        "view_root": {4: Pose((0.052, 0.028, -0.03), (6, 0, 12)),
+                      impact: Pose((-0.045, -0.14, 0.095), (-12, 0, -13)),
+                      15: Pose((-0.025, -0.08, 0.07), (-7, 0, -9))},
+        "shoulder_L": {5: Pose((0.01, 0.09, -0.01), (8, 0, 14)),
+                       impact: Pose((-0.17, -0.38, 0.24), (-20, 0, -24)),
+                       15: Pose((-0.09, -0.27, 0.28), (-26, 0, -10))},
+        "shoulder_R": {5: Pose((0.14, -0.26, 0.19), (-18, 0, 22)),
+                       impact: Pose((-0.01, -0.12, 0.10), (-9, 0, -13))},
+        "elbow_L": {5: Pose(angles=(33, 0, 14)), impact: Pose(angles=(-17, 0, -8))},
+        "wrist_R": {5: Pose(angles=(0, 39, 8)), impact: Pose(angles=(0, 20, 0))},
+    })
+
+
+ASSETS = {"player_gauntlets": build}
