@@ -26,3 +26,36 @@ def lances():
     }, model)
 
 
+def gravity():
+    width = 0.285
+    fittings = {}
+    for side, sign in SIDES:
+        at = (width * sign, -0.545, -0.138)
+        fittings[f"ring_{side}"] = (at, f"wrist_{side}", side,
+                                     Pose(angles=(0, 117 * sign, 13 * sign), scale=1.12))
+        fittings[f"emitter_{side}"] = (at, f"wrist_{side}", side, Pose((0, -0.048, 0.012), scale=1.17))
+
+    def model(side, sign, x, forearm, hand, devices):
+        forearm.box((x, -0.35, -0.19), (0.15, 0.184, 0.122), "obsidian",
+                    chamfer=0.027, rotation=(-0.33, 0, 0))
+        forearm.beam((x, -0.27, -0.126), (x, -0.424, -0.078), 0.018, "violet", sides=6)
+        hand.box((x, -0.493, -0.164), (0.155, 0.108, 0.081), "obsidian", chamfer=0.018)
+        for i, length in enumerate((0.069, 0.087, 0.090, 0.072)):
+            px = x + sign * (i - 1.5) * 0.036
+            hand.beam((px, -0.536, -0.16), (px, -0.536 - length, -0.187),
+                      0.019, "steel", tip=0.014, sides=6)
+            hand.box((px, -0.537 - length, -0.182), (0.027, 0.025, 0.031), "plate", chamfer=0.005)
+        hand.beam((x - sign * 0.066, -0.49, -0.16), (x - sign * 0.108, -0.54, -0.13),
+                  0.020, "steel", sides=6)
+        gyro = devices[f"ring_{side}"]
+        ring(gyro, (x, -0.545, -0.138), 0.113, 0.010, "violet", axis="Y", sides=10)
+        for dx in (-0.112, 0.112):
+            gyro.box((x + dx, -0.545, -0.138), (0.034, 0.035, 0.048), "cyan", chamfer=0.008)
+        emitter = devices[f"emitter_{side}"]
+        emitter.beam((x, -0.527, -0.137), (x, -0.567, -0.137), 0.069, "steel", tip=0.058)
+        ring(emitter, (x, -0.572, -0.137), 0.044, 0.009, "cyan", axis="Y", sides=8)
+        emitter.beam((x, -0.557, -0.137), (x, -0.585, -0.137), 0.024, "violet", sides=6)
+
+    build_viewmodel("mod_gravity_palms", width, "obsidian", "violet", fittings, model)
+
+
