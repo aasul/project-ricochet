@@ -59,3 +59,39 @@ def gravity():
     build_viewmodel("mod_gravity_palms", width, "obsidian", "violet", fittings, model)
 
 
+def arc_knuckles():
+    width = 0.29
+    fittings = {}
+    for side, sign in SIDES:
+        x = width * sign
+        fittings[f"coil_{side}"] = ((x, -0.495, -0.106), f"wrist_{side}", side,
+                                     Pose((0, -0.035, 0), (0, 26 * sign, 0)))
+        fittings[f"arc_tip_{side}"] = ((x, -0.625, -0.11), f"coil_{side}", side,
+                                        Pose((0, -0.011, 0.012), scale=1.28))
+
+    def model(side, sign, x, forearm, hand, devices):
+        forearm.box((x, -0.347, -0.204), (0.18, 0.19, 0.128), "obsidian",
+                    chamfer=0.024, rotation=(-0.37, 0, 0))
+        for dx in (-0.054, 0.054):
+            forearm.beam((x + dx, -0.267, -0.141), (x + dx, -0.425, -0.092),
+                         0.024, "copper", tip=0.014)
+        armored_hand(hand, x, "obsidian", "gold")
+        coil = devices[f"coil_{side}"]
+        tip = devices[f"arc_tip_{side}"]
+        for dx in (-0.061, 0.061):
+            px = x + dx
+            coil.beam((px, -0.438, -0.105), (px, -0.617, -0.105), 0.028, "obsidian", sides=6)
+            for y in (-0.474, -0.504, -0.534, -0.564, -0.594):
+                ring(coil, (px, y, -0.105), 0.036, 0.007, "copper", axis="Y", sides=8)
+            tip.beam((px, -0.604, -0.105), (px, -0.658, -0.103), 0.024, "gold", tip=0.012)
+        nodes = [(x - 0.059, -0.657, -0.103), (x - 0.019, -0.672, -0.077),
+                 (x + 0.005, -0.684, -0.116), (x + 0.059, -0.657, -0.103)]
+        for a, b in zip(nodes, nodes[1:]):
+            tip.beam(a, b, 0.007, "cyan", sides=4)
+
+    build_viewmodel("mod_arc_knuckles", width, "obsidian", "copper", fittings, model)
+
+
+ASSETS = {
+    "mod_pilebunker_lances": lances, "mod_gravity_palms": gravity, "mod_arc_knuckles": arc_knuckles,
+}
