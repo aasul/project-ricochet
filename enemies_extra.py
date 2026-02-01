@@ -60,3 +60,116 @@ def attack(rig, windup_frames, strike_frames, impact, ready, hit, follow):
     })
 
 
+def stalker():
+    joints = {
+        "root": ((0, 0.13, 0.73), (0, 0.13, 0.94), None),
+        "thorax": ((0, 0.12, 0.85), (0, -0.33, 1.13), "root"),
+        "head": ((0, -0.32, 1.13), (0, -0.58, 1.13), "thorax"),
+    }
+    for side, sign in SIDES:
+        hip, knee = (0.23 * sign, 0.18, 0.77), (0.37 * sign, -0.10, 0.49)
+        hock, foot = (0.39 * sign, 0.25, 0.25), (0.42 * sign, 0.05, 0.07)
+        shoulder, elbow = (0.255 * sign, -0.16, 1.03), (0.43 * sign, 0.04, 0.78)
+        wrist = (0.50 * sign, -0.25, 0.61)
+        joints.update({
+            f"hip_{side}": (hip, knee, "root"),
+            f"knee_{side}": (knee, hock, f"hip_{side}"),
+            f"hock_{side}": (hock, foot, f"knee_{side}"),
+            f"foot_{side}": (foot, (foot[0], -0.08, 0.04), f"hock_{side}"),
+            f"shoulder_{side}": (shoulder, elbow, "thorax"),
+            f"elbow_{side}": (elbow, wrist, f"shoulder_{side}"),
+            f"scythe_{side}": (wrist, (wrist[0], -0.54, 0.45), f"elbow_{side}"),
+            f"spark_{side}": ((0.50 * sign, -0.55, 0.555), (0.50 * sign, -0.67, 0.555),
+                             f"scythe_{side}"),
+        })
+    rig = armature("enemy_stalker_rig", joints)
+    abdomen = Parts()
+    abdomen.shell((0, 0.22, 0.79), ((-0.13, 0.16), (-0.05, 0.29), (0.09, 0.28),
+                                     (0.21, 0.14)), "obsidian", sides=6)
+    abdomen.box((0, 0.419, 0.809), (0.25, 0.06, 0.119), "crimson", chamfer=0.027)
+    mount(rig, "root", abdomen)
+    chest = Parts()
+    chest.beam((0, 0.15, 0.88), (0, -0.34, 1.13), 0.25, "obsidian", tip=0.15, sides=6)
+    for side, sign in SIDES:
+        chest.beam((sign * 0.085, -0.36, 1.19), (sign * 0.23, 0.23, 1.23),
+                   0.063, "steel", tip=0.043, sides=4)
+        chest.beam((sign * 0.21, 0.06, 1.19), (sign * 0.25, 0.28, 1.345),
+                   0.046, "plate", tip=0.006, sides=4)
+    mount(rig, "thorax", chest)
+    head = Parts()
+    head.beam((0, -0.325, 1.141), (0, -0.59, 1.144), 0.177, "obsidian", tip=0.115, sides=6)
+    head.box((0, -0.596, 1.153), (0.205, 0.024, 0.038), "red", chamfer=0.006)
+    for _, sign in SIDES:
+        head.beam((sign * 0.10, -0.48, 1.085), (sign * 0.086, -0.67, 1.025),
+                  0.029, "plate", tip=0.006, sides=4)
+    head.box((0, -0.446, 1.314), (0.13, 0.14, 0.072), "crimson", chamfer=0.019)
+    mount(rig, "head", head)
+    for side, sign in SIDES:
+        for joint, radius, style in (("hip", 0.092, "obsidian"), ("knee", 0.069, "steel"),
+                                     ("hock", 0.048, "obsidian"), ("shoulder", 0.084, "obsidian"),
+                                     ("elbow", 0.070, "rust")):
+            bone = f"{joint}_{side}"
+            a, b, _ = joints[bone]
+            part = Parts()
+            leg(part, a, b, radius, style)
+            mount(rig, bone, part)
+        foot = Parts()
+        foot.box((sign * 0.42, 0.012, 0.037), (0.132, 0.194, 0.074), "obsidian", chamfer=0.016)
+        for dx in (-0.032, 0.032):
+            x = sign * 0.42 + dx
+            foot.beam((x, -0.053, 0.043), (x, -0.147, 0.012), 0.023, "plate", tip=0.006, sides=4)
+        mount(rig, f"foot_{side}", foot)
+        scythe = Parts()
+        x = sign * 0.50
+        scythe.box((x, -0.24, 0.62), (0.119, 0.136, 0.126), "obsidian", chamfer=0.023)
+        side_blade(scythe, x, [(-0.21, 0.68), (-0.51, 0.65), (-0.79, 0.49),
+                               (-0.82, 0.26), (-0.66, 0.42), (-0.46, 0.49),
+                               (-0.27, 0.52)], 0.059, "steel")
+        side_blade(scythe, x, [(-0.34, 0.53), (-0.48, 0.49), (-0.66, 0.42),
+                               (-0.82, 0.26), (-0.72, 0.44), (-0.5, 0.53)], 0.074, "plate")
+        scythe.box((x, -0.269, 0.682), (0.082, 0.069, 0.024), "red", chamfer=0.008)
+        mount(rig, f"scythe_{side}", scythe)
+        pin_enemies.mount_flash(rig, f"spark_{side}", "amber")
+
+    add_clip(rig, "idle", 36, {
+        "thorax": {9: Pose(angles=(2, 4, -3)), 22: Pose((0, 0, -0.025), (5, -2, 3))},
+        "head": {10: Pose(angles=(-4, 0, -8)), 24: Pose(angles=(-5, 0, 7))},
+        "scythe_L": {18: Pose(angles=(11, 0, -5))}, "scythe_R": {23: Pose(angles=(9, 0, 5))},
+    })
+    motion = {"root": {4: Pose((0, 0, 0.062), (6, -5, 0)),
+                       12: Pose((0, 0, 0.062), (6, 5, 0))}}
+    for i, (side, _) in enumerate(SIDES):
+        for joint, angles in (
+            ("hip", (-22, 7, 22, -5)), ("knee", (11, -12, 12, 37)),
+            ("hock", (13, 2, -12, -20)), ("foot", (-6, 3, -7, -11)),
+            ("shoulder", (19, 4, -21, -6)), ("elbow", (-29, -8, 18, 7)),
+        ):
+            motion[f"{joint}_{side}"] = {
+                f: Pose(angles=(angles[(j + i * 2) % 4], 0, 0))
+                for j, f in enumerate(range(0, 17, 4))
+            }
+    add_clip(rig, "move", 16, motion)
+    ready = {"root": Pose((0, 0.10, -0.09), (-11, 0, 0)),
+             "thorax": Pose(angles=(-19, 0, -8)),
+             "shoulder_L": Pose(angles=(-51, 14, 25)), "shoulder_R": Pose(angles=(-49, -14, -26)),
+             "scythe_L": Pose(angles=(-30, 0, 25)), "scythe_R": Pose(angles=(-30, 0, -25))}
+    hit = {"root": Pose((0, -0.29, 0.09), (16, 0, 0)),
+           "thorax": Pose(angles=(18, 0, 11)),
+           "shoulder_L": Pose(angles=(58, 0, -47)), "shoulder_R": Pose(angles=(62, 0, 45)),
+           "scythe_L": Pose(angles=(22, 0, -28)), "scythe_R": Pose(angles=(18, 0, 29))}
+    attack(rig, 14, 16, 4, ready, hit, {"root": Pose((0, -0.19, 0.018), (20, 0, 0))})
+
+    reactions(rig, "stalker", 1.35, "head", ("shoulder_L", "shoulder_R", "hip_L", "hip_R"),
+              {"root": Pose((0, 0, -0.12)), "head": Pose(angles=(12, 13, -10)),
+               "thorax": Pose(angles=(19, 0, 0)), "hip_L": Pose(angles=(-18, 0, 0)),
+               "hip_R": Pose(angles=(-18, 0, 0)), "knee_L": Pose(angles=(25, 0, 0)),
+               "knee_R": Pose(angles=(25, 0, 0))},
+              {"root": Pose((0.09, 0.12, -0.15), (-34, 13, -17)),
+               "thorax": Pose(angles=(-26, -10, 10)), "head": Pose((0.03, 0.02, 0.12), (-55, 45, 0)),
+               "scythe_L": Pose(angles=(41, 0, 34)), "scythe_R": Pose(angles=(36, 0, -38))},
+              {"root": Pose((0.17, 0.31, -0.47), (-72, 27, -20), 0.90),
+               "thorax": Pose(angles=(14, 0, 0)), "head": Pose((0.11, -0.08, 0.19), (-92, 69, 5), 0.48),
+               "scythe_L": Pose(angles=(48, 0, 43)), "scythe_R": Pose(angles=(46, 0, -46))})
+
+    pin_enemies.stalker(rig)
+
