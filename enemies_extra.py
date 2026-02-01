@@ -173,3 +173,78 @@ def stalker():
 
     pin_enemies.stalker(rig)
 
+
+def shieldbearer():
+    joints = {
+        "root": ((0, 0, 0.86), (0, 0, 1.06), None),
+        "torso": ((0, 0, 1.07), (0, 0, 1.53), "root"),
+        "head": ((0, -0.06, 1.53), (0, -0.06, 1.8), "torso"),
+        "shield": ((0.38, -0.43, 1.13), (0.38, -0.55, 1.13), "elbow_L"),
+        "baton": ((-0.47, -0.22, 0.95), (-0.51, -0.58, 1.19), "elbow_R"),
+    }
+    for side, sign in SIDES:
+        hip, knee = (0.21 * sign, 0.01, 0.86), (0.24 * sign, -0.105, 0.47)
+        ankle = (0.25 * sign, 0.035, 0.13)
+        shoulder = (0.36 * sign, -0.005, 1.43)
+        elbow = (0.46 * sign, -0.15 if sign < 0 else -0.25, 1.11)
+        hand = (0.47 * sign, -0.22 if sign < 0 else -0.43, 0.95 if sign < 0 else 1.13)
+        joints.update({
+            f"hip_{side}": (hip, knee, "root"), f"knee_{side}": (knee, ankle, f"hip_{side}"),
+            f"boot_{side}": (ankle, (ankle[0], -0.18, 0.08), f"knee_{side}"),
+            f"shoulder_{side}": (shoulder, elbow, "torso"),
+            f"elbow_{side}": (elbow, hand, f"shoulder_{side}"),
+        })
+    # Tool joints follow the arm joints in edit-bone creation order.
+    for tool in ("shield", "baton"):
+        joints[tool] = joints.pop(tool)
+    joints["viewport"] = ((0.36, -0.638, 1.126), (0.36, -0.723, 1.126), "shield")
+    rig = armature("enemy_shieldbearer_rig", joints)
+    hips = Parts()
+    hips.box((0, 0.018, 0.90), (0.60, 0.36, 0.21), "iron", chamfer=0.037)
+    hips.box((0, -0.173, 0.88), (0.35, 0.075, 0.16), "hazard", chamfer=0.011)
+    mount(rig, "root", hips)
+    torso = Parts()
+    torso.box((0, 0, 1.27), (0.75, 0.45, 0.51), "steel", chamfer=0.057)
+    torso.box((0, -0.251, 1.34), (0.62, 0.104, 0.21), "plate", chamfer=0.031)
+    torso.box((0, -0.311, 1.32), (0.204, 0.028, 0.076), "cyan", chamfer=0.013)
+    for _, sign in SIDES:
+        torso.box((sign * 0.255, 0.227, 1.23), (0.153, 0.141, 0.37), "obsidian", chamfer=0.025)
+        torso.box((sign * 0.26, 0.304, 1.28), (0.072, 0.021, 0.16), "cyan", chamfer=0.006)
+    mount(rig, "torso", torso)
+    head = Parts()
+    head.box((0, -0.065, 1.692), (0.36, 0.33, 0.316), "steel", chamfer=0.047)
+    head.box((0, -0.241, 1.704), (0.302, 0.065, 0.146), "iron", chamfer=0.018)
+    head.box((0, -0.278, 1.718), (0.247, 0.017, 0.039), "cyan", chamfer=0.005)
+    head.box((0, -0.264, 1.627), (0.197, 0.038, 0.042), "hazard", chamfer=0.007)
+    mount(rig, "head", head)
+    for side, sign in SIDES:
+        for joint, radius, style in (("hip", 0.127, "steel"), ("knee", 0.14, "steel"),
+                                     ("shoulder", 0.15, "plate"), ("elbow", 0.106, "steel")):
+            bone = f"{joint}_{side}"
+            a, b, _ = joints[bone]
+            part = Parts()
+            leg(part, a, b, radius, style, stripe="hazard")
+            mount(rig, bone, part)
+        boot = Parts()
+        boot.box((0.25 * sign, -0.066, 0.081), (0.288, 0.403, 0.162), "iron", chamfer=0.032)
+        boot.box((0.25 * sign, -0.169, 0.137), (0.218, 0.178, 0.109), "plate", chamfer=0.016)
+        mount(rig, f"boot_{side}", boot)
+    shield = Parts()
+    outline = [(0.02, 0.52), (0.74, 0.52), (0.85, 0.71), (0.85, 1.52), (0.70, 1.68),
+               (-0.035, 1.68), (-0.12, 1.54), (-0.12, 0.73)]
+    bottom, top = 0.978, 1.245
+    left, right = 0.18, 0.54
+    for face in (
+        [*outline[:3], (0.85, bottom), (-0.12, bottom), outline[-1]],
+        [(-0.12, top), (0.85, top), *outline[3:7]],
+        [(-0.12, bottom), (left, bottom), (left, top), (-0.12, top)],
+        [(right, bottom), (0.85, bottom), (0.85, top), (right, top)],
+    ):
+        shield.blade(face, -0.47, -0.61, "steel")
+    for (x, z), (nx, nz) in zip(outline, outline[1:] + outline[:1]):
+        shield.beam((x, -0.624, z), (nx, -0.624, nz), 0.036, "iron", sides=6)
+        shield.beam((x, -0.653, z), (nx, -0.653, nz), 0.014, "cyan", sides=6)
+    for x in (0.119, 0.601):
+        shield.box((x, -0.637, 1.13), (0.122, 0.061, 0.49), "obsidian", chamfer=0.027)
+    for z in (0.939, 1.302):
+        shield.box((0.36, -0.638, z), (0.44, 0.063, 0.075), "obsidian", chamfer=0.018)
