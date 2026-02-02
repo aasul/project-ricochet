@@ -248,3 +248,57 @@ def shieldbearer():
         shield.box((x, -0.637, 1.13), (0.122, 0.061, 0.49), "obsidian", chamfer=0.027)
     for z in (0.939, 1.302):
         shield.box((0.36, -0.638, z), (0.44, 0.063, 0.075), "obsidian", chamfer=0.018)
+    shield.box((0.36, -0.675, 1.32), (0.63, 0.022, 0.108), "hazard", chamfer=0.012)
+    mount(rig, "shield", shield)
+    viewport = Parts()
+    viewport.box((0.36, -0.574, 1.112), (0.354, 0.146, 0.262), "obsidian", chamfer=0.008)
+    for x in (0.23, 0.36, 0.49):
+        viewport.box((x, -0.655, 1.114), (0.059, 0.035, 0.212), "plate", chamfer=0.008)
+    viewport.box((0.36, -0.667, 1.20), (0.26, 0.020, 0.04), "cyan", chamfer=0.004)
+    mount(rig, "viewport", viewport)
+    baton = Parts()
+    baton.beam((-0.47, -0.183, 0.93), (-0.53, -0.662, 1.27), 0.065, "obsidian", tip=0.054)
+    baton.beam((-0.512, -0.507, 1.15), (-0.546, -0.744, 1.318), 0.071, "cyan", tip=0.048, sides=6)
+    for dx in (-0.053, 0.053):
+        baton.beam((-0.51 + dx, -0.476, 1.16), (-0.55 + dx, -0.757, 1.32), 0.026, "plate", sides=4)
+    mount(rig, "baton", baton)
+    add_clip(rig, "idle", 56, {
+        "torso": {14: Pose(angles=(-3, 0, 2)), 32: Pose(angles=(-4, -2, 0))},
+        "shield": {27: Pose(angles=(-3, 0, -3))}, "head": {24: Pose(angles=(3, 0, -8))},
+    })
+    move = {"root": {8: Pose((0, 0, 0.046), (0, 2, 0)),
+                      24: Pose((0, 0, 0.046), (0, -2, 0))},
+            "shield": {8: Pose(angles=(2, 0, 2)), 24: Pose(angles=(3, 0, -2))},
+            "torso": {8: Pose(angles=(3, 1, -4)), 24: Pose(angles=(3, -1, 4))}}
+    for i, (side, _) in enumerate(SIDES):
+        for bone, angles in (("hip", (-16, -4, 17, 1)), ("knee", (6, 9, 8, 31)),
+                             ("boot", (8, -4, -17, -23))):
+            move[f"{bone}_{side}"] = {
+                f: Pose(angles=(angles[(j + i * 2) % 4], 0, 0))
+                for j, f in enumerate(range(0, 33, 8))
+            }
+    add_clip(rig, "move", 32, move)
+    attack(rig, 23, 19, 5,
+           {"root": Pose((0, 0.09, -0.05), (0, 0, -12)),
+            "shield": Pose(angles=(0, 0, -36)), "shoulder_R": Pose(angles=(-42, -11, -31)),
+            "elbow_R": Pose(angles=(-61, 0, 7)), "baton": Pose(angles=(-17, 0, 0))},
+           {"root": Pose((0, -0.21, -0.04), (10, 0, 13)),
+            "shield": Pose(angles=(0, 0, 17)), "shoulder_R": Pose(angles=(19, 0, 32)),
+            "elbow_R": Pose(angles=(-8, 0, 14)), "baton": Pose(angles=(24, 0, 0))},
+           {"root": Pose((0, -0.13, -0.04), (9, 0, 6))})
+    reactions(rig, "shieldbearer", 1.85, "head", ("shield", "baton", "hip_L", "hip_R"),
+              {"root": Pose((0, 0, -0.08), (8, 0, 0)), "shield": Pose(angles=(4, 2, 64)),
+               "head": Pose(angles=(12, -7, 4)), "elbow_L": Pose(angles=(-16, 0, 18)),
+               "hip_L": Pose(angles=(-13, 0, 0)), "hip_R": Pose(angles=(-13, 0, 0))},
+              {"root": Pose((0.04, 0.17, -0.13), (-31, -10, 6)),
+               "shield": Pose((0.12, 0.04, 0.06), (16, -28, 95)),
+               "head": Pose((0, 0.005, 0.09), (-50, 18, 8)), "elbow_L": Pose(angles=(4, 0, 12)),
+               "baton": Pose(angles=(-29, 22, -15))},
+              {"root": Pose((0.19, 0.32, -0.52), (-74, -16, 16), 0.92),
+               "shield": Pose((0.35, 0.12, 0.07), (28, -13, 109)),
+               "head": Pose((0, 0.035, 0.15), (-71, 32, 19), 0.59),
+               "elbow_L": Pose(angles=(29, 0, 21)), "baton": Pose(angles=(-33, 25, -25))})
+
+    pin_enemies.shieldbearer(rig)
+
+
