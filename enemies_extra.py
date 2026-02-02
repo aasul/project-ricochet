@@ -302,3 +302,93 @@ def shieldbearer():
     pin_enemies.shieldbearer(rig)
 
 
+def mortar():
+    joints = {
+        "root": ((0, 0, 0.68), (0, 0, 0.9), None),
+        "turret": ((0, 0.04, 1.11), (0, 0.04, 1.39), "root"),
+        "barrel": ((0, 0.07, 1.32), (0, -0.75, 1.49), "turret"),
+        "muzzle_flash": ((0, -0.766, 1.486), (0, -0.86, 1.501), "barrel"),
+    }
+    for i, angle in enumerate((35, 155, 275), 1):
+        dx, dy = sin(radians(angle)), -cos(radians(angle))
+        hip, knee, foot = (0.37 * dx, 0.37 * dy, 0.67), (0.68 * dx, 0.68 * dy, 0.43), (0.88 * dx, 0.88 * dy, 0.10)
+        joints[f"leg_{i}"] = (hip, knee, "root")
+        joints[f"knee_{i}"] = (knee, foot, f"leg_{i}")
+        joints[f"foot_{i}"] = (foot, (foot[0] + dx * 0.10, foot[1] + dy * 0.10, 0.05), f"knee_{i}")
+    rig = armature("enemy_mortar_rig", joints)
+    base = Parts()
+    base.shell((0, 0, 0.70), ((-0.24, 0.41), (-0.10, 0.57), (0.13, 0.57),
+                              (0.32, 0.38)), "steel", sides=6)
+    base.shell((0, 0, 0.70), ((-0.11, 0.575), (-0.02, 0.575)), "hazard", sides=6)
+    base.box((0, -0.507, 0.76), (0.38, 0.105, 0.20), "obsidian", chamfer=0.023)
+    for x in (-0.12, 0, 0.12):
+        base.box((x, -0.564, 0.784), (0.063, 0.013, 0.071), "amber", chamfer=0.009)
+    mount(rig, "root", base)
+    turret = Parts()
+    turret.shell((0, 0.04, 1.11), ((-0.14, 0.34), (-0.06, 0.39), (0.18, 0.39)), "iron", sides=8)
+    turret.box((0, 0.276, 1.432), (0.60, 0.44, 0.436), "rust", chamfer=0.048)
+    turret.box((0, 0.20, 1.598), (0.49, 0.37, 0.077), "steel", chamfer=0.024)
+    for _, sign in SIDES:
+        turret.box((sign * 0.294, 0.231, 1.373), (0.069, 0.32, 0.128), "hazard", chamfer=0.011)
+    mount(rig, "turret", turret)
+    barrel = Parts()
+    barrel.beam((0, 0.18, 1.33), (0, -0.73, 1.48), 0.124, "steel", tip=0.108, sides=8)
+    for y, z in ((-0.18, 1.385), (-0.36, 1.417), (-0.54, 1.449)):
+        ring(barrel, (0, y, z), 0.119, 0.012, "amber", axis="Y", sides=8)
+    barrel.beam((0, -0.63, 1.465), (0, -0.81, 1.488), 0.157, "iron", tip=0.146)
+    ring(barrel, (0, -0.816, 1.489), 0.117, 0.013, "amber", axis="Y", sides=8)
+    barrel.beam((0, -0.795, 1.488), (0, -0.814, 1.488), 0.095, "amber", sides=8)
+    for _, sign in SIDES:
+        barrel.beam((sign * 0.148, 0.005, 1.33), (sign * 0.148, -0.61, 1.45), 0.031, "gold", sides=6)
+    mount(rig, "barrel", barrel)
+    pin_enemies.mount_flash(rig, "muzzle_flash", "amber")
+    for i in range(1, 4):
+        for joint, radius, style in (("leg", 0.132, "steel"), ("knee", 0.105, "iron")):
+            bone = f"{joint}_{i}"
+            a, b, _ = joints[bone]
+            piece = Parts()
+            leg(piece, a, b, radius, style, stripe="hazard")
+            mount(rig, bone, piece)
+        foot = Parts()
+        x, y, _ = joints[f"foot_{i}"][0]
+        foot.shell((x, y, 0), ((0, 0.191), (0.047, 0.191), (0.144, 0.114)), "iron", sides=6)
+        foot.shell((x, y, 0), ((0.123, 0.12), (0.159, 0.12)), "plate", sides=6)
+        mount(rig, f"foot_{i}", foot)
+    add_clip(rig, "idle", 60, {
+        "turret": {15: Pose(angles=(0, 0, 12)), 42: Pose(angles=(0, 0, -12))},
+        "barrel": {29: Pose(angles=(-5, 0, 0))},
+    })
+    gait = {"root": {5: Pose((0, 0, 0.036), (2, 0, 0)), 15: Pose((0, 0, 0.042), (-1, 2, 0)),
+                      25: Pose((0, 0, 0.037), (-1, -2, 0))},
+            "turret": {15: Pose(angles=(0, 0, 4)), 25: Pose(angles=(0, 0, -5))}}
+    for i in range(1, 4):
+        for bone, angles in (("leg", (-13, 2, 12, 7, -2, -13)), ("knee", (23, 3, 1, 4, 7, 19)),
+                             ("foot", (-9, -5, -3, -3, 1, -8))):
+            gait[f"{bone}_{i}"] = {
+                f: Pose(angles=(angles[(j + (i - 1) * 2) % 6], 0, 0))
+                for j, f in enumerate(range(0, 31, 5))
+            }
+    add_clip(rig, "move", 30, gait)
+    attack(rig, 29, 20, 4,
+           {"root": Pose((0, 0, -0.063)), "turret": Pose(angles=(-8, 0, 0)),
+            "barrel": Pose(angles=(-20, 0, 0))},
+           {"root": Pose((0, 0.088, -0.028), (-4, 0, 0)),
+            "turret": Pose(angles=(-13, 0, 0)), "barrel": Pose((0, 0.245, -0.06), (-25, 0, 0))},
+           {"barrel": Pose((0, 0.085, -0.021), (-18, 0, 0)), "root": Pose((0, 0.041, 0))})
+    reactions(rig, "mortar", 1.65, "barrel", ("leg_1", "leg_2", "leg_3"),
+              {"root": Pose((0, 0, -0.11), (3, 8, 0)), "turret": Pose(angles=(12, 0, 15)),
+               "barrel": Pose((0, 0.035, 0), (18, 0, -6))},
+              {"root": Pose((0, 0.16, -0.13), (-27, -10, 6)),
+               "turret": Pose(angles=(-21, -10, -16)),
+               "barrel": Pose((0, 0.24, 0.09), (-45, 0, -18)),
+               "leg_1": Pose(angles=(32, 0, 7)), "leg_2": Pose(angles=(29, 0, -7)),
+               "leg_3": Pose(angles=(40, 0, 1))},
+              {"root": Pose((0.11, 0.35, -0.35), (-65, -16, 17), 0.88),
+               "turret": Pose(angles=(-30, -21, -37)),
+               "barrel": Pose((0.09, 0.35, 0.14), (-92, 11, -34), 0.76),
+               "leg_1": Pose(angles=(40, 0, 9)), "leg_2": Pose(angles=(36, 0, -17)),
+               "leg_3": Pose(angles=(52, 0, 8))})
+
+    pin_enemies.mortar(rig)
+
+
