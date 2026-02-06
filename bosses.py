@@ -219,3 +219,87 @@ def warden():
                  hook=Pose(angles=(29, 10, 16)))
     finish_clips(rig, ready, impact_pose, wreck)
 
+
+def overlord():
+    joints = {
+        "root": ((0, 0, 1.73), (0, 0, 2.15), None),
+        "torso": ((0, 0, 2.08), (0, 0, 3.73), "root"),
+        "halo": ((0, 0.19, 3.69), (0, 0.19, 4.09), "torso"),
+        "reactor": ((0, -0.52, 2.88), (0, -0.67, 2.88), "torso"),
+        "shutter_L": ((0.68, -0.37, 2.86), (0.68, -0.37, 3.21), "torso"),
+        "shutter_R": ((-0.68, -0.37, 2.86), (-0.68, -0.37, 3.21), "torso"),
+    }
+    arms = []
+    for side, sign in SIDES:
+        for tier in ("upper", "lower"):
+            upper = tier == "upper"
+            suffix = f"{tier}_{side}"
+            shoulder = (sign * (0.92 if upper else 0.70), 0.03, 3.53 if upper else 2.62)
+            elbow = (sign * (1.52 if upper else 1.25), -0.10, 3.15 if upper else 2.17)
+            wrist = (sign * (1.74 if upper else 1.01), -0.50, 2.77 if upper else 1.67)
+            head = (wrist[0], -0.88, wrist[2] - 0.16)
+            joints.update({
+                f"shoulder_{suffix}": (shoulder, elbow, "torso"),
+                f"elbow_{suffix}": (elbow, wrist, f"shoulder_{suffix}"),
+                f"piston_{suffix}": (wrist, head, f"elbow_{suffix}"),
+            })
+            arms.append((suffix, sign, upper))
+        hip, knee = (sign * 0.44, 0.04, 1.72), (sign * 0.64, -0.16, 1.09)
+        ankle = (sign * 0.69, 0.13, 0.53)
+        joints.update({
+            f"hip_{side}": (hip, knee, "root"), f"knee_{side}": (knee, ankle, f"hip_{side}"),
+            f"heel_{side}": (ankle, (ankle[0], -0.24, 0.24), f"knee_{side}"),
+        })
+    rig = armature("boss_overlord_rig", joints)
+    hip = Parts()
+    hip.shell((0, 0.04, 1.71), ((-0.53, 0.14), (-0.20, 0.51), (0.21, 0.63),
+                               (0.42, 0.47)), "obsidian", sides=6)
+    hip.shell((0, 0.04, 1.71), ((-0.25, 0.45), (-0.15, 0.55)), "gold", sides=6)
+    hip.beam((0, 0.075, 1.25), (0, 0.075, 0.99), 0.22, "iron", tip=0.165, sides=6)
+    ring(hip, (0, 0.075, 1.008), 0.153, 0.021, "red", sides=8)
+    mount(rig, "root", hip)
+    chest = Parts()
+    chest.shell((0, 0.025, 2.76), ((-0.82, 0.40), (-0.47, 0.61), (0.43, 0.93),
+                                  (0.87, 0.86), (1.06, 0.44)), "obsidian", sides=8)
+    chest.beam((0, -0.24, 2.88), (0, -0.66, 2.88), 0.66, "iron", tip=0.64, sides=12)
+    ring(chest, (0, -0.674, 2.88), 0.548, 0.042, "gold", axis="Y", sides=12)
+    chest.box((0, -0.31, 3.669), (0.55, 0.52, 0.30), "steel", chamfer=0.072)
+    chest.box((0, -0.581, 3.669), (0.36, 0.039, 0.059), "red", chamfer=0.009)
+    for _, sign in SIDES:
+        x = sign * 0.72
+        chest.box((x, 0.41, 3.04), (0.34, 0.38, 1.08), "steel", chamfer=0.062,
+                  rotation=(0, sign * -0.31, 0))
+        chest.beam((sign * 0.41, -0.38, 2.21), (sign * 0.90, -0.34, 3.29),
+                   0.102, "gold", tip=0.089, sides=6)
+    mount(rig, "torso", chest)
+    reactor = Parts()
+    reactor.beam((0, -0.55, 2.88), (0, -0.718, 2.88), 0.455, "crimson", tip=0.427, sides=12)
+    ring(reactor, (0, -0.741, 2.88), 0.389, 0.029, "red", axis="Y", sides=12)
+    for i in range(6):
+        a = i * tau / 6
+        reactor.beam((0.19 * cos(a), -0.768, 2.88 + 0.19 * sin(a)),
+                     (0.40 * cos(a + 0.32), -0.779, 2.88 + 0.40 * sin(a + 0.32)),
+                     0.058, "amber" if i % 2 else "gold", tip=0.042, sides=6)
+    octahedron(reactor, (0, -0.772, 2.88), 0.26, -0.224, 0.225, "amber")
+    mount(rig, "reactor", reactor)
+    for side, sign in SIDES:
+        shutter = Parts()
+        outline = [(0.40, 2.24), (0.64, 2.39), (0.77, 2.88), (0.61, 3.35),
+                   (0.35, 3.49), (0.41, 3.23), (0.51, 2.91), (0.47, 2.57)]
+        pts = [(sign * x, z) for x, z in outline]
+        shutter.blade(pts if sign > 0 else pts[::-1], -0.49, -0.742, "steel")
+        shutter.beam((sign * 0.62, -0.765, 2.56), (sign * 0.64, -0.765, 3.21),
+                     0.031, "amber", sides=6)
+        mount(rig, f"shutter_{side}", shutter)
+    halo = Parts()
+    ring(halo, (0, 0.19, 3.69), 0.726, 0.081, "iron", axis="Y", sides=12)
+    ring(halo, (0, 0.092, 3.69), 0.681, 0.021, "red", axis="Y", sides=12)
+    for i in range(8):
+        a = i * tau / 8
+        x, z = 0.734 * cos(a), 3.69 + 0.734 * sin(a)
+        halo.box((x, 0.173, z), (0.31, 0.325, 0.255), "gold", chamfer=0.028,
+                 rotation=(0, -a, 0))
+    halo.box((0, 0.181, 4.47), (0.30, 0.29, 0.26), "steel", chamfer=0.051)
+    halo.box((0, 0.018, 4.496), (0.154, 0.044, 0.116), "amber", chamfer=0.009)
+    mount(rig, "halo", halo)
+
