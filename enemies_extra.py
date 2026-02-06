@@ -392,3 +392,90 @@ def mortar():
     pin_enemies.mortar(rig)
 
 
+def siphon():
+    center = (0, 0, 0.93)
+    joints = {"root": (center, (0, 0, 1.16), None),
+              "core": ((0, -0.24, 0.93), (0, -0.46, 0.93), "root"),
+              "orbit": (center, (0, 0, 1.12), "root")}
+    axes = []
+    for i, angle in enumerate((0, 120, 240), 1):
+        dx, dy = sin(radians(angle)), -cos(radians(angle))
+        axes.append((dx, dy))
+        joints[f"fin_{i}"] = ((dx * 0.55, dy * 0.55, 0.93),
+                              (dx * 0.78, dy * 0.78, 1.08), "orbit")
+        joints[f"tether_{i}"] = ((dx * 0.79, dy * 0.79, 1.01),
+                                 (dx * 0.98, dy * 0.98, 1.01), f"fin_{i}")
+    rig = armature("enemy_siphon_rig", joints)
+    body = Parts()
+    body.shell(center, ((-0.64, 0.025), (-0.42, 0.19), (-0.19, 0.34), (0.18, 0.32),
+                        (0.37, 0.20), (0.49, 0.08)), "obsidian", sides=6)
+    body.shell(center, ((-0.42, 0.192), (-0.33, 0.251)), "violet", sides=6)
+    body.shell(center, ((0.343, 0.215), (0.40, 0.175)), "steel", sides=6)
+    body.beam((0, -0.18, 0.93), (0, -0.352, 0.93), 0.22, "iron", tip=0.206, sides=6)
+    ring(body, (0, -0.357, 0.93), 0.183, 0.017, "gold", axis="Y", sides=6)
+    body.box((0, 0, 1.475), (0.14, 0.13, 0.05), "obsidian", chamfer=0.022)
+    mount(rig, "root", body)
+    eye = Parts()
+    octahedron(eye, (0, -0.392, 0.93), 0.17, -0.169, 0.169, "violet")
+    eye.beam((0, -0.397, 0.93), (0, -0.53, 0.93), 0.067, "cyan", tip=0.022, sides=4)
+    mount(rig, "core", eye)
+    for i, (dx, dy) in enumerate(axes, 1):
+        fin = Parts()
+        a, b, _ = joints[f"fin_{i}"]
+        fin.beam(a, b, 0.115, "obsidian", tip=0.103, sides=4)
+        fin.beam((dx * 0.66, dy * 0.66, 0.93), (dx * 0.48, dy * 0.48, 1.41),
+                 0.103, "obsidian", tip=0.011, sides=4)
+        fin.beam((dx * 0.63, dy * 0.63, 0.95), (dx * 0.56, dy * 0.56, 0.55),
+                 0.094, "steel", tip=0.012, sides=4)
+        fin.beam((dx * 0.715, dy * 0.715, 0.94), (dx * 0.525, dy * 0.525, 1.34),
+                 0.025, "violet", tip=0.012, sides=6)
+        mount(rig, f"fin_{i}", fin)
+        nozzle = Parts()
+        p, q, _ = joints[f"tether_{i}"]
+        nozzle.beam(p, q, 0.073, "obsidian", tip=0.047, sides=6)
+        nozzle.beam(q, (dx * 1.06, dy * 1.06, 1.01), 0.043, "violet", tip=0.008, sides=6)
+        mount(rig, f"tether_{i}", nozzle)
+
+    for name, duration, tilt, lift in (("idle", 96, 2, 0.072), ("move", 56, 12, 0.10)):
+        motion = {"orbit": {f: Pose(angles=(0, 0, i * 90))
+                             for i, f in enumerate(range(0, duration + 1, duration // 4))},
+                  "root": {0: Pose(angles=(tilt, 0, 0)),
+                           duration // 4: Pose((0, 0, lift), (tilt, 4, 0)),
+                           duration * 3 // 4: Pose((0, 0, lift / 2), (tilt, -4, 0)),
+                           duration: Pose(angles=(tilt, 0, 0))},
+                  "core": {duration // 2: Pose((0, -0.015, 0), scale=1.12)}}
+        for i in range(1, 4):
+            motion[f"fin_{i}"] = {duration // 4: Pose(angles=(4 * i, 0, -4)),
+                                   duration * 3 // 4: Pose(angles=(-4 * i, 0, 4))}
+        add_clip(rig, name, duration, motion)
+    ready = {"root": Pose((0, 0, 0.12), (-8, 0, 0)),
+             "orbit": Pose(angles=(0, 0, 60)), "core": Pose((0, -0.065, 0), scale=1.25)}
+    hit = {"root": Pose((0, 0, 0.04), (6, 0, 0)),
+           "orbit": Pose(angles=(0, 0, 75)), "core": Pose((0, -0.097, 0), scale=1.42)}
+    for i, (dx, dy) in enumerate(axes, 1):
+        ready[f"fin_{i}"] = Pose((dx * 0.11, dy * 0.11, 0), (0, 0, 13))
+        hit[f"fin_{i}"] = Pose((dx * 0.29, dy * 0.29, 0.02), (0, 0, -9))
+        ready[f"tether_{i}"] = Pose(scale=0.7)
+        hit[f"tether_{i}"] = Pose((dx * 0.12, dy * 0.12, 0), scale=1.52)
+    attack(rig, 24, 23, 5, ready, hit, {"core": Pose((0, -0.07, 0), scale=1.29)})
+
+    contact = {"root": Pose((0, 0.14, -0.08), (-25, 18, 15)),
+               "orbit": Pose(angles=(0, 0, -38)),
+               "core": Pose((0, -0.21, 0.065), (-23, 0, 0), 1.35)}
+    final = {"root": Pose((0.12, 0.28, -0.53), (-39, 29, 22), 0.83),
+             "orbit": Pose(angles=(0, 0, -101)), "core": Pose((0, -0.34, 0.13), scale=0.42)}
+    for i, (dx, dy) in enumerate(axes, 1):
+        contact[f"fin_{i}"] = Pose((dx * 0.19, dy * 0.19, -0.02), (28, 0, 17))
+        final[f"fin_{i}"] = Pose((dx * 0.31, dy * 0.31, -0.10), (49, 0, 24), 0.78)
+    reactions(rig, "siphon", 1.50, "core", ("fin_1", "fin_2", "fin_3"),
+              {"root": Pose((0, 0, -0.19), (10, -8, 4)),
+               "core": Pose((0, -0.09, 0), scale=1.26), "orbit": Pose(angles=(0, 0, -12))},
+              contact, final)
+
+    pin_enemies.siphon(rig)
+
+
+ASSETS = {
+    "enemy_stalker": stalker, "enemy_shieldbearer": shieldbearer,
+    "enemy_mortar": mortar, "enemy_siphon": siphon,
+}
