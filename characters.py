@@ -111,3 +111,12 @@ def build(name, mechanism, width, shell, accent, model):
     mount(rig, "grapple_hatch", hatch)
     animate(rig, mechanism)
 
+
+def device_pose(mechanism, force):
+    if mechanism == "blade":
+        return Pose((0, -0.165 * force, 0.034 * force))
+    if mechanism == "coil":
+        return Pose(angles=(0, 32 * force, 0), scale=1 + 0.18 * force)
+    return Pose((0, -0.102 * force, 0.012 * force))
+
+
