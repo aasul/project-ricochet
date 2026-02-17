@@ -120,3 +120,78 @@ def device_pose(mechanism, force):
     return Pose((0, -0.102 * force, 0.012 * force))
 
 
+def animate(rig, mechanism):
+    def clip(rig, name, duration, motion):
+        if name in LEGACY_FINISHERS or name in FINISHERS:
+            expected, impact = (LEGACY_FINISHERS | FINISHERS)[name]
+            if expected != duration:
+                raise ValueError(f"{name} source duration changed to {duration} frames")
+            if name in FINISHERS and name not in STEAM_FINISHERS:
+                beats = {impact - 2: 0.34, impact: 1.3, impact + 3: 0.48}
+            else:
+                beats = {impact - 3: 0.62, impact: 1, impact + 2: 0.42}
+            for side, _ in SIDES:
+                motion[f"{mechanism}_{side}"] = {
+                    frame: device_pose(mechanism, force) for frame, force in beats.items()
+                }
+        elif name.startswith("punch_"):
+            side = "L" if name == "punch_left" else "R"
+            motion[f"{mechanism}_{side}"] = {2: device_pose(mechanism, 0.22),
+                                             4: device_pose(mechanism, 1),
+                                             7: device_pose(mechanism, 0.25)}
+        elif name in ("slam_down", "grapple_fire"):
+            impact = 11 if name == "slam_down" else 5
+            for side, _ in SIDES:
+                strength = 1 if side == "L" or name == "slam_down" else 0.64
+                motion[f"{mechanism}_{side}"] = {impact: device_pose(mechanism, strength),
+                                                 impact + 3: device_pose(mechanism, 0.25)}
+            if mechanism == "coil" and name == "grapple_fire":
+                motion["shoulder_R"] = {4: Pose((0.06, -0.20, 0.11), (-6, 0, 11)),
+                                        9: Pose((0.05, -0.23, 0.09), (-4, 0, 10))}
+        else:
+            for side, _ in SIDES:
+                motion[f"{mechanism}_{side}"] = {24: device_pose(mechanism, 0.14)}
+        add_clip(rig, name, duration, motion)
+
+    add_animations(rig, clip)
+    if mechanism == "blade":
+        special = {
+            "view_root": {6: Pose((0, 0.065, 0.09), (-11, 0, -6)),
+                          12: Pose((0, -0.18, 0.055), (9, 0, 16)),
+                          18: Pose((0, -0.12, -0.07), (18, 0, -12))},
+            "shoulder_L": {8: Pose((0.17, -0.12, 0.12), (-20, 0, 42)),
+                           12: Pose((-0.25, -0.41, 0.15), (-3, 0, -29))},
+            "shoulder_R": {12: Pose((-0.16, -0.05, 0.15), (-18, 0, -44)),
+                           18: Pose((0.25, -0.41, 0.12), (5, 0, 29))},
+            "blade_L": {6: device_pose(mechanism, 1), 15: device_pose(mechanism, 1)},
+            "blade_R": {9: device_pose(mechanism, 1), 21: device_pose(mechanism, 1)},
+        }
+    elif mechanism == "coil":
+        special = {
+            "view_root": {6: Pose((0, 0.08, 0.13), (-16, 0, 0)),
+                          12: Pose((0, -0.16, 0.04), (5, 0, 0)),
+                          18: Pose((0, -0.11, 0.05), (-4, 0, 0))},
+            "shoulder_L": {12: Pose((0.09, -0.3, 0.14), (-8, 0, 24))},
+            "shoulder_R": {12: Pose((-0.09, -0.3, 0.14), (-8, 0, -24))},
+            "wrist_L": {12: Pose(angles=(-16, 0, 0)), 17: Pose(angles=(10, 0, 0))},
+            "wrist_R": {12: Pose(angles=(-16, 0, 0)), 17: Pose(angles=(10, 0, 0))},
+            "coil_L": {8: device_pose(mechanism, 0.8), 12: device_pose(mechanism, 1.7)},
+            "coil_R": {8: device_pose(mechanism, 0.8), 12: device_pose(mechanism, 1.7)},
+            "grapple_hatch": {9: Pose(angles=(0, 85, 0)), 19: Pose(angles=(0, 90, 0))},
+        }
+    else:
+        special = {
+            "view_root": {9: Pose((0, 0.12, 0.29), (-28, 0, 0)),
+                          15: Pose((0, -0.12, -0.17), (28, 0, 0)),
+                          19: Pose((0, -0.22, -0.20), (30, 0, 0))},
+            "shoulder_L": {9: Pose((-0.12, 0.02, 0.11)), 15: Pose((-0.14, -0.37, 0.05))},
+            "shoulder_R": {9: Pose((0.12, 0.02, 0.11)), 15: Pose((0.14, -0.37, 0.05))},
+            "piston_L": {15: device_pose(mechanism, 1.65), 19: device_pose(mechanism, 1.12)},
+            "piston_R": {15: device_pose(mechanism, 1.65), 19: device_pose(mechanism, 1.12)},
+        }
+    add_clip(rig, "ability_special", VIEW_COMBAT["ability_special"], special)
+
+    add_expansion_finishers(rig, clip, symmetric=mechanism == "piston")
+    add_player_pins(rig, mechanism, device_pose)
+    add_steam_finishers(rig, clip)
+
