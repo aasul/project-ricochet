@@ -303,3 +303,103 @@ def overlord():
     halo.box((0, 0.018, 4.496), (0.154, 0.044, 0.116), "amber", chamfer=0.009)
     mount(rig, "halo", halo)
 
+    for suffix, sign, upper in arms:
+        for joint, radius, style in (("shoulder", 0.24 if upper else 0.19, "steel"),
+                                     ("elbow", 0.218 if upper else 0.145, "obsidian")):
+            bone = f"{joint}_{suffix}"
+            a, b, _ = joints[bone]
+            limb = Parts()
+            leg(limb, a, b, radius, style, stripe="gold")
+            for d in (-1, 1):
+                limb.beam((a[0], a[1] + d * radius * 0.65, a[2] - 0.04),
+                          (b[0], b[1] + d * radius * 0.65, b[2] + 0.044),
+                          radius * 0.22, "plate", sides=6)
+            mount(rig, bone, limb)
+        piston = Parts()
+        bone = f"piston_{suffix}"
+        a, b, _ = joints[bone]
+        x, y, z = b
+        r = 0.244 if upper else 0.181
+        piston.beam(a, b, r * 0.71, "plate", sides=8)
+        piston.box((x, y, z), (r * 2.0, r * 1.6, r * 1.65), "obsidian", chamfer=0.045)
+        piston.box((x, y - r * 0.79, z), (r * 1.7, 0.060, r * 1.35), "gold", chamfer=0.026)
+        ring(piston, (x, y - r * 0.96, z), r * 0.50, 0.026, "amber" if upper else "red",
+             axis="Y", sides=8)
+        for d in (-1, 1):
+            piston.box((x + d * r * 0.65, y - 0.011, z + r * 0.42), (0.084, 0.21, 0.07),
+                       "hazard", chamfer=0.009)
+        mount(rig, bone, piston)
+    for side, sign in SIDES:
+        for joint, radius, style in (("hip", 0.183, "obsidian"), ("knee", 0.163, "steel")):
+            bone = f"{joint}_{side}"
+            a, b, _ = joints[bone]
+            limb = Parts()
+            leg(limb, a, b, radius, style, stripe="gold")
+            mount(rig, bone, limb)
+        heel = Parts()
+        x = sign * 0.69
+        heel.box((x, -0.057, 0.37), (0.36, 0.53, 0.33), "obsidian", chamfer=0.053)
+        heel.shell((x, 0.015, 0.25), ((-0.052, 0.115), (0.051, 0.179)), "steel", sides=6)
+        ring(heel, (x, 0.014, 0.201), 0.105, 0.019, "red", sides=6)
+        mount(rig, f"heel_{side}", heel)
+
+    for name, duration, lean, lift in (("idle", 64, 0, 0.09), ("move", 40, 9, 0.15)):
+        motion = {
+            "root": {0: Pose(angles=(lean, 0, 0)), duration // 4: Pose((0, 0, lift), (lean, -3, 0)),
+                     duration * 3 // 4: Pose((0, 0, lift * 0.75), (lean, 3, 0)),
+                     duration: Pose(angles=(lean, 0, 0))},
+            "reactor": {f: Pose(angles=(0, 90 * i, 0)) for i, f in enumerate(range(0, duration + 1, duration // 4))},
+            "halo": {duration // 4: Pose(angles=(0, 0, 6)), duration * 3 // 4: Pose(angles=(0, 0, -6))},
+        }
+        for suffix, sign, upper in arms:
+            strength = 1 if upper else -1
+            motion[f"shoulder_{suffix}"] = {
+                duration // 4: Pose(angles=(5 * strength + lean, 0, -6 * sign)),
+                duration * 3 // 4: Pose(angles=(-5 * strength + lean, 0, 6 * sign)),
+            }
+        for side, sign in SIDES:
+            motion[f"knee_{side}"] = {duration // 4: Pose(angles=(12 + sign * 7, 0, 0)),
+                                      duration * 3 // 4: Pose(angles=(12 - sign * 7, 0, 0))}
+        add_clip(rig, name, duration, motion)
+    slam = {"root": {18: Pose((0, 0, 0.33), (-8, 0, 0)), 38: Pose((0, 0, 0.24), (-15, 0, 0))},
+            "reactor": {24: Pose((0, -0.078, 0), (0, 145, 0), 1.19),
+                        38: Pose((0, -0.12, 0), (0, 218, 0), 1.24)}}
+    barrage = {"torso": {12: Pose(angles=(-9, 0, 12)), 40: Pose(angles=(8, 0, -13))},
+               "halo": {24: Pose(angles=(-23, 0, 16)), 40: Pose(angles=(-28, 0, 16))},
+               "reactor": {12: Pose(angles=(0, 80, 0)),
+                           26: Pose((0, -0.10, 0), (0, 180, 0), 1.23),
+                           40: Pose((0, -0.17, 0), (0, 300, 0), 1.33)}}
+    for suffix, sign, upper in arms:
+        lift = -116 if upper else -71
+        slam[f"shoulder_{suffix}"] = {28: Pose(angles=(lift + 8, 0, sign * 22)),
+                                       38: Pose(angles=(lift, 0, sign * 25))}
+        slam[f"elbow_{suffix}"] = {30: Pose(angles=(-43, 0, 0)), 38: Pose(angles=(-55, 0, 0))}
+        barrage[f"shoulder_{suffix}"] = {22: Pose(angles=(-19, -sign * 12, -sign * 31)),
+                                          40: Pose(angles=(-36, -sign * 8, -sign * 27))}
+        barrage[f"piston_{suffix}"] = {22: Pose((0, 0.08, 0.03)), 40: Pose((0, -0.29, -0.03))}
+    add_clip(rig, "windup_slam", 38, slam)
+    add_clip(rig, "windup_barrage", 40, barrage)
+
+    phase = {"root": Pose((0, 0, 0.14)), "halo": Pose((0, 0.03, 0.155), (-15, 0, 0)),
+             "reactor": Pose((0, -0.15, 0), (0, 55, 0), 1.22),
+             "shutter_L": Pose(angles=(0, 0, -46)), "shutter_R": Pose(angles=(0, 0, 46))}
+    for suffix, sign, upper in arms:
+        phase[f"shoulder_{suffix}"] = Pose(angles=(-32 if upper else 18, 0, sign * 24))
+    phase_clips(rig, 60, phase, {"root": Pose((0, 0.08, -0.12), (9, 0, 0)),
+                                  "reactor": Pose((0, 0, 0), (0, -60, 0), 0.76),
+                                  "halo": Pose(angles=(21, 0, 0))})
+    ready = dict(phase, root=Pose((0, 0, -0.17), (13, -4, 0)),
+                 torso=Pose(angles=(14, 0, 0)), reactor=Pose((0, -0.19, 0), (0, 75, 0), 1.29))
+    impact_pose = dict(ready, root=Pose((0.04, 0.15, -0.27), (-29, -8, 9)),
+                       torso=Pose(angles=(-21, 0, 0)), halo=Pose((0, 0.08, 0.19), (-25, 7, 15)),
+                       reactor=Pose((0, -0.45, 0.14), (-12, 149, 17), 1.44))
+    wreck = dict(impact_pose, root=Pose((0.17, 0.44, -0.77), (-71, -14, 10), 0.93),
+                 torso=Pose(angles=(15, 0, 0)), halo=Pose((-0.29, 0.11, 0.33), (-65, 11, 36)),
+                 reactor=Pose((0.2, -0.75, 0.28), (-25, 228, 28), 0.24))
+    for suffix, sign, upper in arms:
+        impact_pose[f"piston_{suffix}"] = Pose((0, -0.18, 0.08), (23, 0, sign * 15))
+        wreck[f"piston_{suffix}"] = Pose((sign * 0.16, -0.26, -0.12), (49, 12, sign * 29))
+    finish_clips(rig, ready, impact_pose, wreck)
+
+
+ASSETS = {"boss_warden": warden, "boss_overlord": overlord}
