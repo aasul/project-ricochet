@@ -56,3 +56,58 @@ def volt(x, sign, upper, forearm, fist, coil):
     ring(fist, (px, -0.566, -0.103), 0.028, 0.006, "cyan", axis="Y", sides=8)
     fist.beam((px, -0.54, -0.103), (px, -0.559, -0.103), 0.018, "cyan", sides=6)
 
+
+def colossus(x, sign, upper, forearm, fist, piston):
+    upper.box((x, -0.149, -0.252), (0.207, 0.182, 0.145), "steel", chamfer=0.027)
+    upper.box((x, -0.17, -0.173), (0.155, 0.118, 0.033), "hazard", chamfer=0.01)
+    forearm.box((x, -0.328, -0.219), (0.243, 0.218, 0.157), "iron",
+                chamfer=0.033, rotation=(-0.36, 0, 0))
+    for offset in (-0.092, 0.092):
+        px = x + offset
+        forearm.beam((px, -0.24, -0.22), (px, -0.394, -0.166), 0.038, "hazard", sides=6)
+        piston.beam((px, -0.34, -0.19), (px, -0.558, -0.145), 0.023, "plate", sides=6)
+    fist.box((x, -0.49, -0.17), (0.245, 0.155, 0.161), "steel", chamfer=0.032)
+    fist.box((x, -0.476, -0.084), (0.158, 0.112, 0.028), "iron", chamfer=0.019)
+    octahedron(fist, (x, -0.476, -0.067), 0.072, -0.021, 0.041, "amber")
+    piston.box((x, -0.568, -0.158), (0.265, 0.094, 0.181), "steel", chamfer=0.018)
+    piston.box((x, -0.619, -0.158), (0.252, 0.023, 0.152), "hazard", chamfer=0.015)
+    piston.box((x, -0.634, -0.16), (0.12, 0.018, 0.087), "iron", chamfer=0.009)
+    for offset in (-0.09, 0.09):
+        piston.box((x + offset, -0.635, -0.159), (0.046, 0.015, 0.088),
+                   "plate", chamfer=0.007)
+
+
+def build(name, mechanism, width, shell, accent, model):
+    joints = {"view_root": ((0, 0, 0), (0, -0.13, 0), None)}
+    for side, sign in SIDES:
+        x = width * sign
+        shoulder, elbow = (x * 0.86, -0.045, -0.29), (x, -0.245, -0.265)
+        wrist = (x, -0.455, -0.175)
+        joints.update({
+            f"shoulder_{side}": (shoulder, elbow, "view_root"),
+            f"elbow_{side}": (elbow, wrist, f"shoulder_{side}"),
+            f"wrist_{side}": (wrist, (x, -0.61, -0.15), f"elbow_{side}"),
+        })
+        parent = "wrist" if mechanism == "piston" else "elbow"
+        joints[f"{mechanism}_{side}"] = ((x, -0.398, -0.163), (x, -0.53, -0.163),
+                                         f"{parent}_{side}")
+    hx = width + 0.066
+    joints["grapple_hatch"] = ((hx, -0.475, -0.091), (hx, -0.52, -0.091), "wrist_L")
+    rig = armature(f"{name}_rig", joints)
+
+    for side, sign in SIDES:
+        upper, forearm, fist, device = Parts(), Parts(), Parts(), Parts()
+        shoulder, elbow, _ = joints[f"shoulder_{side}"]
+        _, wrist, _ = joints[f"elbow_{side}"]
+        upper.beam(shoulder, elbow, width * 0.20, "iron", sides=6)
+        forearm.beam(elbow, wrist, width * 0.16, "iron", sides=6)
+        model(width * sign, sign, upper, forearm, fist, device)
+        for bone, parts in (("shoulder", upper), ("elbow", forearm), ("wrist", fist),
+                            (mechanism, device)):
+            mount(rig, f"{bone}_{side}", parts)
+    hatch = Parts()
+    hatch.box((hx - 0.022, -0.478, -0.082), (0.052, 0.066, 0.021), shell, chamfer=0.008)
+    hatch.box((hx - 0.024, -0.481, -0.067), (0.029, 0.032, 0.012), accent, chamfer=0.004)
+    mount(rig, "grapple_hatch", hatch)
+    animate(rig, mechanism)
+
