@@ -195,3 +195,47 @@ def animate(rig, mechanism):
     add_player_pins(rig, mechanism, device_pose)
     add_steam_finishers(rig, clip)
 
+
+def add_expansion_finishers(rig, clip, *, symmetric=False):
+    # Hand contact beats are locked to the matching victim clips in timing.py.
+    strikes = {
+        "gk_stalker_finisher": (-0.13, -0.04, 23),
+        "gk_shieldbearer_finisher": (0.03, 0.12, -18),
+        "gk_mortar_finisher": (-0.17, -0.13, 30),
+        "gk_siphon_finisher": (0.04, 0.09, -13),
+        "gk_boss_finisher": (-0.18, 0.01, 19),
+    }
+    for name, (spread, height, pitch) in strikes.items():
+        duration, impact = FINISHERS[name]
+        motion = {"view_root": {impact - 6: Pose((0, 0.04, 0.07), (-9, 0, 0)),
+                                impact: Pose((0, -0.13, height), (pitch, 0, 0)),
+                                impact + 3: Pose((0, -0.07, height * 0.55), (pitch / 2, 0, 0))}}
+        for side, sign in SIDES:
+            lead = 0 if symmetric else (0.055 if side == "L" else -0.025)
+            motion[f"shoulder_{side}"] = {
+                impact - 5: Pose((sign * 0.10, 0.04, 0.10), (-18, 0, sign * 17)),
+                impact: Pose((sign * spread, -0.37 + lead, 0.057), (8, 0, spread * 103 * sign)),
+                impact + 3: Pose((sign * spread * 0.68, -0.28, 0.045), (4, 0, 0)),
+            }
+            motion[f"elbow_{side}"] = {impact - 4: Pose(angles=(-24, 0, 0)),
+                                       impact: Pose(angles=(12, 0, 0))}
+        clip(rig, name, duration, motion)
+
+
+def build_reaper():
+    build("char_reaper_claws", "blade", 0.258, "obsidian", "red", reaper)
+
+
+def build_volt():
+    build("char_volt_tethers", "coil", 0.278, "steel", "cyan", volt)
+
+
+def build_colossus():
+    build("char_colossus_hammers", "piston", 0.326, "hazard", "amber", colossus)
+
+
+ASSETS = {
+    "char_reaper_claws": build_reaper,
+    "char_volt_tethers": build_volt,
+    "char_colossus_hammers": build_colossus,
+}
