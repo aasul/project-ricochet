@@ -172,3 +172,139 @@ def stalker(rig):
     }, guard)
 
 
+def brute(rig):
+    guard = {
+        "root": Pose((0, -0.10, -0.15), (12, 0, 0)),
+        "torso": Pose(angles=(20, 0, 0)), "head": Pose(angles=(-13, 0, 0)),
+        "hip_L": Pose(angles=(-19, 0, 0)), "hip_R": Pose(angles=(-19, 0, 0)),
+        "knee_L": Pose(angles=(29, 0, 0)), "knee_R": Pose(angles=(29, 0, 0)),
+        "shoulder_L": Pose(angles=(-44, -15, -27)), "shoulder_R": Pose(angles=(-44, 15, 27)),
+        "elbow_L": Pose(angles=(-40, -5, 7)), "elbow_R": Pose(angles=(-40, 5, -7)),
+        "wrist_L": Pose(angles=(11, 0, -6)), "wrist_R": Pose(angles=(11, 0, 6)),
+    }
+    add_pin(rig, "pin_brute_loop", {
+        "root": {5: Pose((0, -0.033, 0.10), (-7, 0, 0)),
+                 9: Pose((0, -0.31, -0.27), (33, -4, 1)),
+                 14: Pose((0, -0.105, -0.12), (14, 2, 0)),
+                 20: Pose((0.057, -0.25, -0.237), (27, 8, -11)),
+                 24: Pose((0.034, -0.14, -0.16), (14, 3, -4))},
+        "torso": {5: Pose(angles=(-18, 0, 0)), 9: Pose(angles=(35, 0, 0)),
+                  20: Pose(angles=(29, -8, 8))},
+        "head": {5: Pose(angles=(20, 0, 0)), 9: Pose(angles=(-25, 0, 0)),
+                 20: Pose(angles=(-23, 12, -4))},
+        "shoulder_L": {5: Pose(angles=(-112, -21, -21)), 9: Pose(angles=(-24, -12, -27)),
+                       16: Pose(angles=(-69, -18, -25)), 20: Pose(angles=(-36, -18, -25))},
+        "shoulder_R": {5: Pose(angles=(-112, 21, 21)), 9: Pose(angles=(-25, 12, 25)),
+                       16: Pose(angles=(-91, 21, 43)), 20: Pose(angles=(-20, 14, 33))},
+        "elbow_L": {5: Pose(angles=(-61, 5, -5)), 9: Pose(angles=(5, -3, 0)),
+                    20: Pose(angles=(-26, 6, 7))},
+        "elbow_R": {5: Pose(angles=(-61, -5, 5)), 9: Pose(angles=(7, 3, 0)),
+                    16: Pose(angles=(-56, 2, 5)), 20: Pose(angles=(10, 7, -9))},
+        "knee_L": {5: Pose(angles=(13, 0, 0)), 9: Pose(angles=(43, 0, 0)),
+                   20: Pose(angles=(40, 0, 0))},
+        "knee_R": {5: Pose(angles=(13, 0, 0)), 9: Pose(angles=(43, 0, 0)),
+                   20: Pose(angles=(36, 0, 0))},
+    }, guard)
+    add_pin(rig, "pin_brute_smash", {
+        "root": {7: Pose((0, -0.20, -0.24), (27, 0, 0)),
+                 13: Pose((0, -0.15, -0.17), (20, 0, -5)),
+                 17: Pose((0, 0.12, 0.32), (-31, -11, -9)),
+                 22: Pose((-0.11, 0.89, 1.12), (-66, -20, -14)),
+                 30: Pose((-0.25, 2.48, 1.42), (-101, -33, -29)),
+                 36: Pose((-0.48, 3.69, 0.87), (-127, -36, -33))},
+        "torso": {13: Pose(angles=(29, 0, 0)), 17: Pose(angles=(-31, 0, -11)),
+                  36: Pose(angles=(-17, 13, -8))},
+        "head": {13: Pose(angles=(-4, 0, 0)), 17: Pose(angles=(-52, -16, 12)),
+                 36: Pose(angles=(-38, -20, 23))},
+        "shoulder_L": {13: Pose(angles=(-35, -24, -31)), 17: Pose(angles=(-14, -40, 62)),
+                       36: Pose(angles=(39, -34, 72))},
+        "shoulder_R": {13: Pose(angles=(-32, 24, 33)), 17: Pose(angles=(-6, 39, -74)),
+                       36: Pose(angles=(48, 29, -71))},
+        "elbow_L": {17: Pose(angles=(-6, -23, -8)), 36: Pose(angles=(23, 0, 12))},
+        "elbow_R": {17: Pose(angles=(-10, 24, 9)), 36: Pose(angles=(33, 0, -13))},
+        "hip_R": {17: Pose(angles=(-43, 18, 0)), 36: Pose(angles=(37, 36, 7))},
+        "knee_L": {17: Pose(angles=(61, 0, 0)), 36: Pose(angles=(38, 0, 0))},
+    }, guard)
+    add_pin(rig, "pin_brute_gore", {
+        "root": {8: Pose((0, -0.215, -0.19), (28, 0, -4)),
+                 15: Pose((-0.08, -0.15, -0.16), (15, -7, -13)),
+                 22: Pose((0.06, 0.14, -0.28), (-32, 11, 8)),
+                 29: Pose((0.16, 0.33, -0.53), (-65, 16, 20)),
+                 40: Pose((0.29, 0.56, -0.77), (-84, 18, 27))},
+        "torso": {8: Pose(angles=(26, 0, 0)), 15: Pose(angles=(7, 11, -13)),
+                  22: Pose((0, 0.045, -0.04), (-39, -10, 14), 0.92),
+                  40: Pose((0, 0.047, -0.07), (-23, -14, 20), 0.87)},
+        "head": {8: Pose(angles=(-10, 0, 0)), 15: Pose(angles=(12, 4, 8)),
+                 22: Pose((0, 0.13, -0.11), (-54, 31, -16), 0.63),
+                 40: Pose((0.074, 0.21, -0.17), (-78, 41, -26), 0.46)},
+        "shoulder_R": {8: Pose(angles=(-71, 8, 27)), 15: Pose(angles=(-83, -33, -53)),
+                       22: Pose(angles=(-22, -39, -62)), 40: Pose(angles=(34, -40, -79))},
+        "elbow_R": {8: Pose(angles=(-48, 0, -5)), 15: Pose(angles=(33, -14, -11)),
+                    22: Pose(angles=(69, -18, -22)), 40: Pose(angles=(76, -17, -26))},
+        "wrist_R": {8: Pose(angles=(-5, 0, 11)), 15: Pose((0, -0.18, -0.13), (47, 22, -16)),
+                    22: Pose((0, -0.24, -0.20), (82, 25, -31)),
+                    40: Pose((0, -0.21, -0.15), (61, 24, -33))},
+        "shoulder_L": {15: Pose(angles=(-15, -33, -22)), 22: Pose(angles=(35, 12, 35)),
+                       40: Pose(angles=(72, 13, 49))},
+        "hip_L": {22: Pose(angles=(-44, -9, -10)), 40: Pose(angles=(-35, -15, -18))},
+        "knee_R": {22: Pose(angles=(59, 0, 0)), 40: Pose(angles=(51, 0, 0))},
+    }, guard)
+
+
+def orb(rig):
+    chassis = Pose((0, -0.14, 0.071), (-8, 0, 0))
+    guard = {
+        "root": chassis, "hover": chassis, "gyro": Pose((0, -0.225, 0)),
+        "core": Pose((0, -0.051, 0), scale=1.18),
+    }
+    loop = {
+        "root": {3: Pose((0.02, -0.186, 0.09), (-4, 5, 4)),
+                 6: Pose((-0.026, -0.24, 0.047), (7, -5, -5)),
+                 8: Pose((0.025, -0.32, 0.045), (10, 5, 5)),
+                 10: Pose((-0.018, -0.13, 0.096), (-14, -7, 4)),
+                 13: Pose((0.022, -0.159, 0.106), (-11, 4, -3)),
+                 17: Pose((-0.018, -0.23, 0.059), (6, -8, 5)),
+                 20: Pose((0.012, -0.123, 0.087), (-10, 3, -6))},
+        "gyro": {f: Pose((0, -0.225 - 0.035 * (i % 2), 0), (0, i * 90, 0))
+                 for i, f in enumerate(range(0, 25, 3))},
+        "core": {5: Pose((0, -0.085, 0), scale=1.28),
+                 8: Pose((0, -0.133, 0), scale=1.66),
+                 10: Pose((0, -0.037, 0), scale=0.99),
+                 17: Pose((0, -0.102, 0), scale=1.43),
+                 20: Pose((0, -0.043, 0), scale=1.06)},
+    }
+    gore = {
+        "root": {5: Pose((0, -0.19, 0.089), (7, 0, -5)),
+                 11: Pose((-0.047, -0.17, 0.094), (-11, 13, 8)),
+                 15: Pose((0.04, -0.20, 0.058), (9, -14, -6)),
+                 17: Pose((-0.015, 0.09, 0.134), (-29, 8, 7)),
+                 23: Pose((0.07, 1.05, 0.30), (-76, 22, 28)),
+                 32: Pose((0.16, 2.59, 0.19), (-157, 41, 53), 0.82)},
+        "gyro": {3: Pose((0, -0.225, 0), (0, 90, 0)),
+                 5: Pose((0, -0.24, 0), (0, 180, 0)),
+                 8: Pose((0, -0.25, 0), (0, 270, 0)),
+                 11: Pose((0, -0.26, 0), (0, 360, 0)),
+                 17: Pose((0, -0.31, 0.021), (0, 372, 0)),
+                 32: Pose((0, -0.36, 0.22), (0, 405, 0))},
+        "gyro_L": {7: Pose(), 11: Pose((0.11, -0.052, 0.02), (-16, 2, -31)),
+                   17: Pose((0.29, -0.13, 0.06), (-32, 9, -61)),
+                   32: Pose((0.71, 0.18, 0.24), (34, 132, -96))},
+        "gyro_R": {7: Pose(), 11: Pose((-0.12, -0.072, -0.03), (13, 0, 35)),
+                   17: Pose((-0.31, -0.12, -0.06), (34, -9, 69)),
+                   32: Pose((-0.59, 0.25, -0.19), (129, -83, 125))},
+        "core_flash": {16: Pose(), 17: Pose((0, -0.11, 0.01), scale=9),
+                       19: Pose((0, -0.22, 0.01), (9, 19, 3), 23),
+                       21: Pose((0, -0.27, 0.02), (16, 45, 4), 0.001), 23: Pose()},
+        "core": {5: Pose((0, -0.071, 0), scale=1.25),
+                 11: Pose((0, -0.14, 0.011), scale=1.47),
+                 15: Pose((0, -0.19, 0.025), scale=1.73),
+                 17: Pose((0, -0.29, 0.037), (-14, 0, 0), 1.88),
+                 19: Pose((0, -0.31, 0.06), (-30, 7, 0), 0.32),
+                 32: Pose((0, -0.39, 0.11), (-85, 21, 0), 0.08)},
+    }
+    for name, motion in (("pin_orb_loop", loop), ("pin_orb_gore", gore)):
+        # Keep the original hover -> core hierarchy and expose the same chassis impulse on root.
+        motion["hover"] = motion["root"]
+        add_pin(rig, name, motion, guard)
+
+
