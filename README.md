@@ -31,3 +31,18 @@ Clips are sampled at 24 FPS. **Loop** indicates clips with matching start and en
 | `spike_pillar.glb` | — | — |
 | `explosive_barrel.glb` | — | — |
 
+## Import conventions
+
+- One Blender unit is one meter. Models face Blender `-Y` with `+Z` up and export facing glTF `+Z` with `+Y` up. The `_L` side is the character’s left, at Blender `+X` in the rest pose.
+- Mount the gauntlets at camera eye height. The viewmodel origin is at the eye, with the fists authored in front of and below it. The swarmer stands 1.20 m tall, the brute 2.40 m, and the orb has a roughly 1 m body diameter plus its nozzles.
+- Import animated assets with their node hierarchy. In Blender each rigid mesh is parented to its joint bone. In glTF the corresponding animated transform nodes carry the rigid meshes. The locomotion and flail cycles play in place so the game can drive movement and physics.
+- Each debris chunk is a standalone mesh with its bounding-box center at the origin. The 3 m pillar and 1.2 m barrel have base-centered origins at ground level.
+- Materials use flat normals, embedded 16×16 and 32×32 PNGs, nearest-neighbor minification and magnification, and emissive textures on the lit parts. Keep the asset sampler settings when importing.
+
+## Source layout
+
+The `assets/` modules define each model’s dimensions, rest joints, and poses. `utils/geometry.py` builds flat-shaded rigid meshes. `utils/materials.py` creates reusable pixel textures. `utils/rigging.py` builds the armatures and places each keyframed Action on a named NLA track. `utils/export.py` writes the Y-up GLBs and sets their sampler filters.
+
+The GLBs were built with Blender 4.5.0. The pipeline was also verified with Blender 4.0.2.
+
+[Blender’s NLA track export documentation](https://docs.blender.org/manual/en/4.0/addons/import_export/scene_gltf2.html) · [glTF 2.0 sampler specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#reference-sampler)
