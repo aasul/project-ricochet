@@ -3084,3 +3084,728 @@ fn enemy_ai_steering(
                 enemy.anim_state = EnemyAnimState::Move;
                 rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
 
+                // Close-range defensive siphon latch when player rushes the weaver
+                if horiz_dist < 2.55
+                    && to_player.y.abs() < 2.5
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.is_dashing()
+                    && !player.pin_active
+                {
+                    enemy.attack_cooldown = 1.6 / aggro_mult;
+                    if pin_globally_eligible && !pin_requested_this_tick && fastrand::f32() < 0.18 {
+                        pin_requested_this_tick = true;
+                        pin_requests.write(StartPinDownRequest {
+                            attacker: entity,
+                            attacker_kind: enemy.kind,
+                        });
+                        continue;
+                    }
+                    let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                    if player_hp.apply_damage(12.0 * dmg_mult, rel) {
+                        player_took_hit = true;
+                        stats.penalize_style_on_hit();
+                        sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                    }
+                }
+            }
+            EnemyKind::Brute => {
+                if enemy.windup_timer > 0.0 {
+                    enemy.windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 8.0).max(0.0);
+                    vel.z *= (1.0 - dt * 8.0).max(0.0);
+                    enemy.anim_state = EnemyAnimState::Windup;
+
+                    if enemy.windup_timer > 0.18 {
+                        enemy.charge_dir = lead_dir;
+                    }
+                    rot.0 = Quat::from_rotation_y((-enemy.charge_dir.x).atan2(-enemy.charge_dir.z));
+
+                    if enemy.windup_timer <= 0.0 {
+                        enemy.charge_timer = if enemy.elite { 0.72 } else { 0.60 };
+                        sfx.write(PlaySfx::pitched(SfxKind::Dash, 0.55, 0.85));
+                    }
+                } else if enemy.charge_timer > 0.0 {
+                    enemy.charge_timer -= dt;
+                    let charge_speed = (if enemy.elite { 24.0 } else { 20.5 }) * speed_mult;
+                    vel.x = enemy.charge_dir.x * charge_speed;
+                    vel.z = enemy.charge_dir.z * charge_speed;
+                    enemy.anim_state = EnemyAnimState::Move;
+
+                    let mut charge_ended = enemy.charge_timer <= 0.0;
+
+                    if horiz_dist < 2.25
+                        && to_player.y.abs() < 2.5
+                        && enemy.attack_cooldown <= 0.0
+                        && !player.pin_active
+                    {
+                        enemy.attack_cooldown = 1.0 / aggro_mult;
+                        enemy.charge_timer = 0.0;
+                        if pin_globally_eligible
+                            && !pin_requested_this_tick
+                            && fastrand::f32() < 0.18
+                        {
+                            pin_requested_this_tick = true;
+                            pin_requests.write(StartPinDownRequest {
+                                attacker: entity,
+                                attacker_kind: enemy.kind,
+                            });
+                            continue;
+                        }
+                        charge_ended = true;
+                        let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                        let dmg = (if enemy.elite {
+                            cfg.enemies.brute_elite_charge_dmg
+                        } else {
+                            cfg.enemies.brute_charge_dmg
+                        }) * dmg_mult;
+                        if player_hp.apply_damage(dmg, rel) {
+                            player_took_hit = true;
+                            if enemy.affix == EliteAffix::Vampiric {
+                                enemy.siphon_buff_timer = 2.5;
+                                enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                            }
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.09,
+                                recoil_roll: 0.09,
+                                landing_dip: -0.18,
+                                trauma: 0.62,
+                            });
+                        }
+                    }
+
+                    if charge_ended {
+                        let slam_pos = Vec3::new(cur_pos.x, cur_pos.y - 0.9, cur_pos.z);
+                        shockwaves.write(SpawnShockwave {
+                            origin: slam_pos,
+                            max_radius: if enemy.elite { 6.6 } else { 5.4 },
+                            duration: 0.34,
+                            style: ShockwaveStyle::Overdrive,
+                        });
+                        sfx.write(PlaySfx::pitched(SfxKind::OverdriveSlam, 0.82, 0.68));
+                        if horiz_dist < 5.2
+                            && to_player.y.abs() < 2.1
+                            && player.grounded
+                            && !player.pin_active
+                        {
+                            let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                            if player_hp.apply_damage(20.0 * dmg_mult, rel) {
+                                player_took_hit = true;
+                                stats.penalize_style_on_hit();
+                                sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                                cam_impulses.write(CameraImpulse {
+                                    recoil_pitch: 0.07,
+                                    recoil_roll: 0.05,
+                                    landing_dip: -0.15,
+                                    trauma: 0.52,
+                                });
+                            }
+                        }
+                    }
+                } else {
+                    let walk_speed = (if enemy.elite { 7.6 } else { 6.2 }) * speed_mult;
+                    let avoid = spike_avoidance_steer(layout, cur_pos, 4.4);
+                    let steer = (seek_dir + sep3 * 0.65 + avoid).normalize_or_zero();
+                    vel.x = steer.x * walk_speed;
+                    vel.z = steer.z * walk_speed;
+                    apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                    enemy.anim_state = EnemyAnimState::Move;
+                    if steer.length_squared() > 0.01 {
+                        rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                    }
+
+                    if horiz_dist < 15.5
+                        && enemy.attack_cooldown <= 0.0
+                        && active_melee_attackers < max_melee_slots
+                        && !player.pin_active
+                    {
+                        active_melee_attackers += 1;
+                        enemy.windup_timer = (((if enemy.elite { 0.56 } else { 0.68 })
+                            / aggro_mult.sqrt())
+                            .max(0.38)
+                            + windup_awareness_bonus)
+                            .min(0.78);
+                        enemy.attack_cooldown = 2.1 / aggro_mult;
+                        enemy.charge_dir = lead_dir;
+                        sfx.write(PlaySfx::pitched(
+                            SfxKind::BruteTelegraph,
+                            if enemy.elite { 0.85 } else { 1.0 },
+                            0.78,
+                        ));
+                    }
+                }
+            }
+            EnemyKind::VolatileOrb => {
+                let speed = 10.5 * speed_mult;
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.0);
+                let steer = (seek_dir + sep3 * 1.0 + avoid).normalize_or_zero();
+                let target_y = (player_pos.y + 0.6).clamp(1.2, 6.2);
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                vel.y = (target_y - cur_pos.y) * 3.8;
+
+                if steer.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                }
+
+                if enemy.critical_fuse > 0.0 {
+                    enemy.anim_state = EnemyAnimState::Critical;
+                    enemy.critical_fuse = (enemy.critical_fuse - dt).max(0.0001);
+                    if horiz_dist < 2.25
+                        && to_player.y.abs() < 2.2
+                        && enemy.attack_cooldown <= 0.0
+                        && !player.pin_active
+                    {
+                        enemy.attack_cooldown = 0.9;
+                        if pin_globally_eligible
+                            && !pin_requested_this_tick
+                            && fastrand::f32() < 0.18
+                        {
+                            pin_requested_this_tick = true;
+                            enemy.critical_fuse = 0.0;
+                            pin_requests.write(StartPinDownRequest {
+                                attacker: entity,
+                                attacker_kind: enemy.kind,
+                            });
+                            continue;
+                        }
+                    }
+                } else if horiz_dist < 3.8 && to_player.y.abs() < 2.8 && !player.pin_active {
+                    enemy.critical_fuse = (0.58 / aggro_mult.sqrt()).clamp(0.38, 0.62);
+                    enemy.anim_state = EnemyAnimState::Critical;
+                    sfx.write(PlaySfx::pitched(SfxKind::BruteTelegraph, 1.75, 0.55));
+                    sfx.write(PlaySfx::pitched(SfxKind::GloryReadyPing, 1.15, 0.50));
+                } else {
+                    enemy.anim_state = EnemyAnimState::Move;
+                }
+            }
+            EnemyKind::Splitter => {
+                // Armored bi-pod rusher: telegraphed parryable forward ram; splits into 2 Swarmers if shattered without Glory Kill!
+                if enemy.windup_timer > 0.0 {
+                    enemy.windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 10.0).max(0.0);
+                    vel.z *= (1.0 - dt * 10.0).max(0.0);
+                    enemy.charge_dir = seek_dir;
+                    enemy.anim_state = EnemyAnimState::AttackWindup;
+                    rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+                    if enemy.windup_timer <= 0.0 {
+                        enemy.attack_strike_timer = 0.36;
+                        let rush = 22.0 * speed_mult;
+                        vel.x = enemy.charge_dir.x * rush;
+                        vel.z = enemy.charge_dir.z * rush;
+                        sfx.write(PlaySfx::pitched(SfxKind::Dash, 0.92, 0.55));
+                    }
+                    continue;
+                }
+                if enemy.attack_strike_timer > 0.0 {
+                    enemy.attack_strike_timer -= dt;
+                    enemy.anim_state = EnemyAnimState::AttackStrike;
+                    if horiz_dist < 2.2
+                        && to_player.y.abs() < 2.1
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        enemy.attack_strike_timer = 0.0;
+                        enemy.attack_cooldown = 1.45 / aggro_mult;
+                        let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                        if player_hp.apply_damage(18.0 * dmg_mult, rel) {
+                            player_took_hit = true;
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.06,
+                                recoil_roll: 0.05,
+                                landing_dip: -0.11,
+                                trauma: 0.45,
+                            });
+                            if enemy.affix == EliteAffix::Vampiric {
+                                enemy.siphon_buff_timer = 2.0;
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.8);
+                let steer = (seek_dir + sep3 * 0.95 + avoid).normalize_or_zero();
+                let speed = 10.4 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = EnemyAnimState::Move;
+                if steer.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                }
+                if horiz_dist < 6.2
+                    && to_player.y.abs() < 2.5
+                    && enemy.attack_cooldown <= 0.0
+                    && !player.pin_active
+                {
+                    enemy.windup_timer = (0.50 / aggro_mult.sqrt()).clamp(0.32, 0.52);
+                    enemy.attack_cooldown = 1.9 / aggro_mult;
+                    sfx.write(PlaySfx::pitched(SfxKind::BruteTelegraph, 1.35, 0.48));
+                }
+            }
+            EnemyKind::Phaser => {
+                // Void assassin: telegraphs & phase-blinks behind the player into a parryable slash!
+                if enemy.windup_timer > 0.0 {
+                    enemy.windup_timer -= dt;
+                    vel.x *= (1.0 - dt * 11.0).max(0.0);
+                    vel.z *= (1.0 - dt * 11.0).max(0.0);
+                    enemy.charge_dir = seek_dir;
+                    enemy.anim_state = EnemyAnimState::AttackWindup;
+                    rot.0 = Quat::from_rotation_y((-seek_dir.x).atan2(-seek_dir.z));
+                    if enemy.windup_timer <= 0.0 {
+                        enemy.attack_strike_timer = 0.30;
+                        let dash_spd = 26.0 * speed_mult;
+                        vel.x = enemy.charge_dir.x * dash_spd;
+                        vel.z = enemy.charge_dir.z * dash_spd;
+                        sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.65, 0.55));
+                    }
+                    continue;
+                }
+                if enemy.attack_strike_timer > 0.0 {
+                    enemy.attack_strike_timer -= dt;
+                    enemy.anim_state = EnemyAnimState::AttackStrike;
+                    if horiz_dist < 2.3
+                        && to_player.y.abs() < 2.2
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        enemy.attack_strike_timer = 0.0;
+                        enemy.attack_cooldown = 1.5 / aggro_mult;
+                    let rel = compute_damage_angle(-seek_dir, player_forward, player_right);
+                    if player_hp.apply_damage(cfg.enemies.phaser_slash_dmg * dmg_mult, rel) {
+                        player_took_hit = true;
+                        if enemy.affix == EliteAffix::Vampiric {
+                            enemy.siphon_buff_timer = 2.5;
+                            enemy.armor_plates = (enemy.armor_plates + 1).min(enemy.max_armor_plates);
+                        }
+                        stats.penalize_style_on_hit();
+                        sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                        cam_impulses.write(CameraImpulse {
+                            recoil_pitch: 0.07,
+                            recoil_roll: 0.07,
+                            landing_dip: -0.10,
+                            trauma: 0.48,
+                        });
+                    }
+                    }
+                    continue;
+                }
+
+                // Teleport behind player when at mid-range!
+                if enemy.blink_cooldown <= 0.0
+                    && (5.8..=26.0).contains(&horiz_dist)
+                    && !player.pin_active
+                {
+                    enemy.blink_cooldown = (4.2 / aggro_mult).clamp(2.4, 4.5);
+                    let lim = ARENA_HALF_SIZE - 5.0;
+                    let behind = (-player_forward + player_right * (enemy.flank_sign * 0.35))
+                        .normalize_or_zero();
+                    let tx = (player_pos.x + behind.x * 3.8).clamp(-lim, lim);
+                    let tz = (player_pos.z + behind.z * 3.8).clamp(-lim, lim);
+                    let ty = layout.ground_y_at(tx, tz) + 0.96;
+                    shockwaves.write(SpawnShockwave {
+                        origin: cur_pos,
+                        max_radius: 3.4,
+                        duration: 0.28,
+                        style: ShockwaveStyle::Overdrive,
+                    });
+                    pos.0 = Vec3::new(tx, ty, tz);
+                    vel.0 = Vec3::ZERO;
+                    let face = Vec3::new(player_pos.x - tx, 0.0, player_pos.z - tz)
+                        .normalize_or_zero();
+                    rot.0 = Quat::from_rotation_y((-face.x).atan2(-face.z));
+                    // Teleport to readable flank behind player with clear windup (never zero-notice offscreen hit)
+                    enemy.windup_timer =
+                        ((0.52 / aggro_mult.sqrt()).clamp(0.38, 0.56) + offscreen_grace).min(0.70);
+                    enemy.attack_cooldown = 1.8 / aggro_mult;
+                    sfx.write(PlaySfx::simple(SfxKind::PhaseBlink));
+                    shockwaves.write(SpawnShockwave {
+                        origin: Vec3::new(tx, ty, tz),
+                        max_radius: 4.0,
+                        duration: 0.30,
+                        style: ShockwaveStyle::Cryo,
+                    });
+                    continue;
+                }
+
+                let flank = Quat::from_rotation_y(enemy.flank_sign * 0.72) * seek_dir;
+                let avoid = spike_avoidance_steer(layout, cur_pos, 3.6);
+                let steer = (flank + sep3 * 1.1 + avoid).normalize_or_zero();
+                let speed = 13.6 * speed_mult;
+                vel.x = steer.x * speed;
+                vel.z = steer.z * speed;
+                apply_enemy_ramp_climb_assist(layout, cur_pos, &mut vel);
+                enemy.anim_state = EnemyAnimState::Move;
+                if steer.length_squared() > 0.01 {
+                    rot.0 = Quat::from_rotation_y((-steer.x).atan2(-steer.z));
+                }
+                if horiz_dist < 3.6 && enemy.attack_cooldown <= 0.0 && !player.pin_active {
+                    enemy.windup_timer = (0.45 / aggro_mult.sqrt()).clamp(0.30, 0.48);
+                    enemy.attack_cooldown = 1.6 / aggro_mult;
+                }
+            }
+            EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus => {}
+        }
+    }
+
+    // Volatile Blood Cursed Relic: taking damage triggers a massive retaliation radial blast!
+    if player_took_hit && volatile_blood {
+        blasts.write(RadialBlastMessage {
+            origin: player_pos,
+            radius: 9.5,
+            speed: 52.0,
+            launches_brutes: true,
+            style: ShockwaveStyle::BloodMist,
+            play_explosion_sfx: true,
+            chain_depth: 1,
+            source: BlastSource::VolatileOrb,
+            is_overdrive: false,
+        });
+    }
+}
+
+/// Multi-phase Boss AI (Iron Warden & Ricochet Overlord):
+/// - Phase 1 -> Phase 2 transition at 50% HP (`phase_transition` + radial shockwave + `BossRoar`)
+/// - Telegraphed `windup_slam` & `windup_barrage` patterns
+/// - Enters `stagger_glory_ready` at <= 15% HP for `gk_boss_finisher`
+/// - Drops a guaranteed `RelicPedestal` on defeat!
+#[allow(clippy::too_many_arguments)]
+fn boss_ai_and_lifecycle(
+    time: Res<Time>,
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    layout: Res<ArenaLayout>,
+    upgrades: Res<ActiveUpgrades>,
+    records: Res<PlayerRecords>,
+    mut stats: ResMut<RunStats>,
+    mut player_q: Query<(&Position, &LinearVelocity, &Player, &mut PlayerHealth), Without<Enemy>>,
+    mut boss_q: Query<(
+        Entity,
+        &mut Enemy,
+        &mut BossHealth,
+        &Position,
+        &mut Rotation,
+        &mut LinearVelocity,
+        &mut GravityScale,
+    )>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut cam_impulses: MessageWriter<CameraImpulse>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut relic_writer: MessageWriter<SpawnRelicPedestalRequest>,
+) {
+    let Ok((player_pos_comp, player_vel, player, mut player_hp)) = player_q.single_mut() else {
+        return;
+    };
+    let dt = time.delta_secs();
+    let cfg = crate::balance::BalanceConfig::default();
+    let player_pos = player_pos_comp.0;
+    let player_horiz_vel = Vec3::new(player_vel.x, 0.0, player_vel.z);
+    let player_forward = player.horizontal_forward();
+    let player_right = player.horizontal_right();
+    let fortify_dr = if player.fortify_timer > 0.0 {
+        cfg.player.bastion_fortify_dr
+    } else {
+        0.0
+    };
+    let fortify_dmg_mult =
+        crate::balance::effective_dr_mult(fortify_dr, cfg.player.max_damage_resistance);
+    let dmg_mult = stats.difficulty.damage_mult()
+        * SelectedOverclock::damage_mult(stats.overclock_tier)
+        * cfg.wave_damage_mult(stats.wave)
+        * upgrades.incoming_damage_mult()
+        * fortify_dmg_mult;
+    let apex_oc = SelectedOverclock::apex_final_phase(stats.overclock_tier);
+    let run_id = stats.run_id;
+
+    for (entity, mut enemy, mut boss, pos_comp, mut rot, mut vel, mut gravity) in &mut boss_q {
+        let cur_pos = pos_comp.0;
+        if enemy.being_glory_killed {
+            vel.0 = Vec3::ZERO;
+            continue;
+        }
+
+        // Death animation -> despawn & guarantee Relic Pedestal drop
+        if boss.dying {
+            vel.0 = Vec3::ZERO;
+            enemy.anim_state = EnemyAnimState::BossDeath;
+            boss.death_timer -= dt;
+            if boss.death_timer <= 0.0 {
+                if !boss.relic_dropped {
+                    boss.relic_dropped = true;
+                    let drop_pos = Vec3::new(
+                        cur_pos.x,
+                        layout.ground_y_at(cur_pos.x, cur_pos.z),
+                        cur_pos.z,
+                    );
+                    relic_writer.write(SpawnRelicPedestalRequest { position: drop_pos });
+                }
+                commands.entity(entity).try_despawn();
+            }
+            continue;
+        }
+
+        // Handle 0 HP kill (if defeated via blasts/wall-slams instead of Glory Kill)
+        if boss.current <= 0.0 {
+            boss.dying = true;
+            boss.death_timer = 1.65;
+            enemy.anim_state = EnemyAnimState::BossDeath;
+            stats.bosses_defeated += 1;
+            stats.register_kill(enemy.score_value, 3);
+            sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+            shockwaves.write(SpawnShockwave {
+                origin: cur_pos,
+                max_radius: 13.0,
+                duration: 0.55,
+                style: ShockwaveStyle::BossPhase,
+            });
+            sparks.write(SpawnSparks::blood(cur_pos, Vec3::Y * 14.0, 20));
+            if !boss.relic_dropped {
+                boss.relic_dropped = true;
+                let drop_pos = Vec3::new(
+                    cur_pos.x,
+                    layout.ground_y_at(cur_pos.x, cur_pos.z),
+                    cur_pos.z,
+                );
+                relic_writer.write(SpawnRelicPedestalRequest { position: drop_pos });
+            }
+            continue;
+        }
+
+        // Tick boss stagger resistance, weak-point expose, and damage ICD timers
+        if boss.stagger_resist_timer > 0.0 {
+            boss.stagger_resist_timer = (boss.stagger_resist_timer - dt).max(0.0);
+        }
+        if boss.blast_damage_icd > 0.0 {
+            boss.blast_damage_icd = (boss.blast_damage_icd - dt).max(0.0);
+        }
+        if boss.wall_slam_icd > 0.0 {
+            boss.wall_slam_icd = (boss.wall_slam_icd - dt).max(0.0);
+        }
+        if boss.weakpoint_exposed_timer > 0.0 {
+            boss.weakpoint_exposed_timer = (boss.weakpoint_exposed_timer - dt).max(0.0);
+            if boss.weakpoint_exposed_timer <= 0.0 && !boss.is_lethal_executable() {
+                boss.stagger = 0.0;
+                boss.stagger_resist_timer = cfg.bosses.post_stagger_resist_secs;
+                enemy.glory_ready_timer = 0.0;
+            }
+        }
+
+        // At <= 18% HP, automatically keep Boss in lethal Glory-Ready state for dramatic gk_boss_finisher!
+        if boss.is_lethal_executable() && enemy.glory_ready_timer <= 0.0 && !enemy.launched {
+            boss.stagger = boss.stagger_max;
+            if enemy.enter_glory_ready(8.0 + records.bonus_glory_window_secs()) {
+                sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+            }
+        } else if boss.weakpoint_exposed_timer <= 0.0
+            && enemy.glory_ready_timer <= 0.0
+            && enemy.stagger_timer <= 0.0
+            && boss.stagger > 0.0
+        {
+            boss.stagger = (boss.stagger - 4.5 * dt).max(0.0);
+        }
+
+        // Phase 2 / Phase 3 transition animation + radial shockwave (+ tactical Phase 3 escort call-in)
+        if boss.phase_transition_timer > 0.0 {
+            let prev = boss.phase_transition_timer;
+            boss.phase_transition_timer = (boss.phase_transition_timer - dt).max(0.0);
+            vel.x *= (1.0 - dt * 8.0).max(0.0);
+            vel.z *= (1.0 - dt * 8.0).max(0.0);
+            enemy.anim_state = EnemyAnimState::BossPhaseTransition;
+            let trigger_t = if boss.phase >= 3 { 1.0 } else { 1.70 };
+            if prev > trigger_t && boss.phase_transition_timer <= trigger_t {
+                sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                shockwaves.write(SpawnShockwave {
+                    origin: cur_pos,
+                    max_radius: 14.0,
+                    duration: 0.55,
+                    style: ShockwaveStyle::BossPhase,
+                });
+                cam_impulses.write(CameraImpulse {
+                    recoil_pitch: 0.09,
+                    recoil_roll: 0.0,
+                    landing_dip: -0.22,
+                    trauma: 0.72,
+                });
+                if boss.phase >= 3 && !boss.escort_called_p3 {
+                    boss.escort_called_p3 = true;
+                    if let Some(assets) = assets.as_deref() {
+                        let escort_kinds = if stats.wave >= 12 || apex_oc {
+                            [EnemyKind::Stalker, EnemyKind::Phaser, EnemyKind::Swarmer]
+                        } else {
+                            [EnemyKind::Swarmer, EnemyKind::Stalker, EnemyKind::Swarmer]
+                        };
+                        for k in escort_kinds {
+                            let pt = layout.pick_flanking_ring_point(player_pos, 15.0, 24.0);
+                            spawn_enemy_telegraph(&mut commands, assets, k, false, pt, run_id);
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+
+        if enemy.launched {
+            enemy.anim_state = EnemyAnimState::RagdollTumble;
+            continue;
+        }
+
+        // Restore normal gravity once not launched (especially 0.0 hover gravity for RicochetOverlord & CryoArchon!)
+        gravity.0 = enemy.kind.default_gravity_scale();
+
+        // Hovering bosses float smoothly above arena ground
+        if matches!(
+            enemy.kind,
+            EnemyKind::RicochetOverlord | EnemyKind::CryoArchon
+        ) {
+            let hover_h = if enemy.kind == EnemyKind::CryoArchon {
+                2.6
+            } else {
+                2.4
+            };
+            let target_y = layout.ground_y_at(cur_pos.x, cur_pos.z) + hover_h;
+            vel.y = (target_y - cur_pos.y) * 3.5;
+        }
+
+        if enemy.glory_ready_timer > 0.0 {
+            enemy.glory_ready_timer = (enemy.glory_ready_timer - dt).max(0.0);
+            enemy.anim_state = EnemyAnimState::GloryReady;
+            vel.x *= (1.0 - dt * 6.0).max(0.0);
+            vel.z *= (1.0 - dt * 6.0).max(0.0);
+            continue;
+        }
+
+        if enemy.stagger_timer > 0.0 {
+            enemy.stagger_timer = (enemy.stagger_timer - dt).max(0.0);
+            enemy.anim_state = EnemyAnimState::GloryReady;
+            vel.x *= (1.0 - dt * 5.0).max(0.0);
+            vel.z *= (1.0 - dt * 5.0).max(0.0);
+            continue;
+        }
+
+        let to_player = player_pos - cur_pos;
+        let to_horiz = Vec3::new(to_player.x, 0.0, to_player.z);
+        let horiz_dist = to_horiz.length();
+        let raw_seek = if horiz_dist > 0.05 {
+            to_horiz / horiz_dist
+        } else {
+            Vec3::NEG_Z
+        };
+        let seek_dir = if enemy.kind.is_hovering() {
+            raw_seek
+        } else {
+            terrain_nav_steer(&layout, cur_pos, player_pos, raw_seek, enemy.flank_sign)
+        };
+        rot.0 = Quat::from_rotation_y((-raw_seek.x).atan2(-raw_seek.z));
+
+        let phase_speed = match boss.phase {
+            3.. => 1.38,
+            2 => 1.22,
+            _ => 1.0,
+        };
+        let oc_cd_mult = if stats.overclock_tier >= 2 { 0.88 } else { 1.0 };
+
+        // Active Boss Attack Patterns
+        match boss.attack_kind {
+            BossAttackKind::Slam => {
+                boss.attack_timer -= dt;
+                enemy.windup_timer = boss.attack_timer.max(0.0);
+                let slam_advance = if boss.phase >= 3 { 7.6 } else { 5.8 };
+                vel.x = seek_dir.x * slam_advance * phase_speed;
+                vel.z = seek_dir.z * slam_advance * phase_speed;
+                if !enemy.kind.is_hovering() {
+                    apply_enemy_ramp_climb_assist(&layout, cur_pos, &mut vel);
+                }
+                enemy.anim_state = EnemyAnimState::BossWindupSlam;
+                if boss.attack_timer <= 0.0 {
+                    boss.attack_kind = BossAttackKind::None;
+                    let base_cd = match boss.phase {
+                        3.. => 1.25,
+                        2 => 1.55,
+                        _ => 2.15,
+                    };
+                    enemy.attack_cooldown = base_cd * oc_cd_mult;
+                    let slam_radius = match enemy.kind {
+                        EnemyKind::ApexColossus => match boss.phase {
+                            3.. => 14.6,
+                            2 => 13.4,
+                            _ => 11.0,
+                        },
+                        EnemyKind::CryoArchon => match boss.phase {
+                            3.. => 13.0,
+                            2 => 12.0,
+                            _ => 9.8,
+                        },
+                        _ => match boss.phase {
+                            3.. => 12.6,
+                            2 => 11.5,
+                            _ => 9.4,
+                        },
+                    };
+                    let slam_style = if enemy.kind == EnemyKind::CryoArchon {
+                        ShockwaveStyle::Cryo
+                    } else {
+                        ShockwaveStyle::BossPhase
+                    };
+                    shockwaves.write(SpawnShockwave {
+                        origin: Vec3::new(
+                            cur_pos.x,
+                            layout.ground_y_at(cur_pos.x, cur_pos.z) + 0.25,
+                            cur_pos.z,
+                        ),
+                        max_radius: slam_radius,
+                        duration: 0.44,
+                        style: slam_style,
+                    });
+                    sfx.write(PlaySfx::pitched(SfxKind::OverdriveSlam, 0.68, 0.95));
+                    cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.08,
+                        recoil_roll: 0.0,
+                        landing_dip: -0.20,
+                        trauma: 0.58,
+                    });
+                    // Cryo Archon Phase 2+ leaves a Cryo Mine near the impact ring!
+                    if enemy.kind == EnemyKind::CryoArchon
+                        && boss.phase >= 2
+                        && let Some(assets) = assets.as_deref()
+                    {
+                        let mx = (cur_pos.x + raw_seek.x * 5.0)
+                            .clamp(-ARENA_HALF_SIZE + 8.0, ARENA_HALF_SIZE - 8.0);
+                        let mz = (cur_pos.z + raw_seek.z * 5.0)
+                            .clamp(-ARENA_HALF_SIZE + 8.0, ARENA_HALF_SIZE - 8.0);
+                        let mp = Vec3::new(mx, layout.ground_y_at(mx, mz), mz);
+                        spawn_cryo_mine(&mut commands, assets, mp, run_id);
+                    }
+                    if horiz_dist <= slam_radius
+                        && to_player.y.abs() < 3.2
+                        && !player.is_dashing()
+                        && !player.pin_active
+                    {
+                        let rel = compute_damage_angle(-raw_seek, player_forward, player_right);
+                        let base_dmg = if enemy.kind == EnemyKind::ApexColossus {
+                            cfg.bosses.apex_slam_dmg
+                        } else {
+                            cfg.bosses.boss_slam_dmg
+                        };
+                        if player_hp.apply_damage(base_dmg * dmg_mult, rel) {
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                        }
+                    }
+                }
+                continue;
+            }
+            BossAttackKind::Barrage => {
+                boss.attack_timer -= dt;
+                enemy.windup_timer = boss.attack_timer.max(0.0);
+                vel.x *= (1.0 - dt * 6.0).max(0.0);
+                vel.z *= (1.0 - dt * 6.0).max(0.0);
+                enemy.anim_state = EnemyAnimState::BossWindupBarrage;
+
