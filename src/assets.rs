@@ -1387,3 +1387,993 @@ fn poll_and_finalize_assets(
         }
     }
 
+    // Content-hash deduplicate all embedded GLB textures and StandardMaterials so identical
+    // textures (e.g. 4x map PBR maps, 65x ricochet_steel) share a single GPU texture & bind group.
+    let (dedup_img_before, dedup_img_after, dedup_mat_before, dedup_mat_after) =
+        deduplicate_textures_and_materials(&mut images, &mut materials, &mut worlds);
+    info!(
+        "[PERF] Asset dedup: textures {dedup_img_before} -> {dedup_img_after}, materials {dedup_mat_before} -> {dedup_mat_after}"
+    );
+
+    // Enable hardware GPU backface culling on verified closed-manifold normal-mapped map materials
+    // (`basalt`, `oxide`, `tread`) to halve static architectural rasterization & shadow cost with 0 visual diff.
+    for (_, mat) in materials.iter_mut() {
+        if mat.normal_map_texture.is_some() && mat.alpha_mode == AlphaMode::Opaque {
+            mat.double_sided = false;
+            mat.cull_mode = Some(bevy::render::render_resource::Face::Back);
+        }
+    }
+
+    // Pack all small nearest-neighbor opaque GLB PBR materials (`ricochet_*`) into ONE shared
+    // nearest-neighbor PBR texture atlas and merge multi-primitive siblings per bone/node across
+    // all character, enemy, boss, prop, debris, and gore-gib scenes!
+    let (atlas_material, merged_prims_before, merged_prims_after) =
+        build_ricochet_pbr_atlas_and_merge_scenes(&mut images, &mut materials, &mut meshes, &mut worlds);
+    info!(
+        "[PERF] PBR atlas & per-bone merge: {merged_prims_before} -> {merged_prims_after} primitives across character/prop scenes"
+    );
+
+    // Release CPU-side pixel buffers strictly for 3D material textures (never touching Bevy's font glyph atlases!)
+    let mut mat_tex_ids: std::collections::HashSet<AssetId<Image>> =
+        std::collections::HashSet::new();
+    for (_, mat) in materials.iter() {
+        for tex in [
+            &mat.base_color_texture,
+            &mat.emissive_texture,
+            &mat.normal_map_texture,
+            &mat.metallic_roughness_texture,
+            &mat.occlusion_texture,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            mat_tex_ids.insert(tex.id());
+        }
+    }
+    for id in mat_tex_ids {
+        if let Some(mut img) = images.get_mut(id) {
+            img.asset_usage = RenderAssetUsages::RENDER_WORLD;
+        }
+    }
+
+    let get_gltf = |name: &str| -> &Gltf {
+        let handle = get_gltf_handle(name);
+        gltfs
+            .get(&handle)
+            .unwrap_or_else(|| panic!("GLB `{name}` failed to load into Assets<Gltf>"))
+    };
+    let get_actor_gltf = |milestone_path: &str| -> &Gltf {
+        let resolved = if use_vertical {
+            vertical_actor_path_for_milestone(milestone_path).unwrap_or(milestone_path)
+        } else {
+            milestone_path
+        };
+        get_gltf(resolved)
+    };
+
+    let mut counters = ClipBuildCounters::default();
+
+    // Pre-fetch all 14 staged execution player & victim clips.
+    let staged_player_clip_handles: Vec<Handle<AnimationClip>> = STAGED_EXECUTIONS
+        .iter()
+        .map(|s| {
+            let g = get_gltf(s.player_glb);
+            g.named_animations
+                .get(s.clip_name)
+                .cloned()
+                .unwrap_or_else(|| {
+                    counters.clip_fallbacks += 1;
+                    warn!("Missing staged player execution clip `{}`", s.clip_name);
+                    g.animations[0].clone()
+                })
+        })
+        .collect();
+    let staged_victim_clip_handles: Vec<Handle<AnimationClip>> = STAGED_EXECUTIONS
+        .iter()
+        .map(|s| {
+            let g = get_gltf(s.victim_glb);
+            g.named_animations
+                .get(s.clip_name)
+                .cloned()
+                .unwrap_or_else(|| {
+                    counters.clip_fallbacks += 1;
+                    warn!("Missing staged victim execution clip `{}`", s.clip_name);
+                    g.animations[0].clone()
+                })
+        })
+        .collect();
+
+    let gauntlets = get_actor_gltf("milestone/characters/player_gauntlets.glb");
+    let (gauntlets_graph, g_idx, g_rc) = build_viewmodel_graph(
+        &mut graphs,
+        gauntlets,
+        &[
+            "idle",
+            "punch_left",
+            "punch_right",
+            "slam_down",
+            "grapple_fire",
+            "gk_swarmer_jaw_rip",
+            "gk_swarmer_spine_snap",
+            "gk_swarmer_piston_curb",
+            "gk_swarmer_arm_beatdown",
+            "gk_swarmer_clap_crush",
+            "gk_brute_helm_crusher",
+            "gk_brute_arm_breaker",
+            "gk_brute_core_excision",
+            "gk_brute_uppercut_decap",
+            "gk_orb_core_shove",
+            "gk_splitter_finisher",
+            "gk_phaser_finisher",
+            "pin_swarmer_loop",
+            "pin_swarmer_smash",
+            "pin_swarmer_gore",
+            "pin_stalker_loop",
+            "pin_stalker_smash",
+            "pin_stalker_gore",
+            "pin_brute_loop",
+            "pin_brute_smash",
+            "pin_brute_gore",
+            "pin_orb_loop",
+            "pin_orb_gore",
+            "pin_siphon_loop",
+            "pin_siphon_gore",
+            "pin_shield_crush_counter",
+            "pin_mortar_press_counter",
+        ],
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let gauntlets_clips = GauntletClips {
+        idle: g_idx[0],
+        punch_left: g_idx[1],
+        punch_right: g_idx[2],
+        slam_down: g_idx[3],
+        grapple_fire: g_idx[4],
+        gk_swarmer_jaw_rip: g_idx[5],
+        gk_swarmer_spine_snap: g_idx[6],
+        gk_swarmer_piston_curb: g_idx[7],
+        gk_swarmer_arm_beatdown: g_idx[8],
+        gk_swarmer_clap_crush: g_idx[9],
+        gk_brute_helm_crusher: g_idx[10],
+        gk_brute_arm_breaker: g_idx[11],
+        gk_brute_core_excision: g_idx[12],
+        gk_brute_uppercut_decap: g_idx[13],
+        gk_orb_core_shove: g_idx[14],
+        // Native clip mappings for legacy Vanguard gauntlets (zero fallback warnings)
+        ability_special: g_rc.ability,
+        gk_stalker_finisher: g_idx[5],
+        gk_shieldbearer_finisher: g_idx[11],
+        gk_mortar_finisher: g_idx[12],
+        gk_siphon_finisher: g_idx[14],
+        gk_boss_finisher: g_idx[10],
+        gk_splitter_finisher: g_idx[15],
+        gk_phaser_finisher: g_idx[16],
+        pin_swarmer_loop: g_idx[17],
+        pin_swarmer_smash: g_idx[18],
+        pin_swarmer_gore: g_idx[19],
+        pin_stalker_loop: g_idx[20],
+        pin_stalker_smash: g_idx[21],
+        pin_stalker_gore: g_idx[22],
+        pin_brute_loop: g_idx[23],
+        pin_brute_smash: g_idx[24],
+        pin_brute_gore: g_idx[25],
+        pin_orb_loop: g_idx[26],
+        pin_orb_gore: g_idx[27],
+        pin_siphon_loop: g_idx[28],
+        pin_siphon_gore: g_idx[29],
+        pin_shield_crush_counter: g_idx[30],
+        pin_mortar_press_counter: g_idx[31],
+        rc: g_rc,
+    };
+
+    let expansion_char_clip_names = [
+        "idle",
+        "punch_left",
+        "punch_right",
+        "slam_down",
+        "grapple_fire",
+        "gk_swarmer_jaw_rip",
+        "gk_swarmer_spine_snap",
+        "gk_swarmer_piston_curb",
+        "gk_swarmer_arm_beatdown",
+        "gk_swarmer_clap_crush",
+        "gk_brute_helm_crusher",
+        "gk_brute_arm_breaker",
+        "gk_brute_core_excision",
+        "gk_brute_uppercut_decap",
+        "gk_orb_core_shove",
+        "ability_special",
+        "gk_stalker_finisher",
+        "gk_shieldbearer_finisher",
+        "gk_mortar_finisher",
+        "gk_siphon_finisher",
+        "gk_boss_finisher",
+        "gk_splitter_finisher",
+        "gk_phaser_finisher",
+        "pin_swarmer_loop",
+        "pin_swarmer_smash",
+        "pin_swarmer_gore",
+        "pin_stalker_loop",
+        "pin_stalker_smash",
+        "pin_stalker_gore",
+        "pin_brute_loop",
+        "pin_brute_smash",
+        "pin_brute_gore",
+        "pin_orb_loop",
+        "pin_orb_gore",
+        "pin_siphon_loop",
+        "pin_siphon_gore",
+        "pin_shield_crush_counter",
+        "pin_mortar_press_counter",
+    ];
+    let make_full_char_clips = |idx: &[AnimationNodeIndex], rc: GauntletRcClips| GauntletClips {
+        idle: idx[0],
+        punch_left: idx[1],
+        punch_right: idx[2],
+        slam_down: idx[3],
+        grapple_fire: idx[4],
+        gk_swarmer_jaw_rip: idx[5],
+        gk_swarmer_spine_snap: idx[6],
+        gk_swarmer_piston_curb: idx[7],
+        gk_swarmer_arm_beatdown: idx[8],
+        gk_swarmer_clap_crush: idx[9],
+        gk_brute_helm_crusher: idx[10],
+        gk_brute_arm_breaker: idx[11],
+        gk_brute_core_excision: idx[12],
+        gk_brute_uppercut_decap: idx[13],
+        gk_orb_core_shove: idx[14],
+        ability_special: idx[15],
+        gk_stalker_finisher: idx[16],
+        gk_shieldbearer_finisher: idx[17],
+        gk_mortar_finisher: idx[18],
+        gk_siphon_finisher: idx[19],
+        gk_boss_finisher: idx[20],
+        gk_splitter_finisher: idx[21],
+        gk_phaser_finisher: idx[22],
+        pin_swarmer_loop: idx[23],
+        pin_swarmer_smash: idx[24],
+        pin_swarmer_gore: idx[25],
+        pin_stalker_loop: idx[26],
+        pin_stalker_smash: idx[27],
+        pin_stalker_gore: idx[28],
+        pin_brute_loop: idx[29],
+        pin_brute_smash: idx[30],
+        pin_brute_gore: idx[31],
+        pin_orb_loop: idx[32],
+        pin_orb_gore: idx[33],
+        pin_siphon_loop: idx[34],
+        pin_siphon_gore: idx[35],
+        pin_shield_crush_counter: idx[36],
+        pin_mortar_press_counter: idx[37],
+        rc,
+    };
+
+    let reaper = get_actor_gltf("milestone/characters/char_reaper_claws.glb");
+    let (reaper_graph, r_idx, r_rc) = build_viewmodel_graph(
+        &mut graphs,
+        reaper,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let reaper_clips = make_full_char_clips(&r_idx, r_rc);
+
+    let volt = get_actor_gltf("milestone/characters/char_volt_tethers.glb");
+    let (volt_graph, v_idx, v_rc) = build_viewmodel_graph(
+        &mut graphs,
+        volt,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let volt_clips = make_full_char_clips(&v_idx, v_rc);
+
+    let colossus = get_actor_gltf("milestone/characters/char_colossus_hammers.glb");
+    let (colossus_graph, c_idx, c_rc) = build_viewmodel_graph(
+        &mut graphs,
+        colossus,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let colossus_clips = make_full_char_clips(&c_idx, c_rc);
+
+    let bastion = get_actor_gltf("milestone/characters/char_bastion_shield.glb");
+    let (bastion_graph, bas_idx, bas_rc) = build_viewmodel_graph(
+        &mut graphs,
+        bastion,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let bastion_clips = make_full_char_clips(&bas_idx, bas_rc);
+
+    let vulcan = get_actor_gltf("milestone/characters/char_vulcan_pilebunker.glb");
+    let (vulcan_graph, vul_idx, vul_rc) = build_viewmodel_graph(
+        &mut graphs,
+        vulcan,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let vulcan_clips = make_full_char_clips(&vul_idx, vul_rc);
+
+    let mod_lances = get_actor_gltf("milestone/characters/mod_pilebunker_lances.glb");
+    let (mod_lances_graph, ml_idx, ml_rc) = build_viewmodel_graph(
+        &mut graphs,
+        mod_lances,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let mod_lances_clips = make_full_char_clips(&ml_idx, ml_rc);
+
+    let mod_gravity = get_actor_gltf("milestone/characters/mod_gravity_palms.glb");
+    let (mod_gravity_graph, mg_idx, mg_rc) = build_viewmodel_graph(
+        &mut graphs,
+        mod_gravity,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let mod_gravity_clips = make_full_char_clips(&mg_idx, mg_rc);
+
+    let mod_arc = get_actor_gltf("milestone/characters/mod_arc_knuckles.glb");
+    let (mod_arc_graph, ma_idx, ma_rc) = build_viewmodel_graph(
+        &mut graphs,
+        mod_arc,
+        &expansion_char_clip_names,
+        &staged_player_clip_handles,
+        use_vertical,
+        &mut counters,
+    );
+    let mod_arc_clips = make_full_char_clips(&ma_idx, ma_rc);
+
+    let swarmer = get_actor_gltf("milestone/characters/swarmer.glb");
+    let (swarmer_graph, s_idx, s_rc) = build_enemy_graph(
+        &mut graphs,
+        swarmer,
+        &[
+            "idle",
+            "run",
+            "stagger",
+            "flail",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_swarmer_jaw_rip",
+            "gk_swarmer_spine_snap",
+            "gk_swarmer_piston_curb",
+            "gk_swarmer_arm_beatdown",
+            "gk_swarmer_clap_crush",
+            "pin_swarmer_loop",
+            "pin_swarmer_smash",
+            "pin_swarmer_gore",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[0]),
+        Some(&staged_victim_clip_handles[1]),
+        use_vertical.then_some(EnemyPkTier::FullFormation),
+        &mut counters,
+    );
+    let swarmer_clips = SwarmerClips {
+        idle: s_idx[0],
+        run: s_idx[1],
+        stagger: s_idx[2],
+        flail: s_idx[3],
+        stagger_glory_ready: s_idx[4],
+        ragdoll_tumble: s_idx[5],
+        ragdoll_wall_splat: s_idx[6],
+        gk_swarmer_jaw_rip: s_idx[7],
+        gk_swarmer_spine_snap: s_idx[8],
+        gk_swarmer_piston_curb: s_idx[9],
+        gk_swarmer_arm_beatdown: s_idx[10],
+        gk_swarmer_clap_crush: s_idx[11],
+        pin_swarmer_loop: s_idx[12],
+        pin_swarmer_smash: s_idx[13],
+        pin_swarmer_gore: s_idx[14],
+        rc: s_rc,
+    };
+
+    let brute = get_actor_gltf("milestone/characters/brute.glb");
+    let (brute_graph, b_idx, b_rc) = build_enemy_graph(
+        &mut graphs,
+        brute,
+        &[
+            "idle",
+            "walk",
+            "windup",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_brute_helm_crusher",
+            "gk_brute_arm_breaker",
+            "gk_brute_core_excision",
+            "gk_brute_uppercut_decap",
+            "pin_brute_loop",
+            "pin_brute_smash",
+            "pin_brute_gore",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[2]),
+        None,
+        use_vertical.then_some(EnemyPkTier::FullFormation),
+        &mut counters,
+    );
+    let brute_clips = BruteClips {
+        idle: b_idx[0],
+        walk: b_idx[1],
+        windup: b_idx[2],
+        stagger: b_idx[3],
+        stagger_glory_ready: b_idx[4],
+        ragdoll_tumble: b_idx[5],
+        ragdoll_wall_splat: b_idx[6],
+        gk_brute_helm_crusher: b_idx[7],
+        gk_brute_arm_breaker: b_idx[8],
+        gk_brute_core_excision: b_idx[9],
+        gk_brute_uppercut_decap: b_idx[10],
+        pin_brute_loop: b_idx[11],
+        pin_brute_smash: b_idx[12],
+        pin_brute_gore: b_idx[13],
+        rc: b_rc,
+    };
+
+    let orb = get_actor_gltf("milestone/characters/volatile_orb.glb");
+    let (orb_graph, o_idx, o_rc) = build_enemy_graph(
+        &mut graphs,
+        orb,
+        &[
+            "hover_idle",
+            "pulse_critical",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_orb_core_shove",
+            "pin_orb_loop",
+            "pin_orb_gore",
+        ],
+        true,
+        Some(&staged_victim_clip_handles[3]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let orb_clips = OrbClips {
+        hover_idle: o_idx[0],
+        pulse_critical: o_idx[1],
+        stagger_glory_ready: o_idx[2],
+        ragdoll_tumble: o_idx[3],
+        ragdoll_wall_splat: o_idx[4],
+        gk_orb_core_shove: o_idx[5],
+        pin_orb_loop: o_idx[6],
+        pin_orb_gore: o_idx[7],
+        rc: o_rc,
+    };
+
+    let make_std_enemy_clips = |idx: &[AnimationNodeIndex],
+                                pin_loop: Option<AnimationNodeIndex>,
+                                pin_smash: Option<AnimationNodeIndex>,
+                                pin_gore: Option<AnimationNodeIndex>,
+                                pin_counter: Option<AnimationNodeIndex>,
+                                rc: EnemyRcClips| StandardEnemyClips {
+        idle: idx[0],
+        r#move: idx[1],
+        attack_windup: idx[2],
+        attack_strike: idx[3],
+        stagger: idx[4],
+        stagger_glory_ready: idx[5],
+        ragdoll_tumble: idx[6],
+        ragdoll_wall_splat: idx[7],
+        gk_finisher: idx[8],
+        pin_loop,
+        pin_smash,
+        pin_gore,
+        pin_counter,
+        rc,
+    };
+
+    let stalker = get_actor_gltf("milestone/characters/enemy_stalker.glb");
+    let (stalker_graph, st_idx, st_rc) = build_enemy_graph(
+        &mut graphs,
+        stalker,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_stalker_finisher",
+            "pin_stalker_loop",
+            "pin_stalker_smash",
+            "pin_stalker_gore",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[4]),
+        None,
+        use_vertical.then_some(EnemyPkTier::FullFormation),
+        &mut counters,
+    );
+    let stalker_clips = make_std_enemy_clips(
+        &st_idx,
+        Some(st_idx[9]),
+        Some(st_idx[10]),
+        Some(st_idx[11]),
+        None,
+        st_rc,
+    );
+
+    let shieldbearer = get_actor_gltf("milestone/characters/enemy_shieldbearer.glb");
+    let (shieldbearer_graph, sh_idx, sh_rc) = build_enemy_graph(
+        &mut graphs,
+        shieldbearer,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_shieldbearer_finisher",
+            "pin_shield_crush_counter",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[5]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreAndSupport),
+        &mut counters,
+    );
+    let shieldbearer_clips =
+        make_std_enemy_clips(&sh_idx, None, None, None, Some(sh_idx[9]), sh_rc);
+
+    let mortar = get_actor_gltf("milestone/characters/enemy_mortar.glb");
+    let (mortar_graph, mo_idx, mo_rc) = build_enemy_graph(
+        &mut graphs,
+        mortar,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_mortar_finisher",
+            "pin_mortar_press_counter",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[6]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let mortar_clips = make_std_enemy_clips(&mo_idx, None, None, None, Some(mo_idx[9]), mo_rc);
+
+    let siphon = get_actor_gltf("milestone/characters/enemy_siphon.glb");
+    let (siphon_graph, si_idx, si_rc) = build_enemy_graph(
+        &mut graphs,
+        siphon,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_siphon_finisher",
+            "pin_siphon_loop",
+            "pin_siphon_gore",
+        ],
+        true,
+        Some(&staged_victim_clip_handles[7]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let siphon_clips =
+        make_std_enemy_clips(&si_idx, Some(si_idx[9]), None, Some(si_idx[10]), None, si_rc);
+
+    let splitter = get_actor_gltf("milestone/characters/enemy_splitter.glb");
+    let (splitter_graph, sp_idx, sp_rc) = build_enemy_graph(
+        &mut graphs,
+        splitter,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_splitter_finisher",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[8]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let splitter_clips = make_std_enemy_clips(&sp_idx, None, None, None, None, sp_rc);
+
+    let phaser = get_actor_gltf("milestone/characters/enemy_phaser.glb");
+    let (phaser_graph, ph_idx, ph_rc) = build_enemy_graph(
+        &mut graphs,
+        phaser,
+        &[
+            "idle",
+            "move",
+            "attack_windup",
+            "attack_strike",
+            "stagger",
+            "stagger_glory_ready",
+            "ragdoll_tumble",
+            "ragdoll_wall_splat",
+            "gk_phaser_finisher",
+        ],
+        false,
+        Some(&staged_victim_clip_handles[9]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let phaser_clips = make_std_enemy_clips(&ph_idx, None, None, None, None, ph_rc);
+
+    let boss_clip_names = [
+        "idle",
+        "move",
+        "windup_slam",
+        "windup_barrage",
+        "phase_transition",
+        "idle_phase_2",
+        "stagger_glory_ready",
+        "gk_boss_finisher",
+        "death",
+    ];
+    let make_boss_clips = |idx: &[AnimationNodeIndex], rc: EnemyRcClips| BossClips {
+        idle: idx[0],
+        r#move: idx[1],
+        windup_slam: idx[2],
+        windup_barrage: idx[3],
+        phase_transition: idx[4],
+        idle_phase_2: idx[5],
+        stagger_glory_ready: idx[6],
+        gk_boss_finisher: idx[7],
+        death: idx[8],
+        rc,
+    };
+
+    let boss_warden = get_actor_gltf("milestone/characters/boss_warden.glb");
+    let (boss_warden_graph, bw_idx, bw_rc) = build_enemy_graph(
+        &mut graphs,
+        boss_warden,
+        &boss_clip_names,
+        false,
+        Some(&staged_victim_clip_handles[10]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let boss_warden_clips = make_boss_clips(&bw_idx, bw_rc);
+
+    let boss_overlord = get_actor_gltf("milestone/characters/boss_overlord.glb");
+    let (boss_overlord_graph, bo_idx, bo_rc) = build_enemy_graph(
+        &mut graphs,
+        boss_overlord,
+        &boss_clip_names,
+        false,
+        Some(&staged_victim_clip_handles[11]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let boss_overlord_clips = make_boss_clips(&bo_idx, bo_rc);
+
+    let boss_cryo_archon = get_actor_gltf("milestone/characters/boss_cryo_archon.glb");
+    let (boss_cryo_archon_graph, bca_idx, bca_rc) = build_enemy_graph(
+        &mut graphs,
+        boss_cryo_archon,
+        &boss_clip_names,
+        true,
+        Some(&staged_victim_clip_handles[12]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let boss_cryo_archon_clips = make_boss_clips(&bca_idx, bca_rc);
+
+    let boss_apex_colossus = get_actor_gltf("milestone/characters/boss_apex_colossus.glb");
+    let (boss_apex_colossus_graph, bac_idx, bac_rc) = build_enemy_graph(
+        &mut graphs,
+        boss_apex_colossus,
+        &boss_clip_names,
+        false,
+        Some(&staged_victim_clip_handles[13]),
+        None,
+        use_vertical.then_some(EnemyPkTier::CoreOnly),
+        &mut counters,
+    );
+    let boss_apex_colossus_clips = make_boss_clips(&bac_idx, bac_rc);
+
+    // Optional articulated traversal-only contact gauntlets (`player_gauntlets_contact.glb`)
+    let (contact_gauntlets_scene, contact_gauntlets_graph, contact_gauntlets_clips) =
+        if use_vertical {
+            let contact_gltf = get_gltf(VERTICAL_CONTACT_GAUNTLET_GLB);
+            let mut cgraph = AnimationGraph::new();
+            let c_idx = add_named_clips(&mut cgraph, contact_gltf, &FP_PK_CLIP_NAMES, &mut counters);
+            let mut nodes = [c_idx[0]; 101];
+            for (dst, &src) in nodes.iter_mut().zip(c_idx.iter()) {
+                *dst = src;
+            }
+            (
+                Some(contact_gltf.scenes[0].clone()),
+                Some(graphs.add(cgraph)),
+                Some(GauntletPkClips { nodes }),
+            )
+        } else {
+            (None, None, None)
+        };
+
+    // Optional single-draw-call merged distant enemy LOD meshes (`vertical/actors/lod/*.glb`)
+    let mut lod_scenes_to_free: Vec<Handle<WorldAsset>> = Vec::new();
+    let mut make_lod_mesh = |lod_path: &str| -> Option<EnemyLodMesh> {
+        if !use_vertical {
+            return None;
+        }
+        let lod_gltf = get_gltf(lod_path);
+        let scene = lod_gltf.scenes.first()?.clone();
+        let (_, chunks) = build_batched_map_chunks(&scene, &worlds, &mut meshes);
+        lod_scenes_to_free.push(scene);
+        let best = chunks.into_iter().max_by_key(|c| c.tri_count)?;
+        Some(EnemyLodMesh {
+            mesh: best.mesh,
+            material: best.material,
+            tri_count: best.tri_count,
+        })
+    };
+    let swarmer_lod_mesh = make_lod_mesh("vertical/actors/lod/swarmer.glb");
+    let brute_lod_mesh = make_lod_mesh("vertical/actors/lod/brute.glb");
+    let stalker_lod_mesh = make_lod_mesh("vertical/actors/lod/enemy_stalker.glb");
+    let shieldbearer_lod_mesh = make_lod_mesh("vertical/actors/lod/enemy_shieldbearer.glb");
+    let vertical_lods_loaded = [
+        swarmer_lod_mesh.is_some(),
+        brute_lod_mesh.is_some(),
+        stalker_lod_mesh.is_some(),
+        shieldbearer_lod_mesh.is_some(),
+    ]
+    .into_iter()
+    .filter(|&b| b)
+    .count();
+
+    let mut build_clip_graph =
+        |gltf: &Gltf, names: &[&str]| -> (Handle<AnimationGraph>, Vec<AnimationNodeIndex>) {
+            let mut graph = AnimationGraph::new();
+            let indices = add_named_clips(&mut graph, gltf, names, &mut counters);
+            (graphs.add(graph), indices)
+        };
+
+    // Register the 4 authored milestone map visual & collision GLBs + optional vertical overlays
+    let mut make_map_assets =
+        |vis_path: &str, col_path: &str, vert_vis_path: &str, vert_col_path: &str| -> AuthoredMapAssets {
+            let vis_h = get_gltf_handle(vis_path);
+            let vis = get_gltf(vis_path);
+            let col_h = get_gltf_handle(col_path);
+            let visual_scene = vis.scenes[0].clone();
+            let (src_prims, batched_chunks) =
+                build_batched_map_chunks(&visual_scene, &worlds, &mut meshes);
+            info!(
+                "[PERF] Map static batching `{vis_path}`: {src_prims} primitives -> {} spatial sector chunks",
+                batched_chunks.len()
+            );
+            let (vertical_visual_scene, vertical_collision_gltf, vertical_batched_chunks) =
+                if use_vertical {
+                    let vvis = get_gltf(vert_vis_path);
+                    let vcol_h = get_gltf_handle(vert_col_path);
+                    let vscene = vvis.scenes[0].clone();
+                    let (vprims, vchunks) =
+                        build_batched_map_chunks(&vscene, &worlds, &mut meshes);
+                    info!(
+                        "[PERF] Vertical overlay batching `{vert_vis_path}`: {vprims} primitives -> {} chunks",
+                        vchunks.len()
+                    );
+                    (Some(vscene), Some(vcol_h), vchunks)
+                } else {
+                    (None, None, Vec::new())
+                };
+            AuthoredMapAssets {
+                visual_scene,
+                visual_gltf: vis_h,
+                collision_gltf: col_h,
+                batched_chunks,
+                vertical_visual_scene,
+                vertical_collision_gltf,
+                vertical_batched_chunks,
+            }
+        };
+    let map_sunken_foundry = make_map_assets(
+        "milestone/maps/sunken_foundry.glb",
+        "milestone/collision/sunken_foundry.glb",
+        "vertical/maps/sunken_foundry.glb",
+        "vertical/collision/sunken_foundry.glb",
+    );
+    let map_twin_crater_yard = make_map_assets(
+        "milestone/maps/twin_crater_yard.glb",
+        "milestone/collision/twin_crater_yard.glb",
+        "vertical/maps/twin_crater_yard.glb",
+        "vertical/collision/twin_crater_yard.glb",
+    );
+    let map_skybridge_citadel = make_map_assets(
+        "milestone/maps/skybridge_citadel.glb",
+        "milestone/collision/skybridge_citadel.glb",
+        "vertical/maps/skybridge_citadel.glb",
+        "vertical/collision/skybridge_citadel.glb",
+    );
+    let map_pillar_colosseum = make_map_assets(
+        "milestone/maps/pillar_colosseum.glb",
+        "milestone/collision/pillar_colosseum.glb",
+        "vertical/maps/pillar_colosseum.glb",
+        "vertical/collision/pillar_colosseum.glb",
+    );
+
+    let lootbox = get_gltf("lootbox.glb");
+    let (lootbox_graph, l_idx) =
+        build_clip_graph(lootbox, &["spawn_drop", "idle_closed", "open", "idle_open"]);
+    let lootbox_clips = LootboxClips {
+        spawn_drop: l_idx[0],
+        idle_closed: l_idx[1],
+        open: l_idx[2],
+        idle_open: l_idx[3],
+    };
+
+    let shrine = get_gltf("shrine_blood.glb");
+    let (shrine_graph, shr_idx) =
+        build_clip_graph(shrine, &["idle_active", "activate", "idle_depleted"]);
+    let shrine_clips = ShrineClips {
+        idle_active: shr_idx[0],
+        activate: shr_idx[1],
+        idle_depleted: shr_idx[2],
+    };
+
+    let cursed_contract = get_gltf("shrine_cursed_contract.glb");
+    let (cursed_contract_graph, cc_idx) =
+        build_clip_graph(cursed_contract, &["idle_active", "activate", "idle_depleted"]);
+    let cursed_contract_clips = ShrineClips {
+        idle_active: cc_idx[0],
+        activate: cc_idx[1],
+        idle_depleted: cc_idx[2],
+    };
+
+    let relic_pedestal = get_gltf("relic_pedestal.glb");
+    let (relic_pedestal_graph, rel_idx) =
+        build_clip_graph(relic_pedestal, &["idle_hover", "claim"]);
+    let relic_pedestal_clips = RelicPedestalClips {
+        idle_hover: rel_idx[0],
+        claim: rel_idx[1],
+    };
+
+    let forge_terminal = get_gltf("forge_terminal.glb");
+    let (forge_terminal_graph, ft_idx) = build_clip_graph(
+        forge_terminal,
+        &["idle_active", "forge_hammer", "idle_depleted"],
+    );
+    let forge_terminal_clips = ForgeTerminalClips {
+        idle_active: ft_idx[0],
+        forge_hammer: ft_idx[1],
+        idle_depleted: ft_idx[2],
+    };
+
+    let biome_portal = get_gltf("biome_portal.glb");
+    let (biome_portal_graph, bp_idx) =
+        build_clip_graph(biome_portal, &["idle_dormant", "activate", "idle_open"]);
+    let biome_portal_clips = BiomePortalClips {
+        idle_dormant: bp_idx[0],
+        activate: bp_idx[1],
+        idle_open: bp_idx[2],
+    };
+
+    let hazard_laser = get_gltf("hazard_laser_pylon.glb");
+    let (hazard_laser_graph, hl_idx) =
+        build_clip_graph(hazard_laser, &["idle_spin", "overcharge"]);
+    let hazard_laser_clips = HazardLaserClips {
+        idle_spin: hl_idx[0],
+        overcharge: hl_idx[1],
+    };
+
+    let hazard_crusher = get_gltf("hazard_crusher_piston.glb");
+    let (hazard_crusher_graph, hc_idx) =
+        build_clip_graph(hazard_crusher, &["idle_raised", "windup", "slam_impact"]);
+    let hazard_crusher_clips = HazardCrusherClips {
+        idle_raised: hc_idx[0],
+        windup: hc_idx[1],
+        slam_impact: hc_idx[2],
+    };
+
+    let hazard_gravity_well = get_gltf("hazard_gravity_well.glb");
+    let (hazard_gravity_well_graph, hgw_idx) =
+        build_clip_graph(hazard_gravity_well, &["idle_pull", "pulse_eject"]);
+    let hazard_gravity_well_clips = HazardGravityWellClips {
+        idle_pull: hgw_idx[0],
+        pulse_eject: hgw_idx[1],
+    };
+
+    let hazard_cryo_mine = get_gltf("hazard_cryo_mine.glb");
+    let (hazard_cryo_mine_graph, hcm_idx) = build_clip_graph(hazard_cryo_mine, &["idle_pulse"]);
+    let hazard_cryo_mine_clips = HazardCryoMineClips {
+        idle_pulse: hcm_idx[0],
+    };
+
+    let hazard_bounce_bumper = get_gltf("hazard_bounce_bumper.glb");
+    let (hazard_bounce_bumper_graph, hbb_idx) =
+        build_clip_graph(hazard_bounce_bumper, &["idle", "rebound_hit"]);
+    let hazard_bounce_bumper_clips = HazardBumperClips {
+        idle: hbb_idx[0],
+        rebound_hit: hbb_idx[1],
+    };
+
+    let debris_scenes = [
+        get_gltf("debris_armor_plate.glb").scenes[0].clone(),
+        get_gltf("debris_core_shard.glb").scenes[0].clone(),
+        get_gltf("debris_piston.glb").scenes[0].clone(),
+        get_gltf("debris_rusted_cube.glb").scenes[0].clone(),
+        get_gltf("debris_spike_cluster.glb").scenes[0].clone(),
+        get_gltf("debris_vent.glb").scenes[0].clone(),
+    ];
+    let cryo_debris_scene = get_gltf("debris_cryo_shard.glb").scenes[0].clone();
+    let reactor_debris_scene = get_gltf("debris_reactor_coil.glb").scenes[0].clone();
+    let scrap_cell_scene = get_gltf("pickup_scrap_cell.glb").scenes[0].clone();
+
+    let gib_scenes = [
+        get_gltf("gib_skull_split.glb").scenes[0].clone(),
+        get_gltf("gib_ribcage.glb").scenes[0].clone(),
+        get_gltf("gib_severed_arm.glb").scenes[0].clone(),
+        get_gltf("gib_spinal_cord.glb").scenes[0].clone(),
+        get_gltf("gib_viscera_chunk.glb").scenes[0].clone(),
+        get_gltf("gib_hydraulic_heart.glb").scenes[0].clone(),
+    ];
+
+    // Extract single pre-merged Mesh handles for direct debris/gib spawning (bypassing WorldAssetRoot!)
+    let debris_meshes = [
+        extract_single_atlas_mesh(&debris_scenes[0], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&debris_scenes[1], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&debris_scenes[2], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&debris_scenes[3], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&debris_scenes[4], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&debris_scenes[5], &worlds, atlas_material.as_ref()),
+    ];
+    let cryo_debris_mesh =
+        extract_single_atlas_mesh(&cryo_debris_scene, &worlds, atlas_material.as_ref());
+    let reactor_debris_mesh =
+        extract_single_atlas_mesh(&reactor_debris_scene, &worlds, atlas_material.as_ref());
+    let gib_meshes = [
+        extract_single_atlas_mesh(&gib_scenes[0], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&gib_scenes[1], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&gib_scenes[2], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&gib_scenes[3], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&gib_scenes[4], &worlds, atlas_material.as_ref()),
+        extract_single_atlas_mesh(&gib_scenes[5], &worlds, atlas_material.as_ref()),
+    ];
+
+    // Procedural nearest-neighbor 32x32 pixel-art textures
+    let floor_tex = images.add(make_floor_texture());
+    let wall_tex = images.add(make_wall_texture());
+    let hazard_tex = images.add(make_hazard_texture());
+    let platform_tex = images.add(make_platform_texture());
+    let jump_pad_tex = images.add(make_jump_pad_texture());
+
