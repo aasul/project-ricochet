@@ -584,3 +584,707 @@ fn default_fps() -> u32 {
     24
 }
 
+fn default_vm_yaw() -> f32 {
+    std::f32::consts::PI
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalMapManifest {
+    pub id: String,
+    pub file: String,
+    pub collision_file: String,
+    #[serde(default)]
+    pub modules: Vec<VerticalMapModule>,
+    pub zone: VerticalMapZone,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalMapZone {
+    pub approach: [f32; 3],
+    pub stacking: [f32; 3],
+    #[serde(default)]
+    pub collapse_bounds_m: [f32; 3],
+    #[serde(default)]
+    pub rejoin_landmark: String,
+    pub grapple: [f32; 3],
+    #[serde(default)]
+    pub waypoints: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub segment_modes: Vec<String>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalBoxVolume {
+    pub center: [f32; 3],
+    pub size_m: [f32; 3],
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalMapModule {
+    pub id: String,
+    pub module: String,
+    pub origin: [f32; 3],
+    pub size_m: [f32; 3],
+    #[serde(default)]
+    pub surfaces: Vec<VerticalSurface>,
+    #[serde(default)]
+    pub collision: Vec<VerticalCollision>,
+    #[serde(default)]
+    pub ledge: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub mantle_target: Option<[f32; 3]>,
+    #[serde(default)]
+    pub top_out: Option<[f32; 3]>,
+    #[serde(default)]
+    pub vault_bounds: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub clearance: Option<VerticalBoxVolume>,
+    #[serde(default)]
+    pub enemy_approach: Option<[f32; 3]>,
+    #[serde(default)]
+    pub stacking_region: Option<VerticalBoxVolume>,
+    #[serde(default)]
+    pub support_surface: Option<VerticalBoxVolume>,
+    #[serde(default)]
+    pub safe_exit: Option<[f32; 3]>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalSurface {
+    pub id: String,
+    #[serde(default)]
+    pub modes: Vec<String>,
+    #[serde(default = "default_surface_geometry")]
+    pub geometry: String,
+    #[serde(default)]
+    pub normal: Option<[f32; 3]>,
+    #[serde(default)]
+    pub boundary: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub axis: Option<[f32; 3]>,
+    #[serde(default)]
+    pub radius_m: Option<f32>,
+    #[serde(default)]
+    pub grab_radius_m: Option<f32>,
+    #[serde(default)]
+    pub climb_height_range_m: Option<[f32; 2]>,
+    #[serde(default = "default_hand_inset")]
+    pub hand_contact_inset_m: f32,
+}
+
+fn default_surface_geometry() -> String {
+    "planar".to_string()
+}
+
+fn default_hand_inset() -> f32 {
+    0.055
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalCollision {
+    pub id: String,
+    pub shape: String,
+    #[serde(default)]
+    pub position: Option<[f32; 3]>,
+    #[serde(default)]
+    pub size_m: Option<[f32; 3]>,
+    #[serde(default = "default_col_surface")]
+    pub surface: String,
+}
+
+fn default_col_surface() -> String {
+    "ricochet".to_string()
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalActorManifest {
+    pub id: String,
+    pub file: String,
+    #[serde(default)]
+    pub skeleton: String,
+    #[serde(default)]
+    pub clips: Vec<VerticalClipManifest>,
+    #[serde(default)]
+    pub sockets: Vec<VerticalSocketManifest>,
+    #[serde(default)]
+    pub lod: Option<String>,
+    #[serde(default)]
+    pub contact_variant: Option<String>,
+    #[serde(default)]
+    pub can_climb_formation: bool,
+    #[serde(default)]
+    pub can_support_formation: bool,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalHandPhase {
+    pub phase: String,
+    pub start: u32,
+    pub end: u32,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalGripReference {
+    pub frame: u32,
+    pub point: [f32; 3],
+    #[serde(default = "default_normal_neg_z")]
+    pub surface_normal: [f32; 3],
+    #[serde(default = "default_wrist_offset")]
+    pub wrist_to_contact_m: f32,
+    #[serde(default = "default_quat_xyzw")]
+    pub wrist_rotation_xyzw: [f32; 4],
+    #[serde(default = "default_finger_curl")]
+    pub finger_curl_radians: f32,
+}
+
+fn default_normal_neg_z() -> [f32; 3] {
+    [0.0, 0.0, -1.0]
+}
+
+fn default_wrist_offset() -> f32 {
+    0.095
+}
+
+fn default_quat_xyzw() -> [f32; 4] {
+    [0.0, 0.0, 0.0, 1.0]
+}
+
+fn default_finger_curl() -> f32 {
+    0.55
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalFootPlacement {
+    #[serde(default)]
+    pub event: String,
+    #[serde(default)]
+    pub frame: u32,
+    #[serde(default)]
+    pub reference_node: String,
+    #[serde(default)]
+    pub normal_hint: [f32; 3],
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalClipManifest {
+    pub id: String,
+    #[serde(default)]
+    pub duration_s: f32,
+    #[serde(default)]
+    pub frames: u32,
+    #[serde(default = "default_fps")]
+    pub fps: u32,
+    #[serde(default)]
+    pub r#loop: bool,
+    #[serde(default)]
+    pub entry_pose: String,
+    #[serde(default)]
+    pub exit_pose: String,
+    #[serde(default)]
+    pub compatible_transitions: Vec<String>,
+    #[serde(default)]
+    pub events: HashMap<String, f32>,
+    #[serde(default)]
+    pub hand_phases_frames: HashMap<String, Vec<VerticalHandPhase>>,
+    #[serde(default)]
+    pub grip_references: HashMap<String, Vec<VerticalGripReference>>,
+    #[serde(default)]
+    pub interruptible_frames: Vec<u32>,
+    #[serde(default)]
+    pub reference_eye_track: Vec<[f32; 3]>,
+    #[serde(default)]
+    pub reference_eye_yaw_rad: Vec<f32>,
+    #[serde(default)]
+    pub requires_runtime_ik: bool,
+    #[serde(default)]
+    pub runtime_mode: Option<String>,
+    #[serde(default)]
+    pub foot_placements: Vec<VerticalFootPlacement>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct VerticalSocketManifest {
+    pub id: String,
+    pub bone: String,
+    pub translation: [f32; 3],
+    pub kind: String,
+    #[serde(default)]
+    pub normal: [f32; 3],
+    #[serde(default = "default_quat_xyzw")]
+    pub rotation: [f32; 4],
+    #[serde(default)]
+    pub radius_m: f32,
+    #[serde(default)]
+    pub usable_dimensions_m: Option<[f32; 2]>,
+    #[serde(default)]
+    pub compatible_states: Vec<String>,
+}
+
+// ============================================================================
+// Runtime VerticalRegistry Resource
+// ============================================================================
+
+#[derive(Resource, Clone, Debug, Default)]
+pub struct VerticalRegistry {
+    pub manifest: Option<VerticalManifestFile>,
+    maps_by_archetype: HashMap<ArenaArchetype, usize>,
+    actors_by_id: HashMap<String, usize>,
+    fp_clips_by_name: HashMap<String, VerticalClipManifest>,
+    enemy_clips_by_kind: HashMap<EnemyKind, HashMap<String, VerticalClipManifest>>,
+    enemy_sockets_by_kind: HashMap<EnemyKind, Vec<VerticalSocketManifest>>,
+    fp_sockets: Vec<VerticalSocketManifest>,
+}
+
+impl VerticalRegistry {
+    pub fn load_from_assets_dir(assets_dir: &str) -> Self {
+        let path = Path::new(assets_dir).join(VERTICAL_MANIFEST_REL);
+        let Ok(raw) = std::fs::read_to_string(&path) else {
+            info!(
+                "Vertical combat manifest not found at {}; running with milestone asset baseline",
+                path.display()
+            );
+            return Self::default();
+        };
+        match serde_json::from_str::<VerticalManifestFile>(&raw) {
+            Ok(parsed) => {
+                let reg = Self::from_manifest(parsed);
+                info!(
+                    "Loaded vertical combat manifest: {} actors, {} maps, {} kit modules, {} FP pk_* clips",
+                    reg.actor_count(),
+                    reg.map_count(),
+                    reg.module_count(),
+                    reg.fp_clips_by_name.len(),
+                );
+                reg
+            }
+            Err(err) => {
+                warn!(
+                    "Failed to parse vertical manifest `{}`: {err}; falling back to milestone baseline",
+                    path.display()
+                );
+                Self::default()
+            }
+        }
+    }
+
+    pub fn from_manifest(manifest: VerticalManifestFile) -> Self {
+        let mut maps_by_archetype = HashMap::new();
+        for (idx, m) in manifest.maps.iter().enumerate() {
+            if let Some(arch) = map_id_to_archetype(&m.id) {
+                maps_by_archetype.insert(arch, idx);
+            }
+        }
+        let mut actors_by_id = HashMap::new();
+        let mut fp_clips_by_name = HashMap::new();
+        let mut fp_sockets = Vec::new();
+        let mut enemy_clips_by_kind: HashMap<EnemyKind, HashMap<String, VerticalClipManifest>> =
+            HashMap::new();
+        let mut enemy_sockets_by_kind: HashMap<EnemyKind, Vec<VerticalSocketManifest>> =
+            HashMap::new();
+
+        for (idx, a) in manifest.actors.iter().enumerate() {
+            actors_by_id.insert(a.id.clone(), idx);
+            if a.id == "player_gauntlets" {
+                for c in &a.clips {
+                    fp_clips_by_name.insert(c.id.clone(), c.clone());
+                }
+                fp_sockets = a.sockets.clone();
+            }
+            if let Some(kind) = actor_id_to_enemy_kind(&a.id) {
+                let map = enemy_clips_by_kind.entry(kind).or_default();
+                for c in &a.clips {
+                    map.insert(c.id.clone(), c.clone());
+                }
+                enemy_sockets_by_kind.insert(kind, a.sockets.clone());
+            }
+        }
+
+        Self {
+            manifest: Some(manifest),
+            maps_by_archetype,
+            actors_by_id,
+            fp_clips_by_name,
+            enemy_clips_by_kind,
+            enemy_sockets_by_kind,
+            fp_sockets,
+        }
+    }
+
+    #[inline]
+    pub fn is_available(&self) -> bool {
+        self.manifest.is_some()
+    }
+
+    pub fn actor_count(&self) -> usize {
+        self.manifest.as_ref().map(|m| m.actors.len()).unwrap_or(0)
+    }
+
+    pub fn map_count(&self) -> usize {
+        self.manifest.as_ref().map(|m| m.maps.len()).unwrap_or(0)
+    }
+
+    pub fn module_count(&self) -> usize {
+        self.manifest.as_ref().map(|m| m.modules.len()).unwrap_or(0)
+    }
+
+    pub fn map_for_archetype(&self, arch: ArenaArchetype) -> Option<&VerticalMapManifest> {
+        let idx = *self.maps_by_archetype.get(&arch)?;
+        self.manifest.as_ref()?.maps.get(idx)
+    }
+
+    pub fn actor_by_id(&self, id: &str) -> Option<&VerticalActorManifest> {
+        let idx = *self.actors_by_id.get(id)?;
+        self.manifest.as_ref()?.actors.get(idx)
+    }
+
+    pub fn fp_clip(&self, clip: FpPkClip) -> Option<&VerticalClipManifest> {
+        self.fp_clips_by_name.get(clip.name())
+    }
+
+    pub fn fp_clip_duration(&self, clip: FpPkClip) -> f32 {
+        self.fp_clip(clip)
+            .map(|c| c.duration_s.max(0.12))
+            .unwrap_or(0.55)
+    }
+
+    pub fn fp_sockets(&self) -> &[VerticalSocketManifest] {
+        &self.fp_sockets
+    }
+
+    pub fn enemy_clip(&self, kind: EnemyKind, clip: EnemyPkClip) -> Option<&VerticalClipManifest> {
+        self.enemy_clips_by_kind.get(&kind)?.get(clip.name())
+    }
+
+    pub fn enemy_clip_duration(&self, kind: EnemyKind, clip: EnemyPkClip) -> f32 {
+        self.enemy_clip(kind, clip)
+            .map(|c| c.duration_s.max(0.18))
+            .unwrap_or(0.65)
+    }
+
+    pub fn enemy_sockets(&self, kind: EnemyKind) -> &[VerticalSocketManifest] {
+        self.enemy_sockets_by_kind
+            .get(&kind)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    pub fn can_climb_formation(&self, kind: EnemyKind) -> bool {
+        let Some(id) = enemy_kind_to_actor_id(kind) else {
+            return false;
+        };
+        self.actor_by_id(id)
+            .map(|a| a.can_climb_formation)
+            .unwrap_or(false)
+    }
+
+    pub fn can_support_formation(&self, kind: EnemyKind) -> bool {
+        let Some(id) = enemy_kind_to_actor_id(kind) else {
+            return false;
+        };
+        self.actor_by_id(id)
+            .map(|a| a.can_support_formation)
+            .unwrap_or(false)
+    }
+}
+
+pub fn map_id_to_archetype(id: &str) -> Option<ArenaArchetype> {
+    match id {
+        "sunken_foundry" => Some(ArenaArchetype::SunkenFoundry),
+        "twin_crater_yard" => Some(ArenaArchetype::TwinCraterYard),
+        "skybridge_citadel" => Some(ArenaArchetype::SkybridgeCitadel),
+        "pillar_colosseum" => Some(ArenaArchetype::PillarColosseum),
+        _ => None,
+    }
+}
+
+pub fn actor_id_to_enemy_kind(id: &str) -> Option<EnemyKind> {
+    match id {
+        "swarmer" => Some(EnemyKind::Swarmer),
+        "brute" => Some(EnemyKind::Brute),
+        "volatile_orb" => Some(EnemyKind::VolatileOrb),
+        "enemy_stalker" => Some(EnemyKind::Stalker),
+        "enemy_shieldbearer" => Some(EnemyKind::Shieldbearer),
+        "enemy_mortar" => Some(EnemyKind::Bombardier),
+        "enemy_siphon" => Some(EnemyKind::SiphonWeaver),
+        "enemy_splitter" => Some(EnemyKind::Splitter),
+        "enemy_phaser" => Some(EnemyKind::Phaser),
+        "boss_warden" => Some(EnemyKind::IronWarden),
+        "boss_overlord" => Some(EnemyKind::RicochetOverlord),
+        "boss_cryo_archon" => Some(EnemyKind::CryoArchon),
+        "boss_apex_colossus" => Some(EnemyKind::ApexColossus),
+        _ => None,
+    }
+}
+
+pub fn enemy_kind_to_actor_id(kind: EnemyKind) -> Option<&'static str> {
+    Some(match kind {
+        EnemyKind::Swarmer => "swarmer",
+        EnemyKind::Brute => "brute",
+        EnemyKind::VolatileOrb => "volatile_orb",
+        EnemyKind::Stalker => "enemy_stalker",
+        EnemyKind::Shieldbearer => "enemy_shieldbearer",
+        EnemyKind::Bombardier => "enemy_mortar",
+        EnemyKind::SiphonWeaver => "enemy_siphon",
+        EnemyKind::Splitter => "enemy_splitter",
+        EnemyKind::Phaser => "enemy_phaser",
+        EnemyKind::IronWarden => "boss_warden",
+        EnemyKind::RicochetOverlord => "boss_overlord",
+        EnemyKind::CryoArchon => "boss_cryo_archon",
+        EnemyKind::ApexColossus => "boss_apex_colossus",
+    })
+}
+
+/// Converts a `milestone/characters/<id>.glb` path into `vertical/actors/<id>.glb` when
+/// vertical combat assets are loaded.
+pub fn vertical_actor_path_for_milestone(milestone_path: &str) -> Option<&'static str> {
+    match milestone_path {
+        "milestone/characters/player_gauntlets.glb" => {
+            Some("vertical/actors/player_gauntlets.glb")
+        }
+        "milestone/characters/char_reaper_claws.glb" => {
+            Some("vertical/actors/char_reaper_claws.glb")
+        }
+        "milestone/characters/char_volt_tethers.glb" => {
+            Some("vertical/actors/char_volt_tethers.glb")
+        }
+        "milestone/characters/char_colossus_hammers.glb" => {
+            Some("vertical/actors/char_colossus_hammers.glb")
+        }
+        "milestone/characters/char_bastion_shield.glb" => {
+            Some("vertical/actors/char_bastion_shield.glb")
+        }
+        "milestone/characters/char_vulcan_pilebunker.glb" => {
+            Some("vertical/actors/char_vulcan_pilebunker.glb")
+        }
+        "milestone/characters/mod_pilebunker_lances.glb" => {
+            Some("vertical/actors/mod_pilebunker_lances.glb")
+        }
+        "milestone/characters/mod_gravity_palms.glb" => {
+            Some("vertical/actors/mod_gravity_palms.glb")
+        }
+        "milestone/characters/mod_arc_knuckles.glb" => {
+            Some("vertical/actors/mod_arc_knuckles.glb")
+        }
+        "milestone/characters/swarmer.glb" => Some("vertical/actors/swarmer.glb"),
+        "milestone/characters/brute.glb" => Some("vertical/actors/brute.glb"),
+        "milestone/characters/volatile_orb.glb" => Some("vertical/actors/volatile_orb.glb"),
+        "milestone/characters/enemy_stalker.glb" => Some("vertical/actors/enemy_stalker.glb"),
+        "milestone/characters/enemy_shieldbearer.glb" => {
+            Some("vertical/actors/enemy_shieldbearer.glb")
+        }
+        "milestone/characters/enemy_mortar.glb" => Some("vertical/actors/enemy_mortar.glb"),
+        "milestone/characters/enemy_siphon.glb" => Some("vertical/actors/enemy_siphon.glb"),
+        "milestone/characters/enemy_splitter.glb" => Some("vertical/actors/enemy_splitter.glb"),
+        "milestone/characters/enemy_phaser.glb" => Some("vertical/actors/enemy_phaser.glb"),
+        "milestone/characters/boss_warden.glb" => Some("vertical/actors/boss_warden.glb"),
+        "milestone/characters/boss_overlord.glb" => Some("vertical/actors/boss_overlord.glb"),
+        "milestone/characters/boss_cryo_archon.glb" => {
+            Some("vertical/actors/boss_cryo_archon.glb")
+        }
+        "milestone/characters/boss_apex_colossus.glb" => {
+            Some("vertical/actors/boss_apex_colossus.glb")
+        }
+        _ => None,
+    }
+}
+
+// ============================================================================
+// World-Space Traversal Geometry Derived from Vertical Map Modules
+// ============================================================================
+
+#[derive(Clone, Debug)]
+pub enum SurfaceShape {
+    Planar {
+        center: Vec3,
+        normal: Vec3,
+        tangent_u: Vec3,
+        half_width: f32,
+        min_y: f32,
+        max_y: f32,
+    },
+    Cylinder {
+        origin: Vec3,
+        radius_m: f32,
+        grab_radius_m: f32,
+        min_y: f32,
+        max_y: f32,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub struct WorldVerticalSurface {
+    pub id: String,
+    pub module_id: String,
+    pub shape: SurfaceShape,
+    pub allows_climb: bool,
+    pub allows_wall_run: bool,
+    pub allows_mantle: bool,
+    pub allows_vault: bool,
+    pub is_pillar: bool,
+    pub hand_contact_inset_m: f32,
+}
+
+#[derive(Clone, Debug)]
+pub struct WorldLedge {
+    pub module_id: String,
+    pub edge_a: Vec3,
+    pub edge_b: Vec3,
+    pub outward_normal: Vec3,
+    pub mantle_target: Vec3,
+    pub top_out: Vec3,
+    pub can_vault: bool,
+    pub clearance_center: Vec3,
+    pub clearance_size: Vec3,
+}
+
+#[derive(Clone, Debug)]
+pub struct WorldStackingZone {
+    pub module_id: String,
+    pub approach_point: Vec3,
+    pub stacking_center: Vec3,
+    pub stacking_size: Vec3,
+    pub support_top_center: Vec3,
+    pub support_top_size: Vec3,
+    pub safe_exit: Vec3,
+}
+
+/// Builds world-space surfaces, ledges, and enemy stacking zones from a map's vertical manifest.
+pub fn extract_world_vertical_geometry(
+    map: &VerticalMapManifest,
+) -> (
+    Vec<WorldVerticalSurface>,
+    Vec<WorldLedge>,
+    Vec<WorldStackingZone>,
+) {
+    let mut surfaces = Vec::new();
+    let mut ledges = Vec::new();
+    let mut stacking_zones = Vec::new();
+
+    for mod_spec in &map.modules {
+        let origin = Vec3::from_array(mod_spec.origin);
+        let is_pillar = mod_spec.module.contains("pillar")
+            || mod_spec.module.contains("pier")
+            || mod_spec.module.contains("reactor_support")
+            || mod_spec.id == "bearing_column";
+
+        for s in &mod_spec.surfaces {
+            let allows_climb = s.modes.iter().any(|m| m == "climb");
+            let allows_wall_run = s.modes.iter().any(|m| m == "wall_run");
+            let allows_mantle = s.modes.iter().any(|m| m == "mantle" || m == "ledge");
+            let allows_vault = s.modes.iter().any(|m| m == "vault");
+
+            let shape = if s.geometry == "cylinder" {
+                let r = s.radius_m.unwrap_or(mod_spec.size_m[0] * 0.5).max(0.35);
+                let gr = s.grab_radius_m.unwrap_or(r + 0.06).max(r);
+                let [min_h, max_h] = s.climb_height_range_m.unwrap_or([0.25, mod_spec.size_m[1]]);
+                SurfaceShape::Cylinder {
+                    origin,
+                    radius_m: r,
+                    grab_radius_m: gr,
+                    min_y: origin.y + min_h,
+                    max_y: origin.y + max_h,
+                }
+            } else {
+                let n = s
+                    .normal
+                    .map(Vec3::from_array)
+                    .unwrap_or(Vec3::Z)
+                    .normalize_or_zero();
+                let normal = if n.length_squared() > 0.01 { n } else { Vec3::Z };
+                let tangent_u = Vec3::Y.cross(normal).normalize_or_zero();
+                let tangent_u = if tangent_u.length_squared() > 0.01 {
+                    tangent_u
+                } else {
+                    Vec3::X
+                };
+
+                let (center, half_width, min_y, max_y) = if !s.boundary.is_empty() {
+                    let mut sum = Vec3::ZERO;
+                    let mut min_u = f32::INFINITY;
+                    let mut max_u = f32::NEG_INFINITY;
+                    let mut lo_y = f32::INFINITY;
+                    let mut hi_y = f32::NEG_INFINITY;
+                    for pt in &s.boundary {
+                        let wp = origin + Vec3::from_array(*pt);
+                        sum += wp;
+                        let u = (wp - origin).dot(tangent_u);
+                        min_u = min_u.min(u);
+                        max_u = max_u.max(u);
+                        lo_y = lo_y.min(wp.y);
+                        hi_y = hi_y.max(wp.y);
+                    }
+                    let c = sum / s.boundary.len() as f32;
+                    let hw = ((max_u - min_u) * 0.5).max(0.45);
+                    if let Some([ch0, ch1]) = s.climb_height_range_m {
+                        lo_y = lo_y.min(origin.y + ch0);
+                        hi_y = hi_y.max(origin.y + ch1);
+                    }
+                    (c, hw, lo_y, hi_y)
+                } else {
+                    let [ch0, ch1] = s.climb_height_range_m.unwrap_or([0.2, mod_spec.size_m[1]]);
+                    let c = origin
+                        + Vec3::Y * ((ch0 + ch1) * 0.5)
+                        + normal * (mod_spec.size_m[2] * 0.5);
+                    (c, (mod_spec.size_m[0] * 0.5).max(0.5), origin.y + ch0, origin.y + ch1)
+                };
+
+                SurfaceShape::Planar {
+                    center,
+                    normal,
+                    tangent_u,
+                    half_width,
+                    min_y,
+                    max_y,
+                }
+            };
+
+            surfaces.push(WorldVerticalSurface {
+                id: s.id.clone(),
+                module_id: mod_spec.id.clone(),
+                shape,
+                allows_climb,
+                allows_wall_run,
+                allows_mantle,
+                allows_vault,
+                is_pillar,
+                hand_contact_inset_m: s.hand_contact_inset_m,
+            });
+        }
+
+        if mod_spec.ledge.len() >= 2 {
+            let edge_a = origin + Vec3::from_array(mod_spec.ledge[0]);
+            let edge_b = origin + Vec3::from_array(mod_spec.ledge[1]);
+            let mantle_target = mod_spec
+                .mantle_target
+                .map(|v| origin + Vec3::from_array(v))
+                .unwrap_or_else(|| (edge_a + edge_b) * 0.5 + Vec3::Y * 0.25);
+            let top_out = mod_spec
+                .top_out
+                .map(|v| origin + Vec3::from_array(v))
+                .unwrap_or(mantle_target);
+            let mid = (edge_a + edge_b) * 0.5;
+            let raw_n = Vec3::new(mid.x - mantle_target.x, 0.0, mid.z - mantle_target.z);
+            let outward_normal = if raw_n.length_squared() > 0.001 {
+                raw_n.normalize()
+            } else {
+                Vec3::Z
+            };
+            let (clearance_center, clearance_size) = mod_spec
+                .clearance
+                .as_ref()
+                .map(|c| (origin + Vec3::from_array(c.center), Vec3::from_array(c.size_m)))
+                .unwrap_or((mantle_target + Vec3::Y * 0.9, Vec3::new(1.2, 1.7, 1.0)));
+
+            ledges.push(WorldLedge {
+                module_id: mod_spec.id.clone(),
+                edge_a,
+                edge_b,
+                outward_normal,
+                mantle_target,
+                top_out,
+                can_vault: !mod_spec.vault_bounds.is_empty(),
+                clearance_center,
+                clearance_size,
+            });
+        }
+
