@@ -4529,3 +4529,880 @@ pub fn drive_glory_kill_execution(
             p.active_gk.fov_blend = (0.75 + 0.25 * s).clamp(0.0, 1.0);
             p.active_gk.ik_weight = (0.35 + 0.45 * s).clamp(0.0, 0.80);
 
+            if let Ok((_, mut v_pos, mut v_rot, mut v_vel, _, _, mut v_grav, _, _, _, _)) =
+                enemy_q.get_mut(victim_ent)
+            {
+                v_pos.0 = p.active_gk.victim_pos;
+                v_rot.0 = Quat::from_rotation_y(p.active_gk.victim_face_yaw);
+                v_vel.0 = Vec3::ZERO;
+                v_grav.0 = 0.0;
+            }
+
+            if p.active_gk.phase_timer >= ALIGNMENT_SETTLE_SECS {
+                player_pos.0 = p.active_gk.target_pos;
+                player.yaw = p.active_gk.target_yaw;
+                player.pitch = p.active_gk.target_pitch;
+                p.active_gk.phase = GloryKillPhase::Contact;
+                p.active_gk.phase_timer = 0.0;
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // PHASE 3: CONTACT (Hands reach via IK and verify contact BEFORE impact!)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Contact => {
+            p.active_gk.phase_timer += dt;
+            let u = (p.active_gk.phase_timer / (CONTACT_MAX_SECS * 0.72)).clamp(0.0, 1.0);
+            p.active_gk.fov_blend = 1.0;
+            p.active_gk.ik_weight = (0.80 + 0.20 * u).clamp(0.0, 1.0);
+            player_pos.0 = p.active_gk.target_pos;
+            player.yaw = p.active_gk.target_yaw;
+            player.pitch = p.active_gk.target_pitch;
+
+            if let Ok((_, mut v_pos, mut v_rot, mut v_vel, _, _, mut v_grav, _, _, _, _)) =
+                enemy_q.get_mut(victim_ent)
+            {
+                v_pos.0 = p.active_gk.victim_pos;
+                v_rot.0 = Quat::from_rotation_y(p.active_gk.victim_face_yaw);
+                v_vel.0 = Vec3::ZERO;
+                v_grav.0 = 0.0;
+            }
+
+            // Require hands to visibly make contact (or reach minimum contact dwell + safety timeout)
+            let hands_connected = p.active_gk.phase_timer >= 0.045
+                && (p.telemetry.left_hand_error <= CONTACT_THRESHOLD_METERS
+                    || p.telemetry.right_hand_error <= CONTACT_THRESHOLD_METERS);
+            if hands_connected || p.active_gk.phase_timer >= CONTACT_MAX_SECS {
+                p.active_gk.contact_verified = hands_connected;
+                p.active_gk.phase = GloryKillPhase::Execution;
+                p.active_gk.phase_timer = 0.0;
+                p.active_gk.anim_started = true;
+                p.active_gk.anim_elapsed = 0.0;
+                p.active_gk.ik_weight = 1.0;
+
+                // Start synchronized paired clips on BOTH ViewmodelRig and victim!
+                if let Some((staged_idx, victim_slot)) = p.active_gk.staged_execution {
+                    if let Ok((_, _, _, _, mut v_enemy, _, _, _, _, _, _)) =
+                        enemy_q.get_mut(victim_ent)
+                    {
+                        v_enemy.anim_state = EnemyAnimState::StagedGloryKillVictim(victim_slot);
+                    }
+                    out.vm_anim.write(ViewmodelAnimRequest::StagedGloryKill(
+                        staged_idx,
+                        p.active_gk.anim_duration,
+                    ));
+                } else {
+                    if let Ok((_, _, _, _, mut v_enemy, _, _, _, _, _, _)) =
+                        enemy_q.get_mut(victim_ent)
+                    {
+                        v_enemy.anim_state = EnemyAnimState::GloryKillVictim(kind);
+                    }
+                    out.vm_anim.write(ViewmodelAnimRequest::GloryKill(kind));
+                }
+
+                if p.debug_cfg.log_events {
+                    info!(
+                        "[GLORY KILL] Contact verified={} (L_err={:.3}m R_err={:.3}m) -> Execution",
+                        hands_connected,
+                        p.telemetry.left_hand_error,
+                        p.telemetry.right_hand_error
+                    );
+                }
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // PHASE 4: EXECUTION (Synchronized timeline, animation events, impact)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Execution => {
+            // Freeze execution clock during Hit-Stop so impacts have real tactile freeze-frame weight!
+            if !hitstop_active {
+                p.active_gk.anim_elapsed += dt;
+                p.active_gk.phase_timer += dt;
+            }
+            p.active_gk.fov_blend = 1.0;
+            p.active_gk.ik_weight = 1.0;
+
+            let norm_t = p.active_gk.normalized_exec_time();
+            let impact_norm = (p.active_gk.impact_time / p.active_gk.anim_duration.max(0.01))
+                .clamp(0.25, 0.85);
+
+            // Compute subtle physical camera choreography that follows the struggle & impact
+            let (cam_pitch_off, cam_roll_off, cam_lean_z) = if norm_t < impact_norm {
+                let st = (norm_t / impact_norm).clamp(0.0, 1.0);
+                let s = st * st;
+                (
+                    choreo.camera.strain_pitch * s,
+                    choreo.camera.strain_roll * s,
+                    choreo.camera.strain_lean_z * s,
+                )
+            } else {
+                let rt = ((norm_t - impact_norm) / (1.0 - impact_norm).max(0.05)).clamp(0.0, 1.0);
+                let decay = (1.0 - rt).powi(2);
+                (
+                    choreo.camera.impact_pitch * decay,
+                    choreo.camera.impact_roll * decay,
+                    choreo.camera.impact_lean_z * decay,
+                )
+            };
+            p.active_gk.camera_offset_local = Vec3::new(0.0, 0.0, -cam_lean_z);
+            p.active_gk.camera_euler_offset = Vec3::new(cam_pitch_off, 0.0, cam_roll_off);
+
+            player_pos.0 = p.active_gk.target_pos;
+            player.yaw = p.active_gk.target_yaw;
+            player.pitch = p.active_gk.target_pitch;
+
+            // Keep victim anchored in shared execution frame (except Orb after OrbCoreShove launches it!)
+            let keep_victim_locked =
+                !p.active_gk.impact_fired || kind != GloryKillKind::OrbCoreShove;
+            if keep_victim_locked
+                && let Ok((_, mut v_pos, mut v_rot, mut v_vel, mut v_enemy, _, mut v_grav, _, _, _, _)) =
+                    enemy_q.get_mut(victim_ent)
+            {
+                v_pos.0 = p.active_gk.victim_pos;
+                v_rot.0 = Quat::from_rotation_y(p.active_gk.victim_face_yaw);
+                v_vel.0 = Vec3::ZERO;
+                v_grav.0 = 0.0;
+                v_enemy.anim_state = EnemyAnimState::GloryKillVictim(kind);
+            }
+
+            // Fire ordered choreography animation events
+            for (ev_idx, ev) in choreo.events.iter().enumerate() {
+                let bit = 1u32 << ev_idx;
+                if (p.active_gk.fired_event_mask & bit) != 0 {
+                    continue;
+                }
+                let should_fire = if ev.kind == ExecutionEventKind::LethalImpact {
+                    p.active_gk.anim_elapsed >= p.active_gk.impact_time
+                        || norm_t >= ev.normalized_time
+                } else {
+                    norm_t >= ev.normalized_time
+                };
+                if !should_fire {
+                    continue;
+                }
+                p.active_gk.fired_event_mask |= bit;
+
+                let contact_pos = {
+                    let bone_cache_opt = enemy_q
+                        .get(victim_ent)
+                        .ok()
+                        .and_then(|(_, _, _, _, _, _, _, _, _, cache, _)| cache);
+                    resolve_enemy_socket_world(
+                        victim_ent,
+                        victim_kind,
+                        ev.socket,
+                        bone_cache_opt,
+                        &tf_q,
+                        &parent_q,
+                    )
+                    .map(|(pos, _)| pos)
+                    .unwrap_or(p.active_gk.victim_pos + Vec3::Y * 0.25)
+                };
+
+                let aim_forward =
+                    Quat::from_euler(EulerRot::YXZ, player.yaw, player.pitch, 0.0) * Vec3::NEG_Z;
+
+                match ev.kind {
+                    ExecutionEventKind::GrabContact => {
+                        out.sfx
+                            .write(PlaySfx::pitched(SfxKind::HeavyStrike, 0.72, 0.58));
+                        out.sparks
+                            .write(SpawnSparks::metal(contact_pos, -aim_forward * 4.5, 5));
+                        out.cam_impulses.write(CameraImpulse {
+                            recoil_pitch: ev.cam_recoil_pitch,
+                            recoil_roll: ev.cam_recoil_roll,
+                            landing_dip: ev.cam_dip,
+                            trauma: ev.trauma,
+                        });
+                    }
+                    ExecutionEventKind::StrainGroan => {
+                        out.sfx
+                            .write(PlaySfx::pitched(SfxKind::ShieldBlock, 0.62, 0.48));
+                        out.sparks
+                            .write(SpawnSparks::blood(contact_pos, Vec3::Y * 4.0, 6));
+                        out.cam_impulses.write(CameraImpulse {
+                            recoil_pitch: ev.cam_recoil_pitch,
+                            recoil_roll: ev.cam_recoil_roll,
+                            landing_dip: ev.cam_dip,
+                            trauma: ev.trauma,
+                        });
+                    }
+                    ExecutionEventKind::PreImpactStrike => {
+                        if ev.hit_stop_secs > 0.0 {
+                            p.hit_stop.trigger(ev.hit_stop_secs, &mut p.physics_time);
+                        }
+                        out.sfx
+                            .write(PlaySfx::pitched(SfxKind::HeavyStrike, 1.08, 0.85));
+                        out.sfx
+                            .write(PlaySfx::pitched(SfxKind::Shatter, 0.82, 0.62));
+                        out.sparks
+                            .write(SpawnSparks::blood(contact_pos, aim_forward * 10.0, 12));
+                        out.flashes.write(TriggerHitFlash {
+                            entity: victim_ent,
+                            duration: 0.10,
+                        });
+                        out.cam_impulses.write(CameraImpulse {
+                            recoil_pitch: ev.cam_recoil_pitch,
+                            recoil_roll: ev.cam_recoil_roll,
+                            landing_dip: ev.cam_dip,
+                            trauma: ev.trauma,
+                        });
+                    }
+                    ExecutionEventKind::LethalImpact => {
+                        if !p.active_gk.impact_fired {
+                            p.active_gk.impact_fired = true;
+                            p.active_gk.total_glory_kills += 1;
+                            p.telemetry.last_impact_world = Some(contact_pos);
+
+                            p.hit_stop
+                                .trigger(ev.hit_stop_secs.max(HIT_STOP_GLORY_KILL), &mut p.physics_time);
+                            // Layered DOOM-style brutal impact SFX: visceral snap + heavy meaty bass + metallic shatter
+                            out.sfx.write(PlaySfx::simple(SfxKind::GlorySnap));
+                            out.sfx
+                                .write(PlaySfx::pitched(SfxKind::HeavyStrike, 0.68, 0.88));
+                            out.sfx
+                                .write(PlaySfx::pitched(SfxKind::Shatter, 0.94, 0.65));
+
+                            out.cam_impulses.write(CameraImpulse {
+                                recoil_pitch: ev.cam_recoil_pitch,
+                                recoil_roll: ev.cam_recoil_roll,
+                                landing_dip: ev.cam_dip,
+                                trauma: ev.trauma,
+                            });
+                            out.shockwaves.write(SpawnShockwave {
+                                origin: contact_pos,
+                                max_radius: 4.4,
+                                duration: 0.28,
+                                style: ShockwaveStyle::BloodMist,
+                            });
+                            out.sparks.write(SpawnSparks::blood(
+                                contact_pos,
+                                aim_forward * 14.0,
+                                22,
+                            ));
+                            out.sparks.write(SpawnSparks::metal(
+                                contact_pos,
+                                (aim_forward + Vec3::Y * 0.4).normalize_or_zero() * 10.0,
+                                8,
+                            ));
+                            out.flashes.write(TriggerHitFlash {
+                                entity: victim_ent,
+                                duration: 0.14,
+                            });
+
+                            p.hud_feedback.crosshair_bloom = 1.0;
+                            p.hud_feedback.hit_marker_timer = 0.28;
+                            p.hud_feedback.hit_marker_kill = true;
+                            p.hud_feedback.glory_callout_timer = 1.45;
+                            p.hud_feedback.glory_splatter_timer = 0.58;
+                            let callout = if p.active_gk.domain != ExecutionDomain::Grounded {
+                                "+AERIAL GLORY KILL"
+                            } else if p.active_gk.approach_sector == ApproachSector::Rear {
+                                "+BACKSTAB GLORY KILL"
+                            } else {
+                                "+GLORY KILL"
+                            };
+                            p.hud_feedback
+                                .push_style_event(callout, StyleFeedAccent::Crimson);
+
+                            // Rewards, boss relic, OrbCoreShove launch, and gore gib burst at EXACT contact socket!
+                            let mut victim_score = 180u64;
+                            let mut victim_xp = 24u32;
+                            let mut was_boss = false;
+                            let mut was_elite = false;
+                            let mut v_kind = victim_kind;
+
+                            if let Ok((
+                                _,
+                                _,
+                                _,
+                                mut v_vel,
+                                mut v_enemy,
+                                mut v_fric,
+                                mut v_grav,
+                                _,
+                                boss_opt,
+                                _,
+                                _,
+                            )) = enemy_q.get_mut(victim_ent)
+                            {
+                                victim_score = v_enemy.score_value;
+                                victim_xp = v_enemy.xp_value;
+                                was_boss = v_enemy.kind.is_boss();
+                                was_elite = v_enemy.elite;
+                                v_kind = v_enemy.kind;
+
+                                let mut boss_survived_riposte = false;
+                                if let Some(mut boss) = boss_opt {
+                                    if boss.is_lethal_executable() {
+                                        boss.current = 0.0;
+                                        boss.dying = true;
+                                        if !boss.relic_dropped {
+                                            boss.relic_dropped = true;
+                                            out.spawn_relics.write(SpawnRelicPedestalRequest {
+                                                position: p.active_gk.victim_pos,
+                                            });
+                                        }
+                                    } else {
+                                        // Stagger Weak-Point Riposte (non-lethal above 18% HP!):
+                                        // Deals a rewarding chunk of HP, restores player armor/HP, and resets stagger!
+                                        let _riposte_dmg = boss.apply_riposte_break();
+                                        boss_survived_riposte = true;
+                                        v_enemy.being_glory_killed = false;
+                                        v_enemy.glory_ready_timer = 0.0;
+                                        v_enemy.stagger_timer = 0.75;
+                                        if let Some(layers) = p.telemetry.saved_victim_layers {
+                                            commands.entity(victim_ent).insert(layers);
+                                        }
+                                        let shove_dir =
+                                            (aim_forward + Vec3::Y * 0.08).normalize_or_zero();
+                                        v_vel.0 = shove_dir * 16.0;
+                                        out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                        p.hud_feedback.push_style_event(
+                                            "+WEAKPOINT RIPOSTE!",
+                                            StyleFeedAccent::Gold,
+                                        );
+                                    }
+                                }
+
+                                if kind == GloryKillKind::OrbCoreShove {
+                                    // Restore full enemy collision layers & rocket Volatile Orb as a living grenade!
+                                    v_enemy.being_glory_killed = false;
+                                    v_enemy.glory_ready_timer = 0.0;
+                                    if let Some(layers) = p.telemetry.saved_victim_layers {
+                                        commands.entity(victim_ent).insert(layers);
+                                    }
+                                    let shove_dir =
+                                        (aim_forward + Vec3::Y * 0.08).normalize_or_zero();
+                                    v_vel.0 = shove_dir * ORB_CORE_SHOVE_SPEED;
+                                    launch_enemy_state(
+                                        &mut v_enemy,
+                                        &mut v_fric,
+                                        &mut v_grav,
+                                        v_vel.0,
+                                        &p.upgrades,
+                                        2,
+                                        true,
+                                    );
+                                    v_enemy.critical_fuse = 0.90;
+                                    v_grav.0 = 0.35;
+                                    out.sfx.write(PlaySfx::pitched(
+                                        SfxKind::OverdriveSlam,
+                                        1.22,
+                                        0.85,
+                                    ));
+                                }
+
+                                let is_lethal_boss_kill = was_boss && !boss_survived_riposte;
+                                if boss_survived_riposte {
+                                    // Skip lethal kill counting when boss survived the riposte
+                                    was_boss = false;
+                                }
+                                let _ = is_lethal_boss_kill;
+                            }
+
+                            let h_cfg = crate::balance::HealingBalance::default();
+                            p.stats.glory_kills += 1;
+                            if was_elite {
+                                p.stats.elites_slain += 1;
+                            }
+                            if v_kind == EnemyKind::Splitter {
+                                p.stats.splitters_slain += 1;
+                            } else if v_kind == EnemyKind::Phaser {
+                                p.stats.phasers_slain += 1;
+                            }
+
+                            if was_boss {
+                                p.stats.bosses_defeated += 1;
+                                out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                                out.shockwaves.write(SpawnShockwave {
+                                    origin: contact_pos,
+                                    max_radius: 11.0,
+                                    duration: 0.45,
+                                    style: ShockwaveStyle::BossPhase,
+                                });
+                            }
+
+                            let oc_heal_mult = SelectedOverclock::heal_mult(p.stats.overclock_tier);
+                            // Kinetic Armor recovery rewards executing Heavies, Elites, and Bosses!
+                            let is_heavy_or_boss = was_boss
+                                || was_elite
+                                || matches!(
+                                    v_kind,
+                                    EnemyKind::Brute
+                                        | EnemyKind::Shieldbearer
+                                        | EnemyKind::Splitter
+                                        | EnemyKind::Bombardier
+                                )
+                                || v_kind.is_boss();
+                            player_hp.add_armor(if is_heavy_or_boss {
+                                h_cfg.glory_kill_heavy_armor
+                            } else {
+                                h_cfg.glory_kill_light_armor
+                            });
+
+                            if player.character == CharacterId::Reaper {
+                                player.blood_frenzy_timer = 4.0;
+                                player_hp.heal_with_source(
+                                    h_cfg.reaper_glory_kill_instant_hp * oc_heal_mult,
+                                    true,
+                                );
+                            }
+                            if p.upgrades.has(UpgradeId::VampiricOverclock) {
+                                player_hp.heal_with_source(
+                                    h_cfg.vampiric_glory_kill_hp * oc_heal_mult,
+                                    true,
+                                );
+                            }
+                            if p.upgrades.has(UpgradeId::BloodContract) {
+                                player_hp.heal_with_source(
+                                    h_cfg.blood_contract_glory_kill_hp * oc_heal_mult,
+                                    true,
+                                );
+                            }
+                            if p.upgrades.has(UpgradeId::ExecutionerRush) {
+                                player.blood_frenzy_timer = player.blood_frenzy_timer.max(3.2);
+                                if player.dash_charges < player.max_dash_charges {
+                                    player.dash_charges =
+                                        (player.dash_charges + 1).min(player.max_dash_charges);
+                                }
+                            }
+                            if p.upgrades.has(UpgradeId::BloodEngine) && player.ability_cooldown > 0.0
+                            {
+                                player.ability_cooldown =
+                                    (player.ability_cooldown * 0.65).max(0.0);
+                            }
+                            let mh_stacks = p.upgrades.count(UpgradeId::MercilessHarvest);
+                            if mh_stacks > 0 {
+                                let bonus_hp = crate::balance::diminishing_stack_sum(
+                                    mh_stacks,
+                                    h_cfg.merciless_harvest_hp_per_stack,
+                                    0.72,
+                                );
+                                player_hp.heal_with_source(bonus_hp * oc_heal_mult, true);
+                            }
+                            if p.upgrades.has(UpgradeId::SanguineBurst) {
+                                out.blasts.write(RadialBlastMessage {
+                                    origin: contact_pos,
+                                    radius: 7.2
+                                        + p.upgrades.count(UpgradeId::SanguineBurst) as f32 * 1.1,
+                                    speed: 38.0 * p.upgrades.power_mult(),
+                                    launches_brutes: false,
+                                    style: ShockwaveStyle::BloodMist,
+                                    play_explosion_sfx: false,
+                                    chain_depth: 1,
+                                    source: BlastSource::Aftershock,
+                                    is_overdrive: false,
+                                });
+                            }
+
+                            let run_id = p.stats.run_id;
+                            if let Some(assets) = p.assets.as_deref() {
+                                spawn_gore_gib_burst(
+                                    &mut commands,
+                                    assets,
+                                    &mut p.debris_pool,
+                                    contact_pos,
+                                    aim_forward * 16.0,
+                                    kind.gib_indices(),
+                                    run_id,
+                                );
+                                let shard_origin = player_pos.0.lerp(contact_pos, 0.55);
+                                for _ in 0..h_cfg.glory_kill_shard_count {
+                                    spawn_pickup_shard(
+                                        &mut commands,
+                                        assets,
+                                        shard_origin,
+                                        PickupKind::GloryHealth(
+                                            h_cfg.glory_kill_shard_hp * oc_heal_mult,
+                                        ),
+                                        run_id,
+                                    );
+                                }
+                                let xp_bonus_mult = 1.0
+                                    + crate::balance::diminishing_stack_sum(mh_stacks, 0.35, 0.70);
+                                let xp_amt = ((victim_xp as f32) * xp_bonus_mult).round() as u32;
+                                spawn_pickup_shard(
+                                    &mut commands,
+                                    assets,
+                                    shard_origin,
+                                    PickupKind::Xp(xp_amt.max(1)),
+                                    run_id,
+                                );
+                                let scrap_mult: f32 = if p.upgrades.has(UpgradeId::BloodContract) {
+                                    1.45
+                                } else {
+                                    1.0
+                                };
+                                let base_scrap: f32 = if was_boss {
+                                    28.0
+                                } else if was_elite {
+                                    14.0
+                                } else {
+                                    8.0
+                                } + (mh_stacks as f32) * 3.0;
+                                let scrap_amt = (base_scrap * scrap_mult).round() as u32;
+                                spawn_pickup_shard(
+                                    &mut commands,
+                                    assets,
+                                    shard_origin,
+                                    PickupKind::Scrap(scrap_amt),
+                                    run_id,
+                                );
+                            }
+
+                            let od_gain = if p.upgrades.has(UpgradeId::BloodEngine) {
+                                3
+                            } else if p.upgrades.has(UpgradeId::VampiricOverclock) {
+                                3
+                            } else {
+                                2
+                            };
+                            p.combat.add_overdrive_charge(od_gain);
+                            let style_mult = if p.upgrades.has(UpgradeId::ReaperHarvest) {
+                                1.35
+                            } else {
+                                1.0
+                            };
+                            p.stats.add_style(
+                                (if was_boss { 320.0 } else { 160.0 }) * style_mult,
+                            );
+                            let non_lethal_boss_riposte =
+                                v_kind.is_boss() && !was_boss;
+                            if kind != GloryKillKind::OrbCoreShove && !non_lethal_boss_riposte {
+                                p.stats.register_kill(victim_score + 120, 2);
+                                out.quest_events
+                                    .write(QuestEvent::ChainReached(p.stats.chain_kills));
+                            } else {
+                                p.stats.award_bonus_score(250);
+                            }
+                            out.quest_events.write(QuestEvent::GloryKill);
+                            out.combat_lights.write(SpawnCombatLight {
+                                origin: p.active_gk.victim_pos + Vec3::Y * 1.1,
+                                color: Color::srgb(1.0, 0.14, 0.10),
+                                intensity: if was_boss { 760_000.0 } else { 420_000.0 },
+                                range: if was_boss { 26.0 } else { 18.0 },
+                                duration: 0.28,
+                            });
+                            out.decals.write(SpawnDecal {
+                                origin: p.active_gk.victim_pos,
+                                radius: if was_boss { 2.4 } else { 1.35 },
+                                kind: DecalKind::Blood,
+                            });
+                        }
+                    }
+                }
+            }
+
+            // Transition to Release once execution clip reaches release window (manifest release timestamp or final 12%)
+            let release_start = p
+                .active_gk
+                .staged_release_time
+                .unwrap_or_else(|| (p.active_gk.anim_duration - RELEASE_SECS).max(p.active_gk.impact_time + 0.08));
+            if p.active_gk.impact_fired && p.active_gk.anim_elapsed >= release_start {
+                p.active_gk.phase = GloryKillPhase::Release;
+                p.active_gk.phase_timer = 0.0;
+
+                // Convert dead non-Orb victim seamlessly into a live Avian 3D Ragdoll Corpse!
+                // If a Boss survived a non-lethal Weak-Point Riposte (> 18% HP), keep it alive in combat!
+                if kind != GloryKillKind::OrbCoreShove
+                    && let Ok((_, _, _, _, defeated, _, _, _, boss_opt, _, children_opt)) =
+                        enemy_q.get(victim_ent)
+                    && boss_opt.is_none_or(|b| b.dying || b.current <= 0.0)
+                {
+                    // Hide/despawn gameplay highlight rings on the dead corpse
+                    if let Some(kids) = children_opt {
+                        for &kid in kids {
+                            if aura_child_q.contains(kid)
+                                && let Ok(nm) = name_q.get(kid)
+                                && matches!(
+                                    nm.as_str(),
+                                    "EliteAura" | "BruteTelegraph" | "GloryReadyAura"
+                                )
+                            {
+                                commands.entity(kid).try_despawn();
+                            }
+                        }
+                    }
+
+                    let release_vel = p.active_gk.frame.local_dir_to_world(choreo.release_impulse)
+                        + p.active_gk.preserved_exit_vel;
+                    let release_ang = p.active_gk.frame.local_dir_to_world(choreo.release_spin);
+
+                    let bounty = (p.stats.endless_mode && !defeated.elite && !defeated.reanimated
+                        && crate::roadmap::parasite::can_reanimate(victim_kind))
+                        .then_some((defeated.score_value, defeated.xp_value));
+                    release_corpse(
+                        &mut commands, &mut p.debris_pool, victim_ent, victim_kind,
+                        (release_vel, release_ang), bounty,
+                    );
+                    out.sfx.write(PlaySfx::pitched(SfxKind::Dash, 0.78, 0.45));
+                }
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // PHASE 5: RELEASE (Hands shove away, IK smoothly blends out)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Release => {
+            p.active_gk.phase_timer += dt;
+            p.active_gk.anim_elapsed += dt;
+            let u = (p.active_gk.phase_timer / RELEASE_SECS).clamp(0.0, 1.0);
+            p.active_gk.ik_weight = (1.0 - u).clamp(0.0, 1.0);
+            p.active_gk.fov_blend = (1.0 - u * 0.45).clamp(0.0, 1.0);
+            p.active_gk.camera_offset_local *= (1.0 - dt * 14.0).max(0.0);
+            p.active_gk.camera_euler_offset *= (1.0 - dt * 14.0).max(0.0);
+
+            player_pos.0 = p.active_gk.target_pos;
+            player.yaw = p.active_gk.target_yaw;
+            player.pitch = p.active_gk.target_pitch;
+
+            if p.active_gk.phase_timer >= RELEASE_SECS {
+                p.active_gk.phase = GloryKillPhase::Recovery;
+                p.active_gk.phase_timer = 0.0;
+                p.active_gk.ik_weight = 0.0;
+                out.vm_anim.write(ViewmodelAnimRequest::Idle);
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // PHASE 6: RECOVERY (Smooth blend back to full player control + momentum)
+        // --------------------------------------------------------------------
+        GloryKillPhase::Recovery => {
+            p.active_gk.phase_timer += dt;
+            let u = (p.active_gk.phase_timer / RECOVERY_SECS).clamp(0.0, 1.0);
+            p.active_gk.fov_blend = (0.55 * (1.0 - u)).clamp(0.0, 1.0);
+            p.active_gk.ik_weight = 0.0;
+            p.active_gk.camera_offset_local = Vec3::ZERO;
+            p.active_gk.camera_euler_offset = Vec3::ZERO;
+
+            if p.active_gk.phase_timer >= RECOVERY_SECS {
+                let exit_vel = if p.active_gk.frame.is_airborne {
+                    p.active_gk.preserved_exit_vel + Vec3::Y * 3.8
+                } else {
+                    p.active_gk.preserved_exit_vel
+                };
+                cleanup_and_abort_glory_kill(
+                    &mut commands,
+                    &mut p.active_gk,
+                    &mut p.telemetry,
+                    player_ent,
+                    &mut player,
+                    &mut player_hp,
+                    &mut player_grav,
+                    &mut out,
+                    None,
+                );
+                out.vm_anim.write(ViewmodelAnimRequest::Recovery);
+                player_vel.0 = exit_vel;
+            }
+        }
+
+        GloryKillPhase::Inactive => {
+            p.active_gk.active = false;
+        }
+    }
+}
+
+// ============================================================================
+// Synchronized Animation Clock, Hit-Stop Animation Freeze & Viewmodel FOV Sync
+// ============================================================================
+
+fn sync_glory_kill_animations_and_hitstop(
+    active_gk: Res<ActiveGloryKill>,
+    hit_stop: Res<HitStopState>,
+    mut telemetry: ResMut<GloryKillRuntimeTelemetry>,
+    vm_q: Query<&BoundAnimationPlayer, With<ViewmodelRig>>,
+    enemy_q: Query<&BoundAnimationPlayer, With<Enemy>>,
+    mut anim_q: Query<&mut AnimationPlayer>,
+) {
+    let should_freeze = active_gk.active
+        && active_gk.phase == GloryKillPhase::Execution
+        && hit_stop.remaining > 0.0;
+
+    if !active_gk.active {
+        if telemetry.clips_paused_for_hitstop {
+            if let Ok(vm_bound) = vm_q.single()
+                && let Ok(mut ap) = anim_q.get_mut(vm_bound.player_entity)
+            {
+                ap.resume_all();
+            }
+            telemetry.clips_paused_for_hitstop = false;
+        }
+        return;
+    }
+
+    let vm_ap_ent = vm_q.single().ok().map(|b| (b.player_entity, b.current_clip));
+    let vic_ap_ent = active_gk
+        .victim
+        .and_then(|v| enemy_q.get(v).ok())
+        .map(|b| (b.player_entity, b.current_clip));
+
+    // Pause/resume BOTH viewmodel and victim animations in lockstep during hit-stop!
+    if should_freeze != telemetry.clips_paused_for_hitstop {
+        for opt in [vm_ap_ent, vic_ap_ent] {
+            if let Some((ent, _)) = opt
+                && let Ok(mut ap) = anim_q.get_mut(ent)
+            {
+                if should_freeze {
+                    ap.pause_all();
+                } else {
+                    ap.resume_all();
+                }
+            }
+        }
+        telemetry.clips_paused_for_hitstop = should_freeze;
+    }
+
+    // Enforce tight master timeline sync between viewmodel & victim clips during Execution
+    if active_gk.phase == GloryKillPhase::Execution && !should_freeze {
+        let master_t = active_gk.anim_elapsed;
+        for opt in [vm_ap_ent, vic_ap_ent] {
+            if let Some((ent, Some(clip_idx))) = opt
+                && let Ok(mut ap) = anim_q.get_mut(ent)
+                && let Some(active_anim) = ap.animation_mut(clip_idx)
+                && (active_anim.elapsed() - master_t).abs() > 0.028
+            {
+                active_anim.seek_to(master_t);
+            }
+        }
+    }
+}
+
+/// Smoothly matches `ViewmodelCamera` FOV to `PlayerCamera` FOV during Glory Kills so that
+/// 3D world-space enemy sockets and 3D viewmodel hands project to the EXACT same screen pixels!
+fn sync_viewmodel_camera_fov(
+    active_gk: Res<ActiveGloryKill>,
+    main_cam_q: Query<&Projection, (With<PlayerCamera>, Without<ViewmodelCamera>)>,
+    mut vm_cam_q: Query<&mut Projection, With<ViewmodelCamera>>,
+) {
+    let Ok(mut vm_proj) = vm_cam_q.single_mut() else {
+        return;
+    };
+    let main_fov = main_cam_q
+        .single()
+        .ok()
+        .and_then(|p| match p {
+            Projection::Perspective(persp) => Some(persp.fov),
+            _ => None,
+        })
+        .unwrap_or(VIEWMODEL_FOV_DEG.to_radians());
+
+    let base_vm_fov = VIEWMODEL_FOV_DEG.to_radians();
+    let blend = if active_gk.active {
+        active_gk.fov_blend.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let target_fov = base_vm_fov + (main_fov - base_vm_fov) * blend;
+
+    if let Projection::Perspective(ref mut persp) = *vm_proj {
+        persp.fov = target_fov;
+    }
+}
+
+// ============================================================================
+// PostUpdate Procedural Enemy Bone Reactions (Runs AFTER Animation, BEFORE IK!)
+// ============================================================================
+
+fn apply_glory_kill_enemy_bone_reactions(
+    time: Res<Time>,
+    active_gk: Res<ActiveGloryKill>,
+    enemy_q: Query<(&Enemy, &EnemyBoneCache)>,
+    mut tf_q: Query<&mut Transform>,
+) {
+    if !active_gk.active {
+        return;
+    }
+    if !matches!(
+        active_gk.phase,
+        GloryKillPhase::Contact | GloryKillPhase::Execution
+    ) {
+        return;
+    }
+    let Some(victim_ent) = active_gk.victim else {
+        return;
+    };
+    let Ok((enemy, cache)) = enemy_q.get(victim_ent) else {
+        return;
+    };
+
+    let choreo = choreography_for_context(active_gk.variant, active_gk.approach_sector);
+    let react = &choreo.enemy_reaction;
+    let t_sec = time.elapsed_secs();
+
+    let (torso_euler, head_euler, wrench_strength, tremor) = match active_gk.phase {
+        GloryKillPhase::Contact => {
+            let u = (active_gk.phase_timer / CONTACT_MAX_SECS).clamp(0.0, 1.0);
+            (
+                react.strain_torso_euler * (0.28 * u),
+                react.strain_head_euler * (0.35 * u),
+                0.25 * u,
+                react.resistance_tremor * 0.45 * u,
+            )
+        }
+        GloryKillPhase::Execution => {
+            let norm = active_gk.normalized_exec_time();
+            let impact_norm = (active_gk.impact_time / active_gk.anim_duration.max(0.01))
+                .clamp(0.25, 0.85);
+            if norm < impact_norm {
+                let s = (norm / impact_norm).clamp(0.0, 1.0);
+                let curve = s * s;
+                // Escalating physical resistance & tremble right before the break!
+                (
+                    react.strain_torso_euler * curve,
+                    react.strain_head_euler * curve,
+                    curve * 0.75,
+                    react.resistance_tremor * (0.4 + 0.85 * s),
+                )
+            } else {
+                let post = ((norm - impact_norm) / (1.0 - impact_norm).max(0.05)).clamp(0.0, 1.0);
+                let punch = (1.0 - post * 0.35).clamp(0.0, 1.0);
+                let blended_torso = react.strain_torso_euler.lerp(react.impact_torso_euler, (post * 5.0).min(1.0));
+                let blended_head = react.strain_head_euler.lerp(react.impact_head_euler, (post * 6.0).min(1.0));
+                (
+                    blended_torso * punch,
+                    blended_head * punch,
+                    1.0,
+                    react.resistance_tremor * 0.15 * (1.0 - post),
+                )
+            }
+        }
+        _ => return,
+    };
+
+    let shudder = Vec3::new(
+        (t_sec * 58.0).sin() * tremor,
+        (t_sec * 47.0).cos() * tremor * 1.2,
+        (t_sec * 63.0).sin() * tremor * 0.8,
+    );
+
+    let apply_additive_euler = |bone_name: &str, euler: Vec3, tf_q: &mut Query<&mut Transform>| {
+        if let Some(info) = cache.bones.get(bone_name)
+            && let Ok(mut tf) = tf_q.get_mut(info.entity)
+        {
+            let delta = Quat::from_euler(EulerRot::YXZ, euler.y, euler.x, euler.z);
+            tf.rotation *= delta;
+        }
+    };
+
+    // Dial down redundant additive procedural bone deformation when an authored synchronized
+    // `rc_gk_*` victim clip is actively driving the rig so we enhance impact without double-bending.
+    let reaction_scale = if active_gk.staged_execution.is_some() {
+        0.25
+    } else {
+        1.0
+    };
+
+    apply_additive_euler(
+        primary_torso_bone(enemy.kind),
+        (torso_euler + shudder * 0.55) * reaction_scale,
+        &mut tf_q,
+    );
+    apply_additive_euler(
+        primary_head_bone(enemy.kind),
+        (head_euler + shudder) * reaction_scale,
+        &mut tf_q,
+    );
+
