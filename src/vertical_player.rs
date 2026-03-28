@@ -580,3 +580,492 @@ fn player_parkour_movement(
             let climb_h = action.move_axis.x * 3.8;
             let mut next_pos = pos.0;
 
+            if pk.is_cylinder {
+                let angular_vel = climb_h / pk.cylinder_radius.max(0.45);
+                pk.cylinder_angle += angular_vel * dt;
+                let n = Vec3::new(pk.cylinder_angle.cos(), 0.0, pk.cylinder_angle.sin());
+                pk.surface_normal = n;
+                pk.surface_tangent = Vec3::Y.cross(n).normalize_or_zero();
+                let target_r = pk.cylinder_radius + 0.52;
+                next_pos.x = pk.cylinder_origin.x + n.x * target_r;
+                next_pos.z = pk.cylinder_origin.z + n.z * target_r;
+                next_pos.y = (pos.0.y + climb_v * dt).clamp(pk.surface_min_y + 0.35, pk.surface_max_y + 0.35);
+            } else if let Some(sidx) = pk.surface_idx
+                && let Some(surf) = layout.climb_surfaces.get(sidx)
+            {
+                let proposed = pos.0 + pk.surface_tangent * (climb_h * dt) + Vec3::Y * (climb_v * dt);
+                let hit = project_onto_surface(sidx, surf, proposed);
+                pk.surface_normal = hit.normal;
+                pk.surface_tangent = hit.tangent;
+                next_pos = hit.point + hit.normal * 0.54;
+                next_pos.y = next_pos.y.clamp(hit.min_y + 0.25, hit.max_y + 0.35);
+            } else {
+                // Fallback climb along generic static wall via raycast
+                let proposed = pos.0 + pk.surface_tangent * (climb_h * dt) + Vec3::Y * (climb_v * dt);
+                if let Ok(dir) = Dir3::new(-pk.surface_normal)
+                    && let Some(hit) = spatial_query.cast_ray(proposed, dir, 1.35, true, &filter)
+                {
+                    pk.surface_normal = Vec3::new(hit.normal.x, 0.0, hit.normal.z).normalize_or_zero();
+                    pk.surface_tangent = Vec3::Y.cross(pk.surface_normal).normalize_or_zero();
+                    next_pos = proposed + dir.as_vec3() * (hit.distance - 0.54);
+                } else {
+                    pk.interrupt_to_free(&reg, true);
+                    pk.set_clip(FpPkClip::ClimbRelease, &reg, 1.0);
+                    return;
+                }
+            }
+
+            // Auto top-out when pressing W at the top of a climbable ledge
+            if action.move_axis.y > 0.35
+                && next_pos.y >= pk.surface_max_y - 0.35
+                && let Some(ledge) = find_best_ledge(&layout.ledges, next_pos, -pk.surface_normal, 2.3)
+            {
+                let clip = if pk.mode == ParkourMode::PillarClimb {
+                    FpPkClip::PillarTopOut
+                } else {
+                    FpPkClip::HangToMantle
+                };
+                begin_mantle(&mut pk, next_pos, &ledge, clip, &reg);
+                sfx.write(PlaySfx::pitched(SfxKind::Footstep, 1.15, 0.40));
+                return;
+            }
+
+            // Drop cleanly to floor when climbing down to grade
+            if action.move_axis.y < -0.35 && next_pos.y <= pk.surface_min_y + 0.40 {
+                pk.interrupt_to_free(&reg, true);
+                pk.set_clip(FpPkClip::ClimbRelease, &reg, 1.0);
+                return;
+            }
+
+            vel.0 = ((next_pos - pos.0) / dt.max(0.001)).clamp_length_max(18.0);
+
+            // Choose directional climb/pillar/hang clip driven by actual motion
+            let move_mag = Vec2::new(climb_h, climb_v).length();
+            let chosen_clip = if pk.mode == ParkourMode::PillarClimb {
+                if pk.is_cylinder && move_mag > 0.35 {
+                    FpPkClip::PillarCylinder
+                } else if climb_v > 0.4 {
+                    if next_pos.y >= pk.surface_max_y - 0.75 {
+                        FpPkClip::PillarTopReach
+                    } else {
+                        FpPkClip::PillarAlternate
+                    }
+                } else if climb_h.abs() > 0.4 {
+                    FpPkClip::PillarLateral
+                } else {
+                    FpPkClip::PillarFront
+                }
+            } else if climb_v > 0.4 {
+                FpPkClip::ClimbUp
+            } else if climb_v < -0.4 {
+                FpPkClip::ClimbDown
+            } else if climb_h < -0.4 {
+                FpPkClip::ClimbLeft
+            } else if climb_h > 0.4 {
+                FpPkClip::ClimbRight
+            } else {
+                FpPkClip::Hang
+            };
+            let rate = if move_mag > 0.2 {
+                (move_mag / 3.8).clamp(0.75, 1.45)
+            } else {
+                1.0
+            };
+            pk.set_clip(chosen_clip, &reg, rate);
+            pk.contact_side = TraversalSide::Both;
+            pk.camera_eye_offset_y *= (1.0 - dt * 10.0).max(0.0);
+            pk.camera_roll_rad *= (1.0 - dt * 10.0).max(0.0);
+
+            let surface_pt = pos.0 - pk.surface_normal * 0.52 + Vec3::Y * (EYE_HEIGHT - 0.10);
+            let s_norm = pk.surface_normal;
+            let s_tan = pk.surface_tangent;
+            update_hand_anchors_from_surface(&mut pk, surface_pt, s_norm, s_tan);
+            return;
+        }
+        ParkourMode::WallRun => {
+            gravity.0 = 0.0;
+            player.grounded = false;
+            player.coyote_timer = 0.0;
+            pk.state_timer += dt;
+
+            // Wall-run jump (Space)
+            if player.jump_buffer_timer > 0.0 {
+                player.jump_buffer_timer = 0.0;
+                let jump_dir = (pk.travel_dir * 0.72 + pk.surface_normal * 0.68).normalize_or_zero();
+                let spd = pk.travel_speed.max(MOVE_SPEED * 1.1);
+                vel.x = jump_dir.x * spd;
+                vel.z = jump_dir.z * spd;
+                vel.y = JUMP_VELOCITY * 1.24;
+                pk.interrupt_to_free(&reg, false);
+                pk.mode = ParkourMode::Recovery;
+                pk.state_timer = 0.0;
+                pk.state_duration = 0.28;
+                pk.set_clip(FpPkClip::WallRunJump, &reg, 1.05);
+                sfx.write(PlaySfx::pitched(SfxKind::JumpPad, 1.30, 0.62));
+                cam_impulses.write(CameraImpulse {
+                    recoil_pitch: 0.04,
+                    recoil_roll: pk.camera_roll_rad * 0.5,
+                    landing_dip: -0.04,
+                    trauma: 0.14,
+                });
+                stats.add_style(28.0);
+                hud_feedback.push_style_event("+WALL RUN JUMP", StyleFeedAccent::Cyan);
+                return;
+            }
+
+            // Wall-run -> Mantle if approaching a ledge at the end of the bulkhead
+            if let Some(ledge) = find_best_ledge(&layout.ledges, pos.0, fwd, 1.85)
+                && ledge.height_delta <= 1.6
+            {
+                begin_mantle(&mut pk, pos.0, &ledge, FpPkClip::WallRunToMantle, &reg);
+                return;
+            }
+
+            // Maintain wall contact and project velocity onto wall tangent
+            let still_has_wall = if let Some(sidx) = pk.surface_idx
+                && let Some(surf) = layout.climb_surfaces.get(sidx)
+            {
+                let hit = project_onto_surface(sidx, surf, pos.0);
+                hit.distance < 1.85 && pos.0.y >= hit.min_y - 0.5 && pos.0.y <= hit.max_y + 0.6
+            } else {
+                Dir3::new(-pk.surface_normal)
+                    .ok()
+                    .and_then(|d| spatial_query.cast_ray(pos.0, d, 1.6, true, &filter))
+                    .is_some()
+            };
+
+            if !still_has_wall || pk.state_timer > 1.85 || action.move_axis.y < -0.2 {
+                pk.interrupt_to_free(&reg, false);
+                pk.mode = ParkourMode::Recovery;
+                pk.state_timer = 0.0;
+                pk.state_duration = 0.22;
+                pk.set_clip(FpPkClip::WallRunRelease, &reg, 1.0);
+                return;
+            }
+
+            pk.travel_speed = (pk.travel_speed + 3.0 * dt).clamp(MOVE_SPEED * 0.95, MOVE_SPEED * 1.32);
+            let gentle_arc_y = (1.6 - pk.state_timer * 2.2).clamp(-2.8, 2.2);
+            vel.x = pk.travel_dir.x * pk.travel_speed;
+            vel.z = pk.travel_dir.z * pk.travel_speed;
+            vel.y = gentle_arc_y;
+
+            let target_roll = match pk.wall_side {
+                TraversalSide::Left => 11.5f32.to_radians(),
+                TraversalSide::Right => -11.5f32.to_radians(),
+                _ => 0.0,
+            };
+            pk.camera_roll_rad += (target_roll - pk.camera_roll_rad) * (dt * 12.0).min(1.0);
+            pk.camera_eye_offset_y *= (1.0 - dt * 10.0).max(0.0);
+
+            let run_clip = if pk.state_timer < 0.16 {
+                if pk.wall_side == TraversalSide::Left {
+                    FpPkClip::WallRunLeftEntry
+                } else {
+                    FpPkClip::WallRunRightEntry
+                }
+            } else if pk.travel_speed > MOVE_SPEED * 1.18 {
+                FpPkClip::WallRunAccelerate
+            } else if pk.wall_side == TraversalSide::Left {
+                FpPkClip::WallRunLeft
+            } else {
+                FpPkClip::WallRunRight
+            };
+            let run_rate = (pk.travel_speed / MOVE_SPEED).clamp(0.9, 1.35);
+            pk.set_clip(run_clip, &reg, run_rate);
+
+            let wall_pt = pos.0 - pk.surface_normal * 0.55 + Vec3::Y * (EYE_HEIGHT - 0.12);
+            let s_norm = pk.surface_normal;
+            let t_dir = pk.travel_dir;
+            update_hand_anchors_from_surface(&mut pk, wall_pt, s_norm, t_dir);
+            return;
+        }
+        ParkourMode::Slide => {
+            pk.state_timer += dt;
+            // Slide -> Jump cancel (`pk_slide_to_jump`)
+            if player.jump_buffer_timer > 0.0 {
+                player.jump_buffer_timer = 0.0;
+                vel.x = pk.travel_dir.x * (pk.travel_speed * 1.06).max(MOVE_SPEED);
+                vel.z = pk.travel_dir.z * (pk.travel_speed * 1.06).max(MOVE_SPEED);
+                vel.y = JUMP_VELOCITY * 1.12;
+                player.grounded = false;
+                pk.interrupt_to_free(&reg, false);
+                pk.mode = ParkourMode::Recovery;
+                pk.state_timer = 0.0;
+                pk.state_duration = 0.25;
+                pk.set_clip(FpPkClip::SlideToJump, &reg, 1.1);
+                sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.22, 0.42));
+                stats.add_style(16.0);
+                return;
+            }
+
+            // Slight directional steer during slide
+            let steer = right * action.move_axis.x * 1.35 * dt;
+            pk.travel_dir = (pk.travel_dir + steer).normalize_or_zero();
+            pk.travel_speed = (pk.travel_speed - 14.5 * dt).max(0.0);
+            vel.x = pk.travel_dir.x * pk.travel_speed;
+            vel.z = pk.travel_dir.z * pk.travel_speed;
+            pk.camera_eye_offset_y += (-0.38 - pk.camera_eye_offset_y) * (dt * 16.0).min(1.0);
+            let slide_roll = (-action.move_axis.x * 5.0f32).to_radians();
+            pk.camera_roll_rad += (slide_roll - pk.camera_roll_rad) * (dt * 10.0).min(1.0);
+
+            let slide_clip = if pk.state_timer < 0.14 {
+                FpPkClip::SlideEntry
+            } else if action.move_axis.x < -0.35 {
+                FpPkClip::SlideLeft
+            } else if action.move_axis.x > 0.35 {
+                FpPkClip::SlideRight
+            } else {
+                FpPkClip::SlideHold
+            };
+            pk.set_clip(slide_clip, &reg, 1.0);
+
+            if !player.grounded || pk.state_timer >= 0.68 || pk.travel_speed < 7.5 {
+                pk.mode = ParkourMode::Recovery;
+                pk.state_timer = 0.0;
+                pk.state_duration = 0.22;
+                pk.cooldown = 0.32;
+                pk.set_clip(FpPkClip::SlideRecovery, &reg, 1.05);
+            }
+            return;
+        }
+        ParkourMode::None => {
+            pk.camera_eye_offset_y *= (1.0 - dt * 12.0).max(0.0);
+            pk.camera_roll_rad *= (1.0 - dt * 12.0).max(0.0);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. CONTEXTUAL ENTRY DETECTION FROM ORDINARY MOVEMENT
+    // -------------------------------------------------------------------------
+    if pk.cooldown > 0.0 {
+        return;
+    }
+
+    // A) Grounded Slide: Ctrl/C pressed while moving fast on ground!
+    if player.grounded && input_buf.slam_pressed && horiz_speed > 10.5 {
+        input_buf.slam_pressed = false;
+        let dir = Vec3::new(vel.x, 0.0, vel.z).normalize_or_zero();
+        pk.mode = ParkourMode::Slide;
+        pk.state_timer = 0.0;
+        pk.state_duration = 0.68;
+        pk.travel_dir = if dir.length_squared() > 0.1 { dir } else { fwd };
+        pk.travel_speed = (horiz_speed * 1.30).clamp(24.0, 31.0);
+        pk.total_slides += 1;
+        pk.set_clip(FpPkClip::SlideEntry, &reg, 1.0);
+        sfx.write(PlaySfx::pitched(SfxKind::Dash, 0.85, 0.45));
+        cam_impulses.write(CameraImpulse {
+            recoil_pitch: -0.025,
+            recoil_roll: 0.0,
+            landing_dip: -0.08,
+            trauma: 0.08,
+        });
+        stats.add_style(14.0);
+        hud_feedback.push_style_event("+SLIDE", StyleFeedAccent::Cyan);
+        return;
+    }
+
+    // B) Contextual Vault / Mantle / Climb on Space press near vertical geometry
+    if player.jump_buffer_timer > 0.0 {
+        // 1. Check reachable Vault or Ledge Mantle first
+        if let Some(ledge) = find_best_ledge(&layout.ledges, pos.0, fwd, 2.35) {
+            if ledge.can_vault && ledge.height_delta <= 1.25 && horiz_speed > 4.0 {
+                player.jump_buffer_timer = 0.0;
+                let vault_clip = if horiz_speed > 17.5 {
+                    FpPkClip::VaultSprinting
+                } else if horiz_speed > 10.0 {
+                    FpPkClip::VaultRunning
+                } else {
+                    FpPkClip::VaultLow
+                };
+                begin_vault(&mut pk, pos.0, &ledge, horiz_speed, vault_clip, &reg);
+                sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.24, 0.40));
+                stats.add_style(22.0);
+                hud_feedback.push_style_event("+VAULT", StyleFeedAccent::Cyan);
+                return;
+            }
+            if (!player.grounded || ledge.height_delta >= 0.75) && ledge.height_delta <= 2.65 {
+                player.jump_buffer_timer = 0.0;
+                let mantle_clip = if !player.grounded && vel.y < -3.0 {
+                    FpPkClip::FallingLedgeRecovery
+                } else if !player.grounded {
+                    FpPkClip::AirborneLedge
+                } else if ledge.height_delta < 1.15 {
+                    FpPkClip::MantleLow
+                } else if ledge.height_delta < 1.65 {
+                    if horiz_speed > 16.5 {
+                        FpPkClip::SprintingMantle
+                    } else if horiz_speed > 9.0 {
+                        FpPkClip::RunningMantle
+                    } else {
+                        FpPkClip::MantleWaist
+                    }
+                } else if ledge.height_delta < 2.15 {
+                    FpPkClip::MantleChest
+                } else {
+                    FpPkClip::LedgeOverhead
+                };
+                begin_mantle(&mut pk, pos.0, &ledge, mantle_clip, &reg);
+                sfx.write(PlaySfx::pitched(SfxKind::Footstep, 1.12, 0.44));
+                stats.add_style(20.0);
+                hud_feedback.push_style_event("+MANTLE", StyleFeedAccent::Cyan);
+                return;
+            }
+        }
+
+        // 2. Check climbable surface / pillar directly ahead when airborne or close up
+        if let Some(hit) = find_best_climb_surface(&layout.climb_surfaces, pos.0, fwd, 1.85)
+            && (!player.grounded || hit.distance < 1.35)
+        {
+            player.jump_buffer_timer = 0.0;
+            begin_climb(&mut pk, pos.0, &hit, false, &reg);
+            sfx.write(PlaySfx::pitched(SfxKind::Footstep, 0.96, 0.42));
+            stats.add_style(16.0);
+            hud_feedback.push_style_event(
+                if hit.is_pillar {
+                    "+PILLAR CLIMB"
+                } else {
+                    "+WALL CLIMB"
+                },
+                StyleFeedAccent::Cyan,
+            );
+            return;
+        }
+    }
+
+    // C) Automatic Airborne Wall-Run when sprinting alongside a wall-run bulkhead or climb wall!
+    if !player.grounded
+        && horiz_speed > 9.5
+        && action.move_axis.y > 0.25
+        && vel.y > -10.5
+        && let Some((hit, side)) =
+            find_best_wall_run_surface(&layout.climb_surfaces, pos.0, fwd, right, 1.55)
+    {
+        let tangent_dir = if hit.tangent.dot(fwd) >= 0.0 {
+            hit.tangent
+        } else {
+            -hit.tangent
+        };
+        pk.mode = ParkourMode::WallRun;
+        pk.state_timer = 0.0;
+        pk.state_duration = 1.85;
+        pk.surface_idx = Some(hit.surface_idx);
+        pk.surface_normal = hit.normal;
+        pk.surface_tangent = hit.tangent;
+        pk.travel_dir = tangent_dir;
+        pk.travel_speed = horiz_speed.max(MOVE_SPEED * 1.05);
+        pk.wall_side = if side < 0.0 {
+            TraversalSide::Left
+        } else {
+            TraversalSide::Right
+        };
+        pk.contact_side = pk.wall_side;
+        pk.total_wall_runs += 1;
+        pk.set_clip(
+            if side < 0.0 {
+                FpPkClip::WallRunLeftEntry
+            } else {
+                FpPkClip::WallRunRightEntry
+            },
+            &reg,
+            1.0,
+        );
+        sfx.write(PlaySfx::pitched(SfxKind::Footstep, 1.24, 0.36));
+        stats.add_style(22.0);
+        hud_feedback.push_style_event("+WALL RUN", StyleFeedAccent::Cyan);
+    }
+}
+
+fn begin_climb(
+    pk: &mut PlayerParkourState,
+    player_pos: Vec3,
+    hit: &SurfaceHit,
+    from_grapple: bool,
+    reg: &VerticalRegistry,
+) {
+    pk.mode = if hit.is_pillar {
+        ParkourMode::PillarClimb
+    } else {
+        ParkourMode::WallClimb
+    };
+    pk.state_timer = 0.0;
+    pk.state_duration = 0.0;
+    pk.surface_idx = Some(hit.surface_idx);
+    pk.surface_normal = hit.normal;
+    pk.surface_tangent = hit.tangent;
+    pk.is_cylinder = hit.is_cylinder;
+    pk.cylinder_origin = hit.cylinder_origin.unwrap_or(hit.point);
+    pk.cylinder_radius = hit.cylinder_radius.max(0.45);
+    if hit.is_cylinder {
+        let rel = player_pos - pk.cylinder_origin;
+        pk.cylinder_angle = rel.z.atan2(rel.x);
+    }
+    pk.surface_min_y = hit.min_y;
+    pk.surface_max_y = hit.max_y;
+    pk.contact_side = TraversalSide::Both;
+    pk.total_climbs += 1;
+    let init_clip = if from_grapple {
+        FpPkClip::GrappleToClimb
+    } else if hit.is_pillar {
+        if hit.is_cylinder {
+            FpPkClip::PillarCylinder
+        } else {
+            FpPkClip::PillarFront
+        }
+    } else {
+        FpPkClip::AttachBoth
+    };
+    pk.set_clip(init_clip, reg, 1.0);
+}
+
+fn begin_mantle(
+    pk: &mut PlayerParkourState,
+    player_pos: Vec3,
+    ledge: &crate::vertical::LedgeHit,
+    clip: FpPkClip,
+    reg: &VerticalRegistry,
+) {
+    pk.mode = ParkourMode::Mantle;
+    pk.state_timer = 0.0;
+    pk.state_duration = reg.fp_clip_duration(clip).clamp(0.32, 0.62);
+    pk.start_pos = player_pos;
+    pk.lip_pos = ledge.grab_point;
+    pk.target_pos = ledge.top_out + Vec3::Y * 1.02;
+    pk.surface_normal = ledge.outward_normal;
+    pk.surface_tangent = Vec3::Y.cross(ledge.outward_normal).normalize_or_zero();
+    pk.travel_speed = MOVE_SPEED * 0.75;
+    pk.contact_side = TraversalSide::Both;
+    pk.total_mantles += 1;
+    pk.set_clip(clip, reg, 1.0);
+}
+
+fn begin_vault(
+    pk: &mut PlayerParkourState,
+    player_pos: Vec3,
+    ledge: &crate::vertical::LedgeHit,
+    approach_speed: f32,
+    clip: FpPkClip,
+    reg: &VerticalRegistry,
+) {
+    pk.mode = ParkourMode::Vault;
+    pk.state_timer = 0.0;
+    pk.state_duration = reg.fp_clip_duration(clip).clamp(0.28, 0.48);
+    pk.start_pos = player_pos;
+    pk.lip_pos = ledge.grab_point;
+    // Project cleanly across the barrier to the opposite side
+    let across = (ledge.mantle_target - ledge.grab_point)
+        .with_y(0.0)
+        .normalize_or_zero();
+    let across = if across.length_squared() > 0.01 {
+        across
+    } else {
+        -ledge.outward_normal
+    };
+    pk.target_pos = ledge.mantle_target + across * 1.15 + Vec3::Y * 1.02;
+    pk.surface_normal = ledge.outward_normal;
+    pk.surface_tangent = Vec3::Y.cross(ledge.outward_normal).normalize_or_zero();
+    pk.travel_speed = approach_speed.max(MOVE_SPEED * 0.95);
+    pk.contact_side = TraversalSide::Both;
+    pk.total_vaults += 1;
+    pk.set_clip(clip, reg, 1.1);
+}
+
