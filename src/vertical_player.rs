@@ -1069,3 +1069,356 @@ fn begin_vault(
     pk.set_clip(clip, reg, 1.1);
 }
 
+fn update_hand_anchors_from_surface(
+    pk: &mut PlayerParkourState,
+    center_pt: Vec3,
+    normal: Vec3,
+    tangent: Vec3,
+) {
+    let half_span = 0.28;
+    pk.anchor_l.active = true;
+    pk.anchor_l.world_point = center_pt - tangent * half_span;
+    pk.anchor_l.normal = normal;
+    pk.anchor_l.tangent = tangent;
+    pk.anchor_l.wrist_to_contact_m = 0.095;
+
+    pk.anchor_r.active = true;
+    pk.anchor_r.world_point = center_pt + tangent * half_span;
+    pk.anchor_r.normal = normal;
+    pk.anchor_r.tangent = tangent;
+    pk.anchor_r.wrist_to_contact_m = 0.095;
+}
+
+/// Caches arm and articulated finger bone entities on `ViewmodelRig` and `ContactViewmodelRig`.
+#[allow(clippy::type_complexity)]
+fn cache_parkour_rig_bones(
+    mut commands: Commands,
+    rig_q: Query<
+        Entity,
+        (
+            Or<(With<ViewmodelRig>, With<ContactViewmodelRig>)>,
+            With<BoundAnimationPlayer>,
+            Without<ParkourRigBoneCache>,
+        ),
+    >,
+    children_q: Query<&Children>,
+    node_q: Query<(Option<&Name>, &Transform)>,
+) {
+    for rig_ent in &rig_q {
+        let mut cache = ParkourRigBoneCache::default();
+        let mut by_name: HashMap<String, (Entity, Transform)> = HashMap::new();
+        for desc in children_q.iter_descendants(rig_ent) {
+            if let Ok((Some(name), tf)) = node_q.get(desc) {
+                let s = name.as_str();
+                by_name.insert(s.to_string(), (desc, *tf));
+                if s.starts_with("PK_Finger_L_") && !s.ends_with("_mesh") {
+                    cache.fingers_l.push((desc, tf.rotation));
+                } else if s.starts_with("PK_Finger_R_") && !s.ends_with("_mesh") {
+                    cache.fingers_r.push((desc, tf.rotation));
+                }
+            }
+        }
+        let get = |k: &str| by_name.get(k).map(|(e, t)| (*e, t.translation, t.rotation));
+        cache.shoulder_l = get("shoulder_L");
+        cache.elbow_l = get("elbow_L");
+        cache.wrist_l = get("wrist_L");
+        cache.shoulder_r = get("shoulder_R");
+        cache.elbow_r = get("elbow_R");
+        cache.wrist_r = get("wrist_R");
+        if cache.shoulder_l.is_some() || cache.shoulder_r.is_some() {
+            commands.entity(rig_ent).insert(cache);
+        }
+    }
+}
+
+/// Swaps visibility cleanly between `PlayerViewmodelRig` and the articulated `ContactViewmodelRig`
+/// at traversal state boundaries, keeping the combat/execution graph on the original viewmodel.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn sync_contact_gauntlet_visibility_and_anim(
+    assets: Option<Res<GameAssets>>,
+    active_gk: Res<ActiveGloryKill>,
+    mut player_q: Query<(&Player, &mut PlayerParkourState)>,
+    mut main_rig_q: Query<
+        &mut Visibility,
+        (With<ViewmodelRig>, Without<ContactViewmodelRig>),
+    >,
+    mut contact_rig_q: Query<
+        (
+            &mut ContactViewmodelRig,
+            &mut Visibility,
+            &mut BoundAnimationPlayer,
+        ),
+        Without<ViewmodelRig>,
+    >,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    let Some(contact_clips) = assets.contact_gauntlets_clips else {
+        return;
+    };
+    let Ok((player, mut pk)) = player_q.single_mut() else {
+        return;
+    };
+    let Ok(mut main_vis) = main_rig_q.single_mut() else {
+        return;
+    };
+    let Ok((mut contact_rig, mut contact_vis, mut contact_bound)) = contact_rig_q.single_mut()
+    else {
+        pk.contact_gauntlets_active = false;
+        return;
+    };
+
+    let want_contact =
+        !player.glory_kill_active && !player.pin_active && !active_gk.active && pk.wants_contact_gauntlets();
+
+    pk.contact_gauntlets_active = want_contact;
+    if want_contact {
+        if *main_vis != Visibility::Hidden {
+            *main_vis = Visibility::Hidden;
+        }
+        if *contact_vis != Visibility::Inherited {
+            *contact_vis = Visibility::Inherited;
+        }
+        if let Some((clip, speed, looping)) = pk.desired_pk_clip()
+            && let Ok((mut anim_player, mut transitions)) = anim_q.get_mut(contact_bound.player_entity)
+        {
+            let node = contact_clips.get(clip);
+            if contact_rig.current_clip != Some(clip) || contact_bound.current_clip != Some(node) {
+                if !looping {
+                    anim_player.stop(node);
+                }
+                let active =
+                    transitions.play(&mut anim_player, node, Duration::from_millis(45));
+                active.set_speed(speed);
+                if looping {
+                    active.repeat();
+                }
+                contact_rig.current_clip = Some(clip);
+                contact_bound.current_clip = Some(node);
+            } else if let Some(active) = anim_player.animation_mut(node) {
+                active.set_speed(speed);
+            }
+        }
+    } else {
+        if *main_vis != Visibility::Inherited {
+            *main_vis = Visibility::Inherited;
+        }
+        if *contact_vis != Visibility::Hidden {
+            *contact_vis = Visibility::Hidden;
+        }
+        contact_rig.current_clip = None;
+    }
+}
+
+/// Evaluates manifest authored `events` (grip, release, foot placement, launch) with wrap-aware
+/// threshold crossings and drives tactile SFX and hand phase IK weights.
+fn process_parkour_clip_events(
+    time: Res<Time>,
+    hit_stop: Res<HitStopState>,
+    reg: Res<VerticalRegistry>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut player_q: Query<&mut PlayerParkourState, With<Player>>,
+) {
+    let Ok(mut pk) = player_q.single_mut() else {
+        return;
+    };
+    let Some((clip, speed, looping)) = pk.desired_pk_clip() else {
+        return;
+    };
+    let dt = time.delta_secs() * speed;
+    pk.clip_cursor.advance(dt, hit_stop.remaining > 0.0);
+
+    let Some(meta) = reg.fp_clip(clip) else {
+        return;
+    };
+
+    // Update hand IK weights & finger curl from authored `hand_phases_frames` + `grip_references`
+    let (_, w_l) = evaluate_hand_phase(meta, "L", pk.clip_cursor.curr_time);
+    let (_, w_r) = evaluate_hand_phase(meta, "R", pk.clip_cursor.curr_time);
+    pk.anchor_l.ik_weight = if pk.anchor_l.active { w_l } else { 0.0 };
+    pk.anchor_r.ik_weight = if pk.anchor_r.active { w_r } else { 0.0 };
+
+    if let Some(grefs) = meta.grip_references.get("L")
+        && let Some(first) = grefs.first()
+    {
+        pk.anchor_l.wrist_to_contact_m = first.wrist_to_contact_m;
+        pk.anchor_l.finger_curl_rad = first.finger_curl_radians;
+    }
+    if let Some(grefs) = meta.grip_references.get("R")
+        && let Some(first) = grefs.first()
+    {
+        pk.anchor_r.wrist_to_contact_m = first.wrist_to_contact_m;
+        pk.anchor_r.finger_curl_rad = first.finger_curl_radians;
+    }
+
+    // Fire authored event threshold crossings (wrap-safe)
+    let fired = crossed_events_with_wrap(
+        &meta.events,
+        pk.clip_cursor.prev_time,
+        pk.clip_cursor.curr_time,
+        meta.duration_s.max(0.05),
+        looping,
+    );
+    for ev_name in fired {
+        pk.total_events_fired = pk.total_events_fired.saturating_add(1);
+        pk.last_event_name = ev_name.to_string();
+        if ev_name.starts_with("grip_") {
+            sfx.write(PlaySfx::pitched(SfxKind::Footstep, 1.32, 0.24));
+        } else if ev_name.starts_with("foot_") {
+            sfx.write(PlaySfx::pitched(SfxKind::Footstep, 1.02, 0.26));
+        } else if ev_name.contains("launch") || ev_name.contains("impact") {
+            sfx.write(PlaySfx::pitched(SfxKind::Dash, 1.18, 0.28));
+        }
+    }
+}
+
+/// Applies restrained runtime wrist/elbow hand IK and articulated finger curl during active
+/// surface-contact parkour (`PostUpdate` after `AnimationSystems`, before `TransformSystems::Propagate`).
+#[allow(clippy::type_complexity)]
+fn apply_parkour_runtime_hand_ik(
+    active_gk: Res<ActiveGloryKill>,
+    player_q: Query<(&Player, &PlayerParkourState)>,
+    cam_q: Query<&GlobalTransform, With<PlayerCamera>>,
+    rig_q: Query<(
+        &Visibility,
+        &ParkourRigBoneCache,
+        Option<&ContactViewmodelRig>,
+    )>,
+    mut bone_tf_q: Query<&mut Transform>,
+) {
+    if active_gk.active {
+        return;
+    }
+    let Ok((player, pk)) = player_q.single() else {
+        return;
+    };
+    if player.glory_kill_active || player.pin_active || !pk.owns_movement() {
+        return;
+    }
+    let Ok(cam_gtf) = cam_q.single() else {
+        return;
+    };
+    let cam_inv = cam_gtf.to_matrix().inverse();
+    // Viewmodel parent basis carries pi-radian Y rotation (raw rig +Z -> camera -Z)
+    let rig_basis_inv = Mat4::from_rotation_y(-PI);
+
+    for (vis, cache, is_contact) in &rig_q {
+        if *vis == Visibility::Hidden {
+            continue;
+        }
+
+        // Left & right hand contact adjustment + articulated finger curl
+        for (anchor, wrist_opt, fingers) in [
+            (&pk.anchor_l, cache.wrist_l, &cache.fingers_l),
+            (&pk.anchor_r, cache.wrist_r, &cache.fingers_r),
+        ] {
+            if !anchor.active || anchor.ik_weight <= 0.01 {
+                continue;
+            }
+            let w = (anchor.ik_weight * 0.55).clamp(0.0, 0.65);
+            let (world_wrist, _palm_rot) = construct_palm_frame(
+                anchor.world_point,
+                anchor.normal,
+                anchor.tangent,
+                anchor.wrist_to_contact_m,
+            );
+            let cam_local = cam_inv.transform_point3(world_wrist);
+            let rig_local = rig_basis_inv.transform_point3(cam_local);
+            if !rig_local.is_finite() {
+                continue;
+            }
+
+            if let Some((wrist_ent, rest_pos, _)) = wrist_opt
+                && let Ok(mut wtf) = bone_tf_q.get_mut(wrist_ent)
+            {
+                // Keep solved wrist strictly within comfortable arm reach envelope
+                let delta = (rig_local - rest_pos).clamp(Vec3::splat(-0.18), Vec3::splat(0.18));
+                wtf.translation = wtf.translation.lerp(wtf.translation + delta * 0.35, w);
+            }
+
+            // Articulated finger curl on `player_gauntlets_contact.glb` during grip/support
+            if is_contact.is_some() {
+                let curl = (anchor.finger_curl_rad * anchor.ik_weight).clamp(0.0, 1.05);
+                for &(f_ent, rest_rot) in fingers {
+                    if let Ok(mut ftf) = bone_tf_q.get_mut(f_ent) {
+                        let target_rot = rest_rot * Quat::from_rotation_x(curl * 0.45);
+                        ftf.rotation = ftf.rotation.slerp(target_rot, anchor.ik_weight * 0.65);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vertical::{SurfaceShape, WorldLedge, WorldVerticalSurface};
+
+    #[test]
+    fn parkour_state_contact_gauntlet_toggle_and_combat_interrupt_work() {
+        let reg = VerticalRegistry::load_from_assets_dir("assets");
+        let mut pk = PlayerParkourState::default();
+        assert!(!pk.wants_contact_gauntlets());
+
+        let surf = WorldVerticalSurface {
+            id: "ribbed_pillar.wrap".into(),
+            module_id: "bearing_column".into(),
+            shape: SurfaceShape::Cylinder {
+                origin: Vec3::ZERO,
+                radius_m: 0.84,
+                grab_radius_m: 0.90,
+                min_y: 0.2,
+                max_y: 4.1,
+            },
+            allows_climb: true,
+            allows_wall_run: false,
+            allows_mantle: false,
+            allows_vault: false,
+            is_pillar: true,
+            hand_contact_inset_m: 0.055,
+        };
+        let hit = project_onto_surface(0, &surf, Vec3::new(1.2, 1.5, 0.0));
+        begin_climb(&mut pk, Vec3::new(1.2, 1.5, 0.0), &hit, false, &reg);
+        assert_eq!(pk.mode, ParkourMode::PillarClimb);
+        assert!(pk.wants_contact_gauntlets());
+        assert_eq!(pk.active_clip, Some(FpPkClip::PillarCylinder));
+
+        // Combat override immediately swaps back to combat viewmodel & clears anchors
+        pk.trigger_combat_clip(FpPkClip::ClimbToDash, &reg);
+        assert!(!pk.wants_contact_gauntlets());
+        assert!(!pk.anchor_l.active);
+
+        // Interrupt clears movement ownership
+        pk.interrupt_to_free(&reg, true);
+        assert_eq!(pk.mode, ParkourMode::Recovery);
+        assert!(!pk.owns_movement());
+    }
+
+    #[test]
+    fn ledge_mantle_and_vault_selection_sets_valid_finite_targets() {
+        let reg = VerticalRegistry::load_from_assets_dir("assets");
+        let ledge = WorldLedge {
+            module_id: "staging_barrier".into(),
+            edge_a: Vec3::new(-1.0, 0.94, 0.22),
+            edge_b: Vec3::new(1.0, 0.94, 0.22),
+            outward_normal: Vec3::Z,
+            mantle_target: Vec3::new(0.0, 0.94, -0.08),
+            top_out: Vec3::new(0.0, 0.94, -0.08),
+            can_vault: true,
+            clearance_center: Vec3::new(0.0, 1.56, 0.8),
+            clearance_size: Vec3::new(1.9, 1.7, 1.08),
+        };
+        let hit = find_best_ledge(&[ledge], Vec3::new(0.0, 0.95, 1.4), Vec3::NEG_Z, 2.3)
+            .expect("should detect vault barrier directly ahead");
+        assert!(hit.can_vault);
+
+        let mut pk = PlayerParkourState::default();
+        begin_vault(&mut pk, Vec3::new(0.0, 0.95, 1.4), &hit, 15.0, FpPkClip::VaultRunning, &reg);
+        assert_eq!(pk.mode, ParkourMode::Vault);
+        assert!(pk.target_pos.is_finite());
+        assert!(pk.target_pos.z < hit.grab_point.z);
+    }
+}
