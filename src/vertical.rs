@@ -1288,3 +1288,706 @@ pub fn extract_world_vertical_geometry(
             });
         }
 
+        if let (Some(stack_reg), Some(supp)) = (&mod_spec.stacking_region, &mod_spec.support_surface)
+        {
+            stacking_zones.push(WorldStackingZone {
+                module_id: mod_spec.id.clone(),
+                approach_point: mod_spec
+                    .enemy_approach
+                    .map(|v| origin + Vec3::from_array(v))
+                    .unwrap_or_else(|| origin + Vec3::from_array(stack_reg.center)),
+                stacking_center: origin + Vec3::from_array(stack_reg.center),
+                stacking_size: Vec3::from_array(stack_reg.size_m),
+                support_top_center: origin + Vec3::from_array(supp.center),
+                support_top_size: Vec3::from_array(supp.size_m),
+                safe_exit: mod_spec
+                    .safe_exit
+                    .map(|v| origin + Vec3::from_array(v))
+                    .unwrap_or(origin + Vec3::Z * 3.0),
+            });
+        }
+    }
+
+    (surfaces, ledges, stacking_zones)
+}
+
+#[derive(Clone, Debug)]
+pub struct SurfaceHit {
+    pub surface_idx: usize,
+    pub point: Vec3,
+    pub normal: Vec3,
+    pub tangent: Vec3,
+    pub distance: f32,
+    pub is_cylinder: bool,
+    pub is_pillar: bool,
+    pub min_y: f32,
+    pub max_y: f32,
+    pub cylinder_origin: Option<Vec3>,
+    pub cylinder_radius: f32,
+}
+
+/// Projects `pos` onto a finite vertical surface (planar face or cylinder) and returns contact details.
+pub fn project_onto_surface(
+    surface_idx: usize,
+    surf: &WorldVerticalSurface,
+    pos: Vec3,
+) -> SurfaceHit {
+    match surf.shape {
+        SurfaceShape::Planar {
+            center,
+            normal,
+            tangent_u,
+            half_width,
+            min_y,
+            max_y,
+        } => {
+            let rel = pos - center;
+            let u = rel.dot(tangent_u).clamp(-half_width, half_width);
+            let y = pos.y.clamp(min_y, max_y);
+            let point = Vec3::new(
+                center.x + tangent_u.x * u,
+                y,
+                center.z + tangent_u.z * u,
+            );
+            let signed_d = (pos - point).dot(normal);
+            let dist = (pos - point).length();
+            SurfaceHit {
+                surface_idx,
+                point,
+                normal: if signed_d < -0.15 { -normal } else { normal },
+                tangent: tangent_u,
+                distance: dist,
+                is_cylinder: false,
+                is_pillar: surf.is_pillar,
+                min_y,
+                max_y,
+                cylinder_origin: None,
+                cylinder_radius: 0.0,
+            }
+        }
+        SurfaceShape::Cylinder {
+            origin,
+            radius_m,
+            grab_radius_m: _,
+            min_y,
+            max_y,
+        } => {
+            let radial = Vec3::new(pos.x - origin.x, 0.0, pos.z - origin.z);
+            let n = if radial.length_squared() > 1e-4 {
+                radial.normalize()
+            } else {
+                Vec3::Z
+            };
+            let tangent = Vec3::Y.cross(n).normalize_or_zero();
+            let y = pos.y.clamp(min_y, max_y);
+            let point = Vec3::new(origin.x + n.x * radius_m, y, origin.z + n.z * radius_m);
+            SurfaceHit {
+                surface_idx,
+                point,
+                normal: n,
+                tangent,
+                distance: (pos - point).length(),
+                is_cylinder: true,
+                is_pillar: true,
+                min_y,
+                max_y,
+                cylinder_origin: Some(origin),
+                cylinder_radius: radius_m,
+            }
+        }
+    }
+}
+
+/// Finds the best reachable climb surface facing the player within `max_dist`.
+pub fn find_best_climb_surface(
+    surfaces: &[WorldVerticalSurface],
+    pos: Vec3,
+    facing_fwd: Vec3,
+    max_dist: f32,
+) -> Option<SurfaceHit> {
+    let mut best: Option<(SurfaceHit, f32)> = None;
+    let fwd = Vec3::new(facing_fwd.x, 0.0, facing_fwd.z).normalize_or_zero();
+
+    for (idx, surf) in surfaces.iter().enumerate() {
+        if !surf.allows_climb {
+            continue;
+        }
+        let hit = project_onto_surface(idx, surf, pos);
+        if hit.distance > max_dist {
+            continue;
+        }
+        if pos.y < hit.min_y - 0.85 || pos.y > hit.max_y + 0.55 {
+            continue;
+        }
+        // Player should face roughly toward the surface (`fwd` opposite outward `hit.normal`)
+        let approach_dot = fwd.dot(-hit.normal);
+        if approach_dot < 0.22 {
+            continue;
+        }
+        let score = approach_dot * 2.0 - hit.distance;
+        if best.as_ref().map(|(_, s)| score > *s).unwrap_or(true) {
+            best = Some((hit, score));
+        }
+    }
+    best.map(|(h, _)| h)
+}
+
+/// Finds the best wall-run surface adjacent to either the left or right side of the player.
+/// Returns `(SurfaceHit, wall_side)` where `wall_side < 0.0` is Left wall and `> 0.0` is Right wall.
+pub fn find_best_wall_run_surface(
+    surfaces: &[WorldVerticalSurface],
+    pos: Vec3,
+    facing_fwd: Vec3,
+    facing_right: Vec3,
+    max_dist: f32,
+) -> Option<(SurfaceHit, f32)> {
+    let mut best: Option<(SurfaceHit, f32, f32)> = None;
+    let fwd = Vec3::new(facing_fwd.x, 0.0, facing_fwd.z).normalize_or_zero();
+    let right = Vec3::new(facing_right.x, 0.0, facing_right.z).normalize_or_zero();
+
+    for (idx, surf) in surfaces.iter().enumerate() {
+        if !surf.allows_wall_run && !surf.allows_climb {
+            continue;
+        }
+        if matches!(surf.shape, SurfaceShape::Cylinder { .. }) {
+            continue;
+        }
+        let hit = project_onto_surface(idx, surf, pos);
+        if hit.distance > max_dist {
+            continue;
+        }
+        if pos.y < hit.min_y - 0.5 || pos.y > hit.max_y + 0.4 {
+            continue;
+        }
+        // Wall normal should be mostly perpendicular to player forward (glancing angle)
+        let parallel = hit.tangent.dot(fwd).abs();
+        if parallel < 0.45 {
+            continue;
+        }
+        // If outward normal points right, wall is on the player's LEFT (-1.0)
+        let side_dot = (-hit.normal).dot(right);
+        if side_dot.abs() < 0.35 {
+            continue;
+        }
+        let wall_side = if side_dot >= 0.0 { 1.0 } else { -1.0 };
+        let mode_bonus = if surf.allows_wall_run { 1.2 } else { 0.0 };
+        let score = parallel * 1.5 + mode_bonus - hit.distance;
+        if best.as_ref().map(|(_, _, s)| score > *s).unwrap_or(true) {
+            best = Some((hit, wall_side, score));
+        }
+    }
+    best.map(|(h, side, _)| (h, side))
+}
+
+#[derive(Clone, Debug)]
+pub struct LedgeHit {
+    pub ledge_idx: usize,
+    pub grab_point: Vec3,
+    pub outward_normal: Vec3,
+    pub mantle_target: Vec3,
+    pub top_out: Vec3,
+    pub can_vault: bool,
+    pub height_delta: f32,
+    pub horizontal_dist: f32,
+}
+
+/// Finds the best reachable ledge or vault barrier in front of `pos`.
+pub fn find_best_ledge(
+    ledges: &[WorldLedge],
+    pos: Vec3,
+    facing_fwd: Vec3,
+    max_horiz_dist: f32,
+) -> Option<LedgeHit> {
+    let mut best: Option<(LedgeHit, f32)> = None;
+    let fwd = Vec3::new(facing_fwd.x, 0.0, facing_fwd.z).normalize_or_zero();
+
+    for (idx, ledge) in ledges.iter().enumerate() {
+        let ab = ledge.edge_b - ledge.edge_a;
+        let ab_len_sq = ab.length_squared().max(1e-5);
+        let t = ((pos - ledge.edge_a).dot(ab) / ab_len_sq).clamp(0.0, 1.0);
+        let grab_point = ledge.edge_a + ab * t;
+        let to_grab = Vec3::new(grab_point.x - pos.x, 0.0, grab_point.z - pos.z);
+        let horiz_dist = to_grab.length();
+        if horiz_dist > max_horiz_dist {
+            continue;
+        }
+        let height_delta = grab_point.y - (pos.y - 0.95); // relative to player feet
+        if !(-0.2..=2.85).contains(&height_delta) {
+            continue;
+        }
+        let dir = to_grab.normalize_or_zero();
+        let facing_dot = if horiz_dist > 0.08 {
+            fwd.dot(dir)
+        } else {
+            1.0
+        };
+        if facing_dot < 0.25 {
+            continue;
+        }
+        let score = facing_dot * 2.0 - horiz_dist - (height_delta - 1.1).abs() * 0.25;
+        let candidate = LedgeHit {
+            ledge_idx: idx,
+            grab_point,
+            outward_normal: ledge.outward_normal,
+            mantle_target: ledge.mantle_target,
+            top_out: ledge.top_out,
+            can_vault: ledge.can_vault,
+            height_delta,
+            horizontal_dist: horiz_dist,
+        };
+        if best.as_ref().map(|(_, s)| score > *s).unwrap_or(true) {
+            best = Some((candidate, score));
+        }
+    }
+    best.map(|(h, _)| h)
+}
+
+/// Constructs an orthonormal palm frame `(wrist_pos, palm_rotation)` from a surface contact point,
+/// outward surface normal, grip tangent, and authored `wrist_to_contact_m` offset.
+pub fn construct_palm_frame(
+    contact_point: Vec3,
+    outward_normal: Vec3,
+    grip_tangent: Vec3,
+    wrist_to_contact_m: f32,
+) -> (Vec3, Quat) {
+    let n = outward_normal.normalize_or_zero();
+    let n = if n.length_squared() > 0.01 { n } else { Vec3::Z };
+    // Project tangent perpendicular to normal with stable fallback near vertical/curved walls
+    let mut t = grip_tangent - n * grip_tangent.dot(n);
+    if t.length_squared() < 1e-4 {
+        let fallback = if n.y.abs() > 0.9 { Vec3::X } else { Vec3::Y };
+        t = fallback.cross(n);
+    }
+    let t = t.normalize();
+    let b = n.cross(t).normalize();
+    let wrist_pos = contact_point + n * wrist_to_contact_m.clamp(0.04, 0.18);
+    let rot = Quat::from_mat3(&Mat3::from_cols(t, b, n));
+    (wrist_pos, rot)
+}
+
+/// Evaluates the active hand phase name (`"approach"`, `"grip"`, `"support"`, `"reposition"`, `"release"`)
+/// and normalized blend weight `(0.0..=1.0)` at `time_s` for `"L"` or `"R"`.
+pub fn evaluate_hand_phase(
+    clip: &VerticalClipManifest,
+    side: &str,
+    time_s: f32,
+) -> (&'static str, f32) {
+    let fps = clip.fps.max(1) as f32;
+    let total_frames = clip.frames.max(1) as f32;
+    let frame = if clip.r#loop {
+        (time_s * fps).rem_euclid(total_frames)
+    } else {
+        (time_s * fps).clamp(0.0, total_frames)
+    };
+    let Some(phases) = clip.hand_phases_frames.get(side) else {
+        return ("free", 0.0);
+    };
+    for p in phases {
+        let s = p.start as f32;
+        let e = p.end.max(p.start + 1) as f32;
+        if frame >= s && frame <= e {
+            let t = ((frame - s) / (e - s)).clamp(0.0, 1.0);
+            return match p.phase.as_str() {
+                "approach" => ("approach", t * 0.75),
+                "grip" => ("grip", 0.75 + t * 0.25),
+                "support" => ("support", 1.0),
+                "reposition" => ("reposition", 0.15 * (1.0 - (t * std::f32::consts::PI).sin())),
+                "release" => ("release", (1.0 - t).clamp(0.0, 1.0)),
+                _ => ("free", 0.0),
+            };
+        }
+    }
+    ("free", 0.0)
+}
+
+/// Detects all authored clip events crossed in `(prev_t, curr_t]`, properly handling
+/// loop wrap-around (`curr_t < prev_t`) and large frame steps (`dt > duration`).
+pub fn crossed_events_with_wrap(
+    events: &HashMap<String, f32>,
+    prev_t: f32,
+    curr_t: f32,
+    duration_s: f32,
+    looping: bool,
+) -> Vec<&str> {
+    let mut fired = Vec::new();
+    let dur = duration_s.max(0.001);
+    for (name, &ev_t) in events {
+        let hit = if prev_t < 0.0 && curr_t >= 0.0 {
+            (0.0 <= ev_t && ev_t <= curr_t) || (looping && curr_t >= dur)
+        } else if looping {
+            let p = prev_t.rem_euclid(dur);
+            let c = curr_t.rem_euclid(dur);
+            let step = curr_t - prev_t;
+            if step >= dur {
+                true
+            } else if c >= p {
+                p < ev_t && ev_t <= c
+            } else {
+                // Wrapped across loop boundary: (p, dur] U [0, c]
+                (p < ev_t && ev_t <= dur) || (0.0 <= ev_t && ev_t <= c)
+            }
+        } else {
+            prev_t < ev_t && ev_t <= curr_t
+        };
+        if hit {
+            fired.push(name.as_str());
+        }
+    }
+    fired
+}
+
+// ============================================================================
+// Directed Enemy Formation Support Graph (Cycle-Free, Generation-Checked)
+// ============================================================================
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SupportReservation {
+    pub climber: Entity,
+    pub support: Entity,
+    pub socket_id: String,
+    pub generation: u32,
+    pub layer_depth: u8,
+}
+
+#[derive(Resource, Default, Debug)]
+pub struct FormationSupportGraph {
+    generation: u32,
+    /// Map from climber entity -> its active support reservation.
+    climber_to_support: HashMap<Entity, SupportReservation>,
+    /// Map from support entity -> list of dependent climber entities.
+    support_to_climbers: HashMap<Entity, Vec<Entity>>,
+}
+
+impl FormationSupportGraph {
+    pub fn clear(&mut self) {
+        self.climber_to_support.clear();
+        self.support_to_climbers.clear();
+        self.generation = self.generation.wrapping_add(1);
+    }
+
+    /// Maximum simultaneous climbers an enemy archetype can safely support.
+    pub fn capacity_for_kind(kind: EnemyKind) -> usize {
+        match kind {
+            EnemyKind::Brute => 2,
+            EnemyKind::Shieldbearer => 2,
+            EnemyKind::Swarmer => 1,
+            EnemyKind::Stalker => 1,
+            _ => 0,
+        }
+    }
+
+    pub fn active_edge_count(&self) -> usize {
+        self.climber_to_support.len()
+    }
+
+    pub fn active_support_count(&self) -> usize {
+        self.support_to_climbers
+            .values()
+            .filter(|v| !v.is_empty())
+            .count()
+    }
+
+    pub fn support_of(&self, climber: Entity) -> Option<&SupportReservation> {
+        self.climber_to_support.get(&climber)
+    }
+
+    pub fn climbers_on(&self, support: Entity) -> &[Entity] {
+        self.support_to_climbers
+            .get(&support)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    pub fn is_supporting(&self, entity: Entity) -> bool {
+        !self.climbers_on(entity).is_empty()
+    }
+
+    pub fn iter_reservations(&self) -> impl Iterator<Item = &SupportReservation> {
+        self.climber_to_support.values()
+    }
+
+    /// Returns true if `ancestor` is reachable by walking support edges starting from `start`.
+    fn would_create_cycle(&self, climber: Entity, candidate_support: Entity) -> bool {
+        if climber == candidate_support {
+            return true;
+        }
+        let mut cursor = Some(candidate_support);
+        let mut visited = HashSet::new();
+        while let Some(curr) = cursor {
+            if curr == climber {
+                return true;
+            }
+            if !visited.insert(curr) {
+                return true;
+            }
+            cursor = self.climber_to_support.get(&curr).map(|r| r.support);
+        }
+        false
+    }
+
+    /// Computes stack height layer (0 = grounded support, 1 = climbing layer 0, 2 = climbing layer 1).
+    pub fn layer_of(&self, entity: Entity) -> u8 {
+        let mut depth = 0u8;
+        let mut cursor = self.climber_to_support.get(&entity).map(|r| r.support);
+        while let Some(sup) = cursor {
+            depth = depth.saturating_add(1);
+            if depth >= 4 {
+                break;
+            }
+            cursor = self.climber_to_support.get(&sup).map(|r| r.support);
+        }
+        depth
+    }
+
+    /// Attempts to reserve a directed support edge `climber -> support` on `socket_id`.
+    /// Rejects self-loops, cycles, stack depth > 2, occupied sockets, and overcapacity assignments.
+    pub fn try_reserve(
+        &mut self,
+        climber: Entity,
+        support: Entity,
+        support_kind: EnemyKind,
+        socket_id: impl Into<String>,
+    ) -> Option<SupportReservation> {
+        let capacity = Self::capacity_for_kind(support_kind);
+        if capacity == 0 {
+            return None;
+        }
+        if self.would_create_cycle(climber, support) {
+            return None;
+        }
+        let support_layer = self.layer_of(support);
+        if support_layer >= 2 {
+            // Cap formation stack height at 3 actors (layer 0 -> 1 -> 2)
+            return None;
+        }
+        let socket_str = socket_id.into();
+        let current_climbers = self.support_to_climbers.entry(support).or_default();
+        let already_here = current_climbers.contains(&climber);
+        if !already_here && current_climbers.len() >= capacity {
+            return None;
+        }
+        // Prevent two climbers from reserving the exact same socket on the same support
+        for &other in current_climbers.iter() {
+            if other != climber
+                && let Some(res) = self.climber_to_support.get(&other)
+                && res.socket_id == socket_str
+            {
+                return None;
+            }
+        }
+
+        // Release any previous reservation held by this climber
+        self.release_climber(climber);
+
+        self.generation = self.generation.wrapping_add(1);
+        let reservation = SupportReservation {
+            climber,
+            support,
+            socket_id: socket_str,
+            generation: self.generation,
+            layer_depth: support_layer + 1,
+        };
+        self.climber_to_support
+            .insert(climber, reservation.clone());
+        self.support_to_climbers
+            .entry(support)
+            .or_default()
+            .push(climber);
+        Some(reservation)
+    }
+
+    /// Releases a single climber's reservation cleanly.
+    pub fn release_climber(&mut self, climber: Entity) {
+        if let Some(prev) = self.climber_to_support.remove(&climber)
+            && let Some(list) = self.support_to_climbers.get_mut(&prev.support)
+        {
+            list.retain(|&e| e != climber);
+            if list.is_empty() {
+                self.support_to_climbers.remove(&prev.support);
+            }
+        }
+    }
+
+    /// Releases `removed_support` (e.g., killed, staggered, knocked back, or despawned) and
+    /// cascades through all dependent upper layers in breadth-first layer order.
+    /// Returns `(affected_climber, layer_depth)` ordered from lowest dependent layer upward.
+    pub fn release_support_and_cascade(&mut self, removed_support: Entity) -> Vec<(Entity, u8)> {
+        self.release_climber(removed_support);
+
+        let mut cascaded = Vec::new();
+        let mut queue: VecDeque<(Entity, u8)> = VecDeque::new();
+        if let Some(direct) = self.support_to_climbers.remove(&removed_support) {
+            for c in direct {
+                self.climber_to_support.remove(&c);
+                queue.push_back((c, 1));
+            }
+        }
+
+        while let Some((curr, depth)) = queue.pop_front() {
+            cascaded.push((curr, depth));
+            if let Some(upper) = self.support_to_climbers.remove(&curr) {
+                for u in upper {
+                    self.climber_to_support.remove(&u);
+                    queue.push_back((u, depth.saturating_add(1)));
+                }
+            }
+        }
+
+        cascaded
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vertical_manifest_parses_all_actors_maps_and_clips() {
+        let reg = VerticalRegistry::load_from_assets_dir("assets");
+        assert!(
+            reg.is_available(),
+            "assets/vertical/manifest.json should parse cleanly"
+        );
+        assert_eq!(reg.actor_count(), 22);
+        assert_eq!(reg.map_count(), 4);
+        assert_eq!(reg.module_count(), 20);
+        assert_eq!(reg.fp_clips_by_name.len(), 101);
+
+        // Verify all 4 arenas map and extract world geometry cleanly
+        for arch in [
+            ArenaArchetype::SunkenFoundry,
+            ArenaArchetype::TwinCraterYard,
+            ArenaArchetype::SkybridgeCitadel,
+            ArenaArchetype::PillarColosseum,
+        ] {
+            let map = reg
+                .map_for_archetype(arch)
+                .unwrap_or_else(|| panic!("Missing vertical map for {arch:?}"));
+            let (surfs, ledges, stacks) = extract_world_vertical_geometry(map);
+            assert!(
+                !surfs.is_empty() && !ledges.is_empty() && !stacks.is_empty(),
+                "Map {} missing derived vertical geometry",
+                map.id
+            );
+        }
+
+        // Verify formation flags match handoff contract
+        assert!(reg.can_climb_formation(EnemyKind::Swarmer));
+        assert!(reg.can_climb_formation(EnemyKind::Stalker));
+        assert!(reg.can_climb_formation(EnemyKind::Brute));
+        assert!(!reg.can_climb_formation(EnemyKind::Shieldbearer));
+        assert!(reg.can_support_formation(EnemyKind::Shieldbearer));
+        assert!(!reg.can_support_formation(EnemyKind::VolatileOrb));
+    }
+
+    #[test]
+    fn event_crossing_handles_loop_wrap_and_large_dt() {
+        let mut events = HashMap::new();
+        events.insert("grip_L_0".to_string(), 0.0);
+        events.insert("release_L_12".to_string(), 0.5);
+        events.insert("grip_R_22".to_string(), 0.92);
+
+        // Normal forward step crossing 0.5
+        let f1 = crossed_events_with_wrap(&events, 0.45, 0.55, 1.0, true);
+        assert_eq!(f1, vec!["release_L_12"]);
+
+        // Wrap crossing 0.92 and 0.0 across loop end (0.88 -> 1.05)
+        let mut f2 = crossed_events_with_wrap(&events, 0.88, 1.05, 1.0, true);
+        f2.sort();
+        assert_eq!(f2, vec!["grip_L_0", "grip_R_22"]);
+
+        // Large step exceeding full clip duration fires all events
+        let f3 = crossed_events_with_wrap(&events, 0.1, 1.5, 1.0, true);
+        assert_eq!(f3.len(), 3);
+    }
+
+    #[test]
+    fn palm_frame_and_cylinder_projection_stay_orthonormal_and_finite() {
+        let cyl = WorldVerticalSurface {
+            id: "ribbed_pillar.wrap".into(),
+            module_id: "bearing_column".into(),
+            shape: SurfaceShape::Cylinder {
+                origin: Vec3::new(10.0, 0.0, 10.0),
+                radius_m: 0.84,
+                grab_radius_m: 0.90,
+                min_y: 0.23,
+                max_y: 4.10,
+            },
+            allows_climb: true,
+            allows_wall_run: false,
+            allows_mantle: false,
+            allows_vault: false,
+            is_pillar: true,
+            hand_contact_inset_m: 0.055,
+        };
+        let hit = project_onto_surface(0, &cyl, Vec3::new(11.5, 2.0, 10.0));
+        assert!((hit.normal - Vec3::X).length() < 1e-4);
+        assert!((hit.point - Vec3::new(10.84, 2.0, 10.0)).length() < 1e-4);
+
+        let (wrist, rot) = construct_palm_frame(hit.point, hit.normal, hit.tangent, 0.095);
+        assert!(wrist.is_finite() && rot.is_normalized());
+        assert!((wrist.x - 10.935).abs() < 1e-4);
+    }
+
+    #[test]
+    fn formation_support_graph_rejects_cycles_enforces_capacity_and_cascades_in_order() {
+        let mut g = FormationSupportGraph::default();
+        let e_brute = Entity::from_bits(1);
+        let e_swarmer1 = Entity::from_bits(2);
+        let e_swarmer2 = Entity::from_bits(3);
+        let e_swarmer3 = Entity::from_bits(4);
+        let e_stalker = Entity::from_bits(5);
+
+        // Brute supports up to 2 distinct sockets
+        assert!(g
+            .try_reserve(e_swarmer1, e_brute, EnemyKind::Brute, "PK_Support_UpperBack")
+            .is_some());
+        // Duplicate socket rejected
+        assert!(g
+            .try_reserve(e_swarmer2, e_brute, EnemyKind::Brute, "PK_Support_UpperBack")
+            .is_none());
+        assert!(g
+            .try_reserve(e_swarmer2, e_brute, EnemyKind::Brute, "PK_Support_Shoulder_L")
+            .is_some());
+        // 3rd climber exceeds Brute capacity of 2
+        assert!(g
+            .try_reserve(e_swarmer3, e_brute, EnemyKind::Brute, "PK_Support_Shoulder_R")
+            .is_none());
+
+        // Layer 2: stalker climbs swarmer1
+        assert!(g
+            .try_reserve(
+                e_stalker,
+                e_swarmer1,
+                EnemyKind::Swarmer,
+                "PK_Support_UpperBack"
+            )
+            .is_some());
+
+        // Cycle rejected: brute cannot climb stalker or swarmer1
+        assert!(g
+            .try_reserve(
+                e_brute,
+                e_stalker,
+                EnemyKind::Stalker,
+                "PK_Support_UpperBack"
+            )
+            .is_none());
+        assert!(g
+            .try_reserve(
+                e_brute,
+                e_swarmer1,
+                EnemyKind::Swarmer,
+                "PK_Support_LowerBack"
+            )
+            .is_none());
+
+        // Cascade collapse of brute frees layer 1 (swarmer1, swarmer2) BEFORE layer 2 (stalker)
+        let cascade = g.release_support_and_cascade(e_brute);
+        assert_eq!(cascade.len(), 3);
+        assert_eq!(cascade[0].1, 1);
+        assert_eq!(cascade[1].1, 1);
+        assert_eq!(cascade[2], (e_stalker, 2));
+        assert_eq!(g.active_edge_count(), 0);
+    }
+}
