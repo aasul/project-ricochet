@@ -1,0 +1,3021 @@
+[
+  {
+    "path": "art_renders/scenes/01_key_art_mound.blend",
+    "scenes": [
+      "01_key_art_mound"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "RigidBodyWorld"
+    ]
+  },
+  {
+    "path": "art_renders/scenes/02_chain_shatter_freeze.blend",
+    "scenes": [
+      "02_chain_shatter_freeze"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/03_boss_scale_standoff.blend",
+    "scenes": [
+      "03_boss_scale_standoff"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/04_meteor_slam_descent.blend",
+    "scenes": [
+      "04_meteor_slam_descent"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/05_gauntlet_hero_closeup.blend",
+    "scenes": [
+      "05_gauntlet_hero_closeup"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/06_arena_overview_diorama.blend",
+    "scenes": [
+      "06_arena_overview_diorama"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/07_horde_overrun.blend",
+    "scenes": [
+      "07_horde_overrun"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/08_ricochet_pinball_line.blend",
+    "scenes": [
+      "08_ricochet_pinball_line"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/09_aftermath_still.blend",
+    "scenes": [
+      "09_aftermath_still"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "art_renders/scenes/10_roster_or_boss_lineup.blend",
+    "scenes": [
+      "10_roster_or_boss_lineup"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/boss_apex_colossus.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_apex_colossus_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/boss_cryo_archon.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hover_walk",
+      "rc_hover_run",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_cryo_archon_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/boss_overlord.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_overlord_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/boss_warden.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_warden_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/brute.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup",
+      "walk",
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "brute_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/char_bastion_shield.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "char_bastion_shield_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/char_colossus_hammers.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "char_colossus_hammers_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/char_reaper_claws.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "char_reaper_claws_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/char_volt_tethers.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "char_volt_tethers_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/char_vulcan_pilebunker.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "char_vulcan_pilebunker_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_mortar.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_mortar_press_counter",
+      "move",
+      "idle",
+      "gk_mortar_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_mortar_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_phaser.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "move",
+      "idle",
+      "gk_phaser_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_phaser_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_shieldbearer.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_shield_crush_counter",
+      "move",
+      "idle",
+      "gk_shieldbearer_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_shieldbearer_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_siphon.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hover_walk",
+      "rc_hover_run",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "move",
+      "idle",
+      "gk_siphon_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_siphon_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_splitter.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "move",
+      "idle",
+      "gk_splitter_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_splitter_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/enemy_stalker.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "move",
+      "idle",
+      "gk_stalker_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_stalker_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/mod_arc_knuckles.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "mod_arc_knuckles_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/mod_gravity_palms.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "mod_gravity_palms_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/mod_pilebunker_lances.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_stalker_finisher",
+      "gk_splitter_finisher",
+      "gk_siphon_finisher",
+      "gk_shieldbearer_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_mortar_finisher",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker",
+      "gk_boss_finisher",
+      "ability_special"
+    ],
+    "armatures": [
+      "mod_pilebunker_lances_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_walk",
+      "rc_strafe_r",
+      "rc_strafe_l",
+      "rc_sprint",
+      "rc_recovery",
+      "rc_punch_r",
+      "rc_punch_l",
+      "rc_punch_combo",
+      "rc_parry_r",
+      "rc_parry_l",
+      "rc_meteor_slam",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_jump",
+      "rc_hurt_r",
+      "rc_hurt_l",
+      "rc_grapple_release",
+      "rc_grapple_pull",
+      "rc_grapple_deploy",
+      "rc_fall",
+      "rc_dash_r",
+      "rc_dash_l",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_breathe",
+      "rc_backpedal",
+      "rc_ability",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/swarmer.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "run",
+      "rc_walk",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_run",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "idle",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "flail"
+    ],
+    "armatures": [
+      "swarmer_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/characters/volatile_orb.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "rc_turn_r",
+      "rc_turn_l",
+      "rc_ragdoll_entry",
+      "rc_knockback",
+      "rc_idle",
+      "rc_hover_walk",
+      "rc_hover_run",
+      "rc_hit_r",
+      "rc_hit_l",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_death",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_airborne",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pulse_critical",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "hover_idle",
+      "gk_orb_core_shove"
+    ],
+    "armatures": [
+      "volatile_orb_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/environment_kit.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "Module collision proxies",
+      "Kit cameras and lighting",
+      "Environment modules"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_apex_colossus_boss_front_core_execution.001",
+      "rc_gk_boss_apex_colossus_boss_front_core_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "boss_apex_colossus_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_apex_colossus_boss_front_core_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/victim/boss_apex_colossus.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_gk_boss_apex_colossus_boss_front_core_execution",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_apex_colossus_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_cryo_archon_boss_airborne_execution.001",
+      "rc_gk_boss_cryo_archon_boss_airborne_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "boss_cryo_archon_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_cryo_archon_boss_airborne_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/victim/boss_cryo_archon.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_gk_boss_cryo_archon_boss_airborne_execution",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_cryo_archon_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_overlord_boss_airborne_execution/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_overlord_boss_airborne_execution.001",
+      "rc_gk_boss_overlord_boss_airborne_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "boss_overlord_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_overlord_boss_airborne_execution/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_overlord_boss_airborne_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_overlord_boss_airborne_execution/victim/boss_overlord.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_gk_boss_overlord_boss_airborne_execution",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_overlord_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_warden_boss_front_core_execution/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_warden_boss_front_core_execution.001",
+      "rc_gk_boss_warden_boss_front_core_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "boss_warden_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_warden_boss_front_core_execution/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_boss_warden_boss_front_core_execution",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_boss_warden_boss_front_core_execution/victim/boss_warden.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup_slam",
+      "windup_barrage",
+      "stagger_glory_ready",
+      "rc_gk_boss_warden_boss_front_core_execution",
+      "phase_transition",
+      "move",
+      "idle_phase_2",
+      "idle",
+      "gk_boss_finisher",
+      "death"
+    ],
+    "armatures": [
+      "boss_warden_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_brute_brute_front_core_excision/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_brute_brute_front_core_excision.001",
+      "rc_gk_brute_brute_front_core_excision",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "brute_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_brute_brute_front_core_excision/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_brute_brute_front_core_excision",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_brute_brute_front_core_excision/victim/brute.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "windup",
+      "walk",
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_brute_brute_front_core_excision",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "brute_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_mortar_mortar_front_turret_crush.001",
+      "rc_gk_enemy_mortar_mortar_front_turret_crush",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_mortar_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_mortar_mortar_front_turret_crush",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/victim/enemy_mortar.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_mortar_mortar_front_turret_crush",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_mortar_press_counter",
+      "move",
+      "idle",
+      "gk_mortar_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_mortar_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_phaser_phaser_front_visor_shatter.001",
+      "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_phaser_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/victim/enemy_phaser.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "move",
+      "idle",
+      "gk_phaser_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_phaser_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_shieldbearer_shieldbearer_front_breach.001",
+      "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_shieldbearer_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/victim/enemy_shieldbearer.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_shield_crush_counter",
+      "move",
+      "idle",
+      "gk_shieldbearer_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_shieldbearer_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_siphon_siphon_airborne_core_rip.001",
+      "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_siphon_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/victim/enemy_siphon.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "move",
+      "idle",
+      "gk_siphon_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_siphon_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_splitter_splitter_front_shell_crack.001",
+      "rc_gk_enemy_splitter_splitter_front_shell_crack",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_splitter_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_splitter_splitter_front_shell_crack",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/victim/enemy_splitter.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_splitter_splitter_front_shell_crack",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "move",
+      "idle",
+      "gk_splitter_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_splitter_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_stalker_stalker_front_rip/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_stalker_stalker_front_rip.001",
+      "rc_gk_enemy_stalker_stalker_front_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig",
+      "enemy_stalker_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_stalker_stalker_front_rip/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_enemy_stalker_stalker_front_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_enemy_stalker_stalker_front_rip/victim/enemy_stalker.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "rc_gk_enemy_stalker_stalker_front_rip",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "move",
+      "idle",
+      "gk_stalker_finisher",
+      "attack_windup",
+      "attack_strike"
+    ],
+    "armatures": [
+      "enemy_stalker_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_front_jaw_rip/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_swarmer_front_jaw_rip.001",
+      "rc_gk_swarmer_front_jaw_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "swarmer_rig",
+      "player_gauntlets_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_front_jaw_rip/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_swarmer_front_jaw_rip",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_front_jaw_rip/victim/swarmer.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "run",
+      "rc_gk_swarmer_front_jaw_rip",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "idle",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "flail"
+    ],
+    "armatures": [
+      "swarmer_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_rear_spine_snap/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_swarmer_rear_spine_snap.001",
+      "rc_gk_swarmer_rear_spine_snap",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "swarmer_rig",
+      "player_gauntlets_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_rear_spine_snap/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_swarmer_rear_spine_snap",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_swarmer_rear_spine_snap/victim/swarmer.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "stagger",
+      "run",
+      "rc_gk_swarmer_rear_spine_snap",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "idle",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "flail"
+    ],
+    "armatures": [
+      "swarmer_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_volatile_orb_orb_core_shove/aligned_review.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_volatile_orb_orb_core_shove.001",
+      "rc_gk_volatile_orb_orb_core_shove",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "volatile_orb_rig",
+      "player_gauntlets_rig"
+    ],
+    "collections": [
+      "Contact review"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_volatile_orb_orb_core_shove/player/player_gauntlets.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "slam_down",
+      "rc_gk_volatile_orb_orb_core_shove",
+      "punch_right",
+      "punch_left",
+      "pin_swarmer_smash",
+      "pin_swarmer_loop",
+      "pin_swarmer_gore",
+      "pin_stalker_smash",
+      "pin_stalker_loop",
+      "pin_stalker_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_mortar_press_counter",
+      "pin_brute_smash",
+      "pin_brute_loop",
+      "pin_brute_gore",
+      "idle",
+      "grapple_fire",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_clap_crush",
+      "gk_swarmer_arm_beatdown",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "gk_orb_core_shove",
+      "gk_brute_uppercut_decap",
+      "gk_brute_helm_crusher",
+      "gk_brute_core_excision",
+      "gk_brute_arm_breaker"
+    ],
+    "armatures": [
+      "player_gauntlets_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/executions/rc_gk_volatile_orb_orb_core_shove/victim/volatile_orb.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [
+      "stagger_glory_ready",
+      "rc_gk_volatile_orb_orb_core_shove",
+      "ragdoll_wall_splat",
+      "ragdoll_tumble",
+      "pulse_critical",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "hover_idle",
+      "gk_orb_core_shove"
+    ],
+    "armatures": [
+      "volatile_orb_rig"
+    ],
+    "collections": []
+  },
+  {
+    "path": "assets/milestone/source/pillar_colosseum.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "Render cameras and lighting",
+      "Gameplay sockets",
+      "Avian proxy meshes",
+      "Architecture and decals"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/skybridge_citadel.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "Render cameras and lighting",
+      "Gameplay sockets",
+      "Avian proxy meshes",
+      "Architecture and decals"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/sunken_foundry.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "Render cameras and lighting",
+      "Gameplay sockets",
+      "Avian proxy meshes",
+      "Architecture and decals"
+    ]
+  },
+  {
+    "path": "assets/milestone/source/twin_crater_yard.blend",
+    "scenes": [
+      "Scene"
+    ],
+    "actions": [],
+    "armatures": [],
+    "collections": [
+      "Render cameras and lighting",
+      "Gameplay sockets",
+      "Avian proxy meshes",
+      "Architecture and decals"
+    ]
+  }
+]

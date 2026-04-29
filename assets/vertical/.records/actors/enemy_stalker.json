@@ -1,0 +1,3893 @@
+{
+  "id": "enemy_stalker",
+  "file": "actors/enemy_stalker.glb",
+  "source": "source/actors/enemy_stalker.blend",
+  "skeleton": "enemy_stalker_rig",
+  "clips": [
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_elevated_approach",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_look_up",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ready",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "look",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_elevated_jump",
+        "pk_attack_above"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_reach_up",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_place_hands"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_attempt",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "brace",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_ledge_grab",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.75
+      },
+      "id": "pk_platform_pull",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        22
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_elevated_jump",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.125,
+        "impact": 0.125
+      },
+      "id": "pk_elevated_land",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        3
+      ],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_fail",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fail",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_elevated_fall",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "fall",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_air_impact",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 12,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        12
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.5
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.416667
+      },
+      "id": "pk_attack_above",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.333333
+      },
+      "id": "pk_attack_after_climb",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_to_combat",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_brace_wall",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_lower_center",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_crouch",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        17
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_load",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "support",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        17
+      ],
+      "runtime_mode": "load",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": true,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_hold",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 23,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 23
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 23
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        23
+      ],
+      "runtime_mode": "hold",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.958333
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_support_shift",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "shift",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_support_balance",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 27,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        27
+      ],
+      "runtime_mode": "balance",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 1.125
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_overload",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "overload",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_impact",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "shock",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_stumble",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "stumble",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.458333
+      },
+      "id": "pk_support_collapse",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_stack_approach",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_stack_grab",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 13
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 13
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        13
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_stack_place_hands",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "reach",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.5
+      },
+      "id": "pk_stack_step_on",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "climb",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        12
+      ],
+      "interruptible_frames": [
+        16
+      ],
+      "runtime_mode": "step",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_over_shoulders",
+        "pk_stack_reposition_feet",
+        "pk_stack_higher_reach",
+        "pk_stack_layer_transition",
+        "pk_stack_platform_exit",
+        "pk_stack_lost_support",
+        "pk_collapse_partial",
+        "pk_collapse_full",
+        "pk_collapse_fall_low"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.75
+      },
+      "id": "pk_stack_pull",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        22
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.75,
+        "release_R": 0.791667
+      },
+      "id": "pk_stack_over_shoulders",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 24,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 18
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 19
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        24
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 1.0
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.458333
+      },
+      "id": "pk_stack_reposition_feet",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "climb",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        11
+      ],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "step",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_over_shoulders",
+        "pk_stack_reposition_feet",
+        "pk_stack_higher_reach",
+        "pk_stack_layer_transition",
+        "pk_stack_platform_exit",
+        "pk_stack_lost_support",
+        "pk_collapse_partial",
+        "pk_collapse_full",
+        "pk_collapse_fall_low"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.208333,
+        "grip_R": 0.291667
+      },
+      "id": "pk_stack_higher_reach",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 5,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 7,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.75
+      },
+      "id": "pk_stack_layer_transition",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        22
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.791667
+      },
+      "id": "pk_stack_platform_exit",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 23,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 19
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        23
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.958333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_stack_launch",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_stack_lost_support",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_upper_balance",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 24,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "upper",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        24
+      ],
+      "runtime_mode": "balance",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 1.0
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_reach",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_stack_place_hands"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.208333
+      },
+      "id": "pk_upper_ledge_grab",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 12,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 12
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 5,
+            "end": 12
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        12
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.5
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.291667
+      },
+      "id": "pk_upper_lunge",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_jump",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.375
+      },
+      "id": "pk_upper_attack",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_fall",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.458333
+      },
+      "id": "pk_collapse_support_removed",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.416667
+      },
+      "id": "pk_collapse_knockaway",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_partial",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "stumble",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.541667
+      },
+      "id": "pk_collapse_full",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_fall_low",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_fall_high",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_collapse_collision",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.333333
+      },
+      "id": "pk_collapse_ragdoll",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 11,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        11
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.458333
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.208333,
+        "impact": 0.208333
+      },
+      "id": "pk_collapse_recover",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        5
+      ],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_to_combat",
+      "source": "source/actors/enemy_stalker.blend",
+      "file": "actors/enemy_stalker.glb",
+      "skeleton": "enemy_stalker_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            "scythe_L"
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            "scythe_R"
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "hock_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "hock_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.372
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    }
+  ],
+  "sockets": [
+    {
+      "id": "PK_Support_UpperBack",
+      "bone": "thorax",
+      "translation": [
+        -1.0159882934956954e-09,
+        0.2615170478820801,
+        -0.22268199920654297
+      ],
+      "rotation": [
+        -0.4010983407497406,
+        -0.8710561990737915,
+        0.0,
+        0.28351593017578125
+      ],
+      "normal": [
+        -0.49391666054725647,
+        0.22743555903434753,
+        -0.8392373323440552
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.381,
+        0.337
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.22
+    },
+    {
+      "id": "PK_Support_LowerBack",
+      "bone": "root",
+      "translation": [
+        0.0,
+        0.13198795914649963,
+        -0.37128663063049316
+      ],
+      "rotation": [
+        -0.11854548007249832,
+        -0.9581928253173828,
+        0.0,
+        0.26041004061698914
+      ],
+      "normal": [
+        -0.49904605746269226,
+        0.06174086406826973,
+        -0.8643732070922852
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.329,
+        0.291
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.19
+    },
+    {
+      "id": "PK_Support_Torso",
+      "bone": "thorax",
+      "translation": [
+        -1.0159882934956954e-09,
+        0.5499601364135742,
+        -0.12961307168006897
+      ],
+      "rotation": [
+        -0.6764909625053406,
+        0.0,
+        0.0,
+        0.7364509701728821
+      ],
+      "normal": [
+        0.0,
+        0.996404767036438,
+        0.08472011983394623
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.294,
+        0.26
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Shoulder_L",
+      "bone": "shoulder_L",
+      "translation": [
+        0.00806356966495514,
+        0.13456571102142334,
+        0.06756484508514404
+      ],
+      "rotation": [
+        -0.04270849749445915,
+        0.24238626658916473,
+        0.0,
+        0.969239354133606
+      ],
+      "normal": [
+        0.46986061334609985,
+        0.08278951048851013,
+        0.8788498044013977
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.294,
+        0.26
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Forearm_L",
+      "bone": "elbow_L",
+      "translation": [
+        -0.005311436951160431,
+        0.020601868629455566,
+        0.052340686321258545
+      ],
+      "rotation": [
+        0.7071065902709961,
+        -2.0668640843268804e-07,
+        0.0,
+        0.7071069478988647
+      ],
+      "normal": [
+        -2.9229880738057545e-07,
+        -1.0,
+        4.492258369737101e-07
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.199,
+        0.176
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Shoulder_R",
+      "bone": "shoulder_R",
+      "translation": [
+        -0.008063599467277527,
+        0.13456547260284424,
+        0.0675649642944336
+      ],
+      "rotation": [
+        -0.04270849749445915,
+        -0.24238626658916473,
+        0.0,
+        0.969239354133606
+      ],
+      "normal": [
+        -0.46986058354377747,
+        0.08278951048851013,
+        0.8788498044013977
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.294,
+        0.26
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Forearm_R",
+      "bone": "elbow_R",
+      "translation": [
+        0.005311429500579834,
+        0.020601987838745117,
+        0.052340567111968994
+      ],
+      "rotation": [
+        0.7071065902709961,
+        2.0668643685439747e-07,
+        -0.0,
+        0.7071069478988647
+      ],
+      "normal": [
+        2.922988358022849e-07,
+        -1.0,
+        4.57227287142814e-07
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.199,
+        0.176
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Hand_L",
+      "bone": "scythe_L",
+      "translation": [
+        3.014033467252375e-08,
+        0.45177197456359863,
+        -0.15697604417800903
+      ],
+      "rotation": [
+        -0.8264899849891663,
+        -6.073911151815992e-08,
+        0.0,
+        0.5629514455795288
+      ],
+      "normal": [
+        -6.838634902806007e-08,
+        0.9305475354194641,
+        -0.366171270608902
+      ],
+      "kind": "grip",
+      "usable_dimensions_m": [
+        0.156,
+        0.138
+      ],
+      "compatible_states": [
+        "hang",
+        "brace",
+        "climb"
+      ],
+      "radius_m": 0.09
+    },
+    {
+      "id": "PK_Support_Hand_R",
+      "bone": "scythe_R",
+      "translation": [
+        -3.1167985525826225e-08,
+        0.45177221298217773,
+        -0.1569761037826538
+      ],
+      "rotation": [
+        -0.8264899849891663,
+        6.073911151815992e-08,
+        0.0,
+        0.5629514455795288
+      ],
+      "normal": [
+        6.838634902806007e-08,
+        0.9305475354194641,
+        -0.366171270608902
+      ],
+      "kind": "grip",
+      "usable_dimensions_m": [
+        0.156,
+        0.138
+      ],
+      "compatible_states": [
+        "hang",
+        "brace",
+        "climb"
+      ],
+      "radius_m": 0.09
+    },
+    {
+      "id": "PK_Support_Foot_L",
+      "bone": "hock_L",
+      "translation": [
+        -0.009559094905853271,
+        0.15520250797271729,
+        0.02345120906829834
+      ],
+      "rotation": [
+        -0.0084439218044281,
+        -0.006169782020151615,
+        0.0,
+        0.999945342540741
+      ],
+      "normal": [
+        -0.012338888831436634,
+        0.016886919736862183,
+        0.9997813105583191
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.199,
+        0.176
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Foot_R",
+      "bone": "hock_R",
+      "translation": [
+        0.009559035301208496,
+        0.15520238876342773,
+        0.02345108985900879
+      ],
+      "rotation": [
+        -0.0084439218044281,
+        0.006169782020151615,
+        0.0,
+        0.999945342540741
+      ],
+      "normal": [
+        0.012338888831436634,
+        0.016886919736862183,
+        0.9997813105583191
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.199,
+        0.176
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    }
+  ],
+  "lod": "actors/lod/enemy_stalker.glb",
+  "contact_variant": null,
+  "previews": [],
+  "base": "milestone/characters/enemy_stalker.glb",
+  "base_sha256": "c57e530c640daf38e778555fcae91b022659d5b4ddea904b368e4ed66386f087",
+  "can_climb_formation": true,
+  "can_support_formation": true
+}

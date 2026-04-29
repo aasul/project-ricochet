@@ -1,0 +1,898 @@
+{
+  "climb_up": {
+    "L": {
+      "frames": 20,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.7706993203109864e-08,
+      "max_loaded_wrist_drift_m": 8.024520884654677e-08
+    },
+    "R": {
+      "frames": 20,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.470348358154297e-08,
+      "max_loaded_wrist_drift_m": 6.064333243705223e-08
+    }
+  },
+  "mantle_chest": {
+    "L": {
+      "frames": 7,
+      "max_gap_m": 0.013201624155044556,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 4.7706993203109864e-08
+    },
+    "R": {
+      "frames": 6,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.0719530773294423e-08
+    }
+  },
+  "grip_left": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "grip_right": {
+    "L": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    },
+    "R": {
+      "frames": 6,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "attach_both": {
+    "L": {
+      "frames": 7,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    }
+  },
+  "climb_down": {
+    "L": {
+      "frames": 22,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 2.9802322387695312e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    },
+    "R": {
+      "frames": 22,
+      "max_gap_m": 0.001491844654083252,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 5.0669426131007984e-08,
+      "max_loaded_wrist_drift_m": 7.028863677424642e-08
+    }
+  },
+  "climb_left": {
+    "L": {
+      "frames": 20,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 20,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "climb_right": {
+    "L": {
+      "frames": 20,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 6.064333243705223e-08
+    },
+    "R": {
+      "frames": 20,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.725290298461914e-08
+    }
+  },
+  "hang": {
+    "L": {
+      "frames": 30,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 30,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "hang_one_handed": {
+    "L": {
+      "frames": 27,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.365778852490731e-08,
+      "max_loaded_wrist_drift_m": 9.06402249678704e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "reach_higher": {
+    "L": {
+      "frames": 8,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    },
+    "R": {
+      "frames": 16,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "reposition_hands": {
+    "L": {
+      "frames": 8,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 15,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "climb_pull": {
+    "L": {
+      "frames": 16,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 16,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "pillar_front": {
+    "L": {
+      "frames": 19,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.7706993203109864e-08,
+      "max_loaded_wrist_drift_m": 7.920075813483186e-08
+    },
+    "R": {
+      "frames": 19,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.514431838712321e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "pillar_alternate": {
+    "L": {
+      "frames": 20,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.7706993203109864e-08,
+      "max_loaded_wrist_drift_m": 6.83872392426648e-08
+    },
+    "R": {
+      "frames": 20,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.470348358154297e-08,
+      "max_loaded_wrist_drift_m": 3.725290298461914e-08
+    }
+  },
+  "pillar_lateral": {
+    "L": {
+      "frames": 19,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.280032699210963e-08,
+      "max_loaded_wrist_drift_m": 7.634573255449234e-08
+    },
+    "R": {
+      "frames": 19,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.514431838712321e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "pillar_cylinder": {
+    "L": {
+      "frames": 22,
+      "max_gap_m": 0.0014918074011802673,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.006850114687196e-08,
+      "max_loaded_wrist_drift_m": 1.7120130796843852e-07
+    },
+    "R": {
+      "frames": 22,
+      "max_gap_m": 0.0014918111264705658,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 5.972094663188382e-08,
+      "max_loaded_wrist_drift_m": 2.1519799700433282e-07
+    }
+  },
+  "pillar_next_face": {
+    "L": {
+      "frames": 13,
+      "max_gap_m": 0.0014917515218257904,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 12,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 4.2146848510894035e-08
+    }
+  },
+  "corner_external": {
+    "L": {
+      "frames": 14,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 13,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "corner_internal": {
+    "L": {
+      "frames": 12,
+      "max_gap_m": 0.0014917775988578796,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    },
+    "R": {
+      "frames": 11,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "pillar_top_reach": {
+    "L": {
+      "frames": 9,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 8,
+      "max_gap_m": 0.01320163905620575,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 9.996002811937585e-08
+    }
+  },
+  "pillar_top_out": {
+    "L": {
+      "frames": 13,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 4.2146848510894035e-08
+    },
+    "R": {
+      "frames": 14,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 6.664001874625056e-08
+    }
+  },
+  "pillar_launch": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "grip_fail": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "climb_release": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "fall_away": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.001491844654083252,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    }
+  },
+  "jump_away": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    }
+  },
+  "emergency_grab": {
+    "L": {
+      "frames": 9,
+      "max_gap_m": 0.01320163905620575,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0.00906739529579476,
+      "max_loaded_wrist_drift_m": 0.00906739529579476
+    },
+    "R": {
+      "frames": 7,
+      "max_gap_m": 0.01320163905620575,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0.010548363114698445,
+      "max_loaded_wrist_drift_m": 0.010548363114698445
+    }
+  },
+  "mantle_low": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 2.9802322387695312e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.013201594352722168,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 2.9802322387695312e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "mantle_waist": {
+    "L": {
+      "frames": 6,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 5,
+      "max_gap_m": 0.013201698660850525,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 2.9802322387695312e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "ledge_overhead": {
+    "L": {
+      "frames": 11,
+      "max_gap_m": 0.013201646506786346,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 9,
+      "max_gap_m": 0.01320166140794754,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "hang_to_mantle": {
+    "L": {
+      "frames": 13,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 14,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 6.664001874625056e-08
+    }
+  },
+  "running_mantle": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 5,
+      "max_gap_m": 0.013201713562011719,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "sprinting_mantle": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 2.9802322387695312e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "airborne_ledge": {
+    "L": {
+      "frames": 9,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 8,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "falling_ledge_recovery": {
+    "L": {
+      "frames": 11,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0.0034725643666258872,
+      "max_loaded_wrist_drift_m": 0.003472576774526784
+    },
+    "R": {
+      "frames": 9,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0.0048839816253402335,
+      "max_loaded_wrist_drift_m": 0.0048839362340220936
+    }
+  },
+  "sideways_ledge": {
+    "L": {
+      "frames": 8,
+      "max_gap_m": 0.013201668858528137,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 6.664001874625056e-08
+    },
+    "R": {
+      "frames": 9,
+      "max_gap_m": 0.013201668858528137,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 4.2146848510894035e-08
+    }
+  },
+  "one_handed_ledge": {
+    "L": {
+      "frames": 10,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "grapple_to_ledge": {
+    "L": {
+      "frames": 9,
+      "max_gap_m": 0.01320163905620575,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 6.664001874625056e-08
+    },
+    "R": {
+      "frames": 8,
+      "max_gap_m": 0.013201668858528137,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.664001874625056e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "dash_to_ledge": {
+    "L": {
+      "frames": 7,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 4.470348358154297e-08
+    },
+    "R": {
+      "frames": 6,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "ledge_release": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.017906785011291504,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.017906785011291504,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "vault_low": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.0018353313207626343,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "vault_running": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.0018353313207626343,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "vault_sprinting": {
+    "L": {
+      "frames": 4,
+      "max_gap_m": 0.0018353015184402466,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.003425057343598e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.0018352419137954712,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.365778852490731e-08,
+      "max_loaded_wrist_drift_m": 6.064333243705223e-08
+    }
+  },
+  "vault_one_handed": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.0018353313207626343,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "vault_two_handed": {
+    "L": {
+      "frames": 6,
+      "max_gap_m": 0.001835256814956665,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 6.664001874625056e-08
+    },
+    "R": {
+      "frames": 5,
+      "max_gap_m": 0.0018352717161178589,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.7706993203109864e-08,
+      "max_loaded_wrist_drift_m": 6.006850114687196e-08
+    }
+  },
+  "vault_directional": {
+    "L": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    },
+    "R": {
+      "frames": 5,
+      "max_gap_m": 0.0018353164196014404,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.7706993203109864e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    }
+  },
+  "wall_run_to_mantle": {
+    "L": {
+      "frames": 5,
+      "max_gap_m": 0.013201653957366943,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 6.143906154658885e-08,
+      "max_loaded_wrist_drift_m": 7.028863677424642e-08
+    },
+    "R": {
+      "frames": 6,
+      "max_gap_m": 0.013201668858528137,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.0719530773294423e-08
+    }
+  },
+  "pillar_launch_attack": {
+    "L": {
+      "frames": 4,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "climb_to_meteor": {
+    "L": {
+      "frames": 4,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 6.143906154658885e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "grapple_hang": {
+    "L": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    },
+    "R": {
+      "frames": 18,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "grapple_to_climb": {
+    "L": {
+      "frames": 7,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    },
+    "R": {
+      "frames": 4,
+      "max_gap_m": 0.0014918148517608643,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 2.9802322387695312e-08
+    }
+  },
+  "grapple_to_mantle": {
+    "L": {
+      "frames": 6,
+      "max_gap_m": 0.013201668858528137,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 4.2146848510894035e-08,
+      "max_loaded_wrist_drift_m": 7.028863677424642e-08
+    },
+    "R": {
+      "frames": 5,
+      "max_gap_m": 0.013201683759689331,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.332000937312528e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    }
+  },
+  "climb_to_dash": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917254447937012,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 1.4901161193847656e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    }
+  },
+  "hang_guard_right": {
+    "L": {
+      "frames": 13,
+      "max_gap_m": 0.0014917850494384766,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.725290298461914e-08,
+      "max_loaded_wrist_drift_m": 3.332000937312528e-08
+    },
+    "R": {
+      "frames": 0,
+      "max_gap_m": 0,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 0,
+      "max_loaded_wrist_drift_m": 0
+    }
+  },
+  "traversal_interrupt": {
+    "L": {
+      "frames": 3,
+      "max_gap_m": 0.0014917552471160889,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    },
+    "R": {
+      "frames": 3,
+      "max_gap_m": 0.001491844654083252,
+      "max_plane_penetration_m": 0,
+      "max_ik_clamp_m": 3.0719530773294423e-08,
+      "max_loaded_wrist_drift_m": 5.960464477539063e-08
+    }
+  }
+}

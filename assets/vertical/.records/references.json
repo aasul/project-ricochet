@@ -1,0 +1,13 @@
+[
+  {
+    "id": "pillar_fixtures",
+    "source": "source/review/pillar_fixtures.blend",
+    "preview": "previews/pillar_fixtures.png",
+    "profiles": [
+      "ribbed_pillar",
+      "box_column",
+      "concrete_pier",
+      "braced_i_beam"
+    ]
+  }
+]

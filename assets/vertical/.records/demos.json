@@ -1,0 +1,178 @@
+[
+  {
+    "id": "pair_brace",
+    "source": "source/demos/pair_brace.blend",
+    "previews": [
+      "previews/demos/pair_brace/000.png",
+      "previews/demos/pair_brace/001.png",
+      "previews/demos/pair_brace/002.png",
+      "previews/demos/pair_brace/003.png",
+      "previews/demos/pair_brace/004.png",
+      "previews/demos/pair_brace/005.png",
+      "previews/demos/pair_brace/006.png",
+      "previews/demos/pair_brace/007.png",
+      "previews/demos/pair_brace/008.png",
+      "previews/demos/pair_brace/009.png",
+      "previews/demos/pair_brace/010.png",
+      "previews/demos/pair_brace/011.png",
+      "previews/demos/pair_brace/012.png",
+      "previews/demos/pair_brace/013.png",
+      "previews/demos/pair_brace/014.png",
+      "previews/demos/pair_brace/015.png",
+      "previews/demos/pair_brace/016.png",
+      "previews/demos/pair_brace/017.png",
+      "previews/demos/pair_brace/018.png",
+      "previews/demos/pair_brace/019.png",
+      "previews/demos/pair_brace/020.png",
+      "previews/demos/pair_brace/021.png",
+      "previews/demos/pair_brace/022.png",
+      "previews/demos/pair_brace/023.png",
+      "previews/demos/pair_brace/024.png",
+      "previews/demos/pair_brace/025.png",
+      "previews/demos/pair_brace/026.png",
+      "previews/demos/pair_brace/027.png",
+      "previews/demos/pair_brace/028.png",
+      "previews/demos/pair_brace/029.png",
+      "previews/demos/pair_brace/030.png",
+      "previews/demos/pair_brace/031.png",
+      "previews/demos/pair_brace/032.png",
+      "previews/demos/pair_brace/033.png",
+      "previews/demos/pair_brace/034.png",
+      "previews/demos/pair_brace/035.png",
+      "previews/demos/pair_brace/036.png"
+    ],
+    "actors": 2,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "platform_pursuit",
+    "source": "source/demos/platform_pursuit.blend",
+    "previews": [
+      "previews/demos/platform_pursuit/007.png",
+      "previews/demos/platform_pursuit/017.png",
+      "previews/demos/platform_pursuit/027.png"
+    ],
+    "actors": 4,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "pillar_accumulation",
+    "source": "source/demos/pillar_accumulation.blend",
+    "previews": [
+      "previews/demos/pillar_accumulation/007.png",
+      "previews/demos/pillar_accumulation/017.png",
+      "previews/demos/pillar_accumulation/027.png"
+    ],
+    "actors": 7,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "layer_transfer",
+    "source": "source/demos/layer_transfer.blend",
+    "previews": [
+      "previews/demos/layer_transfer/007.png",
+      "previews/demos/layer_transfer/017.png",
+      "previews/demos/layer_transfer/027.png"
+    ],
+    "actors": 4,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "pillar_top",
+    "source": "source/demos/pillar_top.blend",
+    "previews": [
+      "previews/demos/pillar_top/007.png",
+      "previews/demos/pillar_top/017.png",
+      "previews/demos/pillar_top/027.png"
+    ],
+    "actors": 4,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "support_displaced",
+    "source": "source/demos/support_displaced.blend",
+    "previews": [
+      "previews/demos/support_displaced/007.png",
+      "previews/demos/support_displaced/017.png",
+      "previews/demos/support_displaced/027.png"
+    ],
+    "actors": 7,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "collapse_partial",
+    "source": "source/demos/collapse_partial.blend",
+    "previews": [
+      "previews/demos/collapse_partial/007.png",
+      "previews/demos/collapse_partial/017.png",
+      "previews/demos/collapse_partial/027.png"
+    ],
+    "actors": 4,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "collapse_complete",
+    "source": "source/demos/collapse_complete.blend",
+    "previews": [
+      "previews/demos/collapse_complete/000.png",
+      "previews/demos/collapse_complete/001.png",
+      "previews/demos/collapse_complete/002.png",
+      "previews/demos/collapse_complete/003.png",
+      "previews/demos/collapse_complete/004.png",
+      "previews/demos/collapse_complete/005.png",
+      "previews/demos/collapse_complete/006.png",
+      "previews/demos/collapse_complete/007.png",
+      "previews/demos/collapse_complete/008.png",
+      "previews/demos/collapse_complete/009.png",
+      "previews/demos/collapse_complete/010.png",
+      "previews/demos/collapse_complete/011.png",
+      "previews/demos/collapse_complete/012.png",
+      "previews/demos/collapse_complete/013.png",
+      "previews/demos/collapse_complete/014.png",
+      "previews/demos/collapse_complete/015.png",
+      "previews/demos/collapse_complete/016.png",
+      "previews/demos/collapse_complete/017.png",
+      "previews/demos/collapse_complete/018.png",
+      "previews/demos/collapse_complete/019.png",
+      "previews/demos/collapse_complete/020.png",
+      "previews/demos/collapse_complete/021.png",
+      "previews/demos/collapse_complete/022.png",
+      "previews/demos/collapse_complete/023.png",
+      "previews/demos/collapse_complete/024.png",
+      "previews/demos/collapse_complete/025.png",
+      "previews/demos/collapse_complete/026.png",
+      "previews/demos/collapse_complete/027.png",
+      "previews/demos/collapse_complete/028.png",
+      "previews/demos/collapse_complete/029.png",
+      "previews/demos/collapse_complete/030.png",
+      "previews/demos/collapse_complete/031.png",
+      "previews/demos/collapse_complete/032.png",
+      "previews/demos/collapse_complete/033.png",
+      "previews/demos/collapse_complete/034.png",
+      "previews/demos/collapse_complete/035.png",
+      "previews/demos/collapse_complete/036.png"
+    ],
+    "actors": 7,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  },
+  {
+    "id": "meteor_impact",
+    "source": "source/demos/meteor_impact.blend",
+    "previews": [
+      "previews/demos/meteor_impact/007.png",
+      "previews/demos/meteor_impact/017.png",
+      "previews/demos/meteor_impact/027.png"
+    ],
+    "actors": 5,
+    "staged_placement": "independent_rigs",
+    "duration_s": 1.6666666666666667
+  }
+]

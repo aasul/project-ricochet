@@ -1,0 +1,662 @@
+{
+  "id": "enemy_phaser",
+  "file": "actors/enemy_phaser.glb",
+  "source": "source/actors/enemy_phaser.blend",
+  "skeleton": "enemy_phaser_rig",
+  "clips": [
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_elevated_approach",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_look_up",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ready",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "look",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_attack_above"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_reach_up",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_attempt",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "brace",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_climb_fail"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_ledge_grab",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_platform_pull",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        22
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_elevated_jump",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.125,
+        "impact": 0.125
+      },
+      "id": "pk_elevated_land",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        3
+      ],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_fail",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fail",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_elevated_fall",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "fall",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_air_impact",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 12,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        12
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.5
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.416667
+      },
+      "id": "pk_attack_above",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.333333
+      },
+      "id": "pk_attack_after_climb",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_to_combat",
+      "source": "source/actors/enemy_phaser.blend",
+      "file": "actors/enemy_phaser.glb",
+      "skeleton": "enemy_phaser_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "shin_L",
+            "_L"
+          ],
+          [
+            "hip_R",
+            "shin_R",
+            "_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.0
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.541667
+    }
+  ],
+  "sockets": [],
+  "lod": null,
+  "contact_variant": null,
+  "previews": [],
+  "base": "milestone/characters/enemy_phaser.glb",
+  "base_sha256": "caed412eef073e6deb8f7429c6aa4c18da3898b85ec1f288aabd62c02d11d4b3",
+  "can_climb_formation": false,
+  "can_support_formation": false
+}

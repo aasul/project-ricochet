@@ -1,0 +1,725 @@
+{
+  "id": "boss_overlord",
+  "file": "actors/boss_overlord.glb",
+  "source": "source/actors/boss_overlord.blend",
+  "skeleton": "boss_overlord_rig",
+  "clips": [
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_elevated_approach",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 24,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        24
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 1.0
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_look_up",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ready",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "look",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_attack_above"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_reach_up",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_attempt",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "brace",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        21
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_climb_fail"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_ledge_grab",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_platform_pull",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 26,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        26
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 1.083333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_elevated_jump",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.166667,
+        "impact": 0.166667
+      },
+      "id": "pk_elevated_land",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        4
+      ],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_fail",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "fail",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.75
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_elevated_fall",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 25,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        25
+      ],
+      "runtime_mode": "fall",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 1.041667
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_air_impact",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.5
+      },
+      "id": "pk_attack_above",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        22
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.416667
+      },
+      "id": "pk_attack_after_climb",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 19,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        19
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.791667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_to_combat",
+      "source": "source/actors/boss_overlord.blend",
+      "file": "actors/boss_overlord.glb",
+      "skeleton": "boss_overlord_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "heel_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "heel_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.882
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    }
+  ],
+  "sockets": [
+    {
+      "id": "PK_Support_Foot_L",
+      "bone": "heel_L",
+      "translation": [
+        -2.5929693947546184e-08,
+        0.3049497604370117,
+        0.18281078338623047
+      ],
+      "rotation": [
+        -0.32630035281181335,
+        4.301193143874116e-07,
+        0.0,
+        0.9452661275863647
+      ],
+      "normal": [
+        8.131544291245518e-07,
+        0.6168813705444336,
+        0.7870561480522156
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.314,
+        0.291
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Foot_R",
+      "bone": "heel_R",
+      "translation": [
+        2.5482449927949347e-08,
+        0.3049502372741699,
+        0.18281126022338867
+      ],
+      "rotation": [
+        -0.32630032300949097,
+        -4.3011928596570215e-07,
+        0.0,
+        0.9452661275863647
+      ],
+      "normal": [
+        -8.131543154377141e-07,
+        0.616881251335144,
+        0.7870561480522156
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.314,
+        0.291
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    }
+  ],
+  "lod": null,
+  "contact_variant": null,
+  "previews": [],
+  "base": "milestone/characters/boss_overlord.glb",
+  "base_sha256": "f14c71bca3e338561145086017d7b17c9c793e5b7fd582e08558063a29c8c451",
+  "can_climb_formation": false,
+  "can_support_formation": false
+}

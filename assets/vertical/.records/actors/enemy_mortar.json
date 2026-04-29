@@ -1,0 +1,826 @@
+{
+  "id": "enemy_mortar",
+  "file": "actors/enemy_mortar.glb",
+  "source": "source/actors/enemy_mortar.blend",
+  "skeleton": "enemy_mortar_rig",
+  "clips": [
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_elevated_approach",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        22
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_look_up",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ready",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "look",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_attack_above"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_reach_up",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_attempt",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 19,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "brace",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        19
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_climb_fail"
+      ],
+      "duration_s": 0.791667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_ledge_grab",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_platform_pull",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 24,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        24
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 1.0
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_elevated_jump",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.166667,
+        "impact": 0.166667
+      },
+      "id": "pk_elevated_land",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        4
+      ],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_fail",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "fail",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_elevated_fall",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 23,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        23
+      ],
+      "runtime_mode": "fall",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.958333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_air_impact",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.458333
+      },
+      "id": "pk_attack_above",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.416667
+      },
+      "id": "pk_attack_after_climb",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 18,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        18
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.75
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_to_combat",
+      "source": "source/actors/enemy_mortar.blend",
+      "file": "actors/enemy_mortar.glb",
+      "skeleton": "enemy_mortar_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [],
+        "legs": [
+          [
+            "leg_1",
+            "knee_1",
+            "foot_1"
+          ],
+          [
+            "leg_2",
+            "knee_2",
+            "foot_2"
+          ],
+          [
+            "leg_3",
+            "knee_3",
+            "foot_3"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.347
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    }
+  ],
+  "sockets": [
+    {
+      "id": "PK_Support_Foot_1",
+      "bone": "foot_1",
+      "translation": [
+        -0.08582353591918945,
+        0.044721364974975586,
+        -0.025185585021972656
+      ],
+      "rotation": [
+        -0.36560097336769104,
+        -0.7016149163246155,
+        0.0,
+        0.6116145253181458
+      ],
+      "normal": [
+        -0.8582358360290527,
+        0.4472137987613678,
+        -0.2518552541732788
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.193,
+        0.17
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Foot_2",
+      "bone": "foot_2",
+      "translation": [
+        -0.009336382150650024,
+        0.04472154378890991,
+        -0.08895421028137207
+      ],
+      "rotation": [
+        -0.9514795541763306,
+        -0.19863876700401306,
+        0.0,
+        0.23500950634479523
+      ],
+      "normal": [
+        -0.09336401522159576,
+        0.4472135901451111,
+        -0.8895410299301147
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.193,
+        0.17
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Foot_3",
+      "bone": "foot_3",
+      "translation": [
+        0.043216705322265625,
+        0.04472130537033081,
+        -0.07830893993377686
+      ],
+      "rotation": [
+        -0.678986668586731,
+        0.6561420559883118,
+        0.0,
+        0.32932448387145996
+      ],
+      "normal": [
+        0.43216729164123535,
+        0.44721388816833496,
+        -0.7830907702445984
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.193,
+        0.17
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    }
+  ],
+  "lod": null,
+  "contact_variant": null,
+  "previews": [],
+  "base": "milestone/characters/enemy_mortar.glb",
+  "base_sha256": "50c8a6070ea30be3c5f4a51fa7f520755831e919086f59fad8f26db98b532aeb",
+  "can_climb_formation": false,
+  "can_support_formation": false
+}

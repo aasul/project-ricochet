@@ -1,0 +1,3893 @@
+{
+  "id": "swarmer",
+  "file": "actors/swarmer.glb",
+  "source": "source/actors/swarmer.blend",
+  "skeleton": "swarmer_rig",
+  "clips": [
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_elevated_approach",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 19,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        19
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.791667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_look_up",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ready",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "look",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_elevated_jump",
+        "pk_attack_above"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_reach_up",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_place_hands"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_attempt",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "brace",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_ledge_grab",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.666667,
+        "release_R": 0.708333
+      },
+      "id": "pk_platform_pull",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        21
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_elevated_jump",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.125,
+        "impact": 0.125
+      },
+      "id": "pk_elevated_land",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        3
+      ],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_fail",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fail",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_elevated_fall",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "fall",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_air_impact",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 12,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        12
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.5
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.375
+      },
+      "id": "pk_attack_above",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ready",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.333333
+      },
+      "id": "pk_attack_after_climb",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_climb_to_combat",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_brace_wall",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_lower_center",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_crouch",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "brace",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        16
+      ],
+      "runtime_mode": "brace",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_climb_fail",
+        "pk_support_load"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_load",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "brace",
+      "exit_pose": "support",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        16
+      ],
+      "runtime_mode": "load",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": true,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.0
+      },
+      "id": "pk_support_hold",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 22
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 22
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        22
+      ],
+      "runtime_mode": "hold",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_support_shift",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "shift",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_support_balance",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 26,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        26
+      ],
+      "runtime_mode": "balance",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 1.083333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_overload",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "overload",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_impact",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "support",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "shock",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_support_hold",
+        "pk_support_shift",
+        "pk_support_balance",
+        "pk_support_overload",
+        "pk_support_impact",
+        "pk_support_stumble",
+        "pk_support_collapse",
+        "pk_collapse_support_removed",
+        "pk_collapse_knockaway"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_support_stumble",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "stumble",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.458333
+      },
+      "id": "pk_support_collapse",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": true,
+      "events": {
+        "foot_plant": 0.0
+      },
+      "id": "pk_stack_approach",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        0
+      ],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "approach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_stack_grab",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 13
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 13
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        13
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.25
+      },
+      "id": "pk_stack_place_hands",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "reach",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 14
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 6,
+            "end": 14
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        14
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.5
+      },
+      "id": "pk_stack_step_on",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "climb",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        12
+      ],
+      "interruptible_frames": [
+        16
+      ],
+      "runtime_mode": "step",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_over_shoulders",
+        "pk_stack_reposition_feet",
+        "pk_stack_higher_reach",
+        "pk_stack_layer_transition",
+        "pk_stack_platform_exit",
+        "pk_stack_lost_support",
+        "pk_collapse_partial",
+        "pk_collapse_full",
+        "pk_collapse_fall_low"
+      ],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.666667,
+        "release_R": 0.708333
+      },
+      "id": "pk_stack_pull",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "hang",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        21
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.791667
+      },
+      "id": "pk_stack_over_shoulders",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 23,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 19
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        23
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.958333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "foot_plant": 0.458333
+      },
+      "id": "pk_stack_reposition_feet",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "climb",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [
+        11
+      ],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "step",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_over_shoulders",
+        "pk_stack_reposition_feet",
+        "pk_stack_higher_reach",
+        "pk_stack_layer_transition",
+        "pk_stack_platform_exit",
+        "pk_stack_lost_support",
+        "pk_collapse_partial",
+        "pk_collapse_full",
+        "pk_collapse_fall_low"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.208333,
+        "grip_R": 0.291667
+      },
+      "id": "pk_stack_higher_reach",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 5,
+            "end": 15
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 7,
+            "end": 15
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        15
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.666667,
+        "release_R": 0.708333
+      },
+      "id": "pk_stack_layer_transition",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 21,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "upper",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 16
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        21
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.875
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.0,
+        "grip_R": 0.0,
+        "release_L": 0.708333,
+        "release_R": 0.75
+      },
+      "id": "pk_stack_platform_exit",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 22,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 17
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 0,
+            "end": 18
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        22
+      ],
+      "runtime_mode": "pull",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.916667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_stack_launch",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_stack_lost_support",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": true,
+      "events": {},
+      "id": "pk_upper_balance",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 23,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "upper",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        23
+      ],
+      "runtime_mode": "balance",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_launch",
+        "pk_upper_balance",
+        "pk_upper_reach",
+        "pk_upper_ledge_grab",
+        "pk_upper_lunge",
+        "pk_upper_jump",
+        "pk_upper_attack",
+        "pk_upper_fall",
+        "pk_collapse_fall_high"
+      ],
+      "duration_s": 0.958333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_reach",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "reach",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "reach",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_stack_place_hands"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "grip_L": 0.166667,
+        "grip_R": 0.208333
+      },
+      "id": "pk_upper_ledge_grab",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 12,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "hang",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {
+        "L": [
+          {
+            "phase": "grip_support",
+            "start": 4,
+            "end": 12
+          }
+        ],
+        "R": [
+          {
+            "phase": "grip_support",
+            "start": 5,
+            "end": 12
+          }
+        ]
+      },
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        12
+      ],
+      "runtime_mode": "grab",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_platform_pull",
+        "pk_stack_step_on",
+        "pk_stack_pull"
+      ],
+      "duration_s": 0.5
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.291667
+      },
+      "id": "pk_upper_lunge",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_jump",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "launch",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.333333
+      },
+      "id": "pk_upper_attack",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "attack",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_upper_fall",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.458333
+      },
+      "id": "pk_collapse_support_removed",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 15,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        15
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.625
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.416667
+      },
+      "id": "pk_collapse_knockaway",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "support",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_partial",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "unstable",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "stumble",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.5
+      },
+      "id": "pk_collapse_full",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_fall_low",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 13,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "climb",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        13
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.541667
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_fall_high",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 17,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "upper",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        17
+      ],
+      "runtime_mode": "fall_off",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.708333
+    },
+    {
+      "loop": false,
+      "events": {
+        "impact": 0.125
+      },
+      "id": "pk_collapse_collision",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 14,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "air",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        14
+      ],
+      "runtime_mode": "hit",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_ledge_grab",
+        "pk_elevated_land",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_collapse_collision",
+        "pk_collapse_ragdoll",
+        "pk_collapse_recover"
+      ],
+      "duration_s": 0.583333
+    },
+    {
+      "loop": false,
+      "events": {
+        "ragdoll_handoff": 0.333333
+      },
+      "id": "pk_collapse_ragdoll",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 11,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ragdoll",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        11
+      ],
+      "runtime_mode": "collapse",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.458333
+    },
+    {
+      "loop": false,
+      "events": {
+        "foot_plant": 0.208333,
+        "impact": 0.208333
+      },
+      "id": "pk_collapse_recover",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 20,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "air",
+      "exit_pose": "ground",
+      "requires_runtime_ik": true,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [
+        5
+      ],
+      "interruptible_frames": [
+        0,
+        20
+      ],
+      "runtime_mode": "land",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat",
+        "pk_brace_wall",
+        "pk_lower_center",
+        "pk_support_crouch",
+        "pk_stack_approach",
+        "pk_stack_grab",
+        "pk_collapse_to_combat"
+      ],
+      "duration_s": 0.833333
+    },
+    {
+      "loop": false,
+      "events": {},
+      "id": "pk_collapse_to_combat",
+      "source": "source/actors/swarmer.blend",
+      "file": "actors/swarmer.glb",
+      "skeleton": "swarmer_rig",
+      "fps": 24,
+      "frames": 16,
+      "root_motion": "in_place_actor_motion_owned_by_runtime",
+      "events_authority": "manifest_seconds",
+      "entry_pose": "ground",
+      "exit_pose": "combat",
+      "requires_runtime_ik": false,
+      "hand_phases_frames": {},
+      "foot_placement_frames": [],
+      "interruptible_frames": [
+        0,
+        16
+      ],
+      "runtime_mode": "recover",
+      "contact_chains": {
+        "arms": [
+          [
+            "shoulder_L",
+            "elbow_L",
+            null
+          ],
+          [
+            "shoulder_R",
+            "elbow_R",
+            null
+          ]
+        ],
+        "legs": [
+          [
+            "hip_L",
+            "knee_L",
+            "ankle_L"
+          ],
+          [
+            "hip_R",
+            "knee_R",
+            "ankle_R"
+          ]
+        ]
+      },
+      "clearance": {
+        "radius_m": 0.316
+      },
+      "compatible_transitions": [],
+      "duration_s": 0.666667
+    }
+  ],
+  "sockets": [
+    {
+      "id": "PK_Support_UpperBack",
+      "bone": "torso",
+      "translation": [
+        -7.823110159677071e-09,
+        0.29350000619888306,
+        -0.16569066047668457
+      ],
+      "rotation": [
+        -0.7071067690849304,
+        0.0,
+        0.0,
+        0.7071068286895752
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.5189892010880612e-08
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.356,
+        0.312
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.22
+    },
+    {
+      "id": "PK_Support_LowerBack",
+      "bone": "root",
+      "translation": [
+        9.313225746154785e-10,
+        0.018189966678619385,
+        -0.11450004577636719
+      ],
+      "rotation": [
+        0.7071067690849304,
+        0.7071067690849304,
+        -0.0,
+        -4.371138828673793e-08
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.308,
+        0.27
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.19
+    },
+    {
+      "id": "PK_Support_Torso",
+      "bone": "torso",
+      "translation": [
+        -7.823110159677071e-09,
+        0.2247813642024994,
+        0.16100025177001953
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.275,
+        0.241
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Shoulder_L",
+      "bone": "shoulder_L",
+      "translation": [
+        0.0707044005393982,
+        -0.022255897521972656,
+        0.028450027108192444
+      ],
+      "rotation": [
+        0.5869709849357605,
+        0.42002204060554504,
+        -0.0,
+        0.6921318769454956
+      ],
+      "normal": [
+        0.5814213156700134,
+        -0.8125227093696594,
+        -0.04190681874752045
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.275,
+        0.241
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Forearm_L",
+      "bone": "elbow_L",
+      "translation": [
+        -0.006927425041794777,
+        -0.037477850914001465,
+        0.038297176361083984
+      ],
+      "rotation": [
+        0.5849907994270325,
+        -0.14843054115772247,
+        0.0,
+        0.7973419427871704
+      ],
+      "normal": [
+        -0.23669980466365814,
+        -0.932875394821167,
+        0.27150818705558777
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.186,
+        0.163
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Shoulder_R",
+      "bone": "shoulder_R",
+      "translation": [
+        -0.07070434093475342,
+        -0.022255778312683105,
+        0.02845001220703125
+      ],
+      "rotation": [
+        0.5869710445404053,
+        -0.42002198100090027,
+        0.0,
+        0.6921318769454956
+      ],
+      "normal": [
+        -0.5814211964607239,
+        -0.8125226497650146,
+        -0.04190681874752045
+      ],
+      "kind": "support",
+      "usable_dimensions_m": [
+        0.275,
+        0.241
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.17
+    },
+    {
+      "id": "PK_Support_Forearm_R",
+      "bone": "elbow_R",
+      "translation": [
+        0.006927423179149628,
+        -0.037477970123291016,
+        0.03829720616340637
+      ],
+      "rotation": [
+        0.5849907994270325,
+        0.14843054115772247,
+        -0.0,
+        0.7973419427871704
+      ],
+      "normal": [
+        0.23669980466365814,
+        -0.932875394821167,
+        0.27150818705558777
+      ],
+      "kind": "brace",
+      "usable_dimensions_m": [
+        0.186,
+        0.163
+      ],
+      "compatible_states": [
+        "brace",
+        "support",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Hand_L",
+      "bone": "elbow_L",
+      "translation": [
+        -0.002977237105369568,
+        0.12490189075469971,
+        -0.0025298595428466797
+      ],
+      "rotation": [
+        -0.7728519439697266,
+        0.1960967779159546,
+        0.0,
+        0.6035279631614685
+      ],
+      "normal": [
+        0.23669975996017456,
+        0.932875394821167,
+        -0.2715080976486206
+      ],
+      "kind": "grip",
+      "usable_dimensions_m": [
+        0.146,
+        0.128
+      ],
+      "compatible_states": [
+        "hang",
+        "brace",
+        "climb"
+      ],
+      "radius_m": 0.09
+    },
+    {
+      "id": "PK_Support_Hand_R",
+      "bone": "elbow_R",
+      "translation": [
+        0.0029772520065307617,
+        0.12490177154541016,
+        -0.002529829740524292
+      ],
+      "rotation": [
+        -0.7728519439697266,
+        -0.1960967779159546,
+        0.0,
+        0.6035279035568237
+      ],
+      "normal": [
+        -0.23669975996017456,
+        0.932875394821167,
+        -0.27150821685791016
+      ],
+      "kind": "grip",
+      "usable_dimensions_m": [
+        0.146,
+        0.128
+      ],
+      "compatible_states": [
+        "hang",
+        "brace",
+        "climb"
+      ],
+      "radius_m": 0.09
+    },
+    {
+      "id": "PK_Support_Foot_L",
+      "bone": "ankle_L",
+      "translation": [
+        2.0794232113985345e-08,
+        0.10528349876403809,
+        0.08192920684814453
+      ],
+      "rotation": [
+        -0.12815064191818237,
+        -2.161377778975293e-07,
+        0.0,
+        0.9917547106742859
+      ],
+      "normal": [
+        -4.2871130290222936e-07,
+        0.25418800115585327,
+        0.967154860496521
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.186,
+        0.163
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    },
+    {
+      "id": "PK_Support_Foot_R",
+      "bone": "ankle_R",
+      "translation": [
+        -2.0328570826677606e-08,
+        0.10528349876403809,
+        0.08192920684814453
+      ],
+      "rotation": [
+        -0.12815064191818237,
+        1.9642143911369203e-07,
+        0.0,
+        0.9917547106742859
+      ],
+      "normal": [
+        3.8960376969043864e-07,
+        0.25418800115585327,
+        0.967154860496521
+      ],
+      "kind": "foot",
+      "usable_dimensions_m": [
+        0.186,
+        0.163
+      ],
+      "compatible_states": [
+        "ground",
+        "climb",
+        "upper"
+      ],
+      "radius_m": 0.115
+    }
+  ],
+  "lod": "actors/lod/swarmer.glb",
+  "contact_variant": null,
+  "previews": [],
+  "base": "milestone/characters/swarmer.glb",
+  "base_sha256": "210814233661222a67e52024b89a580854cbd904e7ae0e05fbd3efddfc52a6b0",
+  "can_climb_formation": true,
+  "can_support_formation": true
+}

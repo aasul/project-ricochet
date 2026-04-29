@@ -1,0 +1,3097 @@
+{
+  "build_stage": "full",
+  "glbs": {
+    "actors/boss_apex_colossus.glb": {
+      "bytes": 880692,
+      "mesh_count": 16,
+      "nodes": 47,
+      "unique_mesh_triangles": 4300,
+      "instanced_triangles": 4300,
+      "world_bounds_bevy": [
+        [
+          -2.00415,
+          -0.0,
+          -1.17018
+        ],
+        [
+          2.08,
+          5.2,
+          1.3192
+        ]
+      ],
+      "dimensions_m": [
+        4.08415,
+        5.2,
+        2.48938
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10099,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 5.058919327893818e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 5.501359510162729e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/boss_cryo_archon.glb": {
+      "bytes": 687104,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 2476,
+      "instanced_triangles": 2476,
+      "world_bounds_bevy": [
+        [
+          -1.50775,
+          0.61,
+          -0.81
+        ],
+        [
+          1.50775,
+          4.0,
+          1.063
+        ]
+      ],
+      "dimensions_m": [
+        3.0155,
+        3.39,
+        1.873
+      ],
+      "degenerate_triangles": 6,
+      "coincident_triangles": 1,
+      "embedded_texture_bytes": 7548,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 2.902350786371244e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 2.9980060389789287e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/boss_overlord.glb": {
+      "bytes": 1203884,
+      "mesh_count": 24,
+      "nodes": 65,
+      "unique_mesh_triangles": 4852,
+      "instanced_triangles": 4852,
+      "world_bounds_bevy": [
+        [
+          -1.984,
+          0.18455,
+          -0.88421
+        ],
+        [
+          1.984,
+          4.6,
+          1.14024
+        ]
+      ],
+      "dimensions_m": [
+        3.968,
+        4.41545,
+        2.02445
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10144,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 3.973725881678547e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 6.554420224347268e-07,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/boss_warden.glb": {
+      "bytes": 945040,
+      "mesh_count": 19,
+      "nodes": 57,
+      "unique_mesh_triangles": 3176,
+      "instanced_triangles": 3176,
+      "world_bounds_bevy": [
+        [
+          -1.86231,
+          -0.0,
+          -0.608
+        ],
+        [
+          1.47032,
+          3.4,
+          0.86202
+        ]
+      ],
+      "dimensions_m": [
+        3.33263,
+        3.4,
+        1.47002
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10378,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 2.5192062480527966e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 3.4064262877109286e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/brute.glb": {
+      "bytes": 1365940,
+      "mesh_count": 15,
+      "nodes": 56,
+      "unique_mesh_triangles": 2088,
+      "instanced_triangles": 2088,
+      "world_bounds_bevy": [
+        [
+          -1.11416,
+          -0.0,
+          -0.45
+        ],
+        [
+          1.11416,
+          2.4,
+          0.478
+        ]
+      ],
+      "dimensions_m": [
+        2.22832,
+        2.4,
+        0.928
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7786,
+      "animation_count": 86,
+      "new_clips": 54,
+      "preserved_clips": 32,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 4.5713241547673533e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 3.7042849498902797e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_hold": {
+          "translation_m": 2.0830364633184217e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_shift": {
+          "translation_m": 2.014130728866803e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_balance": {
+          "translation_m": 2.3821991135264398e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_stack_approach": {
+          "translation_m": 3.212877004443726e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_upper_balance": {
+          "translation_m": 2.3020817252472625e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      },
+      "lod": {
+        "bytes": 138204,
+        "mesh_count": 15,
+        "nodes": 42,
+        "unique_mesh_triangles": 1234,
+        "instanced_triangles": 1234,
+        "world_bounds_bevy": [
+          [
+            -1.11373,
+            -0.0,
+            -0.45
+          ],
+          [
+            1.11373,
+            2.4,
+            0.47615
+          ]
+        ],
+        "dimensions_m": [
+          2.22746,
+          2.4,
+          0.92615
+        ],
+        "degenerate_triangles": 0,
+        "coincident_triangles": 5,
+        "embedded_texture_bytes": 7786,
+        "animation_count": 0
+      }
+    },
+    "actors/char_bastion_shield.glb": {
+      "bytes": 1819324,
+      "mesh_count": 10,
+      "nodes": 34,
+      "unique_mesh_triangles": 968,
+      "instanced_triangles": 968,
+      "world_bounds_bevy": [
+        [
+          -0.413,
+          -0.35314,
+          0.0299
+        ],
+        [
+          0.55,
+          -0.028,
+          0.67
+        ]
+      ],
+      "dimensions_m": [
+        0.963,
+        0.32514,
+        0.6401
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5525,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 8.05903539458086e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_climb_down": {
+          "translation_m": 1.0853200649307837e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_climb_left": {
+          "translation_m": 1.0251319082499322e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_climb_right": {
+          "translation_m": 7.452908334926178e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_hang": {
+          "translation_m": 8.50505230687304e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 8.481673319238325e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_front": {
+          "translation_m": 8.503133130943752e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 6.909384353548376e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 9.033800552060711e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.4769116774004942e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_wall_run_left": {
+          "translation_m": 1.0522173710114657e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_wall_run_right": {
+          "translation_m": 1.49122513448674e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_hold": {
+          "translation_m": 6.757064596740747e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_left": {
+          "translation_m": 1.0483896062396525e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_right": {
+          "translation_m": 7.48774056091861e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_air_speed": {
+          "translation_m": 6.973039745616916e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_air_fall": {
+          "translation_m": 7.420653957979084e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 6.100069072090264e-08,
+          "rotation_radians": 0.000976562509701277
+        }
+      }
+    },
+    "actors/char_colossus_hammers.glb": {
+      "bytes": 1670812,
+      "mesh_count": 9,
+      "nodes": 32,
+      "unique_mesh_triangles": 896,
+      "instanced_triangles": 896,
+      "world_bounds_bevy": [
+        [
+          -0.4585,
+          -0.3531,
+          0.02887
+        ],
+        [
+          0.4585,
+          -0.026,
+          0.643
+        ]
+      ],
+      "dimensions_m": [
+        0.917,
+        0.3271,
+        0.61413
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5525,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 6.435923438630198e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 8.902723891424102e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 6.156376031185573e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 8.118076522123374e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 9.151859359235459e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 8.317253019640702e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 5.8063335472979816e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 8.373498161518e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 6.580174272130535e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.2538134797068778e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 8.967169407014808e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_wall_run_right": {
+          "translation_m": 1.1205817429527087e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 5.3365873498023575e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_left": {
+          "translation_m": 8.60050022311043e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_right": {
+          "translation_m": 8.369994475287967e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_air_speed": {
+          "translation_m": 5.1277989854270345e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_fall": {
+          "translation_m": 4.948758558498412e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 5.1365478981324486e-08,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/char_reaper_claws.glb": {
+      "bytes": 1691996,
+      "mesh_count": 9,
+      "nodes": 32,
+      "unique_mesh_triangles": 976,
+      "instanced_triangles": 976,
+      "world_bounds_bevy": [
+        [
+          -0.324,
+          -0.3404,
+          0.03427
+        ],
+        [
+          0.328,
+          -0.056,
+          0.666
+        ]
+      ],
+      "dimensions_m": [
+        0.652,
+        0.2844,
+        0.63173
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6818,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 7.116377531701801e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 7.455509631881796e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 5.671494562875523e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 8.97941774269384e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 7.266422841212261e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 6.33041494779718e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 6.927231055442462e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 5.697481952893213e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 5.01206898206874e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.274815843999022e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 1.0809763040242615e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_right": {
+          "translation_m": 9.342980433757475e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 1.4680392901311734e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_left": {
+          "translation_m": 6.505939609269262e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_right": {
+          "translation_m": 8.101971360474636e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_air_speed": {
+          "translation_m": 8.204100510056378e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_fall": {
+          "translation_m": 5.919923751207534e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 6.169265276412261e-08,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/char_volt_tethers.glb": {
+      "bytes": 1819516,
+      "mesh_count": 9,
+      "nodes": 32,
+      "unique_mesh_triangles": 2064,
+      "instanced_triangles": 2064,
+      "world_bounds_bevy": [
+        [
+          -0.38241,
+          -0.34417,
+          0.03279
+        ],
+        [
+          0.38241,
+          -0.061,
+          0.587
+        ]
+      ],
+      "dimensions_m": [
+        0.76482,
+        0.28317,
+        0.55421
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5472,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 1.0580878040400421e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_climb_down": {
+          "translation_m": 9.833077285748004e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 9.60662731586126e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_climb_right": {
+          "translation_m": 8.367647552631752e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 7.520376499314807e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 1.0174885289870872e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 9.521378530052971e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 8.067640067110915e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 9.778861453924037e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.5123099217362324e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 7.858508155322852e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_wall_run_right": {
+          "translation_m": 6.869095869888042e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 4.490674854196186e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_left": {
+          "translation_m": 6.420049203370581e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_right": {
+          "translation_m": 6.420049203370581e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_speed": {
+          "translation_m": 7.228068454878667e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_fall": {
+          "translation_m": 4.7852221740640744e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 6.239493188786582e-08,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/char_vulcan_pilebunker.glb": {
+      "bytes": 2048080,
+      "mesh_count": 11,
+      "nodes": 36,
+      "unique_mesh_triangles": 2832,
+      "instanced_triangles": 2832,
+      "world_bounds_bevy": [
+        [
+          -0.37092,
+          -0.35335,
+          0.03084
+        ],
+        [
+          0.37092,
+          -0.01045,
+          0.727
+        ]
+      ],
+      "dimensions_m": [
+        0.74184,
+        0.3429,
+        0.69616
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5135,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 6.674406449747039e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 1.4922237312475772e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 5.690746363029575e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 8.823513297784302e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 8.16570135953043e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 7.600279872121973e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 5.5380418473305326e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 7.869407880889412e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 8.44787066967001e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.3132644482993783e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 7.302563886923963e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_right": {
+          "translation_m": 1.9719642807558557e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 5.475036246593845e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_left": {
+          "translation_m": 6.244724204407248e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_right": {
+          "translation_m": 7.156049264267494e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_speed": {
+          "translation_m": 8.172817445029068e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_fall": {
+          "translation_m": 6.534891383580543e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 3.094458378427589e-08,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/enemy_mortar.glb": {
+      "bytes": 657996,
+      "mesh_count": 13,
+      "nodes": 44,
+      "unique_mesh_triangles": 1804,
+      "instanced_triangles": 1804,
+      "world_bounds_bevy": [
+        [
+          -1.04206,
+          -0.0,
+          -0.98855
+        ],
+        [
+          0.67016,
+          1.65,
+          0.91185
+        ]
+      ],
+      "dimensions_m": [
+        1.71222,
+        1.65,
+        1.9004
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9634,
+      "animation_count": 42,
+      "new_clips": 14,
+      "preserved_clips": 28,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.7206218672072282e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.7622271286654723e-07,
+          "rotation_radians": 0.000976562509701277
+        }
+      }
+    },
+    "actors/enemy_phaser.glb": {
+      "bytes": 568164,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 1060,
+      "instanced_triangles": 1060,
+      "world_bounds_bevy": [
+        [
+          -0.94867,
+          -0.0,
+          -0.34
+        ],
+        [
+          0.94867,
+          1.85,
+          0.65
+        ]
+      ],
+      "dimensions_m": [
+        1.89734,
+        1.85,
+        0.99
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6831,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.7862987533590058e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.721206785987306e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/enemy_shieldbearer.glb": {
+      "bytes": 1039904,
+      "mesh_count": 16,
+      "nodes": 56,
+      "unique_mesh_triangles": 1852,
+      "instanced_triangles": 1852,
+      "world_bounds_bevy": [
+        [
+          -0.6225,
+          -0.0,
+          -0.3145
+        ],
+        [
+          0.88118,
+          1.85,
+          0.77198
+        ]
+      ],
+      "dimensions_m": [
+        1.50368,
+        1.85,
+        1.08648
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6776,
+      "animation_count": 63,
+      "new_clips": 35,
+      "preserved_clips": 28,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.0275482509314315e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 2.099755533890857e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_hold": {
+          "translation_m": 1.7606652136237244e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_support_shift": {
+          "translation_m": 1.88358470154526e-07,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_support_balance": {
+          "translation_m": 6.292492571446928e-08,
+          "rotation_radians": 0.000976562509701277
+        }
+      },
+      "lod": {
+        "bytes": 137016,
+        "mesh_count": 16,
+        "nodes": 42,
+        "unique_mesh_triangles": 1152,
+        "instanced_triangles": 1152,
+        "world_bounds_bevy": [
+          [
+            -0.6212,
+            -0.0,
+            -0.31312
+          ],
+          [
+            0.88118,
+            1.85,
+            0.77198
+          ]
+        ],
+        "dimensions_m": [
+          1.50238,
+          1.85,
+          1.0851
+        ],
+        "degenerate_triangles": 0,
+        "coincident_triangles": 0,
+        "embedded_texture_bytes": 6776,
+        "animation_count": 0
+      }
+    },
+    "actors/enemy_siphon.glb": {
+      "bytes": 434440,
+      "mesh_count": 8,
+      "nodes": 32,
+      "unique_mesh_triangles": 596,
+      "instanced_triangles": 596,
+      "world_bounds_bevy": [
+        [
+          -0.92145,
+          0.29,
+          -0.536
+        ],
+        [
+          0.92145,
+          1.5,
+          1.06
+        ]
+      ],
+      "dimensions_m": [
+        1.8429,
+        1.21,
+        1.596
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6154,
+      "animation_count": 43,
+      "new_clips": 14,
+      "preserved_clips": 29,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.5413880305459315e-07,
+          "rotation_radians": 0.0
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.2244922231730015e-07,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/enemy_splitter.glb": {
+      "bytes": 627436,
+      "mesh_count": 12,
+      "nodes": 44,
+      "unique_mesh_triangles": 1904,
+      "instanced_triangles": 1904,
+      "world_bounds_bevy": [
+        [
+          -0.8181,
+          -0.0,
+          -0.661
+        ],
+        [
+          0.8181,
+          1.7,
+          0.5905
+        ]
+      ],
+      "dimensions_m": [
+        1.6362,
+        1.7,
+        1.2515
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10304,
+      "animation_count": 41,
+      "new_clips": 14,
+      "preserved_clips": 27,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.6064473129517864e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.7513529826373997e-07,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/enemy_stalker.glb": {
+      "bytes": 1456312,
+      "mesh_count": 19,
+      "nodes": 64,
+      "unique_mesh_triangles": 1488,
+      "instanced_triangles": 1488,
+      "world_bounds_bevy": [
+        [
+          -0.5595,
+          -0.0,
+          -0.51
+        ],
+        [
+          0.5595,
+          1.35,
+          0.82
+        ]
+      ],
+      "dimensions_m": [
+        1.119,
+        1.35,
+        1.33
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9074,
+      "animation_count": 84,
+      "new_clips": 54,
+      "preserved_clips": 30,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.4818776605807216e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.6899871013720258e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_hold": {
+          "translation_m": 1.9280628293927293e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_shift": {
+          "translation_m": 1.9071738677212124e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_balance": {
+          "translation_m": 1.8565799564385088e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_stack_approach": {
+          "translation_m": 1.3914853980168118e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_upper_balance": {
+          "translation_m": 1.80847521846772e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      },
+      "lod": {
+        "bytes": 133068,
+        "mesh_count": 19,
+        "nodes": 50,
+        "unique_mesh_triangles": 928,
+        "instanced_triangles": 928,
+        "world_bounds_bevy": [
+          [
+            -0.55419,
+            -0.0,
+            -0.51
+          ],
+          [
+            0.55419,
+            1.35,
+            0.82
+          ]
+        ],
+        "dimensions_m": [
+          1.10838,
+          1.35,
+          1.33
+        ],
+        "degenerate_triangles": 0,
+        "coincident_triangles": 1,
+        "embedded_texture_bytes": 9074,
+        "animation_count": 0
+      }
+    },
+    "actors/mod_arc_knuckles.glb": {
+      "bytes": 2170512,
+      "mesh_count": 11,
+      "nodes": 36,
+      "unique_mesh_triangles": 4160,
+      "instanced_triangles": 4160,
+      "world_bounds_bevy": [
+        [
+          -0.39354,
+          -0.35323,
+          0.03028
+        ],
+        [
+          0.39354,
+          -0.061,
+          0.69076
+        ]
+      ],
+      "dimensions_m": [
+        0.78708,
+        0.29223,
+        0.66048
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5403,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 5.997500096555086e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 7.379895805570413e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 5.933223690135492e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 8.474282964243685e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 7.570684346092094e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 9.574281989443989e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 8.094763614963085e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 6.67990818215003e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 8.952558516739373e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.5051604407290142e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 1.0693594987287725e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_right": {
+          "translation_m": 2.3609619859144004e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 5.972094641037984e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_left": {
+          "translation_m": 6.590711620901857e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_right": {
+          "translation_m": 6.003153885103529e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_speed": {
+          "translation_m": 6.111531547503546e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_fall": {
+          "translation_m": 7.156049264267494e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 3.455005881392026e-08,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/mod_gravity_palms.glb": {
+      "bytes": 1952880,
+      "mesh_count": 11,
+      "nodes": 36,
+      "unique_mesh_triangles": 1752,
+      "instanced_triangles": 1752,
+      "world_bounds_bevy": [
+        [
+          -0.414,
+          -0.35327,
+          0.03047
+        ],
+        [
+          0.414,
+          -0.02147,
+          0.6395
+        ]
+      ],
+      "dimensions_m": [
+        0.828,
+        0.3318,
+        0.60903
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6189,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 6.052461998251601e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 1.1928175069897407e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 4.639708706122292e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 7.112137012654784e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 6.92664983148461e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 8.523749528421831e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 4.012514764895059e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 7.902017529204386e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 7.361511222825357e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.2194125531550526e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 7.11715699708293e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_wall_run_right": {
+          "translation_m": 9.261513156388901e-08,
+          "rotation_radians": 0.000976562509701277
+        },
+        "pk_slide_hold": {
+          "translation_m": 5.1686306790088565e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_left": {
+          "translation_m": 7.867333096100992e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_right": {
+          "translation_m": 6.318081346989857e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_speed": {
+          "translation_m": 7.86878473491015e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_fall": {
+          "translation_m": 6.319969259038771e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 3.514431767825954e-08,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "actors/mod_pilebunker_lances.glb": {
+      "bytes": 1700060,
+      "mesh_count": 9,
+      "nodes": 32,
+      "unique_mesh_triangles": 1088,
+      "instanced_triangles": 1088,
+      "world_bounds_bevy": [
+        [
+          -0.339,
+          -0.35347,
+          0.03141
+        ],
+        [
+          0.339,
+          -0.04884,
+          0.758
+        ]
+      ],
+      "dimensions_m": [
+        0.678,
+        0.30463,
+        0.72659
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5472,
+      "animation_count": 166,
+      "new_clips": 101,
+      "preserved_clips": 65,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 7.165819226884196e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 1.3846211288637278e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 1.0249627280245477e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 9.806898049191659e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 7.337970941989624e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 6.505940319811998e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 5.927675061911941e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 6.505939609269262e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 8.435911524884432e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.7884426029013412e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 5.494543131590035e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_right": {
+          "translation_m": 9.26048429050752e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_hold": {
+          "translation_m": 5.353329868285073e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_left": {
+          "translation_m": 7.138873314715966e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_slide_right": {
+          "translation_m": 7.138873314715966e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_speed": {
+          "translation_m": 6.077393521763952e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_fall": {
+          "translation_m": 7.974644944397369e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 6.999184876121944e-08,
+          "rotation_radians": 0.0006905339694324072
+        }
+      }
+    },
+    "actors/player_gauntlets.glb": {
+      "bytes": 2549508,
+      "mesh_count": 7,
+      "nodes": 28,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 160,
+      "new_clips": 101,
+      "preserved_clips": 59,
+      "loop_seams": {
+        "pk_climb_up": {
+          "translation_m": 6.077156200490208e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_down": {
+          "translation_m": 9.640599074600686e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_left": {
+          "translation_m": 6.401831598168428e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_climb_right": {
+          "translation_m": 9.479528984002172e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang": {
+          "translation_m": 7.107156108077106e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_hang_one_handed": {
+          "translation_m": 6.005306119050147e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_front": {
+          "translation_m": 8.847732146932685e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_alternate": {
+          "translation_m": 8.670341600236497e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_lateral": {
+          "translation_m": 9.276753587528219e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_pillar_cylinder": {
+          "translation_m": 1.4537026515881735e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_wall_run_left": {
+          "translation_m": 7.90593830402031e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_wall_run_right": {
+          "translation_m": 6.032785648812933e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_hold": {
+          "translation_m": 6.2585982618657e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_left": {
+          "translation_m": 6.519449158304269e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_slide_right": {
+          "translation_m": 6.293010557101297e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_speed": {
+          "translation_m": 5.293944482787083e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_air_fall": {
+          "translation_m": 8.446180999044373e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_air_controlled_descent": {
+          "translation_m": 1.5107685769066848e-08,
+          "rotation_radians": 0.0006905339694324072
+        }
+      },
+      "contact_variant": {
+        "bytes": 2462528,
+        "mesh_count": 27,
+        "nodes": 65,
+        "unique_mesh_triangles": 1808,
+        "instanced_triangles": 1808,
+        "world_bounds_bevy": [
+          [
+            -0.41178,
+            -0.36205,
+            0.02905
+          ],
+          [
+            0.41178,
+            -0.058,
+            0.648
+          ]
+        ],
+        "dimensions_m": [
+          0.82356,
+          0.30405,
+          0.61895
+        ],
+        "degenerate_triangles": 0,
+        "coincident_triangles": 0,
+        "embedded_texture_bytes": 7071,
+        "animation_count": 101
+      }
+    },
+    "actors/swarmer.glb": {
+      "bytes": 1146528,
+      "mesh_count": 14,
+      "nodes": 54,
+      "unique_mesh_triangles": 972,
+      "instanced_triangles": 972,
+      "world_bounds_bevy": [
+        [
+          -0.512,
+          0.0,
+          -0.218
+        ],
+        [
+          0.512,
+          1.2,
+          0.245
+        ]
+      ],
+      "dimensions_m": [
+        1.024,
+        1.2,
+        0.463
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5766,
+      "animation_count": 87,
+      "new_clips": 54,
+      "preserved_clips": 33,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.740730084520692e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 1.8128582723875297e-07,
+          "rotation_radians": 0.0
+        },
+        "pk_support_hold": {
+          "translation_m": 6.276619757272783e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_support_shift": {
+          "translation_m": 9.272624623690717e-08,
+          "rotation_radians": 0.0
+        },
+        "pk_support_balance": {
+          "translation_m": 6.378783723448578e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_stack_approach": {
+          "translation_m": 1.417135706560657e-07,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_upper_balance": {
+          "translation_m": 1.2293457984924316e-07,
+          "rotation_radians": 0.0006905339694324072
+        }
+      },
+      "lod": {
+        "bytes": 85364,
+        "mesh_count": 14,
+        "nodes": 40,
+        "unique_mesh_triangles": 724,
+        "instanced_triangles": 724,
+        "world_bounds_bevy": [
+          [
+            -0.512,
+            0.0,
+            -0.21333
+          ],
+          [
+            0.512,
+            1.2,
+            0.245
+          ]
+        ],
+        "dimensions_m": [
+          1.024,
+          1.2,
+          0.45833
+        ],
+        "degenerate_triangles": 0,
+        "coincident_triangles": 0,
+        "embedded_texture_bytes": 5766,
+        "animation_count": 0
+      }
+    },
+    "actors/volatile_orb.glb": {
+      "bytes": 366084,
+      "mesh_count": 5,
+      "nodes": 27,
+      "unique_mesh_triangles": 1328,
+      "instanced_triangles": 1328,
+      "world_bounds_bevy": [
+        [
+          -0.62495,
+          0.07,
+          -0.4485
+        ],
+        [
+          0.62495,
+          1.024,
+          0.579
+        ]
+      ],
+      "dimensions_m": [
+        1.2499,
+        0.954,
+        1.0275
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 8502,
+      "animation_count": 40,
+      "new_clips": 14,
+      "preserved_clips": 26,
+      "loop_seams": {
+        "pk_elevated_approach": {
+          "translation_m": 1.5033361222549502e-08,
+          "rotation_radians": 0.0006905339694324072
+        },
+        "pk_elevated_fall": {
+          "translation_m": 6.882341807568082e-08,
+          "rotation_radians": 0.0
+        }
+      }
+    },
+    "kit/ribbed_pillar.glb": {
+      "bytes": 2629900,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 3112,
+      "instanced_triangles": 3112,
+      "world_bounds_bevy": [
+        [
+          -0.865,
+          0.0,
+          -0.865
+        ],
+        [
+          0.865,
+          4.2,
+          0.865
+        ]
+      ],
+      "dimensions_m": [
+        1.73,
+        4.2,
+        1.73
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/ribbed_pillar.glb": {
+      "bytes": 3560,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 60,
+      "instanced_triangles": 60,
+      "world_bounds_bevy": [
+        [
+          -0.82386,
+          0.0,
+          -0.82386
+        ],
+        [
+          0.82386,
+          4.2,
+          0.82386
+        ]
+      ],
+      "dimensions_m": [
+        1.64772,
+        4.2,
+        1.64772
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/box_column.glb": {
+      "bytes": 1323384,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1596,
+      "instanced_triangles": 1596,
+      "world_bounds_bevy": [
+        [
+          -0.675,
+          0.0,
+          -0.59
+        ],
+        [
+          0.675,
+          4.8,
+          0.669
+        ]
+      ],
+      "dimensions_m": [
+        1.35,
+        4.8,
+        1.259
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/box_column.glb": {
+      "bytes": 17052,
+      "mesh_count": 14,
+      "nodes": 14,
+      "unique_mesh_triangles": 168,
+      "instanced_triangles": 168,
+      "world_bounds_bevy": [
+        [
+          -0.675,
+          0.0,
+          -0.59
+        ],
+        [
+          0.675,
+          4.8,
+          0.6625
+        ]
+      ],
+      "dimensions_m": [
+        1.35,
+        4.8,
+        1.2525
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/concrete_pier.glb": {
+      "bytes": 1370804,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1708,
+      "instanced_triangles": 1708,
+      "world_bounds_bevy": [
+        [
+          -1.325,
+          0.0,
+          -0.81
+        ],
+        [
+          1.325,
+          5.1,
+          0.889
+        ]
+      ],
+      "dimensions_m": [
+        2.65,
+        5.1,
+        1.699
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1263664,
+      "animation_count": 0
+    },
+    "kit_collision/concrete_pier.glb": {
+      "bytes": 18516,
+      "mesh_count": 15,
+      "nodes": 15,
+      "unique_mesh_triangles": 180,
+      "instanced_triangles": 180,
+      "world_bounds_bevy": [
+        [
+          -1.325,
+          0.0,
+          -0.81
+        ],
+        [
+          1.325,
+          5.1,
+          0.8825
+        ]
+      ],
+      "dimensions_m": [
+        2.65,
+        5.1,
+        1.6925
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/braced_i_beam.glb": {
+      "bytes": 2519232,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1288,
+      "instanced_triangles": 1288,
+      "world_bounds_bevy": [
+        [
+          -0.61,
+          0.0,
+          -0.44
+        ],
+        [
+          0.61,
+          4.0,
+          0.519
+        ]
+      ],
+      "dimensions_m": [
+        1.22,
+        4.0,
+        0.959
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/braced_i_beam.glb": {
+      "bytes": 19544,
+      "mesh_count": 16,
+      "nodes": 16,
+      "unique_mesh_triangles": 192,
+      "instanced_triangles": 192,
+      "world_bounds_bevy": [
+        [
+          -0.61,
+          0.0,
+          -0.44
+        ],
+        [
+          0.61,
+          4.0,
+          0.5125
+        ]
+      ],
+      "dimensions_m": [
+        1.22,
+        4.0,
+        0.9525
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/climb_bulkhead.glb": {
+      "bytes": 2525260,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1372,
+      "instanced_triangles": 1372,
+      "world_bounds_bevy": [
+        [
+          -2.4,
+          0.0,
+          -0.36
+        ],
+        [
+          2.4,
+          3.5,
+          0.439
+        ]
+      ],
+      "dimensions_m": [
+        4.8,
+        3.5,
+        0.799
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/climb_bulkhead.glb": {
+      "bytes": 12452,
+      "mesh_count": 10,
+      "nodes": 10,
+      "unique_mesh_triangles": 120,
+      "instanced_triangles": 120,
+      "world_bounds_bevy": [
+        [
+          -2.4,
+          0.0,
+          -0.36
+        ],
+        [
+          2.4,
+          3.5,
+          0.4325
+        ]
+      ],
+      "dimensions_m": [
+        4.8,
+        3.5,
+        0.7925
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/service_framework.glb": {
+      "bytes": 1329964,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1664,
+      "instanced_triangles": 1664,
+      "world_bounds_bevy": [
+        [
+          -1.761,
+          0.0,
+          -0.7388
+        ],
+        [
+          1.761,
+          4.4,
+          0.7388
+        ]
+      ],
+      "dimensions_m": [
+        3.522,
+        4.4,
+        1.4776
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/service_framework.glb": {
+      "bytes": 19928,
+      "mesh_count": 16,
+      "nodes": 16,
+      "unique_mesh_triangles": 192,
+      "instanced_triangles": 192,
+      "world_bounds_bevy": [
+        [
+          -1.691,
+          0.0,
+          -0.6788
+        ],
+        [
+          1.691,
+          4.4,
+          0.6788
+        ]
+      ],
+      "dimensions_m": [
+        3.382,
+        4.4,
+        1.3576
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/maintenance_landing.glb": {
+      "bytes": 2477188,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 564,
+      "instanced_triangles": 564,
+      "world_bounds_bevy": [
+        [
+          -1.5,
+          0.0,
+          -1.2
+        ],
+        [
+          1.5,
+          2.75,
+          1.23
+        ]
+      ],
+      "dimensions_m": [
+        3.0,
+        2.75,
+        2.43
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/maintenance_landing.glb": {
+      "bytes": 6352,
+      "mesh_count": 5,
+      "nodes": 5,
+      "unique_mesh_triangles": 60,
+      "instanced_triangles": 60,
+      "world_bounds_bevy": [
+        [
+          -1.5,
+          0.0,
+          -1.2
+        ],
+        [
+          1.5,
+          2.75,
+          1.2
+        ]
+      ],
+      "dimensions_m": [
+        3.0,
+        2.75,
+        2.4
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/cross_braced_catwalk.glb": {
+      "bytes": 2477176,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 564,
+      "instanced_triangles": 564,
+      "world_bounds_bevy": [
+        [
+          -2.9,
+          0.0,
+          -1.25
+        ],
+        [
+          2.9,
+          3.15,
+          1.28
+        ]
+      ],
+      "dimensions_m": [
+        5.8,
+        3.15,
+        2.53
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/cross_braced_catwalk.glb": {
+      "bytes": 6528,
+      "mesh_count": 5,
+      "nodes": 5,
+      "unique_mesh_triangles": 60,
+      "instanced_triangles": 60,
+      "world_bounds_bevy": [
+        [
+          -2.9,
+          0.0,
+          -1.25
+        ],
+        [
+          2.9,
+          3.15,
+          1.25
+        ]
+      ],
+      "dimensions_m": [
+        5.8,
+        3.15,
+        2.5
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/reactor_support.glb": {
+      "bytes": 2692336,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 4152,
+      "instanced_triangles": 4152,
+      "world_bounds_bevy": [
+        [
+          -1.25,
+          0.0,
+          -1.25
+        ],
+        [
+          1.25,
+          5.4,
+          1.25
+        ]
+      ],
+      "dimensions_m": [
+        2.5,
+        5.4,
+        2.5
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/reactor_support.glb": {
+      "bytes": 3560,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 60,
+      "instanced_triangles": 60,
+      "world_bounds_bevy": [
+        [
+          -1.20146,
+          0.0,
+          -1.20146
+        ],
+        [
+          1.20146,
+          5.4,
+          1.20146
+        ]
+      ],
+      "dimensions_m": [
+        2.40292,
+        5.4,
+        2.40292
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/service_tower.glb": {
+      "bytes": 2610004,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 2728,
+      "instanced_triangles": 2728,
+      "world_bounds_bevy": [
+        [
+          -1.765,
+          0.0,
+          -1.4
+        ],
+        [
+          1.765,
+          6.5,
+          1.43
+        ]
+      ],
+      "dimensions_m": [
+        3.53,
+        6.5,
+        2.83
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/service_tower.glb": {
+      "bytes": 29328,
+      "mesh_count": 24,
+      "nodes": 24,
+      "unique_mesh_triangles": 288,
+      "instanced_triangles": 288,
+      "world_bounds_bevy": [
+        [
+          -1.695,
+          0.0,
+          -1.4
+        ],
+        [
+          1.695,
+          6.5,
+          1.4
+        ]
+      ],
+      "dimensions_m": [
+        3.39,
+        6.5,
+        2.8
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/actuator_bank.glb": {
+      "bytes": 1331752,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1708,
+      "instanced_triangles": 1708,
+      "world_bounds_bevy": [
+        [
+          -1.2,
+          0.0,
+          -0.61
+        ],
+        [
+          1.2,
+          4.6,
+          0.82553
+        ]
+      ],
+      "dimensions_m": [
+        2.4,
+        4.6,
+        1.43553
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/actuator_bank.glb": {
+      "bytes": 16096,
+      "mesh_count": 13,
+      "nodes": 13,
+      "unique_mesh_triangles": 156,
+      "instanced_triangles": 156,
+      "world_bounds_bevy": [
+        [
+          -1.2,
+          0.0,
+          -0.61
+        ],
+        [
+          1.2,
+          4.6,
+          0.6825
+        ]
+      ],
+      "dimensions_m": [
+        2.4,
+        4.6,
+        1.2925
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/vertical_pipe_manifold.glb": {
+      "bytes": 2515436,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1264,
+      "instanced_triangles": 1264,
+      "world_bounds_bevy": [
+        [
+          -1.4,
+          0.0,
+          -0.47
+        ],
+        [
+          1.4,
+          3.8,
+          0.38
+        ]
+      ],
+      "dimensions_m": [
+        2.8,
+        3.8,
+        0.85
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/vertical_pipe_manifold.glb": {
+      "bytes": 10152,
+      "mesh_count": 8,
+      "nodes": 8,
+      "unique_mesh_triangles": 96,
+      "instanced_triangles": 96,
+      "world_bounds_bevy": [
+        [
+          -1.4,
+          0.0,
+          -0.47
+        ],
+        [
+          1.4,
+          3.8,
+          0.38
+        ]
+      ],
+      "dimensions_m": [
+        2.8,
+        3.8,
+        0.85
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/vault_barrier.glb": {
+      "bytes": 2460212,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 308,
+      "instanced_triangles": 308,
+      "world_bounds_bevy": [
+        [
+          -1.35,
+          0.0,
+          -0.2375
+        ],
+        [
+          1.35,
+          0.94,
+          0.2865
+        ]
+      ],
+      "dimensions_m": [
+        2.7,
+        0.94,
+        0.524
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/vault_barrier.glb": {
+      "bytes": 1608,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -1.35,
+          0.0,
+          -0.225
+        ],
+        [
+          1.35,
+          0.94,
+          0.225
+        ]
+      ],
+      "dimensions_m": [
+        2.7,
+        0.94,
+        0.45
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/mantle_ledge.glb": {
+      "bytes": 2460212,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 308,
+      "instanced_triangles": 308,
+      "world_bounds_bevy": [
+        [
+          -1.05,
+          0.0,
+          -0.4125
+        ],
+        [
+          1.05,
+          1.54,
+          0.4615
+        ]
+      ],
+      "dimensions_m": [
+        2.1,
+        1.54,
+        0.874
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/mantle_ledge.glb": {
+      "bytes": 1608,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -1.05,
+          0.0,
+          -0.4
+        ],
+        [
+          1.05,
+          1.54,
+          0.4
+        ]
+      ],
+      "dimensions_m": [
+        2.1,
+        1.54,
+        0.8
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/wall_run_bulkhead.glb": {
+      "bytes": 2463596,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 364,
+      "instanced_triangles": 364,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.0,
+          -0.29
+        ],
+        [
+          4.0,
+          3.3,
+          0.3675
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        3.3,
+        0.6575
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/wall_run_bulkhead.glb": {
+      "bytes": 1580,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.0,
+          -0.29
+        ],
+        [
+          4.0,
+          3.3,
+          0.29
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        3.3,
+        0.58
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/combat_mezzanine.glb": {
+      "bytes": 2477188,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 564,
+      "instanced_triangles": 564,
+      "world_bounds_bevy": [
+        [
+          -2.75,
+          0.0,
+          -2.05
+        ],
+        [
+          2.75,
+          3.8,
+          2.08
+        ]
+      ],
+      "dimensions_m": [
+        5.5,
+        3.8,
+        4.13
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/combat_mezzanine.glb": {
+      "bytes": 6472,
+      "mesh_count": 5,
+      "nodes": 5,
+      "unique_mesh_triangles": 60,
+      "instanced_triangles": 60,
+      "world_bounds_bevy": [
+        [
+          -2.75,
+          0.0,
+          -2.05
+        ],
+        [
+          2.75,
+          3.8,
+          2.05
+        ]
+      ],
+      "dimensions_m": [
+        5.5,
+        3.8,
+        4.1
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/damaged_pier.glb": {
+      "bytes": 1358756,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1464,
+      "instanced_triangles": 1464,
+      "world_bounds_bevy": [
+        [
+          -1.13,
+          0.0,
+          -0.695
+        ],
+        [
+          1.13,
+          4.25,
+          0.7746
+        ]
+      ],
+      "dimensions_m": [
+        2.26,
+        4.25,
+        1.4696
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1263664,
+      "animation_count": 0
+    },
+    "kit_collision/damaged_pier.glb": {
+      "bytes": 14824,
+      "mesh_count": 12,
+      "nodes": 12,
+      "unique_mesh_triangles": 144,
+      "instanced_triangles": 144,
+      "world_bounds_bevy": [
+        [
+          -1.13,
+          0.0,
+          -0.695
+        ],
+        [
+          1.13,
+          4.25,
+          0.7675
+        ]
+      ],
+      "dimensions_m": [
+        2.26,
+        4.25,
+        1.4625
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/service_shaft.glb": {
+      "bytes": 2582744,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 2280,
+      "instanced_triangles": 2280,
+      "world_bounds_bevy": [
+        [
+          -2.065,
+          0.0,
+          -1.3
+        ],
+        [
+          2.065,
+          5.2,
+          1.33
+        ]
+      ],
+      "dimensions_m": [
+        4.13,
+        5.2,
+        2.63
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/service_shaft.glb": {
+      "bytes": 24632,
+      "mesh_count": 20,
+      "nodes": 20,
+      "unique_mesh_triangles": 240,
+      "instanced_triangles": 240,
+      "world_bounds_bevy": [
+        [
+          -1.995,
+          0.0,
+          -1.3
+        ],
+        [
+          1.995,
+          5.2,
+          1.3
+        ]
+      ],
+      "dimensions_m": [
+        3.99,
+        5.2,
+        2.6
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/suspended_service_deck.glb": {
+      "bytes": 2467424,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 400,
+      "instanced_triangles": 400,
+      "world_bounds_bevy": [
+        [
+          -1.65,
+          1.02583,
+          -1.35
+        ],
+        [
+          1.65,
+          6.86258,
+          1.38
+        ]
+      ],
+      "dimensions_m": [
+        3.3,
+        5.83675,
+        2.73
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/suspended_service_deck.glb": {
+      "bytes": 1624,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -1.65,
+          3.32,
+          -1.35
+        ],
+        [
+          1.65,
+          3.6,
+          1.35
+        ]
+      ],
+      "dimensions_m": [
+        3.3,
+        0.28,
+        2.7
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/traverse_bridge.glb": {
+      "bytes": 2555488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1832,
+      "instanced_triangles": 1832,
+      "world_bounds_bevy": [
+        [
+          -2.765,
+          0.0,
+          -1.1
+        ],
+        [
+          2.765,
+          4.15,
+          1.13
+        ]
+      ],
+      "dimensions_m": [
+        5.53,
+        4.15,
+        2.23
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/traverse_bridge.glb": {
+      "bytes": 19848,
+      "mesh_count": 16,
+      "nodes": 16,
+      "unique_mesh_triangles": 192,
+      "instanced_triangles": 192,
+      "world_bounds_bevy": [
+        [
+          -2.695,
+          0.0,
+          -1.1
+        ],
+        [
+          2.695,
+          4.15,
+          1.1
+        ]
+      ],
+      "dimensions_m": [
+        5.39,
+        4.15,
+        2.2
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/sunken_foundry.glb": {
+      "bytes": 2735740,
+      "mesh_count": 5,
+      "nodes": 11,
+      "unique_mesh_triangles": 4664,
+      "instanced_triangles": 4664,
+      "world_bounds_bevy": [
+        [
+          25.6,
+          0.0,
+          4.22
+        ],
+        [
+          38.965,
+          4.8,
+          13.0865
+        ]
+      ],
+      "dimensions_m": [
+        13.365,
+        4.8,
+        8.8665
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "collision/sunken_foundry.glb": {
+      "bytes": 45496,
+      "mesh_count": 37,
+      "nodes": 37,
+      "unique_mesh_triangles": 444,
+      "instanced_triangles": 444,
+      "world_bounds_bevy": [
+        [
+          25.6,
+          0.0,
+          4.22
+        ],
+        [
+          38.895,
+          4.8,
+          13.025
+        ]
+      ],
+      "dimensions_m": [
+        13.295,
+        4.8,
+        8.805
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/twin_crater_yard.glb": {
+      "bytes": 2885420,
+      "mesh_count": 5,
+      "nodes": 11,
+      "unique_mesh_triangles": 7188,
+      "instanced_triangles": 7188,
+      "world_bounds_bevy": [
+        [
+          37.2,
+          0.0,
+          41.22
+        ],
+        [
+          48.965,
+          4.2,
+          50.0865
+        ]
+      ],
+      "dimensions_m": [
+        11.765,
+        4.2,
+        8.8665
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "collision/twin_crater_yard.glb": {
+      "bytes": 42668,
+      "mesh_count": 33,
+      "nodes": 33,
+      "unique_mesh_triangles": 444,
+      "instanced_triangles": 444,
+      "world_bounds_bevy": [
+        [
+          37.2,
+          0.0,
+          41.22
+        ],
+        [
+          48.895,
+          4.2,
+          50.025
+        ]
+      ],
+      "dimensions_m": [
+        11.695,
+        4.2,
+        8.805
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/skybridge_citadel.glb": {
+      "bytes": 4006580,
+      "mesh_count": 5,
+      "nodes": 11,
+      "unique_mesh_triangles": 4776,
+      "instanced_triangles": 4776,
+      "world_bounds_bevy": [
+        [
+          19.6,
+          0.0,
+          4.22
+        ],
+        [
+          32.965,
+          5.1,
+          13.0865
+        ]
+      ],
+      "dimensions_m": [
+        13.365,
+        5.1,
+        8.8665
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "collision/skybridge_citadel.glb": {
+      "bytes": 46756,
+      "mesh_count": 38,
+      "nodes": 38,
+      "unique_mesh_triangles": 456,
+      "instanced_triangles": 456,
+      "world_bounds_bevy": [
+        [
+          19.6,
+          0.0,
+          4.22
+        ],
+        [
+          32.895,
+          5.1,
+          13.025
+        ]
+      ],
+      "dimensions_m": [
+        13.295,
+        5.1,
+        8.805
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/pillar_colosseum.glb": {
+      "bytes": 2890928,
+      "mesh_count": 5,
+      "nodes": 11,
+      "unique_mesh_triangles": 7220,
+      "instanced_triangles": 7220,
+      "world_bounds_bevy": [
+        [
+          21.6,
+          0.0,
+          -16.78
+        ],
+        [
+          34.965,
+          5.4,
+          -7.9135
+        ]
+      ],
+      "dimensions_m": [
+        13.365,
+        5.4,
+        8.8665
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "collision/pillar_colosseum.glb": {
+      "bytes": 31732,
+      "mesh_count": 24,
+      "nodes": 24,
+      "unique_mesh_triangles": 336,
+      "instanced_triangles": 336,
+      "world_bounds_bevy": [
+        [
+          21.6,
+          0.0,
+          -16.78
+        ],
+        [
+          34.895,
+          5.4,
+          -7.975
+        ]
+      ],
+      "dimensions_m": [
+        13.295,
+        5.4,
+        8.805
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    }
+  },
+  "map_routes": [
+    {
+      "id": "sunken_foundry",
+      "floor_checks_m": [
+        0.0,
+        0.0,
+        2.749999895691872,
+        4.150000229477883,
+        6.9999998807907104,
+        0.0
+      ],
+      "headroom_m": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "twin_crater_yard",
+      "floor_checks_m": [
+        0.0,
+        0.0,
+        2.7499998956918716,
+        4.150000229477882,
+        6.099999785423279,
+        0.0
+      ],
+      "headroom_m": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "skybridge_citadel",
+      "floor_checks_m": [
+        0.0,
+        0.0,
+        2.7499998956918716,
+        4.150000229477882,
+        7.9999998807907104,
+        0.0
+      ],
+      "headroom_m": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "pillar_colosseum",
+      "floor_checks_m": [
+        0.0,
+        0.0,
+        2.7499998956918716,
+        4.150000229477882,
+        6.700000166893005,
+        0.0
+      ],
+      "headroom_m": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "new_clips": 1232,
+  "bytes": 86350852
+}

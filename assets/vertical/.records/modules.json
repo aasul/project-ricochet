@@ -1,0 +1,6305 @@
+[
+  {
+    "id": "ribbed_pillar",
+    "module": "ribbed_pillar",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      1.68,
+      4.2,
+      1.68
+    ],
+    "surfaces": [
+      {
+        "id": "ribbed_pillar.wrap",
+        "modes": [
+          "climb"
+        ],
+        "geometry": "cylinder",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "radius_m": 0.84,
+        "climb_height_range_m": [
+          0.23,
+          4.1000000000000005
+        ],
+        "grab_radius_m": 0.8999999999999999
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_ribbed_pillar",
+        "shape": "trimesh",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "surface": "ricochet"
+      }
+    ],
+    "ledge": [
+      [
+        -0.7223999999999999,
+        4.2,
+        0.84
+      ],
+      [
+        0.7223999999999999,
+        4.2,
+        0.84
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.2,
+      -0.3024
+    ],
+    "top_out": [
+      0.0,
+      4.2,
+      -0.3024
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.82,
+        1.42
+      ],
+      "size_m": [
+        1.2096,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.94
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.89
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.2,
+        -0.0
+      ],
+      "size_m": [
+        1.68,
+        0.09,
+        1.68
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.49
+    ],
+    "file": "kit/ribbed_pillar.glb",
+    "collision_file": "kit_collision/ribbed_pillar.glb",
+    "source": "source/industrial_traversal_kit.blend",
+    "catalog_preview": "previews/kit.png"
+  },
+  {
+    "id": "box_column",
+    "module": "box_column",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      1.35,
+      4.8,
+      1.18
+    ],
+    "surfaces": [
+      {
+        "id": "box_column.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -0.5265,
+            0.2,
+            0.59
+          ],
+          [
+            0.5265,
+            0.2,
+            0.59
+          ],
+          [
+            0.5265,
+            4.8,
+            0.59
+          ],
+          [
+            -0.5265,
+            4.8,
+            0.59
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.8
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.655
+          ],
+          [
+            0.0,
+            0.68,
+            0.655
+          ],
+          [
+            0.0,
+            1.02,
+            0.655
+          ],
+          [
+            0.0,
+            1.36,
+            0.655
+          ],
+          [
+            0.0,
+            1.7,
+            0.655
+          ],
+          [
+            0.0,
+            2.04,
+            0.655
+          ],
+          [
+            0.0,
+            2.38,
+            0.655
+          ],
+          [
+            0.0,
+            2.72,
+            0.655
+          ],
+          [
+            0.0,
+            3.06,
+            0.655
+          ],
+          [
+            0.0,
+            3.4,
+            0.655
+          ],
+          [
+            0.0,
+            3.74,
+            0.655
+          ],
+          [
+            0.0,
+            4.08,
+            0.655
+          ],
+          [
+            0.0,
+            4.42,
+            0.655
+          ]
+        ]
+      },
+      {
+        "id": "box_column.back",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "boundary": [
+          [
+            0.567,
+            0.2,
+            -0.59
+          ],
+          [
+            -0.567,
+            0.2,
+            -0.59
+          ],
+          [
+            -0.567,
+            4.8,
+            -0.59
+          ],
+          [
+            0.567,
+            4.8,
+            -0.59
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.8
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "box_column.left",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            -0.675,
+            0.2,
+            -0.4956
+          ],
+          [
+            -0.675,
+            0.2,
+            0.4956
+          ],
+          [
+            -0.675,
+            4.8,
+            0.4956
+          ],
+          [
+            -0.675,
+            4.8,
+            -0.4956
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.8
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "box_column.right",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            0.675,
+            0.2,
+            0.4956
+          ],
+          [
+            0.675,
+            0.2,
+            -0.4956
+          ],
+          [
+            0.675,
+            4.8,
+            -0.4956
+          ],
+          [
+            0.675,
+            4.8,
+            0.4956
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.8
+        ],
+        "hand_contact_inset_m": 0.065
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_box_column_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.4,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.35,
+          4.8,
+          1.18
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.4,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.74,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.08,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_box_column_rung_13",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.42,
+          0.625
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.107,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -0.5805,
+        4.8,
+        0.59
+      ],
+      [
+        0.5805,
+        4.8,
+        0.59
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.8,
+      -0.2124
+    ],
+    "top_out": [
+      0.0,
+      4.8,
+      -0.2124
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        5.42,
+        1.17
+      ],
+      "size_m": [
+        0.972,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.69
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.64
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.8,
+        -0.0
+      ],
+      "size_m": [
+        1.35,
+        0.09,
+        1.18
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.24
+    ],
+    "file": "kit/box_column.glb",
+    "collision_file": "kit_collision/box_column.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "concrete_pier",
+    "module": "concrete_pier",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.65,
+      5.1,
+      1.62
+    ],
+    "surfaces": [
+      {
+        "id": "concrete_pier.front",
+        "modes": [
+          "climb",
+          "wall_run"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.0335,
+            0.2,
+            0.81
+          ],
+          [
+            1.0335,
+            0.2,
+            0.81
+          ],
+          [
+            1.0335,
+            5.1,
+            0.81
+          ],
+          [
+            -1.0335,
+            5.1,
+            0.81
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          5.1
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.875
+          ],
+          [
+            0.0,
+            0.68,
+            0.875
+          ],
+          [
+            0.0,
+            1.02,
+            0.875
+          ],
+          [
+            0.0,
+            1.36,
+            0.875
+          ],
+          [
+            0.0,
+            1.7,
+            0.875
+          ],
+          [
+            0.0,
+            2.04,
+            0.875
+          ],
+          [
+            0.0,
+            2.38,
+            0.875
+          ],
+          [
+            0.0,
+            2.72,
+            0.875
+          ],
+          [
+            0.0,
+            3.06,
+            0.875
+          ],
+          [
+            0.0,
+            3.4,
+            0.875
+          ],
+          [
+            0.0,
+            3.74,
+            0.875
+          ],
+          [
+            0.0,
+            4.08,
+            0.875
+          ],
+          [
+            0.0,
+            4.42,
+            0.875
+          ],
+          [
+            0.0,
+            4.76,
+            0.875
+          ]
+        ]
+      },
+      {
+        "id": "concrete_pier.back",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "boundary": [
+          [
+            1.113,
+            0.2,
+            -0.81
+          ],
+          [
+            -1.113,
+            0.2,
+            -0.81
+          ],
+          [
+            -1.113,
+            5.1,
+            -0.81
+          ],
+          [
+            1.113,
+            5.1,
+            -0.81
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          5.1
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "concrete_pier.left",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            -1.325,
+            0.2,
+            -0.6804
+          ],
+          [
+            -1.325,
+            0.2,
+            0.6804
+          ],
+          [
+            -1.325,
+            5.1,
+            0.6804
+          ],
+          [
+            -1.325,
+            5.1,
+            -0.6804
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          5.1
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "concrete_pier.right",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            1.325,
+            0.2,
+            0.6804
+          ],
+          [
+            1.325,
+            0.2,
+            -0.6804
+          ],
+          [
+            1.325,
+            5.1,
+            -0.6804
+          ],
+          [
+            1.325,
+            5.1,
+            0.6804
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          5.1
+        ],
+        "hand_contact_inset_m": 0.065
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_concrete_pier_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.55,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.65,
+          5.1,
+          1.62
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.4,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.74,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.08,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_13",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.42,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_concrete_pier_rung_14",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.76,
+          0.845
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.1395,
+        5.1,
+        0.81
+      ],
+      [
+        1.1395,
+        5.1,
+        0.81
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      5.1,
+      -0.2916
+    ],
+    "top_out": [
+      0.0,
+      5.1,
+      -0.2916
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        5.72,
+        1.39
+      ],
+      "size_m": [
+        1.908,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.91
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.86
+      ],
+      "size_m": [
+        1.9874999999999998,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        5.1,
+        -0.0
+      ],
+      "size_m": [
+        2.65,
+        0.09,
+        1.62
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.46
+    ],
+    "file": "kit/concrete_pier.glb",
+    "collision_file": "kit_collision/concrete_pier.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "braced_i_beam",
+    "module": "braced_i_beam",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      1.22,
+      4.0,
+      0.88
+    ],
+    "surfaces": [
+      {
+        "id": "braced_i_beam.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -0.4758,
+            0.2,
+            0.44
+          ],
+          [
+            0.4758,
+            0.2,
+            0.44
+          ],
+          [
+            0.4758,
+            4.0,
+            0.44
+          ],
+          [
+            -0.4758,
+            4.0,
+            0.44
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.0
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.505
+          ],
+          [
+            0.0,
+            0.68,
+            0.505
+          ],
+          [
+            0.0,
+            1.02,
+            0.505
+          ],
+          [
+            0.0,
+            1.36,
+            0.505
+          ],
+          [
+            0.0,
+            1.7,
+            0.505
+          ],
+          [
+            0.0,
+            2.04,
+            0.505
+          ],
+          [
+            0.0,
+            2.38,
+            0.505
+          ],
+          [
+            0.0,
+            2.72,
+            0.505
+          ],
+          [
+            0.0,
+            3.06,
+            0.505
+          ],
+          [
+            0.0,
+            3.4,
+            0.505
+          ],
+          [
+            0.0,
+            3.74,
+            0.505
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_braced_i_beam_web",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.0,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.22,
+          4.0,
+          0.75
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_flange_-1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.0,
+          0.372
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.22,
+          4.0,
+          0.136
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_flange_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.0,
+          -0.372
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.22,
+          4.0,
+          0.136
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_stiffener_0.15",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.15,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0614,
+          0.1,
+          0.7128000000000001
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_stiffener_1.88",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.88,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0614,
+          0.1,
+          0.7128000000000001
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_stiffener_3.84",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.84,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0614,
+          0.1,
+          0.7128000000000001
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_braced_i_beam_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.4,
+          0.475
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.0492,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -0.5246,
+        4.0,
+        0.44
+      ],
+      [
+        0.5246,
+        4.0,
+        0.44
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.0,
+      -0.1584
+    ],
+    "top_out": [
+      0.0,
+      4.0,
+      -0.1584
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.62,
+        1.02
+      ],
+      "size_m": [
+        0.8784,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.54
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.49
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.0,
+        -0.0
+      ],
+      "size_m": [
+        1.22,
+        0.09,
+        0.88
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.09
+    ],
+    "file": "kit/braced_i_beam.glb",
+    "collision_file": "kit_collision/braced_i_beam.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "climb_bulkhead",
+    "module": "climb_bulkhead",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      4.8,
+      3.5,
+      0.72
+    ],
+    "surfaces": [
+      {
+        "id": "climb_bulkhead.front",
+        "modes": [
+          "climb",
+          "wall_run"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.872,
+            0.2,
+            0.36
+          ],
+          [
+            1.872,
+            0.2,
+            0.36
+          ],
+          [
+            1.872,
+            3.5,
+            0.36
+          ],
+          [
+            -1.872,
+            3.5,
+            0.36
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          3.5
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.425
+          ],
+          [
+            0.0,
+            0.68,
+            0.425
+          ],
+          [
+            0.0,
+            1.02,
+            0.425
+          ],
+          [
+            0.0,
+            1.36,
+            0.425
+          ],
+          [
+            0.0,
+            1.7,
+            0.425
+          ],
+          [
+            0.0,
+            2.04,
+            0.425
+          ],
+          [
+            0.0,
+            2.38,
+            0.425
+          ],
+          [
+            0.0,
+            2.72,
+            0.425
+          ],
+          [
+            0.0,
+            3.06,
+            0.425
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_climb_bulkhead_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.75,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.8,
+          3.5,
+          0.72
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_climb_bulkhead_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.395
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -2.064,
+        3.5,
+        0.36
+      ],
+      [
+        2.064,
+        3.5,
+        0.36
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.5,
+      -0.1296
+    ],
+    "top_out": [
+      0.0,
+      3.5,
+      -0.1296
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.12,
+        0.94
+      ],
+      "size_m": [
+        3.456,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.46
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.41
+      ],
+      "size_m": [
+        3.5999999999999996,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.5,
+        -0.0
+      ],
+      "size_m": [
+        4.8,
+        0.09,
+        0.72
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.01
+    ],
+    "file": "kit/climb_bulkhead.glb",
+    "collision_file": "kit_collision/climb_bulkhead.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "service_framework",
+    "module": "service_framework",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      3.8,
+      4.4,
+      1.58
+    ],
+    "surfaces": [
+      {
+        "id": "service_framework.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.482,
+            0.2,
+            0.6418
+          ],
+          [
+            1.482,
+            0.2,
+            0.6418
+          ],
+          [
+            1.482,
+            4.4,
+            0.6418
+          ],
+          [
+            -1.482,
+            4.4,
+            0.6418
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.4
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.32,
+            0.6418
+          ],
+          [
+            0.0,
+            0.64,
+            0.6418
+          ],
+          [
+            0.0,
+            0.96,
+            0.6418
+          ],
+          [
+            0.0,
+            1.28,
+            0.6418
+          ],
+          [
+            0.0,
+            1.6,
+            0.6418
+          ],
+          [
+            0.0,
+            1.92,
+            0.6418
+          ],
+          [
+            0.0,
+            2.24,
+            0.6418
+          ],
+          [
+            0.0,
+            2.56,
+            0.6418
+          ],
+          [
+            0.0,
+            2.88,
+            0.6418
+          ],
+          [
+            0.0,
+            3.2,
+            0.6418
+          ],
+          [
+            0.0,
+            3.52,
+            0.6418
+          ],
+          [
+            0.0,
+            3.84,
+            0.6418
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_service_framework_post_0",
+        "shape": "cuboid",
+        "position": [
+          -1.596,
+          2.2,
+          0.5688
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.4,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_framework_post_1",
+        "shape": "cuboid",
+        "position": [
+          -1.596,
+          2.2,
+          -0.5688
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.4,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_framework_post_2",
+        "shape": "cuboid",
+        "position": [
+          1.596,
+          2.2,
+          0.5688
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.4,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_framework_post_3",
+        "shape": "cuboid",
+        "position": [
+          1.596,
+          2.2,
+          -0.5688
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.4,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.32,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.64,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.96,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.28,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.92,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.24,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.56,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.88,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.52,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_framework_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.84,
+          0.6038
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.634,
+        4.4,
+        0.6417999999999999
+      ],
+      [
+        1.634,
+        4.4,
+        0.6417999999999999
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.4,
+      -0.2844
+    ],
+    "top_out": [
+      0.0,
+      4.4,
+      -0.2844
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        5.02,
+        1.2218
+      ],
+      "size_m": [
+        2.7359999999999998,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.7418
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.6918
+      ],
+      "size_m": [
+        2.8499999999999996,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.4,
+        -0.0
+      ],
+      "size_m": [
+        3.8,
+        0.09,
+        1.58
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.2918
+    ],
+    "file": "kit/service_framework.glb",
+    "collision_file": "kit_collision/service_framework.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "maintenance_landing",
+    "module": "maintenance_landing",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      3.0,
+      2.75,
+      2.4
+    ],
+    "surfaces": [
+      {
+        "id": "maintenance_landing.front",
+        "modes": [
+          "ledge",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.35,
+            2.61,
+            1.2
+          ],
+          [
+            1.35,
+            2.61,
+            1.2
+          ],
+          [
+            1.35,
+            2.75,
+            1.2
+          ],
+          [
+            -1.35,
+            2.75,
+            1.2
+          ]
+        ],
+        "climb_height_range_m": [
+          2.61,
+          2.75
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_maintenance_landing_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.61,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.0,
+          0.28,
+          2.4
+        ]
+      },
+      {
+        "id": "COL_maintenance_landing_post_1",
+        "shape": "cuboid",
+        "position": [
+          -1.26,
+          1.25,
+          0.864
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.5,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_maintenance_landing_post_2",
+        "shape": "cuboid",
+        "position": [
+          -1.26,
+          1.25,
+          -0.864
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.5,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_maintenance_landing_post_3",
+        "shape": "cuboid",
+        "position": [
+          1.26,
+          1.25,
+          0.864
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.5,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_maintenance_landing_post_4",
+        "shape": "cuboid",
+        "position": [
+          1.26,
+          1.25,
+          -0.864
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.5,
+          0.22
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.29,
+        2.75,
+        1.2
+      ],
+      [
+        1.29,
+        2.75,
+        1.2
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      2.75,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      2.75,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        3.37,
+        1.78
+      ],
+      "size_m": [
+        2.16,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.3
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.25
+      ],
+      "size_m": [
+        2.25,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        2.75,
+        -0.0
+      ],
+      "size_m": [
+        3.0,
+        0.09,
+        2.4
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.85
+    ],
+    "file": "kit/maintenance_landing.glb",
+    "collision_file": "kit_collision/maintenance_landing.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "cross_braced_catwalk",
+    "module": "cross_braced_catwalk",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      5.8,
+      3.15,
+      2.5
+    ],
+    "surfaces": [
+      {
+        "id": "cross_braced_catwalk.front",
+        "modes": [
+          "ledge",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -2.61,
+            3.01,
+            1.25
+          ],
+          [
+            2.61,
+            3.01,
+            1.25
+          ],
+          [
+            2.61,
+            3.15,
+            1.25
+          ],
+          [
+            -2.61,
+            3.15,
+            1.25
+          ]
+        ],
+        "climb_height_range_m": [
+          3.01,
+          3.15
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_cross_braced_catwalk_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.01,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          5.8,
+          0.28,
+          2.5
+        ]
+      },
+      {
+        "id": "COL_cross_braced_catwalk_post_1",
+        "shape": "cuboid",
+        "position": [
+          -2.436,
+          1.45,
+          0.9
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.9,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_cross_braced_catwalk_post_2",
+        "shape": "cuboid",
+        "position": [
+          -2.436,
+          1.45,
+          -0.9
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.9,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_cross_braced_catwalk_post_3",
+        "shape": "cuboid",
+        "position": [
+          2.436,
+          1.45,
+          0.9
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.9,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_cross_braced_catwalk_post_4",
+        "shape": "cuboid",
+        "position": [
+          2.436,
+          1.45,
+          -0.9
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          2.9,
+          0.22
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -2.4939999999999998,
+        3.15,
+        1.25
+      ],
+      [
+        2.4939999999999998,
+        3.15,
+        1.25
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.15,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      3.15,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        3.77,
+        1.83
+      ],
+      "size_m": [
+        4.176,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.35
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.3
+      ],
+      "size_m": [
+        4.35,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.15,
+        -0.0
+      ],
+      "size_m": [
+        5.8,
+        0.09,
+        2.5
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.9
+    ],
+    "file": "kit/cross_braced_catwalk.glb",
+    "collision_file": "kit_collision/cross_braced_catwalk.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "reactor_support",
+    "module": "reactor_support",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.45,
+      5.4,
+      2.45
+    ],
+    "surfaces": [
+      {
+        "id": "reactor_support.wrap",
+        "modes": [
+          "climb"
+        ],
+        "geometry": "cylinder",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "radius_m": 1.225,
+        "climb_height_range_m": [
+          0.23,
+          5.300000000000001
+        ],
+        "grab_radius_m": 1.2850000000000001
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_reactor_support",
+        "shape": "trimesh",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "surface": "ricochet"
+      }
+    ],
+    "ledge": [
+      [
+        -1.0535,
+        5.4,
+        1.225
+      ],
+      [
+        1.0535,
+        5.4,
+        1.225
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      5.4,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      5.4,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        6.02,
+        1.805
+      ],
+      "size_m": [
+        1.764,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.325
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.275
+      ],
+      "size_m": [
+        1.8375000000000001,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        5.4,
+        -0.0
+      ],
+      "size_m": [
+        2.45,
+        0.09,
+        2.45
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.875
+    ],
+    "file": "kit/reactor_support.glb",
+    "collision_file": "kit_collision/reactor_support.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "service_tower",
+    "module": "service_tower",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      3.2,
+      6.5,
+      2.8
+    ],
+    "surfaces": [
+      {
+        "id": "service_tower.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.248,
+            0.2,
+            1.081
+          ],
+          [
+            1.248,
+            0.2,
+            1.081
+          ],
+          [
+            1.248,
+            6.5,
+            1.081
+          ],
+          [
+            -1.248,
+            6.5,
+            1.081
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          6.5
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.32,
+            1.081
+          ],
+          [
+            0.0,
+            0.64,
+            1.081
+          ],
+          [
+            0.0,
+            0.96,
+            1.081
+          ],
+          [
+            0.0,
+            1.28,
+            1.081
+          ],
+          [
+            0.0,
+            1.6,
+            1.081
+          ],
+          [
+            0.0,
+            1.92,
+            1.081
+          ],
+          [
+            0.0,
+            2.24,
+            1.081
+          ],
+          [
+            0.0,
+            2.56,
+            1.081
+          ],
+          [
+            0.0,
+            2.88,
+            1.081
+          ],
+          [
+            0.0,
+            3.2,
+            1.081
+          ],
+          [
+            0.0,
+            3.52,
+            1.081
+          ],
+          [
+            0.0,
+            3.84,
+            1.081
+          ],
+          [
+            0.0,
+            4.16,
+            1.081
+          ],
+          [
+            0.0,
+            4.48,
+            1.081
+          ],
+          [
+            0.0,
+            4.8,
+            1.081
+          ],
+          [
+            0.0,
+            5.12,
+            1.081
+          ],
+          [
+            0.0,
+            5.44,
+            1.081
+          ],
+          [
+            0.0,
+            5.76,
+            1.081
+          ],
+          [
+            0.0,
+            6.08,
+            1.081
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_service_tower_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          6.36,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.2,
+          0.28,
+          2.8
+        ]
+      },
+      {
+        "id": "COL_service_tower_post_1",
+        "shape": "cuboid",
+        "position": [
+          -1.6,
+          3.125,
+          1.008
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          6.25,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_tower_post_2",
+        "shape": "cuboid",
+        "position": [
+          -1.6,
+          3.125,
+          -1.008
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          6.25,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_tower_post_3",
+        "shape": "cuboid",
+        "position": [
+          1.6,
+          3.125,
+          1.008
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          6.25,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_tower_post_4",
+        "shape": "cuboid",
+        "position": [
+          1.6,
+          3.125,
+          -1.008
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          6.25,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.32,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.64,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.96,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.28,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.92,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.24,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.56,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.88,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.52,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.84,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_13",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.16,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_14",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.48,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_15",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.8,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_16",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          5.12,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_17",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          5.44,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_18",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          5.76,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_tower_rung_19",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          6.08,
+          1.043
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7520000000000002,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.3760000000000001,
+        6.5,
+        1.081
+      ],
+      [
+        1.3760000000000001,
+        6.5,
+        1.081
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      6.5,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      6.5,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        7.12,
+        1.661
+      ],
+      "size_m": [
+        2.304,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.181
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.131
+      ],
+      "size_m": [
+        2.4000000000000004,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        6.5,
+        -0.0
+      ],
+      "size_m": [
+        3.2,
+        0.09,
+        2.8
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.731
+    ],
+    "file": "kit/service_tower.glb",
+    "collision_file": "kit_collision/service_tower.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "actuator_bank",
+    "module": "actuator_bank",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.4,
+      4.6,
+      1.22
+    ],
+    "surfaces": [
+      {
+        "id": "actuator_bank.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -0.936,
+            0.2,
+            0.61
+          ],
+          [
+            0.936,
+            0.2,
+            0.61
+          ],
+          [
+            0.936,
+            4.6,
+            0.61
+          ],
+          [
+            -0.936,
+            4.6,
+            0.61
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.6
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.675
+          ],
+          [
+            0.0,
+            0.68,
+            0.675
+          ],
+          [
+            0.0,
+            1.02,
+            0.675
+          ],
+          [
+            0.0,
+            1.36,
+            0.675
+          ],
+          [
+            0.0,
+            1.7,
+            0.675
+          ],
+          [
+            0.0,
+            2.04,
+            0.675
+          ],
+          [
+            0.0,
+            2.38,
+            0.675
+          ],
+          [
+            0.0,
+            2.72,
+            0.675
+          ],
+          [
+            0.0,
+            3.06,
+            0.675
+          ],
+          [
+            0.0,
+            3.4,
+            0.675
+          ],
+          [
+            0.0,
+            3.74,
+            0.675
+          ],
+          [
+            0.0,
+            4.08,
+            0.675
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_actuator_bank_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.3,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.4,
+          4.6,
+          1.22
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.4,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.74,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_actuator_bank_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.08,
+          0.645
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.032,
+        4.6,
+        0.61
+      ],
+      [
+        1.032,
+        4.6,
+        0.61
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.6,
+      -0.2196
+    ],
+    "top_out": [
+      0.0,
+      4.6,
+      -0.2196
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        5.22,
+        1.19
+      ],
+      "size_m": [
+        1.728,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.71
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.66
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.6,
+        -0.0
+      ],
+      "size_m": [
+        2.4,
+        0.09,
+        1.22
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.26
+    ],
+    "file": "kit/actuator_bank.glb",
+    "collision_file": "kit_collision/actuator_bank.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "vertical_pipe_manifold",
+    "module": "vertical_pipe_manifold",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.8,
+      3.8,
+      1.0
+    ],
+    "surfaces": [
+      {
+        "id": "vertical_pipe_manifold.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.092,
+            0.2,
+            0.5
+          ],
+          [
+            1.092,
+            0.2,
+            0.5
+          ],
+          [
+            1.092,
+            3.8,
+            0.5
+          ],
+          [
+            -1.092,
+            3.8,
+            0.5
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          3.8
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_vertical_pipe_manifold_mount",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.9,
+          -0.38
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.8,
+          3.8,
+          0.18
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_pipe_0",
+        "shape": "cuboid",
+        "position": [
+          -1.12,
+          1.9,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.38,
+          3.46,
+          0.38
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_pipe_1",
+        "shape": "cuboid",
+        "position": [
+          -0.56,
+          1.9,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.38,
+          3.46,
+          0.38
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_pipe_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.9,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.38,
+          3.46,
+          0.38
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_pipe_3",
+        "shape": "cuboid",
+        "position": [
+          0.56,
+          1.9,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.38,
+          3.46,
+          0.38
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_pipe_4",
+        "shape": "cuboid",
+        "position": [
+          1.12,
+          1.9,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.38,
+          3.46,
+          0.38
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_header",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.64,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.8,
+          0.29,
+          0.64
+        ]
+      },
+      {
+        "id": "COL_vertical_pipe_manifold_crosspiece",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.356,
+          0.09
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.8,
+          0.135,
+          0.58
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.204,
+        3.8,
+        0.5
+      ],
+      [
+        1.204,
+        3.8,
+        0.5
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.8,
+      -0.18
+    ],
+    "top_out": [
+      0.0,
+      3.8,
+      -0.18
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.42,
+        1.08
+      ],
+      "size_m": [
+        2.016,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.6
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.55
+      ],
+      "size_m": [
+        2.0999999999999996,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.8,
+        -0.0
+      ],
+      "size_m": [
+        2.8,
+        0.09,
+        1.0
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.15
+    ],
+    "file": "kit/vertical_pipe_manifold.glb",
+    "collision_file": "kit_collision/vertical_pipe_manifold.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "vault_barrier",
+    "module": "vault_barrier",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.7,
+      0.94,
+      0.45
+    ],
+    "surfaces": [
+      {
+        "id": "vault_barrier.front",
+        "modes": [
+          "vault",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.215,
+            0.8,
+            0.225
+          ],
+          [
+            1.215,
+            0.8,
+            0.225
+          ],
+          [
+            1.215,
+            0.94,
+            0.225
+          ],
+          [
+            -1.215,
+            0.94,
+            0.225
+          ]
+        ],
+        "climb_height_range_m": [
+          0.8,
+          0.94
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_vault_barrier_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.47,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.7,
+          0.94,
+          0.45
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.161,
+        0.94,
+        0.225
+      ],
+      [
+        1.161,
+        0.94,
+        0.225
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      0.94,
+      -0.081
+    ],
+    "top_out": [
+      0.0,
+      0.94,
+      -0.081
+    ],
+    "vault_bounds": [
+      [
+        -1.161,
+        0.94,
+        0.225
+      ],
+      [
+        1.161,
+        0.94,
+        0.225
+      ]
+    ],
+    "clearance": {
+      "center": [
+        0.0,
+        1.56,
+        0.805
+      ],
+      "size_m": [
+        1.944,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.325
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.275
+      ],
+      "size_m": [
+        2.0250000000000004,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        0.94,
+        -0.0
+      ],
+      "size_m": [
+        2.7,
+        0.09,
+        0.45
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      2.875
+    ],
+    "file": "kit/vault_barrier.glb",
+    "collision_file": "kit_collision/vault_barrier.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "mantle_ledge",
+    "module": "mantle_ledge",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.1,
+      1.54,
+      0.8
+    ],
+    "surfaces": [
+      {
+        "id": "mantle_ledge.front",
+        "modes": [
+          "ledge",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -0.945,
+            1.4,
+            0.4
+          ],
+          [
+            0.945,
+            1.4,
+            0.4
+          ],
+          [
+            0.945,
+            1.54,
+            0.4
+          ],
+          [
+            -0.945,
+            1.54,
+            0.4
+          ]
+        ],
+        "climb_height_range_m": [
+          1.4,
+          1.54
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_mantle_ledge_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.77,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.1,
+          1.54,
+          0.8
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -0.903,
+        1.54,
+        0.4
+      ],
+      [
+        0.903,
+        1.54,
+        0.4
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      1.54,
+      -0.144
+    ],
+    "top_out": [
+      0.0,
+      1.54,
+      -0.144
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        2.16,
+        0.98
+      ],
+      "size_m": [
+        1.512,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.5
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.45
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        1.54,
+        -0.0
+      ],
+      "size_m": [
+        2.1,
+        0.09,
+        0.8
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.05
+    ],
+    "file": "kit/mantle_ledge.glb",
+    "collision_file": "kit_collision/mantle_ledge.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "wall_run_bulkhead",
+    "module": "wall_run_bulkhead",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      8.0,
+      3.3,
+      0.58
+    ],
+    "surfaces": [
+      {
+        "id": "wall_run_bulkhead.front",
+        "modes": [
+          "wall_run",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -3.12,
+            0.2,
+            0.29
+          ],
+          [
+            3.12,
+            0.2,
+            0.29
+          ],
+          [
+            3.12,
+            3.3,
+            0.29
+          ],
+          [
+            -3.12,
+            3.3,
+            0.29
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          3.3
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_wall_run_bulkhead_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.65,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          8.0,
+          3.3,
+          0.58
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -3.44,
+        3.3,
+        0.29
+      ],
+      [
+        3.44,
+        3.3,
+        0.29
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.3,
+      -0.1044
+    ],
+    "top_out": [
+      0.0,
+      3.3,
+      -0.1044
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        3.92,
+        0.87
+      ],
+      "size_m": [
+        5.76,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.39
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.34
+      ],
+      "size_m": [
+        6.0,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.3,
+        -0.0
+      ],
+      "size_m": [
+        8.0,
+        0.09,
+        0.58
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      2.94
+    ],
+    "file": "kit/wall_run_bulkhead.glb",
+    "collision_file": "kit_collision/wall_run_bulkhead.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "combat_mezzanine",
+    "module": "combat_mezzanine",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      5.5,
+      3.8,
+      4.1
+    ],
+    "surfaces": [
+      {
+        "id": "combat_mezzanine.front",
+        "modes": [
+          "ledge",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -2.475,
+            3.66,
+            2.05
+          ],
+          [
+            2.475,
+            3.66,
+            2.05
+          ],
+          [
+            2.475,
+            3.8,
+            2.05
+          ],
+          [
+            -2.475,
+            3.8,
+            2.05
+          ]
+        ],
+        "climb_height_range_m": [
+          3.66,
+          3.8
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_combat_mezzanine_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.66,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          5.5,
+          0.28,
+          4.1
+        ]
+      },
+      {
+        "id": "COL_combat_mezzanine_post_1",
+        "shape": "cuboid",
+        "position": [
+          -2.31,
+          1.775,
+          1.476
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.55,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_combat_mezzanine_post_2",
+        "shape": "cuboid",
+        "position": [
+          -2.31,
+          1.775,
+          -1.476
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.55,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_combat_mezzanine_post_3",
+        "shape": "cuboid",
+        "position": [
+          2.31,
+          1.775,
+          1.476
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.55,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_combat_mezzanine_post_4",
+        "shape": "cuboid",
+        "position": [
+          2.31,
+          1.775,
+          -1.476
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.55,
+          0.22
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -2.3649999999999998,
+        3.8,
+        2.05
+      ],
+      [
+        2.3649999999999998,
+        3.8,
+        2.05
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.8,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      3.8,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.42,
+        2.63
+      ],
+      "size_m": [
+        3.96,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      4.15
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        3.1
+      ],
+      "size_m": [
+        4.125,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.8,
+        -0.0
+      ],
+      "size_m": [
+        5.5,
+        0.09,
+        4.1
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      4.7
+    ],
+    "file": "kit/combat_mezzanine.glb",
+    "collision_file": "kit_collision/combat_mezzanine.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "damaged_pier",
+    "module": "damaged_pier",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      2.26,
+      4.25,
+      1.39
+    ],
+    "surfaces": [
+      {
+        "id": "damaged_pier.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -0.8814,
+            0.2,
+            0.695
+          ],
+          [
+            0.8814,
+            0.2,
+            0.695
+          ],
+          [
+            0.8814,
+            4.25,
+            0.695
+          ],
+          [
+            -0.8814,
+            4.25,
+            0.695
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.25
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.34,
+            0.76
+          ],
+          [
+            0.0,
+            0.68,
+            0.76
+          ],
+          [
+            0.0,
+            1.02,
+            0.76
+          ],
+          [
+            0.0,
+            1.36,
+            0.76
+          ],
+          [
+            0.0,
+            1.7,
+            0.76
+          ],
+          [
+            0.0,
+            2.04,
+            0.76
+          ],
+          [
+            0.0,
+            2.38,
+            0.76
+          ],
+          [
+            0.0,
+            2.72,
+            0.76
+          ],
+          [
+            0.0,
+            3.06,
+            0.76
+          ],
+          [
+            0.0,
+            3.4,
+            0.76
+          ],
+          [
+            0.0,
+            3.74,
+            0.76
+          ]
+        ]
+      },
+      {
+        "id": "damaged_pier.back",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "boundary": [
+          [
+            0.9492,
+            0.2,
+            -0.695
+          ],
+          [
+            -0.9492,
+            0.2,
+            -0.695
+          ],
+          [
+            -0.9492,
+            4.25,
+            -0.695
+          ],
+          [
+            0.9492,
+            4.25,
+            -0.695
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.25
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "damaged_pier.left",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            -1.13,
+            0.2,
+            -0.5838
+          ],
+          [
+            -1.13,
+            0.2,
+            0.5838
+          ],
+          [
+            -1.13,
+            4.25,
+            0.5838
+          ],
+          [
+            -1.13,
+            4.25,
+            -0.5838
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.25
+        ],
+        "hand_contact_inset_m": 0.065
+      },
+      {
+        "id": "damaged_pier.right",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ],
+        "boundary": [
+          [
+            1.13,
+            0.2,
+            0.5838
+          ],
+          [
+            1.13,
+            0.2,
+            -0.5838
+          ],
+          [
+            1.13,
+            4.25,
+            -0.5838
+          ],
+          [
+            1.13,
+            4.25,
+            0.5838
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.25
+        ],
+        "hand_contact_inset_m": 0.065
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_damaged_pier_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.125,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          2.26,
+          4.25,
+          1.39
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.34,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.68,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.02,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.36,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.04,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.38,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.72,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.06,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.4,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_damaged_pier_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.74,
+          0.73
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          1.26,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -0.9717999999999999,
+        4.25,
+        0.695
+      ],
+      [
+        0.9717999999999999,
+        4.25,
+        0.695
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.25,
+      -0.2502
+    ],
+    "top_out": [
+      0.0,
+      4.25,
+      -0.2502
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.87,
+        1.275
+      ],
+      "size_m": [
+        1.6271999999999998,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.795
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.745
+      ],
+      "size_m": [
+        1.8,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.25,
+        -0.0
+      ],
+      "size_m": [
+        2.26,
+        0.09,
+        1.39
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.345
+    ],
+    "file": "kit/damaged_pier.glb",
+    "collision_file": "kit_collision/damaged_pier.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "service_shaft",
+    "module": "service_shaft",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      3.8,
+      5.2,
+      2.6
+    ],
+    "surfaces": [
+      {
+        "id": "service_shaft.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.482,
+            0.2,
+            1.009
+          ],
+          [
+            1.482,
+            0.2,
+            1.009
+          ],
+          [
+            1.482,
+            5.2,
+            1.009
+          ],
+          [
+            -1.482,
+            5.2,
+            1.009
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          5.2
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.32,
+            1.009
+          ],
+          [
+            0.0,
+            0.64,
+            1.009
+          ],
+          [
+            0.0,
+            0.96,
+            1.009
+          ],
+          [
+            0.0,
+            1.28,
+            1.009
+          ],
+          [
+            0.0,
+            1.6,
+            1.009
+          ],
+          [
+            0.0,
+            1.92,
+            1.009
+          ],
+          [
+            0.0,
+            2.24,
+            1.009
+          ],
+          [
+            0.0,
+            2.56,
+            1.009
+          ],
+          [
+            0.0,
+            2.88,
+            1.009
+          ],
+          [
+            0.0,
+            3.2,
+            1.009
+          ],
+          [
+            0.0,
+            3.52,
+            1.009
+          ],
+          [
+            0.0,
+            3.84,
+            1.009
+          ],
+          [
+            0.0,
+            4.16,
+            1.009
+          ],
+          [
+            0.0,
+            4.48,
+            1.009
+          ],
+          [
+            0.0,
+            4.8,
+            1.009
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_service_shaft_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          5.06,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.8,
+          0.28,
+          2.6
+        ]
+      },
+      {
+        "id": "COL_service_shaft_post_1",
+        "shape": "cuboid",
+        "position": [
+          -1.9,
+          2.475,
+          0.936
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.95,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_shaft_post_2",
+        "shape": "cuboid",
+        "position": [
+          -1.9,
+          2.475,
+          -0.936
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.95,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_shaft_post_3",
+        "shape": "cuboid",
+        "position": [
+          1.9,
+          2.475,
+          0.936
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.95,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_shaft_post_4",
+        "shape": "cuboid",
+        "position": [
+          1.9,
+          2.475,
+          -0.936
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          4.95,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.32,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.64,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.96,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.28,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.92,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.24,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.56,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.88,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.52,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_12",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.84,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_13",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.16,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_14",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.48,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_service_shaft_rung_15",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.8,
+          0.971
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.268,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.634,
+        5.2,
+        1.009
+      ],
+      [
+        1.634,
+        5.2,
+        1.009
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      5.2,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      5.2,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        5.82,
+        1.589
+      ],
+      "size_m": [
+        2.7359999999999998,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.109
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.059
+      ],
+      "size_m": [
+        2.8499999999999996,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        5.2,
+        -0.0
+      ],
+      "size_m": [
+        3.8,
+        0.09,
+        2.6
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.659
+    ],
+    "file": "kit/service_shaft.glb",
+    "collision_file": "kit_collision/service_shaft.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "suspended_service_deck",
+    "module": "suspended_service_deck",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      3.3,
+      3.6,
+      2.7
+    ],
+    "surfaces": [
+      {
+        "id": "suspended_service_deck.front",
+        "modes": [
+          "ledge",
+          "mantle"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -1.485,
+            3.46,
+            1.35
+          ],
+          [
+            1.485,
+            3.46,
+            1.35
+          ],
+          [
+            1.485,
+            3.6,
+            1.35
+          ],
+          [
+            -1.485,
+            3.6,
+            1.35
+          ]
+        ],
+        "climb_height_range_m": [
+          3.46,
+          3.6
+        ],
+        "hand_contact_inset_m": 0.055
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_suspended_service_deck_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.46,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          3.3,
+          0.28,
+          2.7
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -1.4189999999999998,
+        3.6,
+        1.35
+      ],
+      [
+        1.4189999999999998,
+        3.6,
+        1.35
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      3.6,
+      -0.42
+    ],
+    "top_out": [
+      0.0,
+      3.6,
+      -0.42
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.22,
+        1.93
+      ],
+      "size_m": [
+        2.376,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      3.45
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        2.4
+      ],
+      "size_m": [
+        2.4749999999999996,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        3.6,
+        -0.0
+      ],
+      "size_m": [
+        3.3,
+        0.09,
+        2.7
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      4.0
+    ],
+    "file": "kit/suspended_service_deck.glb",
+    "collision_file": "kit_collision/suspended_service_deck.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  },
+  {
+    "id": "traverse_bridge",
+    "module": "traverse_bridge",
+    "origin": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "size_m": [
+      5.2,
+      4.15,
+      2.2
+    ],
+    "surfaces": [
+      {
+        "id": "traverse_bridge.front",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "boundary": [
+          [
+            -2.028,
+            0.2,
+            0.865
+          ],
+          [
+            2.028,
+            0.2,
+            0.865
+          ],
+          [
+            2.028,
+            4.15,
+            0.865
+          ],
+          [
+            -2.028,
+            4.15,
+            0.865
+          ]
+        ],
+        "climb_height_range_m": [
+          0.2,
+          4.15
+        ],
+        "hand_contact_inset_m": 0.055,
+        "grip_rails": [
+          [
+            0.0,
+            0.32,
+            0.865
+          ],
+          [
+            0.0,
+            0.64,
+            0.865
+          ],
+          [
+            0.0,
+            0.96,
+            0.865
+          ],
+          [
+            0.0,
+            1.28,
+            0.865
+          ],
+          [
+            0.0,
+            1.6,
+            0.865
+          ],
+          [
+            0.0,
+            1.92,
+            0.865
+          ],
+          [
+            0.0,
+            2.24,
+            0.865
+          ],
+          [
+            0.0,
+            2.56,
+            0.865
+          ],
+          [
+            0.0,
+            2.88,
+            0.865
+          ],
+          [
+            0.0,
+            3.2,
+            0.865
+          ],
+          [
+            0.0,
+            3.52,
+            0.865
+          ]
+        ]
+      }
+    ],
+    "collision": [
+      {
+        "id": "COL_traverse_bridge_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.01,
+          -0.0
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          5.2,
+          0.28,
+          2.2
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_post_1",
+        "shape": "cuboid",
+        "position": [
+          -2.6,
+          1.95,
+          0.792
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.9000000000000004,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_post_2",
+        "shape": "cuboid",
+        "position": [
+          -2.6,
+          1.95,
+          -0.792
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.9000000000000004,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_post_3",
+        "shape": "cuboid",
+        "position": [
+          2.6,
+          1.95,
+          0.792
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.9000000000000004,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_post_4",
+        "shape": "cuboid",
+        "position": [
+          2.6,
+          1.95,
+          -0.792
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          0.19,
+          3.9000000000000004,
+          0.22
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.32,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.64,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.96,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.28,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_6",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.92,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_7",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.24,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_8",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.56,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_9",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.88,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_10",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      },
+      {
+        "id": "COL_traverse_bridge_rung_11",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.52,
+          0.827
+        ],
+        "surface": "ricochet",
+        "size_m": [
+          4.472,
+          0.082,
+          0.075
+        ]
+      }
+    ],
+    "ledge": [
+      [
+        -2.236,
+        4.15,
+        0.865
+      ],
+      [
+        2.236,
+        4.15,
+        0.865
+      ]
+    ],
+    "mantle_target": [
+      0.0,
+      4.15,
+      -0.396
+    ],
+    "top_out": [
+      0.0,
+      4.15,
+      -0.396
+    ],
+    "vault_bounds": [],
+    "clearance": {
+      "center": [
+        0.0,
+        4.77,
+        1.445
+      ],
+      "size_m": [
+        3.7439999999999998,
+        1.7,
+        1.08
+      ]
+    },
+    "enemy_approach": [
+      0.0,
+      0.0,
+      2.965
+    ],
+    "stacking_region": {
+      "center": [
+        0.0,
+        0.0,
+        1.915
+      ],
+      "size_m": [
+        3.9000000000000004,
+        0.18,
+        1.9
+      ]
+    },
+    "support_surface": {
+      "center": [
+        0.0,
+        4.15,
+        -0.0
+      ],
+      "size_m": [
+        5.2,
+        0.09,
+        2.2
+      ]
+    },
+    "safe_exit": [
+      0.0,
+      0.0,
+      3.515
+    ],
+    "file": "kit/traverse_bridge.glb",
+    "collision_file": "kit_collision/traverse_bridge.glb",
+    "source": "source/industrial_traversal_kit.blend"
+  }
+]
