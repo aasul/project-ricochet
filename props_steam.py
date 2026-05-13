@@ -148,3 +148,119 @@ def portal():
         for bone, sign, speed in (("ring_outer", 1, 90), ("ring_inner", -1, 90))
     } | {"core_iris": {0: opened, duration: opened}})
 
+
+def cursed_contract():
+    name = "shrine_cursed_contract"
+    rig = armature(name + "_rig", {
+        "root": ((0, 0, 0), (0, 0, 0.32), None),
+        "crystal": ((0, 0, 1.96), (0, 0, 2.14), "root"),
+        "cage_upper": ((0, 0, 2.31), (0, 0, 2.53), "root"),
+        "cage_lower": ((0, 0, 1.43), (0, 0, 1.63), "root"),
+    })
+    base = Parts()
+    base.shell((0, 0, 0), ((0, 0.60), (0.09, 0.65), (0.21, 0.56), (0.31, 0.38)), "iron")
+    base.shell((0, 0, 0), ((0.24, 0.41), (0.52, 0.34), (1.18, 0.29), (1.46, 0.43)),
+               "obsidian", sides=6)
+    base.blade([(-0.13, 0.38), (0.13, 0.38), (0.20, 1.27),
+                (0, 1.42), (-0.20, 1.27)], -0.22, -0.345, "crimson")
+    base.beam((0, -0.347, 0.53), (0, -0.355, 1.28), 0.039, "magenta", tip=0.016, sides=4)
+    mount(rig, "root", base)
+    for bone, z, sign in (("cage_upper", 2.31, -1), ("cage_lower", 1.43, 1)):
+        cage = Parts()
+        ring(cage, (0, 0, z), 0.34, 0.067, "obsidian", sides=6)
+        ring(cage, (0, 0, z + 0.083 * sign), 0.33, 0.013, "magenta", sides=6)
+        for i in range(3):
+            angle = i * tau / 3 + (tau / 6 if sign < 0 else 0)
+            x, y = cos(angle), sin(angle)
+            points = [(0.29 * x, 0.29 * y, z - 0.221 * sign),
+                      (0.47 * x, 0.47 * y, z + 0.11 * sign),
+                      (0.41 * x, 0.41 * y, z + 0.38 * sign)]
+            cage.beam(points[0], points[1], 0.079, "obsidian", sides=4)
+            cage.beam(points[1], points[2], 0.065, "crimson", tip=0.006, sides=4)
+        mount(rig, bone, cage)
+    crystal = Parts()
+    for x, y, z, width, low, high in ((-0.08, 0.012, 1.98, 0.17, -0.31, 0.36),
+                                      (0.15, -0.041, 1.93, 0.105, -0.29, 0.25),
+                                      (0.02, 0.175, 1.89, 0.078, -0.23, 0.31)):
+        crystal.shell((x, y, z), ((low, 0.01), (-0.07, width), (0.13, width * 0.74),
+                                  (high, 0.003)), "crimson", sides=5)
+        crystal.beam((x, y - width * 0.78, z - 0.09), (x + 0.04, y - width * 0.3, z + high - 0.03),
+                     0.029, "magenta", tip=0.006, sides=4)
+    mount(rig, "crystal", crystal)
+    clips = STEAM_CLIPS[name]
+    duration = clips["idle_active"]
+    add_clip(rig, "idle_active", duration, {
+        "crystal": {i * duration // 4: Pose((0, 0, 0.07 * (i % 2)), (0, 0, i * 90))
+                    for i in range(5)},
+        "cage_upper": {30: Pose((0, 0, 0.041), (0, 0, 20))},
+        "cage_lower": {30: Pose((0, 0, -0.041), (0, 0, -20))},
+    })
+    off = Pose((0, 0, -0.64), scale=0.16)
+    upper = Pose((0, 0, -0.16), (0, 0, 35))
+    lower = Pose((0, 0, -0.05), (0, 0, -35))
+    impact = STEAM_IMPACTS[name]["activate"][1]
+    add_clip(rig, "activate", clips["activate"], {
+        "crystal": {10: Pose((0, 0, 0.22), (0, 0, 80), 1.15),
+                    impact: Pose((0, 0, 0.16), (0, 0, 174), 1.36),
+                    29: Pose((0, 0, -0.45), (0, 0, 290), 0.44), 38: off},
+        "cage_upper": {impact: Pose((0, 0, 0.15), (0, 0, 53)), 38: upper},
+        "cage_lower": {impact: Pose((0, 0, -0.18), (0, 0, -53)), 38: lower},
+    })
+    add_clip(rig, "idle_depleted", clips["idle_depleted"], {
+        "crystal": {0: off, 36: Pose((0, 0, -0.61), scale=0.21), 72: off},
+        "cage_upper": {0: upper, 36: Pose(upper.offset, (0, 0, 39)), 72: upper},
+        "cage_lower": {0: lower, 72: lower},
+    })
+
+
+def cryo_shard():
+    part = Parts()
+    part.blade([(-0.21, -0.13), (-0.06, -0.19), (0.13, -0.15), (0.23, 0.10),
+                (0.06, 0.22), (-0.10, 0.11)], 0.095, -0.08, "steel")
+    for x, z, r, top in ((-0.10, 0.014, 0.078, 0.225), (0.055, 0.06, 0.102, 0.202),
+                         (0.138, -0.073, 0.057, 0.12)):
+        part.shell((x, -0.071, z), ((-0.105, r * 0.44), (0, r), (top - 0.045, r * 0.22),
+                                     (top, 0.003)), "frost", sides=5)
+        part.beam((x, -0.07 - r, z), (x + r * 0.15, -0.076, z + top),
+                  0.014, "cyan", tip=0.003, sides=4)
+    part.mesh("debris_cryo_shard", origin=None)
+
+
+def reactor_coil():
+    part = Parts()
+    points = [(0.205 * cos(i * tau / 12), 0.205 * sin(i * tau / 12), (i - 4) * 0.010) for i in range(10)]
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        part.beam(a, b, 0.037, "copper", sides=6)
+        dx, dy = (0.026 * cos((i + 0.5) * tau / 12), 0.026 * sin((i + 0.5) * tau / 12))
+        part.beam((a[0] - dx, a[1] - dy, a[2]), (b[0] - dx, b[1] - dy, b[2]),
+                  0.019, "amber", sides=4)
+    for i in (0, 3, 6, 9):
+        x, y, z = points[i]
+        part.box((x, y, z), (0.084, 0.087, 0.083), "iron", chamfer=0.013)
+    for i in (0, -1):
+        x, y, z = points[i]
+        part.beam((x, y, z), (x * 0.80, y * 0.80, z + 0.052), 0.022, "amber", tip=0.004, sides=4)
+    part.mesh("debris_reactor_coil", origin=None)
+
+
+def scrap_cell():
+    part = Parts()
+    part.shell((0, 0, 0), ((-0.11, 0.145), (-0.075, 0.225), (0.075, 0.225), (0.11, 0.145)), "iron")
+    part.shell((0, 0, 0), ((-0.048, 0.227), (-0.026, 0.23), (0.026, 0.23), (0.048, 0.227)), "gold")
+    for sign in (-1, 1):
+        z = 0.11 * sign
+        ring(part, (0, 0, z), 0.122, 0.015, "gold", sides=8)
+        octahedron(part, (0, 0, z), 0.099, -0.032, 0.032, "amber")
+        for x in (-0.158, 0.158):
+            part.box((x, 0, 0.074 * sign), (0.047, 0.15, 0.05), "steel", chamfer=0.009)
+    part.mesh("pickup_scrap_cell", origin=None)
+
+
+ASSETS = {
+    "forge_terminal": forge,
+    "biome_portal": portal,
+    "shrine_cursed_contract": cursed_contract,
+    "debris_cryo_shard": cryo_shard,
+    "debris_reactor_coil": reactor_coil,
+    "pickup_scrap_cell": scrap_cell,
+}
