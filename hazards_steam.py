@@ -168,3 +168,83 @@ def gravity_well():
     })
 
 
+def cryo_mine():
+    name = "hazard_cryo_mine"
+    rig = armature(name + "_rig", {
+        "root": ((0, 0, 0), (0, 0, 0.21), None),
+        "core_crystal": ((0, 0, 0.86), (0, 0, 1.04), "root"),
+    })
+    base = Parts()
+    base.shell((0, 0, 0), ((0, 0.44), (0.075, 0.51), (0.22, 0.46), (0.35, 0.33)), "iron", sides=6)
+    base.shell((0, 0, 0), ((0.22, 0.32), (0.44, 0.40), (0.58, 0.32)), "steel", sides=6)
+    for i in range(6):
+        a = i * tau / 6
+        x, y = cos(a), sin(a)
+        base.beam((0.35 * x, 0.35 * y, 0.38), (0.29 * x, 0.29 * y, 1.13),
+                  0.055, "steel", tip=0.046, sides=4)
+        base.beam((0.37 * x, 0.37 * y, 0.48), (0.54 * x, 0.54 * y, 1.16),
+                  0.096, "frost", tip=0.006, sides=4)
+    ring(base, (0, 0, 1.13), 0.29, 0.05, "iron", sides=6)
+    ring(base, (0, 0, 1.161), 0.244, 0.014, "cyan", sides=6)
+    mount(rig, "root", base)
+    shard = Parts()
+    shard.shell((0, 0, 0.86), ((-0.36, 0.01), (-0.10, 0.22), (0.19, 0.198), (0.64, 0.003)),
+                "frost", sides=5)
+    shard.beam((0, -0.20, 0.79), (0, -0.021, 1.45), 0.043, "cyan", tip=0.004, sides=4)
+    mount(rig, "core_crystal", shard)
+    add_clip(rig, "idle_pulse", STEAM_CLIPS[name]["idle_pulse"], {
+        "core_crystal": {9: Pose((0, 0, 0.028), (0, 0, 90)),
+                         18: Pose((0, 0, 0.069), (0, 0, 180), 1.08),
+                         27: Pose((0, 0, 0.028), (0, 0, 270)), 36: Pose(angles=(0, 0, 360))},
+    })
+
+
+def bounce_bumper():
+    name = "hazard_bounce_bumper"
+    rig = armature(name + "_rig", {
+        "root": ((0, 0, 0), (0, 0, 0.24), None),
+        "bumper_ring": ((0, 0, 1.43), (0, 0, 1.63), "root"),
+        "cap": ((0, 0, 1.81), (0, 0, 2.04), "root"),
+    })
+    base = Parts()
+    base.shell((0, 0, 0), ((0, 0.68), (0.11, 0.76), (0.27, 0.68), (0.34, 0.52)), "iron")
+    base.shell((0, 0, 0), ((0.28, 0.49), (0.42, 0.43), (1.19, 0.31), (1.83, 0.27)), "steel")
+    base.shell((0, 0, 0), ((0.39, 0.49), (0.52, 0.46), (0.58, 0.40)), "hazard")
+    for i in range(4):
+        a = i * tau / 4
+        x, y = cos(a), sin(a)
+        base.beam((0.46 * x, 0.46 * y, 0.31), (0.34 * x, 0.34 * y, 1.26),
+                  0.08, "iron", tip=0.064, sides=6)
+        base.beam((0.43 * x, 0.43 * y, 0.52), (0.36 * x, 0.36 * y, 1.02),
+                  0.021, "amber", sides=4)
+    mount(rig, "root", base)
+    bumper = Parts()
+    bumper.shell((0, 0, 1.43), ((-0.25, 0.55), (-0.13, 0.75), (0.13, 0.75), (0.25, 0.56)), "iron",
+                 sides=12)
+    ring(bumper, (0, 0, 1.47), 0.733, 0.025, "cyan", sides=12)
+    ring(bumper, (0, 0, 1.35), 0.729, 0.026, "amber", sides=12)
+    mount(rig, "bumper_ring", bumper)
+    cap = Parts()
+    cap.shell((0, 0, 1.81), ((-0.21, 0.29), (0.00, 0.42), (0.14, 0.49), (0.29, 0.38)), "steel")
+    ring(cap, (0, 0, 2.098), 0.286, 0.014, "cyan", sides=8)
+    cap.shell((0, 0, 2.092), ((-0.019, 0.21), (0.014, 0.15)), "amber")
+    mount(rig, "cap", cap)
+    clips = STEAM_CLIPS[name]
+    add_clip(rig, "idle", clips["idle"], {
+        "bumper_ring": {18: Pose(scale=1.035)}, "cap": {18: Pose((0, 0, 0.014))},
+    })
+    impact = STEAM_IMPACTS[name]["rebound_hit"][1]
+    add_clip(rig, "rebound_hit", clips["rebound_hit"], {
+        "cap": {impact: Pose((0, 0, -0.16)), 8: Pose((0, 0, 0.14)), 12: Pose((0, 0, -0.043))},
+        "bumper_ring": {impact: Pose((0, 0, -0.10), scale=0.82),
+                        8: Pose((0, 0, 0.11), scale=1.22), 12: Pose(scale=0.94)},
+    })
+
+
+ASSETS = {
+    "hazard_laser_pylon": laser_pylon,
+    "hazard_crusher_piston": crusher,
+    "hazard_gravity_well": gravity_well,
+    "hazard_cryo_mine": cryo_mine,
+    "hazard_bounce_bumper": bounce_bumper,
+}
