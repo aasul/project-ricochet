@@ -99,3 +99,72 @@ def crusher():
     lamp.box((0.079, -0.619, 3.762), (0.06, 0.04, 0.06), "red", chamfer=0.008)
     mount(rig, "warning_lamp", lamp)
 
+    clips = STEAM_CLIPS[name]
+    add_clip(rig, "idle_raised", clips["idle_raised"], {
+        "warning_lamp": {15: Pose(angles=(0, 37, 0), scale=1.12)},
+        "piston_head": {15: Pose((0, 0, -0.018))},
+    })
+    armed = Pose((0, 0, 0.13))
+    amber = Pose(angles=(0, 0, 0), scale=1.28)
+    add_clip(rig, "windup", clips["windup"], {
+        "piston_head": {9: Pose((0, 0, 0.056)), 20: armed},
+        "warning_lamp": {5: amber, 10: Pose(scale=0.72), 15: amber, 20: amber},
+    })
+    impact = STEAM_IMPACTS[name]["slam_impact"][1]
+    stroke = {0: armed.offset[2], 5: -0.14, impact: -2.24, 13: -2.12, 17: -2.23, 24: -2.23}
+    add_clip(rig, "slam_impact", clips["slam_impact"], {
+        "piston_head": {frame: Pose((0, 0, travel)) for frame, travel in stroke.items()},
+        **{bone: {frame: Pose((0, 0, min(0, travel * fraction))) for frame, travel in stroke.items()}
+           for bone, fraction in (("ram_stage_upper", 0.39), ("ram_stage_lower", 0.73))},
+        "warning_lamp": {0: amber, impact: Pose(scale=1.49), 16: Pose(scale=0.88)},
+    })
+
+
+def gravity_well():
+    name = "hazard_gravity_well"
+    rig = armature(name + "_rig", {
+        "root": ((0, 0, 0), (0, 0, 0.23), None),
+        "grav_ring": ((0, 0, 0.42), (0, 0, 0.57), "root"),
+        "singularity_core": ((0, 0, 0.62), (0, 0, 0.78), "root"),
+    })
+    base = Parts()
+    base.shell((0, 0, 0), ((0, 1.03), (0.10, 1.19), (0.21, 1.19), (0.29, 0.97)), "iron")
+    ring(base, (0, 0, 0.255), 0.99, 0.053, "steel", sides=8)
+    ring(base, (0, 0, 0.298), 0.83, 0.027, "violet", sides=8)
+    for i in range(8):
+        a = i * tau / 8
+        x, y = cos(a), sin(a)
+        base.box((0.91 * x, 0.91 * y, 0.28), (0.20, 0.33, 0.16), "steel",
+                 chamfer=0.035, rotation=(0, 0, a))
+        base.box((0.92 * x, 0.92 * y, 0.363), (0.054, 0.174, 0.022), "cyan",
+                 chamfer=0.008, rotation=(0, 0, a))
+    mount(rig, "root", base)
+    gyro = Parts()
+    ring(gyro, (0, 0, 0.42), 0.67, 0.043, "obsidian", sides=12)
+    ring(gyro, (0, 0, 0.458), 0.63, 0.019, "violet", sides=12)
+    for x in (-0.60, 0.60):
+        gyro.beam((x, 0, 0.43), (0.41 * x, 0, 0.72), 0.07, "steel", tip=0.018, sides=4)
+    mount(rig, "grav_ring", gyro)
+    core = Parts()
+    octahedron(core, (0, 0, 0.62), 0.26, -0.24, 0.26, "obsidian")
+    for z in (0.52, 0.62, 0.72):
+        ring(core, (0, 0, z), 0.23 - abs(z - 0.62), 0.018, "violet", sides=8)
+    octahedron(core, (0, -0.11, 0.64), 0.15, -0.15, 0.17, "cyan")
+    mount(rig, "singularity_core", core)
+    clips = STEAM_CLIPS[name]
+    duration = clips["idle_pull"]
+    add_clip(rig, "idle_pull", duration, {
+        "grav_ring": {i * duration // 4: Pose(angles=(8 * (i % 2), 0, i * 90)) for i in range(5)},
+        "singularity_core": {i * duration // 4: Pose((0, 0, 0.08 * (i % 2)), (0, 0, -i * 90))
+                             for i in range(5)},
+    })
+    impact = STEAM_IMPACTS[name]["pulse_eject"][1]
+    add_clip(rig, "pulse_eject", clips["pulse_eject"], {
+        "grav_ring": {7: Pose(angles=(8, 0, 30), scale=0.75),
+                      impact: Pose((0, 0, 0.09), (0, 0, 85), 1.26), 19: Pose(angles=(0, 0, 155))},
+        "singularity_core": {7: Pose((0, 0, -0.075), (0, 0, -50), 0.68),
+                             impact: Pose((0, 0, 0.54), (0, 0, -125), 1.36),
+                             18: Pose((0, 0, 0.22), (0, 0, -220)), 24: Pose(angles=(0, 0, -360))},
+    })
+
+
