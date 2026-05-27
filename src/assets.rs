@@ -2377,3 +2377,1010 @@ fn poll_and_finalize_assets(
     let platform_tex = images.add(make_platform_texture());
     let jump_pad_tex = images.add(make_jump_pad_texture());
 
+    let floor_mat = materials.add(StandardMaterial {
+        base_color_texture: Some(floor_tex.clone()),
+        perceptual_roughness: 0.85,
+        metallic: 0.16,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(32.0)),
+        ..default()
+    });
+    let pit_floor_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.68, 0.62, 0.58),
+        base_color_texture: Some(floor_tex.clone()),
+        perceptual_roughness: 0.82,
+        metallic: 0.25,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(22.0)),
+        ..default()
+    });
+    let cryo_floor_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.62, 0.84, 0.98),
+        base_color_texture: Some(floor_tex.clone()),
+        perceptual_roughness: 0.32,
+        metallic: 0.35,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(32.0)),
+        ..default()
+    });
+    let cryo_ice_zone_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.45, 0.90, 1.0, 0.78),
+        emissive: LinearRgba::rgb(0.25, 1.4, 2.2),
+        perceptual_roughness: 0.08,
+        metallic: 0.25,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    });
+    let reactor_floor_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.76, 0.42, 0.58),
+        base_color_texture: Some(floor_tex),
+        perceptual_roughness: 0.74,
+        metallic: 0.42,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(32.0)),
+        ..default()
+    });
+    let laser_beam_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.16, 0.32, 0.92),
+        emissive: LinearRgba::rgb(8.5, 0.9, 1.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let cryo_shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.35, 0.92, 1.0, 0.86),
+        emissive: LinearRgba::rgb(0.8, 5.8, 8.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let portal_beacon_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.24, 0.90, 1.0, 0.32),
+        emissive: LinearRgba::rgb(0.6, 5.2, 6.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let forge_beacon_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.68, 0.16, 0.28),
+        emissive: LinearRgba::rgb(5.8, 3.0, 0.4),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let cursed_shrine_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.85, 0.20, 1.0, 0.30),
+        emissive: LinearRgba::rgb(5.0, 0.6, 7.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_vampiric_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.12, 0.22, 0.78),
+        emissive: LinearRgba::rgb(6.2, 0.35, 0.55),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_splitter_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.20, 1.0, 0.42, 0.78),
+        emissive: LinearRgba::rgb(0.6, 6.0, 1.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_magnetic_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.20, 0.88, 1.0, 0.78),
+        emissive: LinearRgba::rgb(0.5, 4.8, 6.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_juggernaut_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.80, 0.18, 0.82),
+        emissive: LinearRgba::rgb(6.5, 4.4, 0.4),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_volatile_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.42, 0.08, 0.82),
+        emissive: LinearRgba::rgb(7.2, 2.2, 0.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_phase_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.76, 0.26, 1.0, 0.80),
+        emissive: LinearRgba::rgb(4.8, 0.9, 7.6),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_armored_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.88, 0.84, 0.62, 0.86),
+        emissive: LinearRgba::rgb(5.5, 4.8, 2.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_frenzied_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.30, 0.05, 0.84),
+        emissive: LinearRgba::rgb(7.8, 1.6, 0.25),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_shielded_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.18, 0.72, 1.0, 0.84),
+        emissive: LinearRgba::rgb(0.6, 4.4, 7.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_regenerating_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.16, 1.0, 0.56, 0.82),
+        emissive: LinearRgba::rgb(0.5, 6.4, 2.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let affix_support_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.45, 0.52, 1.0, 0.82),
+        emissive: LinearRgba::rgb(2.2, 2.8, 7.4),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let wall_mat = materials.add(StandardMaterial {
+        base_color_texture: Some(wall_tex.clone()),
+        perceptual_roughness: 0.78,
+        metallic: 0.35,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::new(40.0, 4.5)),
+        ..default()
+    });
+    let pillar_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.84, 0.72, 0.65),
+        base_color_texture: Some(wall_tex),
+        perceptual_roughness: 0.72,
+        metallic: 0.45,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::new(2.0, 5.0)),
+        ..default()
+    });
+    let trim_hazard_mat = materials.add(StandardMaterial {
+        base_color_texture: Some(hazard_tex),
+        emissive: LinearRgba::rgb(0.45, 0.22, 0.02),
+        perceptual_roughness: 0.6,
+        metallic: 0.2,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::new(16.0, 1.0)),
+        ..default()
+    });
+    let platform_mat = materials.add(StandardMaterial {
+        base_color_texture: Some(platform_tex.clone()),
+        perceptual_roughness: 0.72,
+        metallic: 0.42,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::splat(8.0)),
+        ..default()
+    });
+    let catwalk_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.76, 0.82, 0.88),
+        base_color_texture: Some(platform_tex.clone()),
+        perceptual_roughness: 0.65,
+        metallic: 0.52,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::new(18.0, 2.5)),
+        ..default()
+    });
+    let ramp_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.86, 0.82, 0.76),
+        base_color_texture: Some(platform_tex),
+        perceptual_roughness: 0.75,
+        metallic: 0.38,
+        uv_transform: bevy::math::Affine2::from_scale(Vec2::new(4.0, 6.0)),
+        ..default()
+    });
+    let railing_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.22, 0.24, 0.28),
+        perceptual_roughness: 0.55,
+        metallic: 0.65,
+        ..default()
+    });
+    let jump_pad_mat = materials.add(StandardMaterial {
+        base_color_texture: Some(jump_pad_tex.clone()),
+        emissive: LinearRgba::rgb(0.4, 2.4, 3.0),
+        perceptual_roughness: 0.3,
+        metallic: 0.6,
+        ..default()
+    });
+    let pinball_bumper_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.18, 0.92, 1.0),
+        base_color_texture: Some(jump_pad_tex),
+        emissive: LinearRgba::rgb(0.45, 4.8, 6.2),
+        perceptual_roughness: 0.22,
+        metallic: 0.75,
+        ..default()
+    });
+
+    let hit_flash_mat = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        emissive: LinearRgba::rgb(5.5, 2.6, 0.7),
+        unlit: true,
+        ..default()
+    });
+    let elite_aura_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.18, 0.08, 0.65),
+        emissive: LinearRgba::rgb(4.2, 0.45, 0.1),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let brute_telegraph_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.55, 0.05, 0.8),
+        emissive: LinearRgba::rgb(6.0, 1.8, 0.1),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let spawn_portal_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.24, 0.12, 0.78),
+        emissive: LinearRgba::rgb(5.8, 0.9, 0.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.62, 0.15, 0.75),
+        emissive: LinearRgba::rgb(4.5, 1.8, 0.25),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let overdrive_shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.22, 0.06, 0.85),
+        emissive: LinearRgba::rgb(7.5, 0.8, 0.1),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let explosion_shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.48, 0.05, 0.85),
+        emissive: LinearRgba::rgb(7.0, 2.4, 0.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let parry_shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.65, 0.98, 1.0, 0.90),
+        emissive: LinearRgba::rgb(3.5, 7.5, 8.5),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let lootbox_shockwave_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.25, 1.0, 0.58, 0.85),
+        emissive: LinearRgba::rgb(0.9, 6.2, 2.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let lootbox_beacon_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.20, 1.0, 0.58, 0.24),
+        emissive: LinearRgba::rgb(0.45, 3.8, 1.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let tether_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.25, 0.95, 1.0),
+        emissive: LinearRgba::rgb(0.6, 3.8, 4.5),
+        unlit: true,
+        ..default()
+    });
+    let spark_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(1.0, 0.8, 0.3),
+        emissive: LinearRgba::rgb(6.0, 3.2, 0.6),
+        unlit: true,
+        ..default()
+    });
+    let xp_shard_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.15, 0.92, 1.0),
+        emissive: LinearRgba::rgb(0.3, 3.2, 4.2),
+        perceptual_roughness: 0.2,
+        metallic: 0.5,
+        ..default()
+    });
+    let health_shard_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.25, 1.0, 0.45),
+        emissive: LinearRgba::rgb(0.5, 3.8, 1.2),
+        perceptual_roughness: 0.2,
+        metallic: 0.4,
+        ..default()
+    });
+    let barrel_respawn_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.45, 0.1, 0.45),
+        emissive: LinearRgba::rgb(3.0, 1.0, 0.1),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let blood_mist_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.65, 0.04, 0.06, 0.86),
+        emissive: LinearRgba::rgb(3.4, 0.14, 0.10),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let blood_spark_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.86, 0.04, 0.06),
+        emissive: LinearRgba::rgb(2.6, 0.10, 0.08),
+        perceptual_roughness: 0.14,
+        metallic: 0.06,
+        ..default()
+    });
+    let glory_glow_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.48, 0.10, 0.90),
+        emissive: LinearRgba::rgb(6.8, 2.2, 0.35),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let siphon_tether_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.68, 0.22, 1.0, 0.88),
+        emissive: LinearRgba::rgb(4.2, 0.9, 6.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let mortar_telegraph_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.28, 0.08, 0.72),
+        emissive: LinearRgba::rgb(6.5, 1.4, 0.25),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let mortar_shell_mat = materials.add(StandardMaterial {
+        base_color: Color::srgb(1.0, 0.45, 0.12),
+        emissive: LinearRgba::rgb(7.5, 2.6, 0.35),
+        unlit: true,
+        ..default()
+    });
+    let shrine_glow_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.95, 0.10, 0.18, 0.28),
+        emissive: LinearRgba::rgb(4.8, 0.3, 0.5),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let relic_gold_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.82, 0.24, 0.85),
+        emissive: LinearRgba::rgb(6.2, 4.4, 0.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let boss_shield_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.95, 0.18, 0.48, 0.82),
+        emissive: LinearRgba::rgb(6.8, 0.8, 2.8),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let volt_lightning_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.28, 0.92, 1.0, 0.90),
+        emissive: LinearRgba::rgb(1.4, 6.4, 8.2),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+
+    let shockwave_mesh = meshes.add(Torus::new(0.86, 1.0));
+    let tether_mesh = meshes.add(Cylinder::new(0.045, 1.0));
+    let spark_mesh = meshes.add(Cuboid::new(0.10, 0.10, 0.22));
+    let shard_mesh = meshes.add(Sphere::new(0.22).mesh().ico(0).unwrap());
+    let aura_ring_mesh = meshes.add(Torus::new(0.75, 0.95));
+    let beacon_beam_mesh = meshes.add(Cylinder::new(0.24, 38.0));
+    let mortar_shell_mesh = meshes.add(Sphere::new(0.36).mesh().ico(1).unwrap());
+
+    // Gore & scorch decal meshes/materials + environmental atmospheric motes + terminal status
+    let decal_quad_mesh = meshes.add(Plane3d::default().mesh().size(2.0, 2.0));
+    let ambient_mote_mesh = meshes.add(Cuboid::new(0.08, 0.08, 0.08));
+    let anchor_ring_mesh = meshes.add(Torus::new(0.45, 0.65));
+    let term_beacon_mesh = meshes.add(Cylinder::new(0.28, 0.12));
+    let jump_pad_mesh = meshes.add(Cylinder::new(2.25, 0.26));
+    let laser_beam_mesh = meshes.add(Cuboid::new(17.0, 0.14, 0.14));
+    let unit_cuboid_mesh = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
+    let blood_decal_tex = images.add(make_blood_decal_texture());
+    let scorch_decal_tex = images.add(make_scorch_decal_texture());
+    let blood_decal_mat = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(blood_decal_tex),
+        perceptual_roughness: 0.22,
+        metallic: 0.04,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    });
+    let scorch_decal_mat = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(scorch_decal_tex),
+        perceptual_roughness: 0.92,
+        metallic: 0.0,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    });
+    let steam_mote_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.56, 0.22, 0.55),
+        emissive: LinearRgba::rgb(2.6, 0.85, 0.18),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let cryo_mote_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.55, 0.90, 1.0, 0.45),
+        emissive: LinearRgba::rgb(0.45, 1.8, 2.4),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let reactor_mote_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 0.24, 0.54, 0.52),
+        emissive: LinearRgba::rgb(2.8, 0.35, 1.4),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let terminal_active_mat = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.24, 0.96, 0.72, 0.85),
+        emissive: LinearRgba::rgb(0.6, 3.8, 2.6),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+
+    // Retain only collision map GLTF handles (all visual scenes, batched chunks, animations,
+    // meshes, materials & textures are strongly referenced directly in GameAssets; dropping raw
+    // visual GLTF wrappers releases unbatched map scenes & duplicate glTF metadata from RAM/VRAM).
+    let gltf_handles: Vec<Handle<Gltf>> = pending
+        .handles
+        .iter()
+        .filter(|(f, _)| f.contains("collision/"))
+        .map(|(_, h)| h.clone())
+        .collect();
+
+    // Free the unbatched 4 authored map WorldAssets (and vertical overlays + LODs) now that chunks are built
+    for map_a in [
+        &map_sunken_foundry,
+        &map_twin_crater_yard,
+        &map_skybridge_citadel,
+        &map_pillar_colosseum,
+    ] {
+        if !map_a.batched_chunks.is_empty() {
+            worlds.remove(map_a.visual_scene.id());
+        }
+        if !map_a.vertical_batched_chunks.is_empty()
+            && let Some(ref vsc) = map_a.vertical_visual_scene
+        {
+            worlds.remove(vsc.id());
+        }
+    }
+    for lod_sc in lod_scenes_to_free {
+        worlds.remove(lod_sc.id());
+    }
+
+    let contact_loaded = contact_gauntlets_scene.is_some();
+    let vertical_maps_loaded = [
+        &map_sunken_foundry,
+        &map_twin_crater_yard,
+        &map_skybridge_citadel,
+        &map_pillar_colosseum,
+    ]
+    .iter()
+    .filter(|m| m.vertical_collision_gltf.is_some() && !m.vertical_batched_chunks.is_empty())
+    .count();
+
+    commands.insert_resource(GameAssets {
+        _gltf_handles: gltf_handles,
+        atlas_material,
+        debris_meshes,
+        cryo_debris_mesh,
+        reactor_debris_mesh,
+        gib_meshes,
+        map_sunken_foundry,
+        map_twin_crater_yard,
+        map_skybridge_citadel,
+        map_pillar_colosseum,
+        contact_gauntlets_scene,
+        contact_gauntlets_graph,
+        contact_gauntlets_clips,
+        swarmer_lod_mesh,
+        brute_lod_mesh,
+        stalker_lod_mesh,
+        shieldbearer_lod_mesh,
+        blood_decal_mat,
+        scorch_decal_mat,
+        decal_quad_mesh,
+        steam_mote_mat,
+        cryo_mote_mat,
+        reactor_mote_mat,
+        ambient_mote_mesh,
+        terminal_active_mat,
+        anchor_ring_mesh,
+        term_beacon_mesh,
+        jump_pad_mesh,
+        laser_beam_mesh,
+        unit_cuboid_mesh,
+        gauntlets_scene: gauntlets.scenes[0].clone(),
+        gauntlets_graph,
+        gauntlets_clips,
+        reaper_scene: reaper.scenes[0].clone(),
+        reaper_graph,
+        reaper_clips,
+        volt_scene: volt.scenes[0].clone(),
+        volt_graph,
+        volt_clips,
+        colossus_scene: colossus.scenes[0].clone(),
+        colossus_graph,
+        colossus_clips,
+        bastion_scene: bastion.scenes[0].clone(),
+        bastion_graph,
+        bastion_clips,
+        vulcan_scene: vulcan.scenes[0].clone(),
+        vulcan_graph,
+        vulcan_clips,
+        mod_lances_scene: mod_lances.scenes[0].clone(),
+        mod_lances_graph,
+        mod_lances_clips,
+        mod_gravity_scene: mod_gravity.scenes[0].clone(),
+        mod_gravity_graph,
+        mod_gravity_clips,
+        mod_arc_scene: mod_arc.scenes[0].clone(),
+        mod_arc_graph,
+        mod_arc_clips,
+        swarmer_scene: swarmer.scenes[0].clone(),
+        swarmer_graph,
+        swarmer_clips,
+        brute_scene: brute.scenes[0].clone(),
+        brute_graph,
+        brute_clips,
+        orb_scene: orb.scenes[0].clone(),
+        orb_graph,
+        orb_clips,
+        stalker_scene: stalker.scenes[0].clone(),
+        stalker_graph,
+        stalker_clips,
+        shieldbearer_scene: shieldbearer.scenes[0].clone(),
+        shieldbearer_graph,
+        shieldbearer_clips,
+        mortar_scene: mortar.scenes[0].clone(),
+        mortar_graph,
+        mortar_clips,
+        siphon_scene: siphon.scenes[0].clone(),
+        siphon_graph,
+        siphon_clips,
+        splitter_scene: splitter.scenes[0].clone(),
+        splitter_graph,
+        splitter_clips,
+        phaser_scene: phaser.scenes[0].clone(),
+        phaser_graph,
+        phaser_clips,
+        boss_warden_scene: boss_warden.scenes[0].clone(),
+        boss_warden_graph,
+        boss_warden_clips,
+        boss_overlord_scene: boss_overlord.scenes[0].clone(),
+        boss_overlord_graph,
+        boss_overlord_clips,
+        boss_cryo_archon_scene: boss_cryo_archon.scenes[0].clone(),
+        boss_cryo_archon_graph,
+        boss_cryo_archon_clips,
+        boss_apex_colossus_scene: boss_apex_colossus.scenes[0].clone(),
+        boss_apex_colossus_graph,
+        boss_apex_colossus_clips,
+        lootbox_scene: lootbox.scenes[0].clone(),
+        lootbox_graph,
+        lootbox_clips,
+        shrine_scene: shrine.scenes[0].clone(),
+        shrine_graph,
+        shrine_clips,
+        cursed_contract_scene: cursed_contract.scenes[0].clone(),
+        cursed_contract_graph,
+        cursed_contract_clips,
+        relic_pedestal_scene: relic_pedestal.scenes[0].clone(),
+        relic_pedestal_graph,
+        relic_pedestal_clips,
+        forge_terminal_scene: forge_terminal.scenes[0].clone(),
+        forge_terminal_graph,
+        forge_terminal_clips,
+        biome_portal_scene: biome_portal.scenes[0].clone(),
+        biome_portal_graph,
+        biome_portal_clips,
+        hazard_laser_scene: hazard_laser.scenes[0].clone(),
+        hazard_laser_graph,
+        hazard_laser_clips,
+        hazard_crusher_scene: hazard_crusher.scenes[0].clone(),
+        hazard_crusher_graph,
+        hazard_crusher_clips,
+        hazard_gravity_well_scene: hazard_gravity_well.scenes[0].clone(),
+        hazard_gravity_well_graph,
+        hazard_gravity_well_clips,
+        hazard_cryo_mine_scene: hazard_cryo_mine.scenes[0].clone(),
+        hazard_cryo_mine_graph,
+        hazard_cryo_mine_clips,
+        hazard_bounce_bumper_scene: hazard_bounce_bumper.scenes[0].clone(),
+        hazard_bounce_bumper_graph,
+        hazard_bounce_bumper_clips,
+        debris_scenes,
+        cryo_debris_scene,
+        reactor_debris_scene,
+        scrap_cell_scene,
+        gib_scenes,
+        explosive_barrel_scene: get_gltf("explosive_barrel.glb").scenes[0].clone(),
+        spike_pillar_scene: get_gltf("spike_pillar.glb").scenes[0].clone(),
+        floor_mat,
+        pit_floor_mat,
+        wall_mat,
+        trim_hazard_mat,
+        platform_mat,
+        catwalk_mat,
+        ramp_mat,
+        pillar_mat,
+        railing_mat,
+        jump_pad_mat,
+        pinball_bumper_mat,
+        cryo_floor_mat,
+        cryo_ice_zone_mat,
+        reactor_floor_mat,
+        laser_beam_mat,
+        cryo_shockwave_mat,
+        portal_beacon_mat,
+        forge_beacon_mat,
+        cursed_shrine_mat,
+        affix_vampiric_mat,
+        affix_splitter_mat,
+        affix_magnetic_mat,
+        affix_juggernaut_mat,
+        affix_volatile_mat,
+        affix_phase_mat,
+        affix_armored_mat,
+        affix_frenzied_mat,
+        affix_shielded_mat,
+        affix_regenerating_mat,
+        affix_support_mat,
+        hit_flash_mat,
+        elite_aura_mat,
+        brute_telegraph_mat,
+        spawn_portal_mat,
+        shockwave_mat,
+        overdrive_shockwave_mat,
+        explosion_shockwave_mat,
+        parry_shockwave_mat,
+        lootbox_shockwave_mat,
+        lootbox_beacon_mat,
+        tether_mat,
+        spark_mat,
+        xp_shard_mat,
+        health_shard_mat,
+        barrel_respawn_mat,
+        blood_mist_mat,
+        blood_spark_mat,
+        glory_glow_mat,
+        siphon_tether_mat,
+        mortar_telegraph_mat,
+        mortar_shell_mat,
+        shrine_glow_mat,
+        relic_gold_mat,
+        boss_shield_mat,
+        volt_lightning_mat,
+        shockwave_mesh,
+        tether_mesh,
+        spark_mesh,
+        shard_mesh,
+        aura_ring_mesh,
+        beacon_beam_mesh,
+        mortar_shell_mesh,
+    });
+
+    commands.remove_resource::<PendingGltfLoads>();
+    audit.clip_fallback_warnings = counters.clip_fallbacks;
+    audit.pin_clips_bound = counters.pin_clips_bound;
+    audit.rc_clips_bound = counters.rc_clips_bound;
+    audit.staged_exec_clips_bound = counters.staged_exec_clips_bound;
+    audit.pk_clips_bound = counters.pk_clips_bound;
+    audit.authored_maps_loaded = 4;
+    audit.vertical_maps_loaded = vertical_maps_loaded;
+    audit.vertical_lods_loaded = vertical_lods_loaded;
+    audit.contact_gauntlet_loaded = contact_loaded;
+    audit.all_assets_ready = audit.glbs_failed == 0
+        && audit.glbs_loaded == audit.glbs_expected
+        && audit.music_failed == 0
+        && audit.music_loaded == audit.music_expected
+        && audit.sfx_failed == 0
+        && audit.sfx_loaded == audit.sfx_expected
+        && audit.clip_fallback_warnings == 0;
+    info!(
+        "Project Ricochet assets ready ({}/{} GLBs, {}/{} music tracks, {}/{} SFX WAVs loaded, {} pin clips, {} rc_* clips, {} staged exec clips, {} pk_* clips, 4 authored maps, {} vertical overlays, {} LODs, contact_glove={}, {} fallbacks)",
+        audit.glbs_loaded,
+        audit.glbs_expected,
+        audit.music_loaded,
+        audit.music_expected,
+        audit.sfx_loaded,
+        audit.sfx_expected,
+        audit.pin_clips_bound,
+        audit.rc_clips_bound,
+        audit.staged_exec_clips_bound,
+        audit.pk_clips_bound,
+        audit.vertical_maps_loaded,
+        audit.vertical_lods_loaded,
+        audit.contact_gauntlet_loaded,
+        audit.clip_fallback_warnings
+    );
+    next_state.set(GameState::MainMenu);
+}
+
+fn on_world_instance_ready(
+    ready: On<WorldInstanceReady>,
+    mut commands: Commands,
+    binding_q: Query<&RigAnimationBinding>,
+    children_q: Query<&Children>,
+    mut player_q: Query<&mut AnimationPlayer>,
+    mesh_q: Query<(), With<Mesh3d>>,
+    mut audit: ResMut<AssetAuditStats>,
+) {
+    let root = ready.entity;
+    let Ok(binding) = binding_q.get(root) else {
+        return;
+    };
+
+    let mut found_player: Option<Entity> = None;
+
+    for descendant in children_q.iter_descendants(root) {
+        if mesh_q.contains(descendant) {
+            if let Some(layer) = binding.render_layer {
+                commands.entity(descendant).insert(RenderLayers::layer(layer));
+            }
+            if binding.disable_shadows {
+                commands.entity(descendant).insert(NotShadowCaster);
+            }
+        }
+
+        if let (Some(graph), Ok(mut anim_player)) = (&binding.graph, player_q.get_mut(descendant)) {
+            let mut transitions = AnimationTransitions::new();
+            if let Some(clip) = binding.initial_clip {
+                let active = transitions.play(&mut anim_player, clip, std::time::Duration::ZERO);
+                if binding.loop_initial {
+                    active.repeat();
+                }
+            }
+            commands
+                .entity(descendant)
+                .insert((AnimationGraphHandle(graph.clone()), transitions));
+            found_player = Some(descendant);
+        }
+    }
+
+    if binding.graph.is_some() {
+        if let Some(player_entity) = found_player {
+            audit.bound_animation_players += 1;
+            let bound = BoundAnimationPlayer {
+                player_entity,
+                current_clip: binding.initial_clip,
+            };
+            commands.entity(root).insert(bound);
+            if let Some(owner) = binding.owner_entity {
+                commands.entity(owner).insert(bound);
+            }
+        } else {
+            audit.unbound_animation_errors += 1;
+            error!("Expected AnimationPlayer inside WorldAssetRoot {root:?} but none was found!");
+        }
+    }
+}
+
+/// Helper to create a nearest-neighbor tiled 32x32 RGBA8 texture.
+fn create_nearest_image(width: u32, height: u32, data: Vec<u8>) -> Image {
+    let mut img = Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Nearest,
+        min_filter: ImageFilterMode::Nearest,
+        mipmap_filter: ImageFilterMode::Nearest,
+        ..default()
+    });
+    img
+}
+
+fn hash2d(x: u32, y: u32) -> u32 {
+    let mut h = x.wrapping_mul(374761393).wrapping_add(y.wrapping_mul(668265263));
+    h = (h ^ (h >> 13)).wrapping_mul(1274126177);
+    h ^ (h >> 16)
+}
+
+fn create_clamped_decal_image(size: u32, data: Vec<u8>) -> Image {
+    let mut img = Image::new(
+        Extent3d {
+            width: size,
+            height: size,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::ClampToEdge,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        ..default()
+    });
+    img
+}
+
+/// Procedural 64x64 organic crimson splatter decal with irregular radial lobes and satellite droplets.
+fn make_blood_decal_texture() -> Image {
+    let size = 64u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    let droplets: [(f32, f32, f32); 9] = [
+        (0.54, 0.24, 0.085),
+        (-0.56, 0.34, 0.075),
+        (0.32, -0.58, 0.090),
+        (-0.44, -0.48, 0.070),
+        (0.70, -0.14, 0.055),
+        (-0.68, -0.06, 0.060),
+        (0.12, 0.68, 0.062),
+        (-0.18, -0.72, 0.052),
+        (0.46, 0.56, 0.048),
+    ];
+    for y in 0..size {
+        for x in 0..size {
+            let u = (x as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+            let v = (y as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+            let r = (u * u + v * v).sqrt();
+            let ang = v.atan2(u);
+            let lobe = 0.44
+                + 0.13 * (ang * 3.0 + 0.7).sin()
+                + 0.09 * (ang * 5.0 - 1.3).cos()
+                + 0.06 * (ang * 9.0 + 2.1).sin();
+            let grain = (hash2d(x / 2, y / 2) % 100) as f32 / 100.0;
+            let main_edge = (lobe + (grain - 0.5) * 0.07 - r) * 14.0;
+            let mut mask = main_edge.clamp(0.0, 1.0);
+            for (dx, dy, dr) in droplets {
+                let d = ((u - dx) * (u - dx) + (v - dy) * (v - dy)).sqrt();
+                let dm = ((dr - d) * 28.0).clamp(0.0, 1.0);
+                mask = mask.max(dm);
+            }
+            // Fade hard at outer quad border so ClampToEdge never streaks
+            let border = (1.0 - r).clamp(0.0, 0.18) / 0.18;
+            let alpha = (mask * border * 0.88).clamp(0.0, 1.0);
+            let core_dark = (1.0 - (r / 0.55).clamp(0.0, 1.0)) * 0.45;
+            let red = (112.0 - core_dark * 44.0 + (grain - 0.5) * 18.0).clamp(48.0, 138.0) as u8;
+            let green = (10.0 + (1.0 - core_dark) * 6.0).clamp(4.0, 22.0) as u8;
+            let blue = (12.0 + (1.0 - core_dark) * 6.0).clamp(4.0, 24.0) as u8;
+            data.extend_from_slice(&[red, green, blue, (alpha * 255.0) as u8]);
+        }
+    }
+    create_clamped_decal_image(size, data)
+}
+
+/// Procedural 64x64 blast scorch decal with dark charred center and smoky radial soot rays.
+fn make_scorch_decal_texture() -> Image {
+    let size = 64u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let u = (x as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+            let v = (y as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+            let r = (u * u + v * v).sqrt();
+            let ang = v.atan2(u);
+            let rays = 0.58 + 0.16 * (ang * 7.0 + 0.4).sin() + 0.10 * (ang * 13.0 - 1.0).cos();
+            let grain = (hash2d(x, y) % 100) as f32 / 100.0;
+            let falloff = (1.0 - r / rays).clamp(0.0, 1.0).powf(1.55);
+            let alpha = (falloff * (0.72 + grain * 0.18)).clamp(0.0, 0.88);
+            let ember = if r < 0.22 { (1.0 - r / 0.22) * 24.0 } else { 0.0 };
+            let r_ch = (18.0 + ember + grain * 10.0).clamp(8.0, 56.0) as u8;
+            let g_ch = (16.0 + ember * 0.35 + grain * 8.0).clamp(8.0, 38.0) as u8;
+            let b_ch = (18.0 + grain * 8.0).clamp(8.0, 34.0) as u8;
+            data.extend_from_slice(&[r_ch, g_ch, b_ch, (alpha * 255.0) as u8]);
+        }
+    }
+    create_clamped_decal_image(size, data)
+}
+
+fn make_floor_texture() -> Image {
+    let size = 32u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let seam = x == 0 || y == 0 || x == 16 || y == 16;
+            let bevel = x == 1 || y == 1 || x == 17 || y == 17;
+            let rivet = (x == 3 || x == 13 || x == 19 || x == 29)
+                && (y == 3 || y == 13 || y == 19 || y == 29);
+            let grain = (hash2d(x, y) % 13) as i32 - 6;
+
+            let (mut r, mut g, mut b) = if seam {
+                (20i32, 22i32, 25i32)
+            } else if rivet {
+                (76, 79, 86)
+            } else if bevel {
+                (58, 61, 67)
+            } else {
+                (44 + grain, 47 + grain, 52 + grain)
+            };
+
+            if (x == 15 || x == 16) && (y == 15 || y == 16) {
+                r = 110;
+                g = 62;
+                b = 24;
+            }
+
+            data.extend_from_slice(&[
+                r.clamp(0, 255) as u8,
+                g.clamp(0, 255) as u8,
+                b.clamp(0, 255) as u8,
+                255,
+            ]);
+        }
+    }
+    create_nearest_image(size, size, data)
+}
+
+fn make_wall_texture() -> Image {
+    let size = 32u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let rib = x % 8 == 0;
+            let rib_hi = x % 8 == 1;
+            let band = y == 0 || y == 15 || y == 16;
+            let grain = (hash2d(x + 99, y + 37) % 15) as i32 - 7;
+            let rust = hash2d(x / 2, y / 2).is_multiple_of(19) && y > 18;
+
+            let (r, g, b) = if band {
+                (26i32, 25i32, 26i32)
+            } else if rib {
+                (34, 34, 36)
+            } else if rib_hi {
+                (74, 71, 68)
+            } else if rust {
+                (108 + grain, 56 + grain / 2, 34)
+            } else {
+                (58 + grain, 55 + grain, 52 + grain)
+            };
+
+            data.extend_from_slice(&[
+                r.clamp(0, 255) as u8,
+                g.clamp(0, 255) as u8,
+                b.clamp(0, 255) as u8,
+                255,
+            ]);
+        }
+    }
+    create_nearest_image(size, size, data)
+}
+
+fn make_hazard_texture() -> Image {
+    let size = 32u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let border = y < 2 || y >= size - 2;
+            let stripe = ((x + y) / 6) % 2 == 0;
+            let (r, g, b) = if border {
+                (24u8, 22u8, 20u8)
+            } else if stripe {
+                (225, 138, 18)
+            } else {
+                (28, 26, 24)
+            };
+            data.extend_from_slice(&[r, g, b, 255]);
+        }
+    }
+    create_nearest_image(size, size, data)
+}
+
