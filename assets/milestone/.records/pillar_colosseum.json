@@ -1,0 +1,2025 @@
+{
+  "id": "pillar_colosseum",
+  "type": "map",
+  "act": "Act3ReactorCore",
+  "archetype": "PillarColosseum",
+  "title": "03 / CROWN REACTOR",
+  "playable_size_m": [
+    160,
+    160
+  ],
+  "spawns": [
+    {
+      "id": "SPAWN_player",
+      "position": [
+        0.0,
+        0.0,
+        47.0
+      ],
+      "kind": "player",
+      "yaw_radians": 0.0
+    }
+  ],
+  "encounters": [
+    {
+      "id": "ENC_00",
+      "position": [
+        -27.0,
+        0.0,
+        17.0
+      ],
+      "role": "light"
+    },
+    {
+      "id": "ENC_01",
+      "position": [
+        27.0,
+        0.0,
+        17.0
+      ],
+      "role": "light"
+    },
+    {
+      "id": "ENC_02",
+      "position": [
+        0.0,
+        0.0,
+        -29.0
+      ],
+      "role": "heavy"
+    },
+    {
+      "id": "ENC_03",
+      "position": [
+        -39.0,
+        6.7,
+        -29.0
+      ],
+      "role": "ranged"
+    },
+    {
+      "id": "ENC_04",
+      "position": [
+        39.0,
+        6.7,
+        -29.0
+      ],
+      "role": "ranged"
+    },
+    {
+      "id": "ENC_05",
+      "position": [
+        0.0,
+        0.0,
+        29.0
+      ],
+      "role": "boss"
+    }
+  ],
+  "grapple_anchors": [
+    {
+      "id": "GR_pier_latch_-1_0",
+      "position": [
+        -25.0,
+        13.5,
+        31.5848
+      ],
+      "radius_m": 1.118
+    },
+    {
+      "id": "GR_pier_latch_-1_1",
+      "position": [
+        -25.0,
+        13.5,
+        -26.4152
+      ],
+      "radius_m": 1.118
+    },
+    {
+      "id": "GR_pier_latch_1_0",
+      "position": [
+        25.0,
+        13.5,
+        31.5848
+      ],
+      "radius_m": 1.118
+    },
+    {
+      "id": "GR_pier_latch_1_1",
+      "position": [
+        25.0,
+        13.5,
+        -26.4152
+      ],
+      "radius_m": 1.118
+    },
+    {
+      "id": "GR_crown_hook_0",
+      "position": [
+        0.0,
+        12.4,
+        8.0052
+      ],
+      "radius_m": 1.157
+    },
+    {
+      "id": "GR_crown_hook_1",
+      "position": [
+        8.0052,
+        12.4,
+        0.0
+      ],
+      "radius_m": 1.157
+    },
+    {
+      "id": "GR_crown_hook_2",
+      "position": [
+        0.0,
+        12.4,
+        -8.0052
+      ],
+      "radius_m": 1.157
+    },
+    {
+      "id": "GR_crown_hook_3",
+      "position": [
+        -8.0052,
+        12.4,
+        -0.0
+      ],
+      "radius_m": 1.157
+    }
+  ],
+  "hazards": [
+    {
+      "id": "SP_gravity_well_00",
+      "position": [
+        -16.0,
+        -2.0,
+        11.0
+      ],
+      "kind": "gravity_well"
+    },
+    {
+      "id": "SP_gravity_well_01",
+      "position": [
+        16.0,
+        -2.0,
+        -11.0
+      ],
+      "kind": "gravity_well"
+    },
+    {
+      "id": "SP_explosive_barrel_02",
+      "position": [
+        -24.0,
+        0.0,
+        16.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_explosive_barrel_03",
+      "position": [
+        24.0,
+        0.0,
+        16.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_explosive_barrel_04",
+      "position": [
+        24.0,
+        0.0,
+        -16.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_explosive_barrel_05",
+      "position": [
+        -24.0,
+        0.0,
+        -16.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_pinball_bumper_06",
+      "position": [
+        -17.0,
+        -2.0,
+        -12.0
+      ],
+      "kind": "pinball_bumper"
+    },
+    {
+      "id": "SP_pinball_bumper_07",
+      "position": [
+        17.0,
+        -2.0,
+        12.0
+      ],
+      "kind": "pinball_bumper"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "IO_load_shedding",
+      "position": [
+        -13.0,
+        0.0,
+        25.9
+      ],
+      "kind": "terminal",
+      "visual": "load_shedding"
+    },
+    {
+      "id": "SP_jump_pad_08",
+      "position": [
+        -16.0,
+        0.0,
+        23.0
+      ],
+      "kind": "jump_pad"
+    },
+    {
+      "id": "SP_jump_pad_09",
+      "position": [
+        16.0,
+        0.0,
+        -23.0
+      ],
+      "kind": "jump_pad"
+    },
+    {
+      "id": "SP_portal_10",
+      "position": [
+        0.0,
+        0.0,
+        66.0
+      ],
+      "kind": "portal"
+    }
+  ],
+  "lights": [
+    {
+      "id": "field_mark_-1_0",
+      "position": [
+        -25.0,
+        9.0,
+        32.1
+      ],
+      "color_linear": [
+        0.84,
+        0.12,
+        0.34
+      ],
+      "blender_power_w": 3900,
+      "radius_m": 2.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "field_mark_-1_1",
+      "position": [
+        -25.0,
+        9.0,
+        -25.9
+      ],
+      "color_linear": [
+        0.84,
+        0.12,
+        0.34
+      ],
+      "blender_power_w": 3900,
+      "radius_m": 2.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "field_mark_1_0",
+      "position": [
+        25.0,
+        9.0,
+        32.1
+      ],
+      "color_linear": [
+        0.84,
+        0.12,
+        0.34
+      ],
+      "blender_power_w": 3900,
+      "radius_m": 2.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "field_mark_1_1",
+      "position": [
+        25.0,
+        9.0,
+        -25.9
+      ],
+      "color_linear": [
+        0.84,
+        0.12,
+        0.34
+      ],
+      "blender_power_w": 3900,
+      "radius_m": 2.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "core_column_0",
+      "position": [
+        0.0,
+        11.4,
+        8.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 7800,
+      "radius_m": 2.3,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "core_column_1",
+      "position": [
+        8.0,
+        11.4,
+        0.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 7800,
+      "radius_m": 2.3,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "core_column_2",
+      "position": [
+        0.0,
+        11.4,
+        -8.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 7800,
+      "radius_m": 2.3,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "core_column_3",
+      "position": [
+        -8.0,
+        11.4,
+        -0.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 7800,
+      "radius_m": 2.3,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "rim_discharge_-1",
+      "position": [
+        -32.0,
+        25.0,
+        -21.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 21500,
+      "radius_m": 11,
+      "target": [
+        -19.0,
+        4.0,
+        4.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "rim_discharge_1",
+      "position": [
+        32.0,
+        25.0,
+        -21.0
+      ],
+      "color_linear": [
+        0.82,
+        0.12,
+        0.44
+      ],
+      "blender_power_w": 21500,
+      "radius_m": 11,
+      "target": [
+        19.0,
+        4.0,
+        4.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "high_sodium",
+      "position": [
+        -31.0,
+        45.0,
+        22.0
+      ],
+      "color_linear": [
+        0.91,
+        0.75,
+        0.6
+      ],
+      "blender_power_w": 42000,
+      "radius_m": 24,
+      "target": [
+        -9.0,
+        0.0,
+        -8.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "cold_rim",
+      "position": [
+        26.0,
+        36.0,
+        -41.0
+      ],
+      "color_linear": [
+        0.28,
+        0.51,
+        1
+      ],
+      "blender_power_w": 53000,
+      "radius_m": 27,
+      "target": [
+        0.0,
+        5.0,
+        -5.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "front_bounce",
+      "position": [
+        33.0,
+        26.0,
+        46.0
+      ],
+      "color_linear": [
+        0.52,
+        0.67,
+        1
+      ],
+      "blender_power_w": 24000,
+      "radius_m": 32,
+      "target": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "far_wall_bounce",
+      "position": [
+        -28.0,
+        21.0,
+        -6.0
+      ],
+      "color_linear": [
+        0.47,
+        0.56,
+        0.66
+      ],
+      "blender_power_w": 19000,
+      "radius_m": 23,
+      "target": [
+        0.0,
+        10.0,
+        -72.0
+      ],
+      "kind": "area"
+    }
+  ],
+  "collision_meshes": [
+    {
+      "id": "COL_perimeter_0",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.0,
+        -80.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": 0.0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_1",
+      "shape": "cuboid",
+      "position": [
+        80.0,
+        9.0,
+        -0.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -1.5707963267948966,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_2",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.0,
+        80.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -3.141592653589793,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_3",
+      "shape": "cuboid",
+      "position": [
+        -80.0,
+        9.0,
+        -0.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -4.71238898038469,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_0",
+      "shape": "cuboid",
+      "position": [
+        -50.0,
+        -1.5,
+        50.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_1",
+      "shape": "cuboid",
+      "position": [
+        -50.0,
+        -1.5,
+        -0.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        40.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_2",
+      "shape": "cuboid",
+      "position": [
+        -50.0,
+        -1.5,
+        -50.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_0",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -1.5,
+        50.0
+      ],
+      "size_m": [
+        40.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_1",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -2.5,
+        -0.0
+      ],
+      "size_m": [
+        40.0,
+        1,
+        40.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_2",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -1.5,
+        -50.0
+      ],
+      "size_m": [
+        40.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_0",
+      "shape": "cuboid",
+      "position": [
+        50.0,
+        -1.5,
+        50.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_1",
+      "shape": "cuboid",
+      "position": [
+        50.0,
+        -1.5,
+        -0.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        40.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_2",
+      "shape": "cuboid",
+      "position": [
+        50.0,
+        -1.5,
+        -50.0
+      ],
+      "size_m": [
+        60.0,
+        3,
+        60.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_piston_trench_x_-1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_piston_trench_y_-1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0",
+      "shape": "cuboid",
+      "position": [
+        -39.0,
+        6.32,
+        29.0
+      ],
+      "size_m": [
+        10,
+        0.7599999999999998,
+        21
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        -43.0,
+        3.05,
+        36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        -43.0,
+        3.05,
+        21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        -35.0,
+        3.05,
+        36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        -35.0,
+        3.05,
+        21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -43.88,
+        7.32,
+        29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_0_guard_1",
+      "shape": "cuboid",
+      "position": [
+        -34.12,
+        7.32,
+        29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_terrace_access_-1_0",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_field_pier_-1_0",
+      "shape": "cuboid",
+      "position": [
+        -25.0,
+        8.85,
+        29.0
+      ],
+      "size_m": [
+        4.38,
+        17.7,
+        4.38
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1",
+      "shape": "cuboid",
+      "position": [
+        -39.0,
+        6.32,
+        -29.0
+      ],
+      "size_m": [
+        10,
+        0.7599999999999998,
+        21
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        -43.0,
+        3.05,
+        -21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        -43.0,
+        3.05,
+        -36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        -35.0,
+        3.05,
+        -21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        -35.0,
+        3.05,
+        -36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -43.88,
+        7.32,
+        -29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_capacitor_terrace_-1_1_guard_1",
+      "shape": "cuboid",
+      "position": [
+        -34.12,
+        7.32,
+        -29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_terrace_access_-1_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_field_pier_-1_1",
+      "shape": "cuboid",
+      "position": [
+        -25.0,
+        8.85,
+        -29.0
+      ],
+      "size_m": [
+        4.38,
+        17.7,
+        4.38
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_piston_trench_x_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_piston_trench_y_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0",
+      "shape": "cuboid",
+      "position": [
+        39.0,
+        6.32,
+        29.0
+      ],
+      "size_m": [
+        10,
+        0.7599999999999998,
+        21
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        35.0,
+        3.05,
+        36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        35.0,
+        3.05,
+        21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        43.0,
+        3.05,
+        36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        43.0,
+        3.05,
+        21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        34.12,
+        7.32,
+        29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_0_guard_1",
+      "shape": "cuboid",
+      "position": [
+        43.88,
+        7.32,
+        29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_terrace_access_1_0",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_field_pier_1_0",
+      "shape": "cuboid",
+      "position": [
+        25.0,
+        8.85,
+        29.0
+      ],
+      "size_m": [
+        4.38,
+        17.7,
+        4.38
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1",
+      "shape": "cuboid",
+      "position": [
+        39.0,
+        6.32,
+        -29.0
+      ],
+      "size_m": [
+        10,
+        0.7599999999999998,
+        21
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        35.0,
+        3.05,
+        -21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        35.0,
+        3.05,
+        -36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        43.0,
+        3.05,
+        -21.86
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        43.0,
+        3.05,
+        -36.14
+      ],
+      "size_m": [
+        1.6,
+        6.1000000000000005,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        34.12,
+        7.32,
+        -29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_capacitor_terrace_1_1_guard_1",
+      "shape": "cuboid",
+      "position": [
+        43.88,
+        7.32,
+        -29.0
+      ],
+      "size_m": [
+        21,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_terrace_access_1_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_field_pier_1_1",
+      "shape": "cuboid",
+      "position": [
+        25.0,
+        8.85,
+        -29.0
+      ],
+      "size_m": [
+        4.38,
+        17.7,
+        4.38
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_crown_main",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_reactor_service_arm_0",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.12,
+        16.0
+      ],
+      "size_m": [
+        5.6,
+        0.7599999999999998,
+        16
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_reactor_service_arm_0_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -2.68,
+        10.12,
+        16.0
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_0_guard_1",
+      "shape": "cuboid",
+      "position": [
+        2.68,
+        10.12,
+        16.0
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_1",
+      "shape": "cuboid",
+      "position": [
+        16.0,
+        9.12,
+        0.0
+      ],
+      "size_m": [
+        16,
+        0.7599999999999998,
+        5.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_reactor_service_arm_1_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        16.0,
+        10.12,
+        2.68
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 0,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_1_guard_1",
+      "shape": "cuboid",
+      "position": [
+        16.0,
+        10.12,
+        -2.68
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 0,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_2",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.12,
+        -16.0
+      ],
+      "size_m": [
+        5.6,
+        0.7599999999999998,
+        16
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_reactor_service_arm_2_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -2.68,
+        10.12,
+        -16.0
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_2_guard_1",
+      "shape": "cuboid",
+      "position": [
+        2.68,
+        10.12,
+        -16.0
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_3",
+      "shape": "cuboid",
+      "position": [
+        -16.0,
+        9.12,
+        -0.0
+      ],
+      "size_m": [
+        16,
+        0.7599999999999998,
+        5.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_reactor_service_arm_3_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -16.0,
+        10.12,
+        2.68
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 0,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_reactor_service_arm_3_guard_1",
+      "shape": "cuboid",
+      "position": [
+        -16.0,
+        10.12,
+        -2.68
+      ],
+      "size_m": [
+        16,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 0,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_busbar_bridge_foot_-57",
+      "shape": "cuboid",
+      "position": [
+        -57.0,
+        14.5,
+        -57.0
+      ],
+      "size_m": [
+        4.7,
+        29,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_busbar_bridge_foot_57",
+      "shape": "cuboid",
+      "position": [
+        57.0,
+        14.5,
+        -57.0
+      ],
+      "size_m": [
+        4.7,
+        29,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_busbar_bridge",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        29.0,
+        -57.0
+      ],
+      "size_m": [
+        119,
+        3.0,
+        7.7
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_bed",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        0.3875,
+        -49.0
+      ],
+      "size_m": [
+        18.189999999999998,
+        0.775,
+        9.879999999999999
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_header",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        12.0,
+        -49.0
+      ],
+      "size_m": [
+        18.071,
+        2.225,
+        9.243
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_ram",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        7.45,
+        -49.0
+      ],
+      "size_m": [
+        11.559999999999999,
+        1.525,
+        6.331
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_post_-1_-1",
+      "shape": "cuboid",
+      "position": [
+        -7.021,
+        5.875,
+        -45.698
+      ],
+      "size_m": [
+        2.924,
+        11.75,
+        2.236
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_post_-1_1",
+      "shape": "cuboid",
+      "position": [
+        -7.021,
+        5.875,
+        -52.302
+      ],
+      "size_m": [
+        2.924,
+        11.75,
+        2.236
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_post_1_-1",
+      "shape": "cuboid",
+      "position": [
+        7.021,
+        5.875,
+        -45.698
+      ],
+      "size_m": [
+        2.924,
+        11.75,
+        2.236
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_aux_induction_bay_post_1_1",
+      "shape": "cuboid",
+      "position": [
+        7.021,
+        5.875,
+        -52.302
+      ],
+      "size_m": [
+        2.924,
+        11.75,
+        2.236
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_load_shedding",
+      "shape": "cuboid",
+      "position": [
+        -13.0,
+        0.825,
+        25.0
+      ],
+      "size_m": [
+        1.3,
+        1.65,
+        0.8
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    }
+  ],
+  "routes": [
+    {
+      "id": "piston_trench_x_-1",
+      "kind": "ramp",
+      "start": [
+        -12.0,
+        -2.0,
+        -0.0
+      ],
+      "end": [
+        -20.0,
+        0.0,
+        -0.0
+      ],
+      "width_m": 6.6
+    },
+    {
+      "id": "piston_trench_y_-1",
+      "kind": "ramp",
+      "start": [
+        0.0,
+        -2.0,
+        12.0
+      ],
+      "end": [
+        0.0,
+        0.0,
+        20.0
+      ],
+      "width_m": 6.6
+    },
+    {
+      "id": "terrace_access_-1_0",
+      "kind": "ramp",
+      "start": [
+        -39.0,
+        0.0,
+        2.0
+      ],
+      "end": [
+        -39.0,
+        6.7,
+        18.5
+      ],
+      "width_m": 7
+    },
+    {
+      "id": "terrace_access_-1_1",
+      "kind": "ramp",
+      "start": [
+        -39.0,
+        0.0,
+        -2.0
+      ],
+      "end": [
+        -39.0,
+        6.7,
+        -18.5
+      ],
+      "width_m": 7
+    },
+    {
+      "id": "piston_trench_x_1",
+      "kind": "ramp",
+      "start": [
+        12.0,
+        -2.0,
+        -0.0
+      ],
+      "end": [
+        20.0,
+        0.0,
+        -0.0
+      ],
+      "width_m": 6.6
+    },
+    {
+      "id": "piston_trench_y_1",
+      "kind": "ramp",
+      "start": [
+        0.0,
+        -2.0,
+        -12.0
+      ],
+      "end": [
+        0.0,
+        0.0,
+        -20.0
+      ],
+      "width_m": 6.6
+    },
+    {
+      "id": "terrace_access_1_0",
+      "kind": "ramp",
+      "start": [
+        39.0,
+        0.0,
+        2.0
+      ],
+      "end": [
+        39.0,
+        6.7,
+        18.5
+      ],
+      "width_m": 7
+    },
+    {
+      "id": "terrace_access_1_1",
+      "kind": "ramp",
+      "start": [
+        39.0,
+        0.0,
+        -2.0
+      ],
+      "end": [
+        39.0,
+        6.7,
+        -18.5
+      ],
+      "width_m": 7
+    },
+    {
+      "id": "slam_perimeter",
+      "kind": "lane",
+      "waypoints": [
+        [
+          -33.0,
+          0.0,
+          19.0
+        ],
+        [
+          -30.0,
+          0.0,
+          -19.0
+        ],
+        [
+          30.0,
+          0.0,
+          -19.0
+        ],
+        [
+          33.0,
+          0.0,
+          19.0
+        ]
+      ],
+      "width_m": 8
+    },
+    {
+      "id": "high_service_transfer",
+      "kind": "grapple_and_jump",
+      "waypoints": [
+        [
+          39.0,
+          6.7,
+          29.0
+        ],
+        [
+          16.0,
+          9.5,
+          -0.0
+        ],
+        [
+          0.0,
+          9.5,
+          -16.0
+        ],
+        [
+          -39.0,
+          6.7,
+          -29.0
+        ]
+      ],
+      "width_m": 5.4
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "grade_0_0",
+      "center": [
+        -50.0,
+        0.0,
+        50.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "grade_0_1",
+      "center": [
+        -50.0,
+        0.0,
+        -0.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 40.0
+    },
+    {
+      "id": "grade_0_2",
+      "center": [
+        -50.0,
+        0.0,
+        -50.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "grade_1_0",
+      "center": [
+        0.0,
+        0.0,
+        50.0
+      ],
+      "width_m": 40.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "grade_1_1",
+      "center": [
+        0.0,
+        -2.0,
+        -0.0
+      ],
+      "width_m": 40.0,
+      "depth_m": 40.0
+    },
+    {
+      "id": "grade_1_2",
+      "center": [
+        0.0,
+        0.0,
+        -50.0
+      ],
+      "width_m": 40.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "grade_2_0",
+      "center": [
+        50.0,
+        0.0,
+        50.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "grade_2_1",
+      "center": [
+        50.0,
+        0.0,
+        -0.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 40.0
+    },
+    {
+      "id": "grade_2_2",
+      "center": [
+        50.0,
+        0.0,
+        -50.0
+      ],
+      "width_m": 60.0,
+      "depth_m": 60.0
+    },
+    {
+      "id": "capacitor_terrace_-1_0",
+      "center": [
+        -39.0,
+        6.7,
+        29.0
+      ],
+      "width_m": 10,
+      "depth_m": 21
+    },
+    {
+      "id": "capacitor_terrace_-1_1",
+      "center": [
+        -39.0,
+        6.7,
+        -29.0
+      ],
+      "width_m": 10,
+      "depth_m": 21
+    },
+    {
+      "id": "capacitor_terrace_1_0",
+      "center": [
+        39.0,
+        6.7,
+        29.0
+      ],
+      "width_m": 10,
+      "depth_m": 21
+    },
+    {
+      "id": "capacitor_terrace_1_1",
+      "center": [
+        39.0,
+        6.7,
+        -29.0
+      ],
+      "width_m": 10,
+      "depth_m": 21
+    },
+    {
+      "id": "reactor_service_arm_0",
+      "center": [
+        0.0,
+        9.5,
+        16.0
+      ],
+      "width_m": 5.6,
+      "depth_m": 16
+    },
+    {
+      "id": "reactor_service_arm_1",
+      "center": [
+        16.0,
+        9.5,
+        0.0
+      ],
+      "width_m": 16,
+      "depth_m": 5.6
+    },
+    {
+      "id": "reactor_service_arm_2",
+      "center": [
+        0.0,
+        9.5,
+        -16.0
+      ],
+      "width_m": 5.6,
+      "depth_m": 16
+    },
+    {
+      "id": "reactor_service_arm_3",
+      "center": [
+        -16.0,
+        9.5,
+        -0.0
+      ],
+      "width_m": 16,
+      "depth_m": 5.6
+    }
+  ],
+  "landmarks": [
+    "crown_main",
+    "field_pier_-1_0",
+    "aux_induction_bay"
+  ],
+  "previews": [
+    "previews/pillar_colosseum_overview.png",
+    "previews/pillar_colosseum_pit.png"
+  ],
+  "file": "maps/pillar_colosseum.glb",
+  "collision_file": "collision/pillar_colosseum.glb",
+  "source": "source/pillar_colosseum.blend"
+}

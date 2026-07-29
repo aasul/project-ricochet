@@ -1,0 +1,6180 @@
+[
+  {
+    "id": "rc_gk_swarmer_front_jaw_rip",
+    "variant": "FrontJawRip",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_swarmer_front_jaw_rip/victim/swarmer.glb",
+    "player": "executions/rc_gk_swarmer_front_jaw_rip/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_swarmer_front_jaw_rip/victim/swarmer.blend",
+      "source/executions/rc_gk_swarmer_front_jaw_rip/player/player_gauntlets.blend",
+      "source/executions/rc_gk_swarmer_front_jaw_rip/aligned_review.blend"
+    ],
+    "victim_asset": "swarmer",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_swarmer_front_jaw_rip",
+    "sector": "front",
+    "events": {
+      "contact": 0.208333,
+      "impact": 0.458333,
+      "release": 0.625,
+      "complete": 0.833333
+    },
+    "duration_s": 0.833333,
+    "reference_eye": [
+      0.0,
+      1.2215,
+      0.9465
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "HeadLeftTemple",
+        "bone": "head",
+        "position": [
+          -0.14,
+          1.129,
+          0.229
+        ],
+        "normal": [
+          -0.15635,
+          0.0,
+          0.9877
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "JawFront",
+        "bone": "head",
+        "position": [
+          0.14,
+          1.044,
+          0.224
+        ],
+        "normal": [
+          0.15635,
+          0.0,
+          0.9877
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.029,
+        "nearest_victim_surface_m": 0.0205
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.046,
+        "nearest_victim_surface_m": 0.03
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2199999988079071,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.0,
+          0.8530336618423462,
+          -0.521855890750885
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          0.0,
+          0.2199999988079071,
+          -0.03999999910593033
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          -0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "jaw",
+        "runtime_bone": "jaw",
+        "fallback_bones": [
+          "head",
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          -0.009999999776482582,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          0.0,
+          -0.07614926993846893,
+          0.02648186683654785
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.05999999865889549,
+          0.15000000596046448
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          0.0,
+          0.05999999865889549,
+          0.15000000596046448
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.07999999821186066,
+          0.03999999910593033,
+          -0.03999999910593033
+        ],
+        "normal": [
+          -0.8553628325462341,
+          0.2515772879123688,
+          -0.45283910632133484
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.04892352595925331,
+          -0.08342863619327545,
+          -0.015689052641391754
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.07999999821186066,
+          0.03999999910593033,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.8553628325462341,
+          0.2515772879123688,
+          -0.45283910632133484
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          0.04892352595925331,
+          -0.08342863619327545,
+          -0.015689052641391754
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          -0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "elbow_R",
+        "runtime_bone": "elbow_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          -0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_swarmer_front_jaw_rip_0.png",
+      "previews/frames/rc_gk_swarmer_front_jaw_rip_1.png",
+      "previews/frames/rc_gk_swarmer_front_jaw_rip_2.png",
+      "previews/frames/rc_gk_swarmer_front_jaw_rip_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_swarmer_rear_spine_snap",
+    "variant": "RearSpineSnap",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_swarmer_rear_spine_snap/victim/swarmer.glb",
+    "player": "executions/rc_gk_swarmer_rear_spine_snap/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_swarmer_rear_spine_snap/victim/swarmer.blend",
+      "source/executions/rc_gk_swarmer_rear_spine_snap/player/player_gauntlets.blend",
+      "source/executions/rc_gk_swarmer_rear_spine_snap/aligned_review.blend"
+    ],
+    "victim_asset": "swarmer",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_swarmer_rear_spine_snap",
+    "sector": "rear",
+    "events": {
+      "contact": 0.25,
+      "impact": 0.541667,
+      "release": 0.75,
+      "complete": 0.958333
+    },
+    "duration_s": 0.958333,
+    "reference_eye": [
+      0.0,
+      0.9715,
+      -0.938
+    ],
+    "yaw_radians": 0,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "NeckBack",
+        "bone": "torso",
+        "position": [
+          0.14,
+          0.858,
+          -0.218
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "SpineMid",
+        "bone": "torso",
+        "position": [
+          -0.14,
+          0.815,
+          -0.218
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0309,
+        "nearest_victim_surface_m": 0.0309
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0382,
+        "nearest_victim_surface_m": 0.0382
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2199999988079071,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.0,
+          0.8530336618423462,
+          -0.521855890750885
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          0.0,
+          0.2199999988079071,
+          -0.03999999910593033
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          -0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          0.17000000178813934,
+          0.10000000149011612,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "jaw",
+        "runtime_bone": "jaw",
+        "fallback_bones": [
+          "head",
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          -0.009999999776482582,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          0.0,
+          -0.07614926993846893,
+          0.02648186683654785
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.05999999865889549,
+          0.15000000596046448
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          0.0,
+          0.05999999865889549,
+          0.15000000596046448
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.07999999821186066,
+          0.03999999910593033,
+          -0.03999999910593033
+        ],
+        "normal": [
+          -0.8553628325462341,
+          0.2515772879123688,
+          -0.45283910632133484
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.04892352595925331,
+          -0.08342863619327545,
+          -0.015689052641391754
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.07999999821186066,
+          0.03999999910593033,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.8553628325462341,
+          0.2515772879123688,
+          -0.45283910632133484
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          0.04892352595925331,
+          -0.08342863619327545,
+          -0.015689052641391754
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          -0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "elbow_R",
+        "runtime_bone": "elbow_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          0.20999999344348907
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.08,
+        "translation": [
+          -0.025549255311489105,
+          -0.08409800380468369,
+          -0.016575835645198822
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_swarmer_rear_spine_snap_0.png",
+      "previews/frames/rc_gk_swarmer_rear_spine_snap_1.png",
+      "previews/frames/rc_gk_swarmer_rear_spine_snap_2.png",
+      "previews/frames/rc_gk_swarmer_rear_spine_snap_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_brute_brute_front_core_excision",
+    "variant": "BruteFrontCoreExcision",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_brute_brute_front_core_excision/victim/brute.glb",
+    "player": "executions/rc_gk_brute_brute_front_core_excision/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_brute_brute_front_core_excision/victim/brute.blend",
+      "source/executions/rc_gk_brute_brute_front_core_excision/player/player_gauntlets.blend",
+      "source/executions/rc_gk_brute_brute_front_core_excision/aligned_review.blend"
+    ],
+    "victim_asset": "brute",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_brute_brute_front_core_excision",
+    "sector": "front",
+    "events": {
+      "contact": 0.25,
+      "impact": 0.583333,
+      "release": 0.791667,
+      "complete": 1.041667
+    },
+    "duration_s": 1.041667,
+    "reference_eye": [
+      0.0,
+      1.7835,
+      1.171
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "torso",
+        "position": [
+          -0.21,
+          1.712,
+          0.451
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "torso",
+        "position": [
+          0.21,
+          1.585,
+          0.451
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0266,
+        "nearest_victim_surface_m": 0.0266
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0304,
+        "nearest_victim_surface_m": 0.0304
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.41999998688697815,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.0,
+          0.9023037552833557,
+          -0.4311007261276245
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.41999998688697815,
+          -0.07999999821186066
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.25,
+          0.2199999988079071,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -0.25,
+          0.2199999988079071,
+          -0.07999999821186066
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.25,
+          0.2199999988079071,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.25,
+          0.2199999988079071,
+          -0.07999999821186066
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.1599999964237213,
+          -0.3199999928474426
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.1599999964237213,
+          -0.3199999928474426
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          0.25
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.18000000715255737,
+          0.25
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.47999998927116394,
+          -0.4399999976158142
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.47999998927116394,
+          -0.4399999976158142
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.46000000834465027,
+          0.46000000834465027
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.46000000834465027,
+          0.46000000834465027
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.47999998927116394,
+          -0.4399999976158142
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.47999998927116394,
+          -0.4399999976158142
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.18000000715255737,
+          0.07999999821186066,
+          -0.14000000059604645
+        ],
+        "normal": [
+          -0.8236319422721863,
+          0.22097443044185638,
+          -0.5223031640052795
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -0.165628120303154,
+          -0.16842257976531982,
+          0.05100111663341522
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.18000000715255737,
+          0.07999999821186066,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.8236319422721863,
+          0.22097443044185638,
+          -0.5223031640052795
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.165628120303154,
+          -0.16842257976531982,
+          0.05100111663341522
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.07999999821186066,
+          -0.05999999865889549,
+          -0.18000000715255737
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          -0.1150958240032196,
+          -0.043152954429388046,
+          0.16519907116889954
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "elbow_R",
+        "runtime_bone": "elbow_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.07999999821186066,
+          -0.05999999865889549,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          0.1150958240032196,
+          -0.043152954429388046,
+          0.16519907116889954
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.46000000834465027,
+          0.46000000834465027
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.46000000834465027,
+          0.46000000834465027
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.07999999821186066,
+          -0.05999999865889549,
+          -0.18000000715255737
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          -0.1150958240032196,
+          -0.043152954429388046,
+          0.16519907116889954
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_brute_brute_front_core_excision_0.png",
+      "previews/frames/rc_gk_brute_brute_front_core_excision_1.png",
+      "previews/frames/rc_gk_brute_brute_front_core_excision_2.png",
+      "previews/frames/rc_gk_brute_brute_front_core_excision_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_volatile_orb_orb_core_shove",
+    "variant": "OrbCoreShove",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_volatile_orb_orb_core_shove/victim/volatile_orb.glb",
+    "player": "executions/rc_gk_volatile_orb_orb_core_shove/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_volatile_orb_orb_core_shove/victim/volatile_orb.blend",
+      "source/executions/rc_gk_volatile_orb_orb_core_shove/player/player_gauntlets.blend",
+      "source/executions/rc_gk_volatile_orb_orb_core_shove/aligned_review.blend"
+    ],
+    "victim_asset": "volatile_orb",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_volatile_orb_orb_core_shove",
+    "sector": "front",
+    "events": {
+      "contact": 0.166667,
+      "impact": 0.375,
+      "release": 0.541667,
+      "complete": 0.708333
+    },
+    "duration_s": 0.708333,
+    "reference_eye": [
+      0.0,
+      0.704,
+      1.29
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "core",
+        "position": [
+          -0.085,
+          0.626,
+          0.57
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0288,
+        "nearest_victim_surface_m": 0.0198
+      },
+      {
+        "hand": "R",
+        "role": "guard",
+        "normal_clearance_at_impact_m": 0.0368,
+        "nearest_victim_surface_m": 0.1255
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "gyro_L",
+        "runtime_bone": "gyro_L",
+        "fallback_bones": [
+          "gyro",
+          "hover",
+          "root"
+        ],
+        "offset": [
+          -0.23999999463558197,
+          0.0,
+          -0.11999999731779099
+        ],
+        "normal": [
+          -0.882075309753418,
+          0.0,
+          -0.47110840678215027
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.24000002443790436,
+          -0.12000001221895218,
+          4.107423290378165e-09
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "gyro_R",
+        "runtime_bone": "gyro_R",
+        "fallback_bones": [
+          "gyro",
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.23999999463558197,
+          0.0,
+          -0.11999999731779099
+        ],
+        "normal": [
+          0.882075309753418,
+          0.0,
+          -0.47110840678215027
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -0.24000002443790436,
+          -0.12000001221895218,
+          4.107426843091844e-09
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "hover",
+        "runtime_bone": "hover",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "hover",
+        "runtime_bone": "hover",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "gyro_L",
+        "runtime_bone": "gyro_L",
+        "fallback_bones": [
+          "gyro",
+          "hover",
+          "root"
+        ],
+        "offset": [
+          -0.23999999463558197,
+          0.0,
+          -0.11999999731779099
+        ],
+        "normal": [
+          -0.882075309753418,
+          0.0,
+          -0.47110840678215027
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.24000002443790436,
+          -0.12000001221895218,
+          4.107423290378165e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "gyro_R",
+        "runtime_bone": "gyro_R",
+        "fallback_bones": [
+          "gyro",
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.23999999463558197,
+          0.0,
+          -0.11999999731779099
+        ],
+        "normal": [
+          0.882075309753418,
+          0.0,
+          -0.47110840678215027
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -0.24000002443790436,
+          -0.12000001221895218,
+          4.107426843091844e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "hover",
+        "runtime_bone": "hover",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.03999999910593033,
+          0.44999998807907104
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "hover",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -2.9923543209236494e-16,
+          -0.1000000387430191,
+          3.4228542222791702e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_volatile_orb_orb_core_shove_0.png",
+      "previews/frames/rc_gk_volatile_orb_orb_core_shove_1.png",
+      "previews/frames/rc_gk_volatile_orb_orb_core_shove_2.png",
+      "previews/frames/rc_gk_volatile_orb_orb_core_shove_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_stalker_stalker_front_rip",
+    "variant": "StalkerFrontRip",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_stalker_stalker_front_rip/victim/enemy_stalker.glb",
+    "player": "executions/rc_gk_enemy_stalker_stalker_front_rip/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_stalker_stalker_front_rip/victim/enemy_stalker.blend",
+      "source/executions/rc_gk_enemy_stalker_stalker_front_rip/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_stalker_stalker_front_rip/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_stalker",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_stalker_stalker_front_rip",
+    "sector": "front",
+    "events": {
+      "contact": 0.208333,
+      "impact": 0.416667,
+      "release": 0.625,
+      "complete": 0.791667
+    },
+    "duration_s": 0.791667,
+    "reference_eye": [
+      -0.0175,
+      1.1955,
+      1.108
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "HeadLeftTemple",
+        "bone": "head",
+        "position": [
+          -0.14,
+          1.082,
+          0.39125
+        ],
+        "normal": [
+          -0.24033,
+          0.00055,
+          0.97069
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "head",
+        "position": [
+          0.105,
+          1.039,
+          0.38475
+        ],
+        "normal": [
+          0.1199,
+          -0.20712,
+          0.97094
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.1561,
+        "nearest_victim_surface_m": 0.0237
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.139,
+        "nearest_victim_surface_m": 0.0177
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.1599999964237213
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          -6.993823298273583e-09,
+          -0.1600000262260437,
+          0.08000002056360245
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          -0.1599999964237213,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          0.1600000113248825,
+          -0.06000000983476639,
+          0.04000002145767212
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.1599999964237213,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.14,
+        "translation": [
+          -0.1600000113248825,
+          -0.06000000983476639,
+          0.03999999538064003
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.1599999964237213
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          -6.993823298273583e-09,
+          -0.1600000262260437,
+          0.08000002056360245
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.2607547342777252,
+          -0.0026414990425109863
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          -0.12339623272418976,
+          -0.21811321377754211
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.2607547342777252,
+          -0.0026414990425109863
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          -0.12339623272418976,
+          -0.21811321377754211
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          -0.10000000149011612,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.8652772307395935,
+          0.2035946398973465,
+          -0.4580879211425781
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          -0.10542736202478409,
+          -0.042481712996959686,
+          0.04775330424308777
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.10000000149011612,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.8652772307395935,
+          0.2035946398973465,
+          -0.4580879211425781
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          0.10542736202478409,
+          -0.042481712996959686,
+          0.04775330424308777
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "scythe_L",
+          "shoulder_L"
+        ],
+        "offset": [
+          -0.05999999865889549,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.060264572501182556,
+          -0.07979830354452133,
+          0.0006425119936466217
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "elbow_R",
+        "runtime_bone": "elbow_R",
+        "fallback_bones": [
+          "scythe_R",
+          "shoulder_R"
+        ],
+        "offset": [
+          0.05999999865889549,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          0.060264572501182556,
+          -0.07979830354452133,
+          0.0006425119936466217
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.2607547342777252,
+          -0.0026414990425109863
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "elbow_L",
+        "runtime_bone": "elbow_L",
+        "fallback_bones": [
+          "scythe_L",
+          "shoulder_L"
+        ],
+        "offset": [
+          -0.05999999865889549,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.060264572501182556,
+          -0.07979830354452133,
+          0.0006425119936466217
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_stalker_stalker_front_rip_0.png",
+      "previews/frames/rc_gk_enemy_stalker_stalker_front_rip_1.png",
+      "previews/frames/rc_gk_enemy_stalker_stalker_front_rip_2.png",
+      "previews/frames/rc_gk_enemy_stalker_stalker_front_rip_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+    "variant": "ShieldbearerFrontBreach",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/victim/enemy_shieldbearer.glb",
+    "player": "executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/victim/enemy_shieldbearer.blend",
+      "source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_shieldbearer",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+    "sector": "front",
+    "events": {
+      "contact": 0.25,
+      "impact": 0.583333,
+      "release": 0.791667,
+      "complete": 1.041667
+    },
+    "duration_s": 1.041667,
+    "reference_eye": [
+      0.0525,
+      1.4925,
+      1.38886
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "HeadLeftTemple",
+        "bone": "shield",
+        "position": [
+          -0.14,
+          1.4,
+          0.65171
+        ],
+        "normal": [
+          -0.19922,
+          0.0,
+          0.97996
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "shield",
+        "position": [
+          0.245,
+          1.315,
+          0.686
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0388,
+        "nearest_victim_surface_m": 0.0535
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0189,
+        "nearest_victim_surface_m": 0.0189
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.1599999964237213,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.1599999964237213,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.18000000715255737,
+          0.11999999731779099,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          -0.18000000715255737,
+          0.11999999731779099,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.18000000715255737,
+          0.11999999731779099,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.9265084266662598,
+          0.10070743411779404,
+          -0.36254677176475525
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          0.18000000715255737,
+          0.11999999731779099,
+          -0.05999999865889549
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "head",
+        "runtime_bone": "head",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.1599999964237213,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.1599999964237213,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.25999999046325684,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.25999999046325684,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.25999999046325684,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.25999999046325684,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.11999999731779099,
+          0.03999999910593033,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.8652772307395935,
+          0.2035946398973465,
+          -0.4580879211425781
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          -0.10418366640806198,
+          -0.10692589730024338,
+          -0.010612333193421364
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.11999999731779099,
+          0.03999999910593033,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.8652772307395935,
+          0.2035946398973465,
+          -0.4580879211425781
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          0.11107875406742096,
+          -0.0996512845158577,
+          0.011451798491179943
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "shield",
+        "runtime_bone": "shield",
+        "fallback_bones": [
+          "elbow_L",
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.05999999865889549,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          0.04000004008412361,
+          -0.14000006020069122,
+          0.0599999874830246
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "elbow_R",
+        "runtime_bone": "elbow_R",
+        "fallback_bones": [
+          "baton",
+          "shoulder_R"
+        ],
+        "offset": [
+          0.07999999821186066,
+          0.0,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          0.08528083562850952,
+          -0.044589631259441376,
+          0.08449234813451767
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.0,
+          0.2800000011920929,
+          0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "shield",
+        "runtime_bone": "shield",
+        "fallback_bones": [
+          "elbow_L",
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.05999999865889549,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.16,
+        "translation": [
+          0.04000004008412361,
+          -0.14000006020069122,
+          0.0599999874830246
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_shieldbearer_shieldbearer_front_breach_0.png",
+      "previews/frames/rc_gk_enemy_shieldbearer_shieldbearer_front_breach_1.png",
+      "previews/frames/rc_gk_enemy_shieldbearer_shieldbearer_front_breach_2.png",
+      "previews/frames/rc_gk_enemy_shieldbearer_shieldbearer_front_breach_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_mortar_mortar_front_turret_crush",
+    "variant": "MortarFrontTurretCrush",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_mortar_mortar_front_turret_crush/victim/enemy_mortar.glb",
+    "player": "executions/rc_gk_enemy_mortar_mortar_front_turret_crush/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/victim/enemy_mortar.blend",
+      "source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_mortar_mortar_front_turret_crush/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_mortar",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_mortar_mortar_front_turret_crush",
+    "sector": "front",
+    "events": {
+      "contact": 0.291667,
+      "impact": 0.625,
+      "release": 0.875,
+      "complete": 1.125
+    },
+    "duration_s": 1.125,
+    "reference_eye": [
+      0.0,
+      1.6815,
+      1.53361
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "HeadLeftTemple",
+        "bone": "barrel",
+        "position": [
+          -0.105,
+          1.568,
+          0.79978
+        ],
+        "normal": [
+          -0.0,
+          0.02666,
+          0.99964
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0541,
+        "nearest_victim_surface_m": 0.025
+      },
+      {
+        "hand": "R",
+        "role": "guard",
+        "normal_clearance_at_impact_m": 0.1814,
+        "nearest_victim_surface_m": 0.2572
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "barrel",
+        "runtime_bone": "barrel",
+        "fallback_bones": [
+          "turret",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2199999988079071,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.6499674916267395,
+          -0.7599620223045349
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          -0.0924249142408371,
+          -0.2438393235206604
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          -0.3400000035762787,
+          0.10000000149011612,
+          -0.10000000149011612
+        ],
+        "normal": [
+          -0.9033940434455872,
+          0.15056568384170532,
+          -0.40150848031044006
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          -0.3400000035762787,
+          0.10000002384185791,
+          -0.10000000894069672
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.3400000035762787,
+          0.10000000149011612,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.9033940434455872,
+          0.15056568384170532,
+          -0.40150848031044006
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          0.3400000035762787,
+          0.10000002384185791,
+          -0.10000000894069672
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.12000003457069397,
+          -0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.12000003457069397,
+          -0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.12000003457069397,
+          -0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          -0.3400000035762787,
+          0.10000000149011612,
+          -0.10000000149011612
+        ],
+        "normal": [
+          -0.9033940434455872,
+          0.15056568384170532,
+          -0.40150848031044006
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          -0.3400000035762787,
+          0.10000002384185791,
+          -0.10000000894069672
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.3400000035762787,
+          0.10000000149011612,
+          -0.10000000149011612
+        ],
+        "normal": [
+          0.9033940434455872,
+          0.15056568384170532,
+          -0.40150848031044006
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          0.3400000035762787,
+          0.10000002384185791,
+          -0.10000000894069672
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.12000003457069397,
+          -0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.11999999731779099,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.12000003457069397,
+          -0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "turret",
+        "runtime_bone": "turret",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000333786011
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "barrel",
+        "runtime_bone": "barrel",
+        "fallback_bones": [
+          "turret",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.2199999988079071,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.6499674916267395,
+          -0.7599620223045349
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          -0.0924249142408371,
+          -0.2438393235206604
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_mortar_mortar_front_turret_crush_0.png",
+      "previews/frames/rc_gk_enemy_mortar_mortar_front_turret_crush_1.png",
+      "previews/frames/rc_gk_enemy_mortar_mortar_front_turret_crush_2.png",
+      "previews/frames/rc_gk_enemy_mortar_mortar_front_turret_crush_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+    "variant": "SiphonAirborneCoreRip",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/victim/enemy_siphon.glb",
+    "player": "executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/victim/enemy_siphon.blend",
+      "source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_siphon",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+    "sector": "front",
+    "events": {
+      "contact": 0.208333,
+      "impact": 0.5,
+      "release": 0.666667,
+      "complete": 0.875
+    },
+    "duration_s": 0.875,
+    "reference_eye": [
+      0.0,
+      1.0505,
+      1.22196
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "core",
+        "position": [
+          -0.105,
+          0.916,
+          0.50231
+        ],
+        "normal": [
+          0.0,
+          -0.12516,
+          0.99214
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.1116,
+        "nearest_victim_surface_m": 0.0337
+      },
+      {
+        "hand": "R",
+        "role": "guard",
+        "normal_clearance_at_impact_m": 0.3673,
+        "nearest_victim_surface_m": 0.0294
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "fin_2",
+        "runtime_bone": "fin_2",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          -0.18000000715255737,
+          0.0,
+          -0.14000000059604645
+        ],
+        "normal": [
+          -0.8530336618423462,
+          0.0,
+          -0.521855890750885
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          -0.21479810774326324,
+          -0.07193785905838013,
+          -0.026205264031887054
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "fin_3",
+        "runtime_bone": "fin_3",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.18000000715255737,
+          0.0,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.8530336618423462,
+          0.0,
+          -0.521855890750885
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.21479810774326324,
+          -0.07193785905838013,
+          -0.026205264031887054
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "fin_2",
+        "runtime_bone": "fin_2",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          -0.18000000715255737,
+          0.0,
+          -0.14000000059604645
+        ],
+        "normal": [
+          -0.8530336618423462,
+          0.0,
+          -0.521855890750885
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          -0.21479810774326324,
+          -0.07193785905838013,
+          -0.026205264031887054
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "fin_3",
+        "runtime_bone": "fin_3",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.18000000715255737,
+          0.0,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.8530336618423462,
+          0.0,
+          -0.521855890750885
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.21479810774326324,
+          -0.07193785905838013,
+          -0.026205264031887054
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "core",
+        "runtime_bone": "core",
+        "fallback_bones": [
+          "orbit",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          -6.583179241334233e-16,
+          -0.22000007331371307,
+          7.53027951105878e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_siphon_siphon_airborne_core_rip_0.png",
+      "previews/frames/rc_gk_enemy_siphon_siphon_airborne_core_rip_1.png",
+      "previews/frames/rc_gk_enemy_siphon_siphon_airborne_core_rip_2.png",
+      "previews/frames/rc_gk_enemy_siphon_siphon_airborne_core_rip_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_splitter_splitter_front_shell_crack",
+    "variant": "SplitterFrontShellCrack",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_splitter_splitter_front_shell_crack/victim/enemy_splitter.glb",
+    "player": "executions/rc_gk_enemy_splitter_splitter_front_shell_crack/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/victim/enemy_splitter.blend",
+      "source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_splitter_splitter_front_shell_crack/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_splitter",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_splitter_splitter_front_shell_crack",
+    "sector": "front",
+    "events": {
+      "contact": 0.25,
+      "impact": 0.541667,
+      "release": 0.75,
+      "complete": 1.0
+    },
+    "duration_s": 1.0,
+    "reference_eye": [
+      -0.0525,
+      1.3645,
+      1.26633
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "shell_R",
+        "position": [
+          -0.245,
+          1.314,
+          0.57
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "core_inner",
+        "position": [
+          0.14,
+          1.145,
+          0.52265
+        ],
+        "normal": [
+          0.0,
+          -0.0994,
+          0.99505
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0308,
+        "nearest_victim_surface_m": 0.0153
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0286,
+        "nearest_victim_surface_m": 0.0288
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "shell_L",
+        "runtime_bone": "shell_L",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          -0.11999999731779099,
+          0.03999999910593033,
+          -0.14000000059604645
+        ],
+        "normal": [
+          -0.8521329760551453,
+          0.15037640929222107,
+          -0.501254677772522
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          -0.1420801430940628,
+          0.023419620469212532,
+          -0.12192109227180481
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "shell_R",
+        "runtime_bone": "shell_R",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.11999999731779099,
+          0.03999999910593033,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.8521329760551453,
+          0.15037640929222107,
+          -0.501254677772522
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          0.1420801430940628,
+          0.023419620469212532,
+          -0.12192109227180481
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "chassis",
+        "runtime_bone": "chassis",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "chassis",
+        "runtime_bone": "chassis",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shell_L",
+        "runtime_bone": "shell_L",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          -0.11999999731779099,
+          0.03999999910593033,
+          -0.14000000059604645
+        ],
+        "normal": [
+          -0.8521329760551453,
+          0.15037640929222107,
+          -0.501254677772522
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          -0.1420801430940628,
+          0.023419620469212532,
+          -0.12192109227180481
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shell_R",
+        "runtime_bone": "shell_R",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.11999999731779099,
+          0.03999999910593033,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.8521329760551453,
+          0.15037640929222107,
+          -0.501254677772522
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          0.1420801430940628,
+          0.023419620469212532,
+          -0.12192109227180481
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "chassis",
+        "runtime_bone": "chassis",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.22,
+        "translation": [
+          0.0,
+          0.14000000059604645,
+          0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "core_inner",
+        "runtime_bone": "core_inner",
+        "fallback_bones": [
+          "chassis",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.019999999552965164,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.2,
+        "translation": [
+          1.7484562686576055e-09,
+          -0.2200000286102295,
+          0.02000000886619091
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_splitter_splitter_front_shell_crack_0.png",
+      "previews/frames/rc_gk_enemy_splitter_splitter_front_shell_crack_1.png",
+      "previews/frames/rc_gk_enemy_splitter_splitter_front_shell_crack_2.png",
+      "previews/frames/rc_gk_enemy_splitter_splitter_front_shell_crack_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+    "variant": "PhaserFrontVisorShatter",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/victim/enemy_phaser.glb",
+    "player": "executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/victim/enemy_phaser.blend",
+      "source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/player/player_gauntlets.blend",
+      "source/executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/aligned_review.blend"
+    ],
+    "victim_asset": "enemy_phaser",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+    "sector": "front",
+    "events": {
+      "contact": 0.166667,
+      "impact": 0.416667,
+      "release": 0.583333,
+      "complete": 0.75
+    },
+    "duration_s": 0.75,
+    "reference_eye": [
+      0.0,
+      1.7345,
+      0.94
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "HeadLeftTemple",
+        "bone": "visor",
+        "position": [
+          -0.105,
+          1.6,
+          0.22
+        ],
+        "normal": [
+          -0.15635,
+          0.0,
+          0.9877
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "JawFront",
+        "bone": "visor",
+        "position": [
+          0.105,
+          1.599,
+          0.22
+        ],
+        "normal": [
+          0.15635,
+          0.0,
+          0.9877
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.046,
+        "nearest_victim_surface_m": 0.0193
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.063,
+        "nearest_victim_surface_m": 0.0474
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "visor",
+        "runtime_bone": "visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.14000000059604645,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          0.0,
+          0.06557302176952362,
+          -0.13747790455818176
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "visor",
+        "runtime_bone": "visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.1599999964237213,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          -0.1599999964237213,
+          -0.00955154001712799,
+          -0.07147563993930817
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "visor",
+        "runtime_bone": "visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.1599999964237213,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          0.1599999964237213,
+          -0.00955154001712799,
+          -0.07147563993930817
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "visor",
+        "runtime_bone": "visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.15,
+        "translation": [
+          0.0,
+          -0.09240318834781647,
+          -0.10517437011003494
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.36000001430511475,
+          0.23999999463558197
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.3662972152233124,
+          0.23027454316616058
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.3400000035762787,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.33398735523223877,
+          -0.2290249913930893
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.36000001430511475,
+          0.23999999463558197
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.3662972152233124,
+          0.23027454316616058
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.3400000035762787,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.33398735523223877,
+          -0.2290249913930893
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.10000000149011612,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          -0.8606519103050232,
+          0.15187975764274597,
+          -0.4860151708126068
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          -0.09879352152347565,
+          -0.06397023797035217,
+          0.03670990467071533
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.10000000149011612,
+          0.03999999910593033,
+          -0.05999999865889549
+        ],
+        "normal": [
+          0.8606519103050232,
+          0.15187975764274597,
+          -0.4860151708126068
+        ],
+        "radius_m": 0.12,
+        "translation": [
+          0.09879352152347565,
+          -0.06397023797035217,
+          0.03670990467071533
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "blade_L",
+        "runtime_bone": "blade_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.04901987686753273,
+          -0.06553848087787628,
+          0.03607969731092453
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "blade_R",
+        "runtime_bone": "blade_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          0.04901987686753273,
+          -0.06553848087787628,
+          0.03607969731092453
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.36000001430511475,
+          0.23999999463558197
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.18,
+        "translation": [
+          0.0,
+          0.3662972152233124,
+          0.23027454316616058
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "blade_L",
+        "runtime_bone": "blade_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.03999999910593033,
+          0.0,
+          -0.07999999821186066
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.1,
+        "translation": [
+          -0.04901987686753273,
+          -0.06553848087787628,
+          0.03607969731092453
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_enemy_phaser_phaser_front_visor_shatter_0.png",
+      "previews/frames/rc_gk_enemy_phaser_phaser_front_visor_shatter_1.png",
+      "previews/frames/rc_gk_enemy_phaser_phaser_front_visor_shatter_2.png",
+      "previews/frames/rc_gk_enemy_phaser_phaser_front_visor_shatter_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_boss_warden_boss_front_core_execution",
+    "variant": "BossFrontCoreExecution",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_boss_warden_boss_front_core_execution/victim/boss_warden.glb",
+    "player": "executions/rc_gk_boss_warden_boss_front_core_execution/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_boss_warden_boss_front_core_execution/victim/boss_warden.blend",
+      "source/executions/rc_gk_boss_warden_boss_front_core_execution/player/player_gauntlets.blend",
+      "source/executions/rc_gk_boss_warden_boss_front_core_execution/aligned_review.blend"
+    ],
+    "victim_asset": "boss_warden",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_boss_warden_boss_front_core_execution",
+    "sector": "front",
+    "events": {
+      "contact": 0.291667,
+      "impact": 0.666667,
+      "release": 0.916667,
+      "complete": 1.208333
+    },
+    "duration_s": 1.208333,
+    "reference_eye": [
+      0.0,
+      2.3535,
+      1.43975
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "rib_R",
+        "position": [
+          -0.245,
+          2.24,
+          0.71606
+        ],
+        "normal": [
+          -0.03518,
+          0.06712,
+          0.99712
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "rib_L",
+        "position": [
+          0.245,
+          2.197,
+          0.72344
+        ],
+        "normal": [
+          -0.00071,
+          -0.14263,
+          0.98978
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0271,
+        "nearest_victim_surface_m": 0.0182
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0309,
+        "nearest_victim_surface_m": 0.0254
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "helm",
+        "runtime_bone": "helm",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          0.0,
+          0.18000002205371857,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "helm",
+        "runtime_bone": "helm",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          -0.2800000011920929,
+          0.1599999964237213,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          -0.2800000011920929,
+          0.1600000113248825,
+          -0.14000000059604645
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "helm",
+        "runtime_bone": "helm",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.2800000011920929,
+          0.1599999964237213,
+          -0.14000000059604645
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          0.2800000011920929,
+          0.1600000113248825,
+          -0.14000000059604645
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "helm",
+        "runtime_bone": "helm",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.18000000715255737,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          0.0,
+          0.18000002205371857,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.36,
+        "translation": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "furnace",
+        "runtime_bone": "furnace",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.20000000298023224
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          5.984709171242891e-16,
+          -0.20000003278255463,
+          6.8457084445583405e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.36,
+        "translation": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "furnace",
+        "runtime_bone": "furnace",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.20000000298023224
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          5.984709171242891e-16,
+          -0.20000003278255463,
+          6.8457084445583405e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "rib_L",
+        "runtime_bone": "rib_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.14000000059604645,
+          0.03999999910593033,
+          -0.1599999964237213
+        ],
+        "normal": [
+          -0.6541010141372681,
+          0.05031546577811241,
+          -0.7547319531440735
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -0.14000000059604645,
+          0.03999999910593033,
+          -0.1599999964237213
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "rib_R",
+        "runtime_bone": "rib_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.14000000059604645,
+          0.03999999910593033,
+          -0.1599999964237213
+        ],
+        "normal": [
+          0.6541010141372681,
+          0.05031546577811241,
+          -0.7547319531440735
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.14000000059604645,
+          0.03999999910593033,
+          -0.1599999964237213
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "furnace",
+        "runtime_bone": "furnace",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.20000000298023224
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          5.984709171242891e-16,
+          -0.20000003278255463,
+          6.8457084445583405e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "furnace",
+        "runtime_bone": "furnace",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.20000000298023224
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          5.984709171242891e-16,
+          -0.20000003278255463,
+          6.8457084445583405e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.36,
+        "translation": [
+          0.0,
+          0.6200000047683716,
+          0.5600000023841858
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "furnace",
+        "runtime_bone": "furnace",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.20000000298023224
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          5.984709171242891e-16,
+          -0.20000003278255463,
+          6.8457084445583405e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_boss_warden_boss_front_core_execution_0.png",
+      "previews/frames/rc_gk_boss_warden_boss_front_core_execution_1.png",
+      "previews/frames/rc_gk_boss_warden_boss_front_core_execution_2.png",
+      "previews/frames/rc_gk_boss_warden_boss_front_core_execution_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_boss_overlord_boss_airborne_execution",
+    "variant": "BossAirborneExecution",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_boss_overlord_boss_airborne_execution/victim/boss_overlord.glb",
+    "player": "executions/rc_gk_boss_overlord_boss_airborne_execution/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_boss_overlord_boss_airborne_execution/victim/boss_overlord.blend",
+      "source/executions/rc_gk_boss_overlord_boss_airborne_execution/player/player_gauntlets.blend",
+      "source/executions/rc_gk_boss_overlord_boss_airborne_execution/aligned_review.blend"
+    ],
+    "victim_asset": "boss_overlord",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_boss_overlord_boss_airborne_execution",
+    "sector": "front",
+    "events": {
+      "contact": 0.333333,
+      "impact": 0.75,
+      "release": 1.041667,
+      "complete": 1.333333
+    },
+    "duration_s": 1.333333,
+    "reference_eye": [
+      0.0,
+      3.0215,
+      1.65832
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "reactor",
+        "position": [
+          -0.14,
+          2.908,
+          0.93306
+        ],
+        "normal": [
+          0.0,
+          0.13785,
+          0.99045
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "reactor",
+        "position": [
+          0.14,
+          2.865,
+          0.94358
+        ],
+        "normal": [
+          0.0,
+          -0.13826,
+          0.9904
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0382,
+        "nearest_victim_surface_m": 0.0199
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0289,
+        "nearest_victim_surface_m": 0.0263
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "halo",
+        "runtime_bone": "halo",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "halo",
+        "runtime_bone": "halo",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "halo",
+        "runtime_bone": "halo",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "halo",
+        "runtime_bone": "halo",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          0.0,
+          -0.3400000035762787
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.38,
+        "translation": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "reactor",
+        "runtime_bone": "reactor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.32,
+        "translation": [
+          6.583180300125417e-16,
+          -0.2200000286102295,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.38,
+        "translation": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "reactor",
+        "runtime_bone": "reactor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.32,
+        "translation": [
+          6.583180300125417e-16,
+          -0.2200000286102295,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shutter_L",
+        "runtime_bone": "shutter_L",
+        "fallback_bones": [
+          "shoulder_upper_L",
+          "torso"
+        ],
+        "offset": [
+          -0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          -0.654930591583252,
+          0.0,
+          -0.7556891441345215
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          -0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shutter_R",
+        "runtime_bone": "shutter_R",
+        "fallback_bones": [
+          "shoulder_upper_R",
+          "torso"
+        ],
+        "offset": [
+          0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.654930591583252,
+          0.0,
+          -0.7556891441345215
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "reactor",
+        "runtime_bone": "reactor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.32,
+        "translation": [
+          6.583180300125417e-16,
+          -0.2200000286102295,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "reactor",
+        "runtime_bone": "reactor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.32,
+        "translation": [
+          6.583180300125417e-16,
+          -0.2200000286102295,
+          7.53027951105878e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.38,
+        "translation": [
+          0.0,
+          0.800000011920929,
+          0.6200000047683716
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "reactor",
+        "runtime_bone": "reactor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.32,
+        "translation": [
+          6.583180300125417e-16,
+          -0.2200000286102295,
+          7.53027951105878e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_boss_overlord_boss_airborne_execution_0.png",
+      "previews/frames/rc_gk_boss_overlord_boss_airborne_execution_1.png",
+      "previews/frames/rc_gk_boss_overlord_boss_airborne_execution_2.png",
+      "previews/frames/rc_gk_boss_overlord_boss_airborne_execution_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_boss_cryo_archon_boss_airborne_execution",
+    "variant": "BossAirborneExecution",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_boss_cryo_archon_boss_airborne_execution/victim/boss_cryo_archon.glb",
+    "player": "executions/rc_gk_boss_cryo_archon_boss_airborne_execution/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/victim/boss_cryo_archon.blend",
+      "source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/player/player_gauntlets.blend",
+      "source/executions/rc_gk_boss_cryo_archon_boss_airborne_execution/aligned_review.blend"
+    ],
+    "victim_asset": "boss_cryo_archon",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_boss_cryo_archon_boss_airborne_execution",
+    "sector": "front",
+    "events": {
+      "contact": 0.291667,
+      "impact": 0.625,
+      "release": 0.916667,
+      "complete": 1.166667
+    },
+    "duration_s": 1.166667,
+    "reference_eye": [
+      0.0,
+      2.6515,
+      1.59896
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "core_prism",
+        "position": [
+          -0.21,
+          2.538,
+          0.8755
+        ],
+        "normal": [
+          0.0,
+          0.10075,
+          0.99491
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "core_prism",
+        "position": [
+          0.21,
+          2.495,
+          0.88243
+        ],
+        "normal": [
+          0.0,
+          -0.10075,
+          0.99491
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0267,
+        "nearest_victim_surface_m": 0.0214
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0307,
+        "nearest_victim_surface_m": 0.0252
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "crown",
+        "runtime_bone": "crown",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.08000000566244125,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "crown",
+        "runtime_bone": "crown",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.08000000566244125,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "crown",
+        "runtime_bone": "crown",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.08000000566244125,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "crown",
+        "runtime_bone": "crown",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.07999999821186066,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.26,
+        "translation": [
+          0.0,
+          0.08000000566244125,
+          -0.2800000011920929
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.5400000214576721
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.8000001311302185,
+          0.5400000214576721
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "core_prism",
+        "runtime_bone": "core_prism",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          6.583179241334233e-16,
+          -0.2200000286102295,
+          7.53027862288036e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.5400000214576721
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.8000001311302185,
+          0.5400000214576721
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "core_prism",
+        "runtime_bone": "core_prism",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          6.583179241334233e-16,
+          -0.2200000286102295,
+          7.53027862288036e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "shoulder_L",
+        "runtime_bone": "shoulder_L",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          -0.1599999964237213,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          -0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          -0.17516082525253296,
+          -0.16411936283111572,
+          0.019582800567150116
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "shoulder_R",
+        "runtime_bone": "shoulder_R",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.1599999964237213,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.7071067690849304,
+          0.0,
+          -0.7071067690849304
+        ],
+        "radius_m": 0.24,
+        "translation": [
+          0.17516082525253296,
+          -0.16411936283111572,
+          0.019582800567150116
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "core_prism",
+        "runtime_bone": "core_prism",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          6.583179241334233e-16,
+          -0.2200000286102295,
+          7.53027862288036e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "core_prism",
+        "runtime_bone": "core_prism",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          6.583179241334233e-16,
+          -0.2200000286102295,
+          7.53027862288036e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "thorax",
+        "runtime_bone": "thorax",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.800000011920929,
+          0.5400000214576721
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          0.0,
+          0.8000001311302185,
+          0.5400000214576721
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "core_prism",
+        "runtime_bone": "core_prism",
+        "fallback_bones": [
+          "thorax",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2199999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          6.583179241334233e-16,
+          -0.2200000286102295,
+          7.53027862288036e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_boss_cryo_archon_boss_airborne_execution_0.png",
+      "previews/frames/rc_gk_boss_cryo_archon_boss_airborne_execution_1.png",
+      "previews/frames/rc_gk_boss_cryo_archon_boss_airborne_execution_2.png",
+      "previews/frames/rc_gk_boss_cryo_archon_boss_airborne_execution_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  },
+  {
+    "id": "rc_gk_boss_apex_colossus_boss_front_core_execution",
+    "variant": "BossFrontCoreExecution",
+    "type": "execution_pair",
+    "victim": "executions/rc_gk_boss_apex_colossus_boss_front_core_execution/victim/boss_apex_colossus.glb",
+    "player": "executions/rc_gk_boss_apex_colossus_boss_front_core_execution/player/player_gauntlets.glb",
+    "source": [
+      "source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/victim/boss_apex_colossus.blend",
+      "source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/player/player_gauntlets.blend",
+      "source/executions/rc_gk_boss_apex_colossus_boss_front_core_execution/aligned_review.blend"
+    ],
+    "victim_asset": "boss_apex_colossus",
+    "player_asset": "player_gauntlets",
+    "clip": "rc_gk_boss_apex_colossus_boss_front_core_execution",
+    "sector": "front",
+    "events": {
+      "contact": 0.333333,
+      "impact": 0.75,
+      "release": 1.041667,
+      "complete": 1.333333
+    },
+    "duration_s": 1.333333,
+    "reference_eye": [
+      0.0,
+      3.4605,
+      2.0304
+    ],
+    "yaw_radians": 3.141592653589793,
+    "authored_contacts": [
+      {
+        "hand": "L",
+        "socket": "ShoulderLeft",
+        "bone": "reactor_core",
+        "position": [
+          -0.21,
+          3.326,
+          1.31071
+        ],
+        "normal": [
+          0.0,
+          -0.11173,
+          0.99374
+        ]
+      },
+      {
+        "hand": "R",
+        "socket": "CoreFront",
+        "bone": "reactor_core",
+        "position": [
+          0.21,
+          3.325,
+          1.3101
+        ],
+        "normal": [
+          0.0,
+          -0.11173,
+          0.99374
+        ]
+      }
+    ],
+    "impact_plane_measurements": [
+      {
+        "hand": "L",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0265,
+        "nearest_victim_surface_m": 0.0197
+      },
+      {
+        "hand": "R",
+        "role": "contact",
+        "normal_clearance_at_impact_m": 0.0308,
+        "nearest_victim_surface_m": 0.0234
+      }
+    ],
+    "attachment_points": [
+      {
+        "id": "SOCKET_HeadCrown",
+        "kind": "HeadCrown",
+        "bone": "jaw_visor",
+        "runtime_bone": "jaw_visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          -0.2799031138420105,
+          0.007366059813648462
+        ]
+      },
+      {
+        "id": "SOCKET_HeadLeftTemple",
+        "kind": "HeadLeftTemple",
+        "bone": "jaw_visor",
+        "runtime_bone": "jaw_visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          -0.2799031138420105,
+          0.007366059813648462
+        ]
+      },
+      {
+        "id": "SOCKET_HeadRightTemple",
+        "kind": "HeadRightTemple",
+        "bone": "jaw_visor",
+        "runtime_bone": "jaw_visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          -0.2799031138420105,
+          0.007366059813648462
+        ]
+      },
+      {
+        "id": "SOCKET_JawFront",
+        "kind": "JawFront",
+        "bone": "jaw_visor",
+        "runtime_bone": "jaw_visor",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.2800000011920929
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.3,
+        "translation": [
+          0.0,
+          -0.2799031138420105,
+          0.007366059813648462
+        ]
+      },
+      {
+        "id": "SOCKET_NeckBack",
+        "kind": "NeckBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.42,
+        "translation": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoChest",
+        "kind": "TorsoChest",
+        "bone": "reactor_core",
+        "runtime_bone": "reactor_core",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.25999999046325684
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          7.780121499099285e-16,
+          -0.2600000202655792,
+          8.899420755881238e-09
+        ]
+      },
+      {
+        "id": "SOCKET_TorsoBack",
+        "kind": "TorsoBack",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.42,
+        "translation": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      },
+      {
+        "id": "SOCKET_CoreFront",
+        "kind": "CoreFront",
+        "bone": "reactor_core",
+        "runtime_bone": "reactor_core",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.25999999046325684
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          7.780121499099285e-16,
+          -0.2600000202655792,
+          8.899420755881238e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderLeft",
+        "kind": "ShoulderLeft",
+        "bone": "cage_L",
+        "runtime_bone": "cage_L",
+        "fallback_bones": [
+          "shoulder_L",
+          "torso"
+        ],
+        "offset": [
+          -0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          -0.654930591583252,
+          0.0,
+          -0.7556891441345215
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          -0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ShoulderRight",
+        "kind": "ShoulderRight",
+        "bone": "cage_R",
+        "runtime_bone": "cage_R",
+        "fallback_bones": [
+          "shoulder_R",
+          "torso"
+        ],
+        "offset": [
+          0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ],
+        "normal": [
+          0.654930591583252,
+          0.0,
+          -0.7556891441345215
+        ],
+        "radius_m": 0.28,
+        "translation": [
+          0.14000000059604645,
+          0.0,
+          -0.18000000715255737
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowLeft",
+        "kind": "ElbowLeft",
+        "bone": "reactor_core",
+        "runtime_bone": "reactor_core",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.25999999046325684
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          7.780121499099285e-16,
+          -0.2600000202655792,
+          8.899420755881238e-09
+        ]
+      },
+      {
+        "id": "SOCKET_ElbowRight",
+        "kind": "ElbowRight",
+        "bone": "reactor_core",
+        "runtime_bone": "reactor_core",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.25999999046325684
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          7.780121499099285e-16,
+          -0.2600000202655792,
+          8.899420755881238e-09
+        ]
+      },
+      {
+        "id": "SOCKET_SpineMid",
+        "kind": "SpineMid",
+        "bone": "torso",
+        "runtime_bone": "torso",
+        "fallback_bones": [
+          "root"
+        ],
+        "offset": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "radius_m": 0.42,
+        "translation": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      },
+      {
+        "id": "SOCKET_WeaponArm",
+        "kind": "WeaponArm",
+        "bone": "reactor_core",
+        "runtime_bone": "reactor_core",
+        "fallback_bones": [
+          "torso",
+          "root"
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.25999999046325684
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "radius_m": 0.34,
+        "translation": [
+          7.780121499099285e-16,
+          -0.2600000202655792,
+          8.899420755881238e-09
+        ]
+      }
+    ],
+    "previews": [
+      "previews/frames/rc_gk_boss_apex_colossus_boss_front_core_execution_0.png",
+      "previews/frames/rc_gk_boss_apex_colossus_boss_front_core_execution_1.png",
+      "previews/frames/rc_gk_boss_apex_colossus_boss_front_core_execution_2.png",
+      "previews/frames/rc_gk_boss_apex_colossus_boss_front_core_execution_3.png"
+    ],
+    "wrist_mesh_intersections": []
+  }
+]

@@ -1,0 +1,1842 @@
+{
+  "id": "twin_crater_yard",
+  "type": "map",
+  "act": "Act1Foundry",
+  "archetype": "TwinCraterYard",
+  "title": "01 / DUAL SUMP",
+  "playable_size_m": [
+    160,
+    160
+  ],
+  "spawns": [
+    {
+      "id": "SPAWN_player",
+      "position": [
+        0.0,
+        0.0,
+        52.0
+      ],
+      "kind": "player",
+      "yaw_radians": 0.0
+    }
+  ],
+  "encounters": [
+    {
+      "id": "ENC_00",
+      "position": [
+        -31.0,
+        -2.0,
+        6.0
+      ],
+      "role": "light"
+    },
+    {
+      "id": "ENC_01",
+      "position": [
+        31.0,
+        -2.0,
+        6.0
+      ],
+      "role": "light"
+    },
+    {
+      "id": "ENC_02",
+      "position": [
+        0.0,
+        0.0,
+        -30.0
+      ],
+      "role": "heavy"
+    },
+    {
+      "id": "ENC_03",
+      "position": [
+        0.0,
+        5.5,
+        -14.0
+      ],
+      "role": "ranged"
+    },
+    {
+      "id": "ENC_04",
+      "position": [
+        -52.0,
+        6.1,
+        -12.0
+      ],
+      "role": "ranged"
+    },
+    {
+      "id": "ENC_05",
+      "position": [
+        11.0,
+        0.0,
+        -38.0
+      ],
+      "role": "boss"
+    }
+  ],
+  "grapple_anchors": [
+    {
+      "id": "GR_service_hook_-1_-16",
+      "position": [
+        -47.4308,
+        6.4,
+        16.0
+      ],
+      "radius_m": 0.8969999999999999
+    },
+    {
+      "id": "GR_service_hook_-1_20",
+      "position": [
+        -47.4308,
+        6.4,
+        -20.0
+      ],
+      "radius_m": 0.8969999999999999
+    },
+    {
+      "id": "GR_service_hook_1_-16",
+      "position": [
+        47.4308,
+        6.4,
+        16.0
+      ],
+      "radius_m": 0.8969999999999999
+    },
+    {
+      "id": "GR_service_hook_1_20",
+      "position": [
+        47.4308,
+        6.4,
+        -20.0
+      ],
+      "radius_m": 0.8969999999999999
+    }
+  ],
+  "hazards": [
+    {
+      "id": "SP_crusher_piston_00",
+      "position": [
+        -26.0,
+        -2.0,
+        -5.0
+      ],
+      "kind": "crusher_piston"
+    },
+    {
+      "id": "SP_crusher_piston_01",
+      "position": [
+        26.0,
+        -2.0,
+        -5.0
+      ],
+      "kind": "crusher_piston"
+    },
+    {
+      "id": "SP_explosive_barrel_02",
+      "position": [
+        11.0,
+        0.0,
+        18.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_explosive_barrel_03",
+      "position": [
+        -11.0,
+        0.0,
+        18.0
+      ],
+      "kind": "explosive_barrel"
+    },
+    {
+      "id": "SP_pinball_bumper_04",
+      "position": [
+        -31.0,
+        -2.0,
+        -10.0
+      ],
+      "kind": "pinball_bumper"
+    },
+    {
+      "id": "SP_pinball_bumper_05",
+      "position": [
+        31.0,
+        -2.0,
+        -10.0
+      ],
+      "kind": "pinball_bumper"
+    }
+  ],
+  "interactives": [
+    {
+      "id": "IO_sump_override_-1",
+      "position": [
+        -40.0,
+        0.0,
+        20.9
+      ],
+      "kind": "terminal",
+      "visual": "sump_override_-1"
+    },
+    {
+      "id": "IO_sump_override_1",
+      "position": [
+        40.0,
+        0.0,
+        20.9
+      ],
+      "kind": "terminal",
+      "visual": "sump_override_1"
+    },
+    {
+      "id": "SP_jump_pad_06",
+      "position": [
+        -40.0,
+        0.0,
+        10.0
+      ],
+      "kind": "jump_pad"
+    },
+    {
+      "id": "SP_jump_pad_07",
+      "position": [
+        40.0,
+        0.0,
+        10.0
+      ],
+      "kind": "jump_pad"
+    },
+    {
+      "id": "SP_portal_08",
+      "position": [
+        0.0,
+        0.0,
+        66.0
+      ],
+      "kind": "portal"
+    }
+  ],
+  "lights": [
+    {
+      "id": "tunnel_lamp_-1_0",
+      "position": [
+        -64.0,
+        6.1,
+        32.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_-1_2",
+      "position": [
+        -64.0,
+        6.1,
+        16.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_-1_4",
+      "position": [
+        -64.0,
+        6.1,
+        -0.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_-1_6",
+      "position": [
+        -64.0,
+        6.1,
+        -16.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_-1_8",
+      "position": [
+        -64.0,
+        6.1,
+        -32.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "intake_signal_-1",
+      "position": [
+        -27.0,
+        8.0,
+        -27.0
+      ],
+      "color_linear": [
+        0.85,
+        0.33,
+        0.055
+      ],
+      "blender_power_w": 3400,
+      "radius_m": 1.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_1_0",
+      "position": [
+        64.0,
+        6.1,
+        32.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_1_2",
+      "position": [
+        64.0,
+        6.1,
+        16.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_1_4",
+      "position": [
+        64.0,
+        6.1,
+        -0.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_1_6",
+      "position": [
+        64.0,
+        6.1,
+        -16.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "tunnel_lamp_1_8",
+      "position": [
+        64.0,
+        6.1,
+        -32.0
+      ],
+      "color_linear": [
+        0.55,
+        0.82,
+        1
+      ],
+      "blender_power_w": 980,
+      "radius_m": 0.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "intake_signal_1",
+      "position": [
+        27.0,
+        8.0,
+        -27.0
+      ],
+      "color_linear": [
+        0.85,
+        0.33,
+        0.055
+      ],
+      "blender_power_w": 3400,
+      "radius_m": 1.8,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "maintenance_route_wash_-1",
+      "position": [
+        -44.0,
+        5.0,
+        23.0
+      ],
+      "color_linear": [
+        0.9,
+        0.44,
+        0.09
+      ],
+      "blender_power_w": 3400,
+      "radius_m": 4.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "maintenance_route_wash_1",
+      "position": [
+        44.0,
+        5.0,
+        23.0
+      ],
+      "color_linear": [
+        0.9,
+        0.44,
+        0.09
+      ],
+      "blender_power_w": 3400,
+      "radius_m": 4.2,
+      "target": null,
+      "kind": "point"
+    },
+    {
+      "id": "high_sodium",
+      "position": [
+        -31.0,
+        45.0,
+        22.0
+      ],
+      "color_linear": [
+        0.91,
+        0.75,
+        0.6
+      ],
+      "blender_power_w": 42000,
+      "radius_m": 24,
+      "target": [
+        -9.0,
+        0.0,
+        -8.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "cold_rim",
+      "position": [
+        26.0,
+        36.0,
+        -41.0
+      ],
+      "color_linear": [
+        0.28,
+        0.51,
+        1
+      ],
+      "blender_power_w": 53000,
+      "radius_m": 27,
+      "target": [
+        0.0,
+        5.0,
+        -5.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "front_bounce",
+      "position": [
+        33.0,
+        26.0,
+        46.0
+      ],
+      "color_linear": [
+        0.52,
+        0.67,
+        1
+      ],
+      "blender_power_w": 24000,
+      "radius_m": 32,
+      "target": [
+        0.0,
+        0.0,
+        -4.0
+      ],
+      "kind": "area"
+    },
+    {
+      "id": "far_wall_bounce",
+      "position": [
+        -28.0,
+        21.0,
+        -6.0
+      ],
+      "color_linear": [
+        0.47,
+        0.56,
+        0.66
+      ],
+      "blender_power_w": 19000,
+      "radius_m": 23,
+      "target": [
+        0.0,
+        10.0,
+        -72.0
+      ],
+      "kind": "area"
+    }
+  ],
+  "collision_meshes": [
+    {
+      "id": "COL_perimeter_0",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.0,
+        -80.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": 0.0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_1",
+      "shape": "cuboid",
+      "position": [
+        80.0,
+        9.0,
+        -0.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -1.5707963267948966,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_2",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        9.0,
+        80.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -3.141592653589793,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_perimeter_3",
+      "shape": "cuboid",
+      "position": [
+        -80.0,
+        9.0,
+        -0.0
+      ],
+      "size_m": [
+        160,
+        18,
+        2
+      ],
+      "yaw_radians": -4.71238898038469,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_0",
+      "shape": "cuboid",
+      "position": [
+        -59.0,
+        -1.5,
+        47.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        66.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_1",
+      "shape": "cuboid",
+      "position": [
+        -59.0,
+        -1.5,
+        -2.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        32.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_0_2",
+      "shape": "cuboid",
+      "position": [
+        -59.0,
+        -1.5,
+        -49.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        62.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_0",
+      "shape": "cuboid",
+      "position": [
+        -26.0,
+        -1.5,
+        47.0
+      ],
+      "size_m": [
+        24.0,
+        3,
+        66.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_1",
+      "shape": "cuboid",
+      "position": [
+        -26.0,
+        -2.5,
+        -2.0
+      ],
+      "size_m": [
+        24.0,
+        1,
+        32.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_1_2",
+      "shape": "cuboid",
+      "position": [
+        -26.0,
+        -1.5,
+        -49.0
+      ],
+      "size_m": [
+        24.0,
+        3,
+        62.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_0",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -1.5,
+        47.0
+      ],
+      "size_m": [
+        28.0,
+        3,
+        66.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_1",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -1.5,
+        -2.0
+      ],
+      "size_m": [
+        28.0,
+        3,
+        32.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_2_2",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        -1.5,
+        -49.0
+      ],
+      "size_m": [
+        28.0,
+        3,
+        62.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_3_0",
+      "shape": "cuboid",
+      "position": [
+        26.0,
+        -1.5,
+        47.0
+      ],
+      "size_m": [
+        24.0,
+        3,
+        66.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_3_1",
+      "shape": "cuboid",
+      "position": [
+        26.0,
+        -2.5,
+        -2.0
+      ],
+      "size_m": [
+        24.0,
+        1,
+        32.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_3_2",
+      "shape": "cuboid",
+      "position": [
+        26.0,
+        -1.5,
+        -49.0
+      ],
+      "size_m": [
+        24.0,
+        3,
+        62.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_4_0",
+      "shape": "cuboid",
+      "position": [
+        59.0,
+        -1.5,
+        47.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        66.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_4_1",
+      "shape": "cuboid",
+      "position": [
+        59.0,
+        -1.5,
+        -2.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        32.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_grade_4_2",
+      "shape": "cuboid",
+      "position": [
+        59.0,
+        -1.5,
+        -49.0
+      ],
+      "size_m": [
+        42.0,
+        3,
+        62.0
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_access_-26_-1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_access_-26_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_access_26_-1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_access_26_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        5.12,
+        -1.0
+      ],
+      "size_m": [
+        10,
+        0.7599999999999998,
+        50
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        -4.0,
+        2.45,
+        16.0
+      ],
+      "size_m": [
+        1.6,
+        4.9,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        -4.0,
+        2.45,
+        -18.0
+      ],
+      "size_m": [
+        1.6,
+        4.9,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        4.0,
+        2.45,
+        16.0
+      ],
+      "size_m": [
+        1.6,
+        4.9,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        4.0,
+        2.45,
+        -18.0
+      ],
+      "size_m": [
+        1.6,
+        4.9,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_pump_spine_guard_-1",
+      "shape": "cuboid",
+      "position": [
+        -4.88,
+        6.12,
+        -1.0
+      ],
+      "size_m": [
+        50,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_pump_spine_guard_1",
+      "shape": "cuboid",
+      "position": [
+        4.88,
+        6.12,
+        -1.0
+      ],
+      "size_m": [
+        50,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_spine_access_-1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_-1",
+      "shape": "cuboid",
+      "position": [
+        -52.0,
+        5.72,
+        -0.0
+      ],
+      "size_m": [
+        8.0,
+        0.7599999999999998,
+        74
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_-1_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        -55.2,
+        2.75,
+        25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_-1_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        -55.2,
+        2.75,
+        -25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_-1_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        -48.8,
+        2.75,
+        25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_-1_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        -48.8,
+        2.75,
+        -25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_outer_rail_-1",
+      "shape": "cuboid",
+      "position": [
+        -55.88,
+        6.72,
+        -0.0
+      ],
+      "size_m": [
+        74,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_service_inner_rail_-1",
+      "shape": "cuboid",
+      "position": [
+        -48.12,
+        6.72,
+        -0.0
+      ],
+      "size_m": [
+        60,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_spine_access_1",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_1",
+      "shape": "cuboid",
+      "position": [
+        52.0,
+        5.72,
+        -0.0
+      ],
+      "size_m": [
+        8.0,
+        0.7599999999999998,
+        74
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_1_support_0_-1",
+      "shape": "cuboid",
+      "position": [
+        48.8,
+        2.75,
+        25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_1_support_0_1",
+      "shape": "cuboid",
+      "position": [
+        48.8,
+        2.75,
+        -25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_1_support_1_-1",
+      "shape": "cuboid",
+      "position": [
+        55.2,
+        2.75,
+        25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_overlook_1_support_1_1",
+      "shape": "cuboid",
+      "position": [
+        55.2,
+        2.75,
+        -25.16
+      ],
+      "size_m": [
+        1.6,
+        5.5,
+        1.6
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_service_outer_rail_1",
+      "shape": "cuboid",
+      "position": [
+        55.88,
+        6.72,
+        -0.0
+      ],
+      "size_m": [
+        74,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_service_inner_rail_1",
+      "shape": "cuboid",
+      "position": [
+        48.12,
+        6.72,
+        -0.0
+      ],
+      "size_m": [
+        60,
+        1.24,
+        0.2
+      ],
+      "yaw_radians": 1.5707963267948966,
+      "surface": "guard"
+    },
+    {
+      "id": "COL_tunnel_rear_-1",
+      "shape": "cuboid",
+      "position": [
+        -68.0,
+        4.5,
+        -0.0
+      ],
+      "size_m": [
+        1.6,
+        9,
+        72
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_tunnel_roof_-1",
+      "shape": "cuboid",
+      "position": [
+        -64.0,
+        8.05,
+        -0.0
+      ],
+      "size_m": [
+        8,
+        0.6,
+        72
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_overlook_access_-1_-34",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_overlook_access_-1_34",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_override_-1",
+      "shape": "cuboid",
+      "position": [
+        -40.0,
+        0.825,
+        20.0
+      ],
+      "size_m": [
+        1.3,
+        1.65,
+        0.8
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_intake_face_-1",
+      "shape": "cuboid",
+      "position": [
+        -27.0,
+        6.75,
+        -31.0
+      ],
+      "size_m": [
+        16.4,
+        13.5,
+        1.9
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_tunnel_rear_1",
+      "shape": "cuboid",
+      "position": [
+        68.0,
+        4.5,
+        -0.0
+      ],
+      "size_m": [
+        1.6,
+        9,
+        72
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_tunnel_roof_1",
+      "shape": "cuboid",
+      "position": [
+        64.0,
+        8.05,
+        -0.0
+      ],
+      "size_m": [
+        8,
+        0.6,
+        72
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_overlook_access_1_-34",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_overlook_access_1_34",
+      "shape": "trimesh",
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_override_1",
+      "shape": "cuboid",
+      "position": [
+        40.0,
+        0.825,
+        20.0
+      ],
+      "size_m": [
+        1.3,
+        1.65,
+        0.8
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_intake_face_1",
+      "shape": "cuboid",
+      "position": [
+        27.0,
+        6.75,
+        -31.0
+      ],
+      "size_m": [
+        16.4,
+        13.5,
+        1.9
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_return_gallery_foot_-57",
+      "shape": "cuboid",
+      "position": [
+        -57.0,
+        8.5,
+        -42.0
+      ],
+      "size_m": [
+        4.7,
+        17,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_return_gallery_foot_57",
+      "shape": "cuboid",
+      "position": [
+        57.0,
+        8.5,
+        -42.0
+      ],
+      "size_m": [
+        4.7,
+        17,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_sump_return_gallery",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        17.0,
+        -42.0
+      ],
+      "size_m": [
+        119,
+        3.0,
+        5.4
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_intake_crane_foot_-55",
+      "shape": "cuboid",
+      "position": [
+        -55.0,
+        13.5,
+        -48.0
+      ],
+      "size_m": [
+        4.7,
+        27,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_intake_crane_foot_55",
+      "shape": "cuboid",
+      "position": [
+        55.0,
+        13.5,
+        -48.0
+      ],
+      "size_m": [
+        4.7,
+        27,
+        5.2
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    },
+    {
+      "id": "COL_intake_crane",
+      "shape": "cuboid",
+      "position": [
+        0.0,
+        27.0,
+        -48.0
+      ],
+      "size_m": [
+        115,
+        3.0,
+        4.9
+      ],
+      "yaw_radians": 0,
+      "surface": "ricochet"
+    }
+  ],
+  "routes": [
+    {
+      "id": "sump_access_-26_-1",
+      "kind": "ramp",
+      "start": [
+        -26.0,
+        -2.0,
+        5.0
+      ],
+      "end": [
+        -26.0,
+        0.0,
+        14.0
+      ],
+      "width_m": 6
+    },
+    {
+      "id": "sump_access_-26_1",
+      "kind": "ramp",
+      "start": [
+        -26.0,
+        -2.0,
+        -9.0
+      ],
+      "end": [
+        -26.0,
+        0.0,
+        -18.0
+      ],
+      "width_m": 6
+    },
+    {
+      "id": "sump_access_26_-1",
+      "kind": "ramp",
+      "start": [
+        26.0,
+        -2.0,
+        5.0
+      ],
+      "end": [
+        26.0,
+        0.0,
+        14.0
+      ],
+      "width_m": 6
+    },
+    {
+      "id": "sump_access_26_1",
+      "kind": "ramp",
+      "start": [
+        26.0,
+        -2.0,
+        -9.0
+      ],
+      "end": [
+        26.0,
+        0.0,
+        -18.0
+      ],
+      "width_m": 6
+    },
+    {
+      "id": "spine_access_-1",
+      "kind": "ramp",
+      "start": [
+        0.0,
+        0.0,
+        43.0
+      ],
+      "end": [
+        0.0,
+        5.5,
+        24.0
+      ],
+      "width_m": 8
+    },
+    {
+      "id": "spine_access_1",
+      "kind": "ramp",
+      "start": [
+        0.0,
+        0.0,
+        -45.0
+      ],
+      "end": [
+        0.0,
+        5.5,
+        -26.0
+      ],
+      "width_m": 8
+    },
+    {
+      "id": "overlook_access_-1_-34",
+      "kind": "ramp",
+      "start": [
+        -33.0,
+        0.0,
+        34.0
+      ],
+      "end": [
+        -48.0,
+        6.1,
+        34.0
+      ],
+      "width_m": 5.5
+    },
+    {
+      "id": "overlook_access_-1_34",
+      "kind": "ramp",
+      "start": [
+        -33.0,
+        0.0,
+        -34.0
+      ],
+      "end": [
+        -48.0,
+        6.1,
+        -34.0
+      ],
+      "width_m": 5.5
+    },
+    {
+      "id": "overlook_access_1_-34",
+      "kind": "ramp",
+      "start": [
+        33.0,
+        0.0,
+        34.0
+      ],
+      "end": [
+        48.0,
+        6.1,
+        34.0
+      ],
+      "width_m": 5.5
+    },
+    {
+      "id": "overlook_access_1_34",
+      "kind": "ramp",
+      "start": [
+        33.0,
+        0.0,
+        -34.0
+      ],
+      "end": [
+        48.0,
+        6.1,
+        -34.0
+      ],
+      "width_m": 5.5
+    },
+    {
+      "id": "service_bypass",
+      "kind": "lane",
+      "waypoints": [
+        [
+          64.0,
+          0.0,
+          35.0
+        ],
+        [
+          64.0,
+          0.0,
+          -35.0
+        ]
+      ],
+      "width_m": 7
+    },
+    {
+      "id": "sump_crossover",
+      "kind": "lane",
+      "waypoints": [
+        [
+          0.0,
+          5.5,
+          24.0
+        ],
+        [
+          0.0,
+          5.5,
+          -26.0
+        ]
+      ],
+      "width_m": 9.6
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "grade_0_0",
+      "center": [
+        -59.0,
+        0.0,
+        47.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 66.0
+    },
+    {
+      "id": "grade_0_1",
+      "center": [
+        -59.0,
+        0.0,
+        -2.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 32.0
+    },
+    {
+      "id": "grade_0_2",
+      "center": [
+        -59.0,
+        0.0,
+        -49.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 62.0
+    },
+    {
+      "id": "grade_1_0",
+      "center": [
+        -26.0,
+        0.0,
+        47.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 66.0
+    },
+    {
+      "id": "grade_1_1",
+      "center": [
+        -26.0,
+        -2.0,
+        -2.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 32.0
+    },
+    {
+      "id": "grade_1_2",
+      "center": [
+        -26.0,
+        0.0,
+        -49.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 62.0
+    },
+    {
+      "id": "grade_2_0",
+      "center": [
+        0.0,
+        0.0,
+        47.0
+      ],
+      "width_m": 28.0,
+      "depth_m": 66.0
+    },
+    {
+      "id": "grade_2_1",
+      "center": [
+        0.0,
+        0.0,
+        -2.0
+      ],
+      "width_m": 28.0,
+      "depth_m": 32.0
+    },
+    {
+      "id": "grade_2_2",
+      "center": [
+        0.0,
+        0.0,
+        -49.0
+      ],
+      "width_m": 28.0,
+      "depth_m": 62.0
+    },
+    {
+      "id": "grade_3_0",
+      "center": [
+        26.0,
+        0.0,
+        47.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 66.0
+    },
+    {
+      "id": "grade_3_1",
+      "center": [
+        26.0,
+        -2.0,
+        -2.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 32.0
+    },
+    {
+      "id": "grade_3_2",
+      "center": [
+        26.0,
+        0.0,
+        -49.0
+      ],
+      "width_m": 24.0,
+      "depth_m": 62.0
+    },
+    {
+      "id": "grade_4_0",
+      "center": [
+        59.0,
+        0.0,
+        47.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 66.0
+    },
+    {
+      "id": "grade_4_1",
+      "center": [
+        59.0,
+        0.0,
+        -2.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 32.0
+    },
+    {
+      "id": "grade_4_2",
+      "center": [
+        59.0,
+        0.0,
+        -49.0
+      ],
+      "width_m": 42.0,
+      "depth_m": 62.0
+    },
+    {
+      "id": "pump_spine",
+      "center": [
+        0.0,
+        5.5,
+        -1.0
+      ],
+      "width_m": 10,
+      "depth_m": 50
+    },
+    {
+      "id": "service_overlook_-1",
+      "center": [
+        -52.0,
+        6.1,
+        -0.0
+      ],
+      "width_m": 8.0,
+      "depth_m": 74
+    },
+    {
+      "id": "service_overlook_1",
+      "center": [
+        52.0,
+        6.1,
+        -0.0
+      ],
+      "width_m": 8.0,
+      "depth_m": 74
+    }
+  ],
+  "landmarks": [
+    "intake_face_-1",
+    "intake_face_1",
+    "pump_spine"
+  ],
+  "previews": [
+    "previews/twin_crater_yard_overview.png",
+    "previews/twin_crater_yard_service.png"
+  ],
+  "file": "maps/twin_crater_yard.glb",
+  "collision_file": "collision/twin_crater_yard.glb",
+  "source": "source/twin_crater_yard.blend"
+}

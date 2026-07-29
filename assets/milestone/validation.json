@@ -1,0 +1,2872 @@
+{
+  "glb_count": 102,
+  "files": {
+    "maps/sunken_foundry.glb": {
+      "bytes": 5643664,
+      "mesh_count": 56,
+      "nodes": 410,
+      "unique_mesh_triangles": 31779,
+      "instanced_triangles": 197425,
+      "world_bounds_bevy": [
+        [
+          -81.0,
+          -2.46,
+          -81.0
+        ],
+        [
+          81.0,
+          35.5,
+          81.0
+        ]
+      ],
+      "dimensions_m": [
+        162.0,
+        37.96,
+        162.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "collision/sunken_foundry.glb": {
+      "bytes": 75608,
+      "mesh_count": 65,
+      "nodes": 65,
+      "unique_mesh_triangles": 780,
+      "instanced_triangles": 780,
+      "world_bounds_bevy": [
+        [
+          -81.00001,
+          -3.0,
+          -81.0
+        ],
+        [
+          81.00001,
+          35.5,
+          81.00001
+        ]
+      ],
+      "dimensions_m": [
+        162.00002,
+        38.5,
+        162.00001
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/twin_crater_yard.glb": {
+      "bytes": 5556548,
+      "mesh_count": 63,
+      "nodes": 469,
+      "unique_mesh_triangles": 29510,
+      "instanced_triangles": 213066,
+      "world_bounds_bevy": [
+        [
+          -81.0,
+          -2.46,
+          -81.0
+        ],
+        [
+          81.0,
+          28.5,
+          81.0
+        ]
+      ],
+      "dimensions_m": [
+        162.0,
+        30.96,
+        162.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "collision/twin_crater_yard.glb": {
+      "bytes": 72920,
+      "mesh_count": 64,
+      "nodes": 64,
+      "unique_mesh_triangles": 768,
+      "instanced_triangles": 768,
+      "world_bounds_bevy": [
+        [
+          -81.00001,
+          -3.0,
+          -81.0
+        ],
+        [
+          81.00001,
+          28.5,
+          81.00001
+        ]
+      ],
+      "dimensions_m": [
+        162.00002,
+        31.5,
+        162.00001
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/skybridge_citadel.glb": {
+      "bytes": 5592236,
+      "mesh_count": 45,
+      "nodes": 403,
+      "unique_mesh_triangles": 30953,
+      "instanced_triangles": 189924,
+      "world_bounds_bevy": [
+        [
+          -81.0,
+          -0.46,
+          -81.0
+        ],
+        [
+          81.0,
+          26.5,
+          81.0
+        ]
+      ],
+      "dimensions_m": [
+        162.0,
+        26.96,
+        162.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "collision/skybridge_citadel.glb": {
+      "bytes": 72144,
+      "mesh_count": 60,
+      "nodes": 60,
+      "unique_mesh_triangles": 720,
+      "instanced_triangles": 720,
+      "world_bounds_bevy": [
+        [
+          -81.00001,
+          -3.0,
+          -81.0
+        ],
+        [
+          81.00001,
+          26.5,
+          81.00001
+        ]
+      ],
+      "dimensions_m": [
+        162.00002,
+        29.5,
+        162.00001
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "maps/pillar_colosseum.glb": {
+      "bytes": 5415812,
+      "mesh_count": 51,
+      "nodes": 404,
+      "unique_mesh_triangles": 27596,
+      "instanced_triangles": 180776,
+      "world_bounds_bevy": [
+        [
+          -81.0,
+          -2.46,
+          -81.0
+        ],
+        [
+          81.0,
+          30.5,
+          81.0
+        ]
+      ],
+      "dimensions_m": [
+        162.0,
+        32.96,
+        162.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "collision/pillar_colosseum.glb": {
+      "bytes": 97704,
+      "mesh_count": 77,
+      "nodes": 77,
+      "unique_mesh_triangles": 1052,
+      "instanced_triangles": 1052,
+      "world_bounds_bevy": [
+        [
+          -81.00001,
+          -3.0,
+          -81.0
+        ],
+        [
+          81.00001,
+          30.5,
+          81.00001
+        ]
+      ],
+      "dimensions_m": [
+        162.00002,
+        33.5,
+        162.00001
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/wall_bulkhead.glb": {
+      "bytes": 3748812,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 668,
+      "instanced_triangles": 668,
+      "world_bounds_bevy": [
+        [
+          -4.23,
+          0.0,
+          -0.8
+        ],
+        [
+          4.23,
+          12.0,
+          1.105
+        ]
+      ],
+      "dimensions_m": [
+        8.46,
+        12.0,
+        1.905
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "kit_collision/wall_bulkhead.glb": {
+      "bytes": 1488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.23,
+          0.0,
+          -0.8
+        ],
+        [
+          4.23,
+          12.0,
+          1.105
+        ]
+      ],
+      "dimensions_m": [
+        8.46,
+        12.0,
+        1.905
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/wall_breached.glb": {
+      "bytes": 3753748,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 764,
+      "instanced_triangles": 764,
+      "world_bounds_bevy": [
+        [
+          -4.23,
+          0.0,
+          -0.8
+        ],
+        [
+          4.23,
+          12.0,
+          1.105
+        ]
+      ],
+      "dimensions_m": [
+        8.46,
+        12.0,
+        1.905
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "kit_collision/wall_breached.glb": {
+      "bytes": 1488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.23,
+          0.0,
+          -0.8
+        ],
+        [
+          4.23,
+          12.0,
+          1.105
+        ]
+      ],
+      "dimensions_m": [
+        8.46,
+        12.0,
+        1.905
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/door_blast.glb": {
+      "bytes": 3751556,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 712,
+      "instanced_triangles": 712,
+      "world_bounds_bevy": [
+        [
+          -3.97,
+          0.0,
+          -0.705
+        ],
+        [
+          3.97,
+          7.64,
+          0.8
+        ]
+      ],
+      "dimensions_m": [
+        7.94,
+        7.64,
+        1.505
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "kit_collision/door_blast.glb": {
+      "bytes": 1500,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -3.97,
+          0.0,
+          -0.705
+        ],
+        [
+          3.97,
+          7.64,
+          0.8
+        ]
+      ],
+      "dimensions_m": [
+        7.94,
+        7.64,
+        1.505
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/pillar_buttress.glb": {
+      "bytes": 2510228,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 280,
+      "instanced_triangles": 280,
+      "world_bounds_bevy": [
+        [
+          -2.0233,
+          0.0,
+          -2.0233
+        ],
+        [
+          2.0233,
+          12.0,
+          2.0233
+        ]
+      ],
+      "dimensions_m": [
+        4.0466,
+        12.0,
+        4.0466
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2486568,
+      "animation_count": 0
+    },
+    "kit_collision/pillar_buttress.glb": {
+      "bytes": 1496,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -2.0233,
+          0.0,
+          -2.0233
+        ],
+        [
+          2.0233,
+          12.0,
+          2.0233
+        ]
+      ],
+      "dimensions_m": [
+        4.0466,
+        12.0,
+        4.0466
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/press_crosshead.glb": {
+      "bytes": 2549492,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 860,
+      "instanced_triangles": 860,
+      "world_bounds_bevy": [
+        [
+          -5.35,
+          0.0,
+          -3.8
+        ],
+        [
+          5.35,
+          10.49,
+          3.8
+        ]
+      ],
+      "dimensions_m": [
+        10.7,
+        10.49,
+        7.6
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2486568,
+      "animation_count": 0
+    },
+    "kit_collision/press_crosshead.glb": {
+      "bytes": 1508,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -5.35,
+          0.0,
+          -3.8
+        ],
+        [
+          5.35,
+          10.49,
+          3.8
+        ]
+      ],
+      "dimensions_m": [
+        10.7,
+        10.49,
+        7.6
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/reactor_stack.glb": {
+      "bytes": 3838948,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 2144,
+      "instanced_triangles": 2144,
+      "world_bounds_bevy": [
+        [
+          -8.91625,
+          -0.01305,
+          -8.94883
+        ],
+        [
+          8.91625,
+          21.55,
+          8.94883
+        ]
+      ],
+      "dimensions_m": [
+        17.8325,
+        21.56305,
+        17.89766
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 3700638,
+      "animation_count": 0
+    },
+    "kit_collision/reactor_stack.glb": {
+      "bytes": 1520,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -8.91625,
+          -0.01305,
+          -8.94883
+        ],
+        [
+          8.91625,
+          21.55,
+          8.94883
+        ]
+      ],
+      "dimensions_m": [
+        17.8325,
+        21.56305,
+        17.89766
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/pod_breached.glb": {
+      "bytes": 2524980,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 654,
+      "instanced_triangles": 654,
+      "world_bounds_bevy": [
+        [
+          -2.17112,
+          0.0,
+          -2.17112
+        ],
+        [
+          2.17112,
+          5.95,
+          2.195
+        ]
+      ],
+      "dimensions_m": [
+        4.34224,
+        5.95,
+        4.36612
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2477734,
+      "animation_count": 0
+    },
+    "kit_collision/pod_breached.glb": {
+      "bytes": 1500,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -2.17112,
+          0.0,
+          -2.17112
+        ],
+        [
+          2.17112,
+          5.95,
+          2.195
+        ]
+      ],
+      "dimensions_m": [
+        4.34224,
+        5.95,
+        4.36612
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/pod_sealed.glb": {
+      "bytes": 2525080,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 656,
+      "instanced_triangles": 656,
+      "world_bounds_bevy": [
+        [
+          -2.17112,
+          0.0,
+          -2.17112
+        ],
+        [
+          2.17112,
+          5.95,
+          2.195
+        ]
+      ],
+      "dimensions_m": [
+        4.34224,
+        5.95,
+        4.36612
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2477734,
+      "animation_count": 0
+    },
+    "kit_collision/pod_sealed.glb": {
+      "bytes": 1496,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -2.17112,
+          0.0,
+          -2.17112
+        ],
+        [
+          2.17112,
+          5.95,
+          2.195
+        ]
+      ],
+      "dimensions_m": [
+        4.34224,
+        5.95,
+        4.36612
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/vent_louver.glb": {
+      "bytes": 2465280,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 388,
+      "instanced_triangles": 388,
+      "world_bounds_bevy": [
+        [
+          -1.91,
+          0.02,
+          -0.335
+        ],
+        [
+          1.91,
+          3.12,
+          0.59124
+        ]
+      ],
+      "dimensions_m": [
+        3.82,
+        3.1,
+        0.92624
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/vent_louver.glb": {
+      "bytes": 1520,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -1.91,
+          0.02,
+          -0.335
+        ],
+        [
+          1.91,
+          3.12,
+          0.59124
+        ]
+      ],
+      "dimensions_m": [
+        3.82,
+        3.1,
+        0.92624
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/catwalk_deck.glb": {
+      "bytes": 2488168,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 756,
+      "instanced_triangles": 756,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.005,
+          -1.975
+        ],
+        [
+          4.0,
+          1.99,
+          1.975
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        1.985,
+        3.95
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/catwalk_deck.glb": {
+      "bytes": 1488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          1.655,
+          -1.975
+        ],
+        [
+          4.0,
+          1.885,
+          1.975
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        0.23,
+        3.95
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/rail_guard.glb": {
+      "bytes": 1248512,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 364,
+      "instanced_triangles": 364,
+      "world_bounds_bevy": [
+        [
+          -4.07,
+          0.0,
+          -0.19
+        ],
+        [
+          4.07,
+          1.285,
+          0.19
+        ]
+      ],
+      "dimensions_m": [
+        8.14,
+        1.285,
+        0.38
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/rail_guard.glb": {
+      "bytes": 1500,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.07,
+          0.0,
+          -0.19
+        ],
+        [
+          4.07,
+          1.285,
+          0.19
+        ]
+      ],
+      "dimensions_m": [
+        8.14,
+        1.285,
+        0.38
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/ramp_service.glb": {
+      "bytes": 1219740,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 48,
+      "instanced_triangles": 48,
+      "world_bounds_bevy": [
+        [
+          -1.9,
+          -0.01474,
+          -3.0
+        ],
+        [
+          1.9,
+          1.88974,
+          3.0
+        ]
+      ],
+      "dimensions_m": [
+        3.8,
+        1.90448,
+        6.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1214070,
+      "animation_count": 0
+    },
+    "kit_collision/ramp_service.glb": {
+      "bytes": 1300,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 8,
+      "instanced_triangles": 8,
+      "world_bounds_bevy": [
+        [
+          -1.9,
+          0.0,
+          -3.0
+        ],
+        [
+          1.9,
+          1.8,
+          3.0
+        ]
+      ],
+      "dimensions_m": [
+        3.8,
+        1.8,
+        6.0
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/stair_service.glb": {
+      "bytes": 1253260,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 616,
+      "instanced_triangles": 616,
+      "world_bounds_bevy": [
+        [
+          -1.76,
+          -0.13689,
+          -1.9
+        ],
+        [
+          1.76,
+          2.2105,
+          1.9025
+        ]
+      ],
+      "dimensions_m": [
+        3.52,
+        2.34739,
+        3.8025
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1214070,
+      "animation_count": 0
+    },
+    "kit_collision/stair_service.glb": {
+      "bytes": 1308,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 8,
+      "instanced_triangles": 8,
+      "world_bounds_bevy": [
+        [
+          -1.75,
+          0.0,
+          -1.9
+        ],
+        [
+          1.75,
+          2.2,
+          1.9
+        ]
+      ],
+      "dimensions_m": [
+        3.5,
+        2.2,
+        3.8
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/terminal_service.glb": {
+      "bytes": 2457988,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 252,
+      "instanced_triangles": 252,
+      "world_bounds_bevy": [
+        [
+          -0.695,
+          0.0,
+          -0.435
+        ],
+        [
+          0.695,
+          1.84813,
+          0.58255
+        ]
+      ],
+      "dimensions_m": [
+        1.39,
+        1.84813,
+        1.01755
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2436974,
+      "animation_count": 0
+    },
+    "kit_collision/terminal_service.glb": {
+      "bytes": 1512,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -0.695,
+          0.0,
+          -0.435
+        ],
+        [
+          0.695,
+          1.84813,
+          0.58255
+        ]
+      ],
+      "dimensions_m": [
+        1.39,
+        1.84813,
+        1.01755
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/pipe_supply.glb": {
+      "bytes": 1284048,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 972,
+      "instanced_triangles": 972,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.01883,
+          -0.6686
+        ],
+        [
+          4.0,
+          1.91639,
+          0.3886
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        1.89756,
+        1.0572
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/pipe_supply.glb": {
+      "bytes": 1488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.01883,
+          -0.6686
+        ],
+        [
+          4.0,
+          1.91639,
+          0.3886
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        1.89756,
+        1.0572
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/debris_spall.glb": {
+      "bytes": 2500496,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 126,
+      "instanced_triangles": 126,
+      "world_bounds_bevy": [
+        [
+          -2.2856,
+          0.00406,
+          -1.44533
+        ],
+        [
+          2.34001,
+          0.76533,
+          1.08364
+        ]
+      ],
+      "dimensions_m": [
+        4.62561,
+        0.76127,
+        2.52897
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2486568,
+      "animation_count": 0
+    },
+    "kit_collision/debris_spall.glb": {
+      "bytes": 1524,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -2.2856,
+          0.00406,
+          -1.44533
+        ],
+        [
+          2.34001,
+          0.76533,
+          1.08364
+        ]
+      ],
+      "dimensions_m": [
+        4.62561,
+        0.76127,
+        2.52897
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/decal_blood.glb": {
+      "bytes": 11500,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 217,
+      "instanced_triangles": 217,
+      "world_bounds_bevy": [
+        [
+          -1.61512,
+          0.012,
+          -0.59618
+        ],
+        [
+          1.24527,
+          0.012,
+          0.7655
+        ]
+      ],
+      "dimensions_m": [
+        2.86039,
+        0.0,
+        1.36168
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/mark_chevron.glb": {
+      "bytes": 5308,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 48,
+      "instanced_triangles": 48,
+      "world_bounds_bevy": [
+        [
+          -2.075,
+          -0.072,
+          -0.295
+        ],
+        [
+          2.075,
+          0.002,
+          0.295
+        ]
+      ],
+      "dimensions_m": [
+        4.15,
+        0.074,
+        0.59
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/floor_tread.glb": {
+      "bytes": 1227776,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 164,
+      "instanced_triangles": 164,
+      "world_bounds_bevy": [
+        [
+          -3.99,
+          -0.64,
+          -3.99
+        ],
+        [
+          3.99,
+          0.0235,
+          3.99
+        ]
+      ],
+      "dimensions_m": [
+        7.98,
+        0.6635,
+        7.98
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1214070,
+      "animation_count": 0
+    },
+    "kit_collision/floor_tread.glb": {
+      "bytes": 1520,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -3.99,
+          -0.64,
+          -3.99
+        ],
+        [
+          3.99,
+          0.0235,
+          3.99
+        ]
+      ],
+      "dimensions_m": [
+        7.98,
+        0.6635,
+        7.98
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/ceiling_coffer.glb": {
+      "bytes": 2514140,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 364,
+      "instanced_triangles": 364,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.005,
+          -3.98
+        ],
+        [
+          4.0,
+          2.105,
+          3.98
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        2.1,
+        7.96
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 2486568,
+      "animation_count": 0
+    },
+    "kit_collision/ceiling_coffer.glb": {
+      "bytes": 1496,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.005,
+          -3.98
+        ],
+        [
+          4.0,
+          2.105,
+          3.98
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        2.1,
+        7.96
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/beam_girder.glb": {
+      "bytes": 1239984,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 224,
+      "instanced_triangles": 224,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.005,
+          -0.365
+        ],
+        [
+          4.0,
+          1.775,
+          0.365
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        1.77,
+        0.73
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit_collision/beam_girder.glb": {
+      "bytes": 1488,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 12,
+      "instanced_triangles": 12,
+      "world_bounds_bevy": [
+        [
+          -4.0,
+          0.005,
+          -0.365
+        ],
+        [
+          4.0,
+          1.775,
+          0.365
+        ]
+      ],
+      "dimensions_m": [
+        8.0,
+        1.77,
+        0.73
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/light_caged.glb": {
+      "bytes": 12812,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 156,
+      "instanced_triangles": 156,
+      "world_bounds_bevy": [
+        [
+          -1.26,
+          -0.325,
+          -0.195
+        ],
+        [
+          1.26,
+          0.325,
+          0.3705
+        ]
+      ],
+      "dimensions_m": [
+        2.52,
+        0.65,
+        0.5655
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/anchor_grapple.glb": {
+      "bytes": 28912,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 420,
+      "instanced_triangles": 420,
+      "world_bounds_bevy": [
+        [
+          -0.75366,
+          -0.60459,
+          -0.43
+        ],
+        [
+          0.75511,
+          0.60459,
+          0.44614
+        ]
+      ],
+      "dimensions_m": [
+        1.50877,
+        1.20918,
+        0.87614
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "kit/cable_catenary.glb": {
+      "bytes": 1315300,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 1496,
+      "instanced_triangles": 1496,
+      "world_bounds_bevy": [
+        [
+          -4.02408,
+          0.28446,
+          -0.39
+        ],
+        [
+          4.02408,
+          1.74878,
+          0.39
+        ]
+      ],
+      "dimensions_m": [
+        8.04816,
+        1.46432,
+        0.78
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 1222904,
+      "animation_count": 0
+    },
+    "kit/sign_warning.glb": {
+      "bytes": 13216,
+      "mesh_count": 1,
+      "nodes": 1,
+      "unique_mesh_triangles": 148,
+      "instanced_triangles": 148,
+      "world_bounds_bevy": [
+        [
+          -0.735,
+          0.0,
+          -0.3
+        ],
+        [
+          0.735,
+          1.95,
+          0.3
+        ]
+      ],
+      "dimensions_m": [
+        1.47,
+        1.95,
+        0.6
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 0,
+      "animation_count": 0
+    },
+    "characters/player_gauntlets.glb": {
+      "bytes": 575608,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 59
+    },
+    "characters/char_reaper_claws.glb": {
+      "bytes": 692472,
+      "mesh_count": 9,
+      "nodes": 23,
+      "unique_mesh_triangles": 976,
+      "instanced_triangles": 976,
+      "world_bounds_bevy": [
+        [
+          -0.324,
+          -0.3404,
+          0.03427
+        ],
+        [
+          0.328,
+          -0.056,
+          0.666
+        ]
+      ],
+      "dimensions_m": [
+        0.652,
+        0.2844,
+        0.63173
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6818,
+      "animation_count": 65
+    },
+    "characters/char_volt_tethers.glb": {
+      "bytes": 813872,
+      "mesh_count": 9,
+      "nodes": 23,
+      "unique_mesh_triangles": 2064,
+      "instanced_triangles": 2064,
+      "world_bounds_bevy": [
+        [
+          -0.38241,
+          -0.34417,
+          0.03279
+        ],
+        [
+          0.38241,
+          -0.061,
+          0.587
+        ]
+      ],
+      "dimensions_m": [
+        0.76482,
+        0.28317,
+        0.55421
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5472,
+      "animation_count": 65
+    },
+    "characters/char_colossus_hammers.glb": {
+      "bytes": 683896,
+      "mesh_count": 9,
+      "nodes": 23,
+      "unique_mesh_triangles": 896,
+      "instanced_triangles": 896,
+      "world_bounds_bevy": [
+        [
+          -0.4585,
+          -0.3531,
+          0.02887
+        ],
+        [
+          0.4585,
+          -0.026,
+          0.643
+        ]
+      ],
+      "dimensions_m": [
+        0.917,
+        0.3271,
+        0.61413
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5525,
+      "animation_count": 65
+    },
+    "characters/char_bastion_shield.glb": {
+      "bytes": 765228,
+      "mesh_count": 10,
+      "nodes": 25,
+      "unique_mesh_triangles": 968,
+      "instanced_triangles": 968,
+      "world_bounds_bevy": [
+        [
+          -0.413,
+          -0.35314,
+          0.0299
+        ],
+        [
+          0.55,
+          -0.028,
+          0.67
+        ]
+      ],
+      "dimensions_m": [
+        0.963,
+        0.32514,
+        0.6401
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5525,
+      "animation_count": 65
+    },
+    "characters/char_vulcan_pilebunker.glb": {
+      "bytes": 930856,
+      "mesh_count": 11,
+      "nodes": 27,
+      "unique_mesh_triangles": 2832,
+      "instanced_triangles": 2832,
+      "world_bounds_bevy": [
+        [
+          -0.37092,
+          -0.35335,
+          0.03084
+        ],
+        [
+          0.37092,
+          -0.01045,
+          0.727
+        ]
+      ],
+      "dimensions_m": [
+        0.74184,
+        0.3429,
+        0.69616
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5135,
+      "animation_count": 65
+    },
+    "characters/swarmer.glb": {
+      "bytes": 513408,
+      "mesh_count": 14,
+      "nodes": 43,
+      "unique_mesh_triangles": 972,
+      "instanced_triangles": 972,
+      "world_bounds_bevy": [
+        [
+          -0.512,
+          0.0,
+          -0.218
+        ],
+        [
+          0.512,
+          1.2,
+          0.245
+        ]
+      ],
+      "dimensions_m": [
+        1.024,
+        1.2,
+        0.463
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5766,
+      "animation_count": 33
+    },
+    "characters/mod_pilebunker_lances.glb": {
+      "bytes": 701508,
+      "mesh_count": 9,
+      "nodes": 23,
+      "unique_mesh_triangles": 1088,
+      "instanced_triangles": 1088,
+      "world_bounds_bevy": [
+        [
+          -0.339,
+          -0.35347,
+          0.03141
+        ],
+        [
+          0.339,
+          -0.04884,
+          0.758
+        ]
+      ],
+      "dimensions_m": [
+        0.678,
+        0.30463,
+        0.72659
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5472,
+      "animation_count": 65
+    },
+    "characters/mod_gravity_palms.glb": {
+      "bytes": 898772,
+      "mesh_count": 11,
+      "nodes": 27,
+      "unique_mesh_triangles": 1752,
+      "instanced_triangles": 1752,
+      "world_bounds_bevy": [
+        [
+          -0.414,
+          -0.35327,
+          0.03047
+        ],
+        [
+          0.414,
+          -0.02147,
+          0.6395
+        ]
+      ],
+      "dimensions_m": [
+        0.828,
+        0.3318,
+        0.60903
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6189,
+      "animation_count": 65
+    },
+    "characters/mod_arc_knuckles.glb": {
+      "bytes": 1050696,
+      "mesh_count": 11,
+      "nodes": 27,
+      "unique_mesh_triangles": 4160,
+      "instanced_triangles": 4160,
+      "world_bounds_bevy": [
+        [
+          -0.39354,
+          -0.35323,
+          0.03028
+        ],
+        [
+          0.39354,
+          -0.061,
+          0.69076
+        ]
+      ],
+      "dimensions_m": [
+        0.78708,
+        0.29223,
+        0.66048
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5403,
+      "animation_count": 65
+    },
+    "characters/brute.glb": {
+      "bytes": 628652,
+      "mesh_count": 15,
+      "nodes": 45,
+      "unique_mesh_triangles": 2088,
+      "instanced_triangles": 2088,
+      "world_bounds_bevy": [
+        [
+          -1.11416,
+          -0.0,
+          -0.45
+        ],
+        [
+          1.11416,
+          2.4,
+          0.478
+        ]
+      ],
+      "dimensions_m": [
+        2.22832,
+        2.4,
+        0.928
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7786,
+      "animation_count": 32
+    },
+    "characters/volatile_orb.glb": {
+      "bytes": 276304,
+      "mesh_count": 5,
+      "nodes": 27,
+      "unique_mesh_triangles": 1328,
+      "instanced_triangles": 1328,
+      "world_bounds_bevy": [
+        [
+          -0.62495,
+          0.07,
+          -0.4485
+        ],
+        [
+          0.62495,
+          1.024,
+          0.579
+        ]
+      ],
+      "dimensions_m": [
+        1.2499,
+        0.954,
+        1.0275
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 8502,
+      "animation_count": 26
+    },
+    "characters/enemy_stalker.glb": {
+      "bytes": 624968,
+      "mesh_count": 19,
+      "nodes": 53,
+      "unique_mesh_triangles": 1488,
+      "instanced_triangles": 1488,
+      "world_bounds_bevy": [
+        [
+          -0.5595,
+          -0.0,
+          -0.51
+        ],
+        [
+          0.5595,
+          1.35,
+          0.82
+        ]
+      ],
+      "dimensions_m": [
+        1.119,
+        1.35,
+        1.33
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9074,
+      "animation_count": 30
+    },
+    "characters/enemy_shieldbearer.glb": {
+      "bytes": 548988,
+      "mesh_count": 16,
+      "nodes": 47,
+      "unique_mesh_triangles": 1852,
+      "instanced_triangles": 1852,
+      "world_bounds_bevy": [
+        [
+          -0.6225,
+          -0.0,
+          -0.3145
+        ],
+        [
+          0.88118,
+          1.85,
+          0.77198
+        ]
+      ],
+      "dimensions_m": [
+        1.50368,
+        1.85,
+        1.08648
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6776,
+      "animation_count": 28
+    },
+    "characters/enemy_mortar.glb": {
+      "bytes": 485764,
+      "mesh_count": 13,
+      "nodes": 41,
+      "unique_mesh_triangles": 1804,
+      "instanced_triangles": 1804,
+      "world_bounds_bevy": [
+        [
+          -1.04206,
+          -0.0,
+          -0.98855
+        ],
+        [
+          0.67016,
+          1.65,
+          0.91185
+        ]
+      ],
+      "dimensions_m": [
+        1.71222,
+        1.65,
+        1.9004
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9634,
+      "animation_count": 28
+    },
+    "characters/enemy_siphon.glb": {
+      "bytes": 326736,
+      "mesh_count": 8,
+      "nodes": 32,
+      "unique_mesh_triangles": 596,
+      "instanced_triangles": 596,
+      "world_bounds_bevy": [
+        [
+          -0.92145,
+          0.29,
+          -0.536
+        ],
+        [
+          0.92145,
+          1.5,
+          1.06
+        ]
+      ],
+      "dimensions_m": [
+        1.8429,
+        1.21,
+        1.596
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6154,
+      "animation_count": 29
+    },
+    "characters/enemy_splitter.glb": {
+      "bytes": 458408,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 1904,
+      "instanced_triangles": 1904,
+      "world_bounds_bevy": [
+        [
+          -0.8181,
+          -0.0,
+          -0.661
+        ],
+        [
+          0.8181,
+          1.7,
+          0.5905
+        ]
+      ],
+      "dimensions_m": [
+        1.6362,
+        1.7,
+        1.2515
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10304,
+      "animation_count": 27
+    },
+    "characters/enemy_phaser.glb": {
+      "bytes": 416844,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 1060,
+      "instanced_triangles": 1060,
+      "world_bounds_bevy": [
+        [
+          -0.94867,
+          -0.0,
+          -0.34
+        ],
+        [
+          0.94867,
+          1.85,
+          0.65
+        ]
+      ],
+      "dimensions_m": [
+        1.89734,
+        1.85,
+        0.99
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6831,
+      "animation_count": 27
+    },
+    "characters/boss_warden.glb": {
+      "bytes": 715876,
+      "mesh_count": 19,
+      "nodes": 53,
+      "unique_mesh_triangles": 3176,
+      "instanced_triangles": 3176,
+      "world_bounds_bevy": [
+        [
+          -1.86231,
+          -0.0,
+          -0.608
+        ],
+        [
+          1.47032,
+          3.4,
+          0.86202
+        ]
+      ],
+      "dimensions_m": [
+        3.33263,
+        3.4,
+        1.47002
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10378,
+      "animation_count": 27
+    },
+    "characters/boss_overlord.glb": {
+      "bytes": 930320,
+      "mesh_count": 24,
+      "nodes": 63,
+      "unique_mesh_triangles": 4852,
+      "instanced_triangles": 4852,
+      "world_bounds_bevy": [
+        [
+          -1.984,
+          0.18455,
+          -0.88421
+        ],
+        [
+          1.984,
+          4.6,
+          1.14024
+        ]
+      ],
+      "dimensions_m": [
+        3.968,
+        4.41545,
+        2.02445
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10144,
+      "animation_count": 27
+    },
+    "characters/boss_cryo_archon.glb": {
+      "bytes": 531552,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 2476,
+      "instanced_triangles": 2476,
+      "world_bounds_bevy": [
+        [
+          -1.50775,
+          0.61,
+          -0.81
+        ],
+        [
+          1.50775,
+          4.0,
+          1.063
+        ]
+      ],
+      "dimensions_m": [
+        3.0155,
+        3.39,
+        1.873
+      ],
+      "degenerate_triangles": 6,
+      "coincident_triangles": 1,
+      "embedded_texture_bytes": 7548,
+      "animation_count": 27
+    },
+    "characters/boss_apex_colossus.glb": {
+      "bytes": 704684,
+      "mesh_count": 16,
+      "nodes": 47,
+      "unique_mesh_triangles": 4300,
+      "instanced_triangles": 4300,
+      "world_bounds_bevy": [
+        [
+          -2.00415,
+          -0.0,
+          -1.17018
+        ],
+        [
+          2.08,
+          5.2,
+          1.3192
+        ]
+      ],
+      "dimensions_m": [
+        4.08415,
+        5.2,
+        2.48938
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10099,
+      "animation_count": 27
+    },
+    "executions/rc_gk_swarmer_front_jaw_rip/victim/swarmer.glb": {
+      "bytes": 299752,
+      "mesh_count": 14,
+      "nodes": 43,
+      "unique_mesh_triangles": 972,
+      "instanced_triangles": 972,
+      "world_bounds_bevy": [
+        [
+          -0.512,
+          0.0,
+          -0.218
+        ],
+        [
+          0.512,
+          1.2,
+          0.245
+        ]
+      ],
+      "dimensions_m": [
+        1.024,
+        1.2,
+        0.463
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5766,
+      "animation_count": 16
+    },
+    "executions/rc_gk_swarmer_front_jaw_rip/player/player_gauntlets.glb": {
+      "bytes": 375092,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_swarmer_rear_spine_snap/victim/swarmer.glb": {
+      "bytes": 300044,
+      "mesh_count": 14,
+      "nodes": 43,
+      "unique_mesh_triangles": 972,
+      "instanced_triangles": 972,
+      "world_bounds_bevy": [
+        [
+          -0.512,
+          0.0,
+          -0.218
+        ],
+        [
+          0.512,
+          1.2,
+          0.245
+        ]
+      ],
+      "dimensions_m": [
+        1.024,
+        1.2,
+        0.463
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 5766,
+      "animation_count": 16
+    },
+    "executions/rc_gk_swarmer_rear_spine_snap/player/player_gauntlets.glb": {
+      "bytes": 375684,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_brute_brute_front_core_excision/victim/brute.glb": {
+      "bytes": 399972,
+      "mesh_count": 15,
+      "nodes": 45,
+      "unique_mesh_triangles": 2088,
+      "instanced_triangles": 2088,
+      "world_bounds_bevy": [
+        [
+          -1.11416,
+          -0.0,
+          -0.45
+        ],
+        [
+          1.11416,
+          2.4,
+          0.478
+        ]
+      ],
+      "dimensions_m": [
+        2.22832,
+        2.4,
+        0.928
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7786,
+      "animation_count": 15
+    },
+    "executions/rc_gk_brute_brute_front_core_excision/player/player_gauntlets.glb": {
+      "bytes": 375736,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_volatile_orb_orb_core_shove/victim/volatile_orb.glb": {
+      "bytes": 167864,
+      "mesh_count": 5,
+      "nodes": 27,
+      "unique_mesh_triangles": 1328,
+      "instanced_triangles": 1328,
+      "world_bounds_bevy": [
+        [
+          -0.62495,
+          0.07,
+          -0.4485
+        ],
+        [
+          0.62495,
+          1.024,
+          0.579
+        ]
+      ],
+      "dimensions_m": [
+        1.2499,
+        0.954,
+        1.0275
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 8502,
+      "animation_count": 9
+    },
+    "executions/rc_gk_volatile_orb_orb_core_shove/player/player_gauntlets.glb": {
+      "bytes": 374584,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_stalker_stalker_front_rip/victim/enemy_stalker.glb": {
+      "bytes": 362032,
+      "mesh_count": 19,
+      "nodes": 53,
+      "unique_mesh_triangles": 1488,
+      "instanced_triangles": 1488,
+      "world_bounds_bevy": [
+        [
+          -0.5595,
+          -0.0,
+          -0.51
+        ],
+        [
+          0.5595,
+          1.35,
+          0.82
+        ]
+      ],
+      "dimensions_m": [
+        1.119,
+        1.35,
+        1.33
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9074,
+      "animation_count": 13
+    },
+    "executions/rc_gk_enemy_stalker_stalker_front_rip/player/player_gauntlets.glb": {
+      "bytes": 375092,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/victim/enemy_shieldbearer.glb": {
+      "bytes": 315072,
+      "mesh_count": 16,
+      "nodes": 47,
+      "unique_mesh_triangles": 1852,
+      "instanced_triangles": 1852,
+      "world_bounds_bevy": [
+        [
+          -0.6225,
+          -0.0,
+          -0.3145
+        ],
+        [
+          0.88118,
+          1.85,
+          0.77198
+        ]
+      ],
+      "dimensions_m": [
+        1.50368,
+        1.85,
+        1.08648
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6776,
+      "animation_count": 11
+    },
+    "executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/player/player_gauntlets.glb": {
+      "bytes": 376024,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_mortar_mortar_front_turret_crush/victim/enemy_mortar.glb": {
+      "bytes": 287316,
+      "mesh_count": 13,
+      "nodes": 41,
+      "unique_mesh_triangles": 1804,
+      "instanced_triangles": 1804,
+      "world_bounds_bevy": [
+        [
+          -1.04206,
+          -0.0,
+          -0.98855
+        ],
+        [
+          0.67016,
+          1.65,
+          0.91185
+        ]
+      ],
+      "dimensions_m": [
+        1.71222,
+        1.65,
+        1.9004
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 9634,
+      "animation_count": 11
+    },
+    "executions/rc_gk_enemy_mortar_mortar_front_turret_crush/player/player_gauntlets.glb": {
+      "bytes": 375840,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/victim/enemy_siphon.glb": {
+      "bytes": 200908,
+      "mesh_count": 8,
+      "nodes": 32,
+      "unique_mesh_triangles": 596,
+      "instanced_triangles": 596,
+      "world_bounds_bevy": [
+        [
+          -0.92145,
+          0.29,
+          -0.536
+        ],
+        [
+          0.92145,
+          1.5,
+          1.06
+        ]
+      ],
+      "dimensions_m": [
+        1.8429,
+        1.21,
+        1.596
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6154,
+      "animation_count": 12
+    },
+    "executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/player/player_gauntlets.glb": {
+      "bytes": 374996,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_splitter_splitter_front_shell_crack/victim/enemy_splitter.glb": {
+      "bytes": 266080,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 1904,
+      "instanced_triangles": 1904,
+      "world_bounds_bevy": [
+        [
+          -0.8181,
+          -0.0,
+          -0.661
+        ],
+        [
+          0.8181,
+          1.7,
+          0.5905
+        ]
+      ],
+      "dimensions_m": [
+        1.6362,
+        1.7,
+        1.2515
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10304,
+      "animation_count": 10
+    },
+    "executions/rc_gk_enemy_splitter_splitter_front_shell_crack/player/player_gauntlets.glb": {
+      "bytes": 375692,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/victim/enemy_phaser.glb": {
+      "bytes": 226300,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 1060,
+      "instanced_triangles": 1060,
+      "world_bounds_bevy": [
+        [
+          -0.94867,
+          -0.0,
+          -0.34
+        ],
+        [
+          0.94867,
+          1.85,
+          0.65
+        ]
+      ],
+      "dimensions_m": [
+        1.89734,
+        1.85,
+        0.99
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 6831,
+      "animation_count": 10
+    },
+    "executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/player/player_gauntlets.glb": {
+      "bytes": 374792,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_boss_warden_boss_front_core_execution/victim/boss_warden.glb": {
+      "bytes": 455256,
+      "mesh_count": 19,
+      "nodes": 53,
+      "unique_mesh_triangles": 3176,
+      "instanced_triangles": 3176,
+      "world_bounds_bevy": [
+        [
+          -1.86231,
+          -0.0,
+          -0.608
+        ],
+        [
+          1.47032,
+          3.4,
+          0.86202
+        ]
+      ],
+      "dimensions_m": [
+        3.33263,
+        3.4,
+        1.47002
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10378,
+      "animation_count": 10
+    },
+    "executions/rc_gk_boss_warden_boss_front_core_execution/player/player_gauntlets.glb": {
+      "bytes": 376628,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_boss_overlord_boss_airborne_execution/victim/boss_overlord.glb": {
+      "bytes": 623688,
+      "mesh_count": 24,
+      "nodes": 63,
+      "unique_mesh_triangles": 4852,
+      "instanced_triangles": 4852,
+      "world_bounds_bevy": [
+        [
+          -1.984,
+          0.18455,
+          -0.88421
+        ],
+        [
+          1.984,
+          4.6,
+          1.14024
+        ]
+      ],
+      "dimensions_m": [
+        3.968,
+        4.41545,
+        2.02445
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10144,
+      "animation_count": 10
+    },
+    "executions/rc_gk_boss_overlord_boss_airborne_execution/player/player_gauntlets.glb": {
+      "bytes": 377080,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_boss_cryo_archon_boss_airborne_execution/victim/boss_cryo_archon.glb": {
+      "bytes": 335292,
+      "mesh_count": 12,
+      "nodes": 40,
+      "unique_mesh_triangles": 2476,
+      "instanced_triangles": 2476,
+      "world_bounds_bevy": [
+        [
+          -1.50775,
+          0.61,
+          -0.81
+        ],
+        [
+          1.50775,
+          4.0,
+          1.063
+        ]
+      ],
+      "dimensions_m": [
+        3.0155,
+        3.39,
+        1.873
+      ],
+      "degenerate_triangles": 6,
+      "coincident_triangles": 1,
+      "embedded_texture_bytes": 7548,
+      "animation_count": 10
+    },
+    "executions/rc_gk_boss_cryo_archon_boss_airborne_execution/player/player_gauntlets.glb": {
+      "bytes": 376204,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    },
+    "executions/rc_gk_boss_apex_colossus_boss_front_core_execution/victim/boss_apex_colossus.glb": {
+      "bytes": 487780,
+      "mesh_count": 16,
+      "nodes": 47,
+      "unique_mesh_triangles": 4300,
+      "instanced_triangles": 4300,
+      "world_bounds_bevy": [
+        [
+          -2.00415,
+          -0.0,
+          -1.17018
+        ],
+        [
+          2.08,
+          5.2,
+          1.3192
+        ]
+      ],
+      "dimensions_m": [
+        4.08415,
+        5.2,
+        2.48938
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 10099,
+      "animation_count": 10
+    },
+    "executions/rc_gk_boss_apex_colossus_boss_front_core_execution/player/player_gauntlets.glb": {
+      "bytes": 377088,
+      "mesh_count": 7,
+      "nodes": 19,
+      "unique_mesh_triangles": 1324,
+      "instanced_triangles": 1324,
+      "world_bounds_bevy": [
+        [
+          -0.41178,
+          -0.36205,
+          0.02905
+        ],
+        [
+          0.41178,
+          -0.058,
+          0.6175
+        ]
+      ],
+      "dimensions_m": [
+        0.82356,
+        0.30405,
+        0.58845
+      ],
+      "degenerate_triangles": 0,
+      "coincident_triangles": 0,
+      "embedded_texture_bytes": 7071,
+      "animation_count": 33
+    }
+  },
+  "collision_counts": {
+    "sunken_foundry": 65,
+    "twin_crater_yard": 64,
+    "skybridge_citadel": 60,
+    "pillar_colosseum": 77
+  },
+  "contact_warnings": [],
+  "wrist_mesh_intersections": {},
+  "texture_rgba8_bytes": 6291456,
+  "added_motion_clips": 477,
+  "legacy_motion_clips": 470
+}

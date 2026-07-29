@@ -1,0 +1,579 @@
+[
+  {
+    "id": "wall_bulkhead",
+    "type": "module",
+    "file": "kit/wall_bulkhead.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.46,
+      12.0,
+      1.905
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/wall_bulkhead.glb",
+      "id": "COL_wall_bulkhead",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/wall_bulkhead.png"
+    ]
+  },
+  {
+    "id": "wall_breached",
+    "type": "module",
+    "file": "kit/wall_breached.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.46,
+      12.0,
+      1.905
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/wall_breached.glb",
+      "id": "COL_wall_breached",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/wall_breached.png"
+    ]
+  },
+  {
+    "id": "door_blast",
+    "type": "module",
+    "file": "kit/door_blast.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      7.94,
+      7.640000000000001,
+      1.505
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/door_blast.glb",
+      "id": "COL_door_blast",
+      "shape": "trimesh",
+      "behavior": "closed door only"
+    },
+    "previews": [
+      "previews/modules/door_blast.png"
+    ]
+  },
+  {
+    "id": "pillar_buttress",
+    "type": "module",
+    "file": "kit/pillar_buttress.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      4.046592352399436,
+      12.0,
+      4.046592352399435
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/pillar_buttress.glb",
+      "id": "COL_pillar_buttress",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/pillar_buttress.png"
+    ]
+  },
+  {
+    "id": "press_crosshead",
+    "type": "module",
+    "file": "kit/press_crosshead.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      10.699999809265137,
+      10.49000072479248,
+      7.599999904632568
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/press_crosshead.glb",
+      "id": "COL_press_crosshead",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/press_crosshead.png"
+    ]
+  },
+  {
+    "id": "reactor_stack",
+    "type": "module",
+    "file": "kit/reactor_stack.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      17.832504272460938,
+      21.56304543018341,
+      17.89765739440918
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/reactor_stack.glb",
+      "id": "COL_reactor_stack",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/reactor_stack.png"
+    ]
+  },
+  {
+    "id": "pod_breached",
+    "type": "module",
+    "file": "kit/pod_breached.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      4.342233802803048,
+      5.95,
+      4.366116901401524
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/pod_breached.glb",
+      "id": "COL_pod_breached",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/pod_breached.png"
+    ]
+  },
+  {
+    "id": "pod_sealed",
+    "type": "module",
+    "file": "kit/pod_sealed.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      4.342233802803048,
+      5.95,
+      4.366116901401524
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/pod_sealed.glb",
+      "id": "COL_pod_sealed",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/pod_sealed.png"
+    ]
+  },
+  {
+    "id": "vent_louver",
+    "type": "module",
+    "file": "kit/vent_louver.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      3.82,
+      3.1,
+      0.9262383198738098
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/vent_louver.glb",
+      "id": "COL_vent_louver",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/vent_louver.png"
+    ]
+  },
+  {
+    "id": "catwalk_deck",
+    "type": "module",
+    "file": "kit/catwalk_deck.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.0,
+      1.9849998950958252,
+      3.950000047683716
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/catwalk_deck.glb",
+      "id": "COL_catwalk_deck",
+      "shape": "trimesh"
+    },
+    "previews": [
+      "previews/modules/catwalk_deck.png"
+    ]
+  },
+  {
+    "id": "rail_guard",
+    "type": "module",
+    "file": "kit/rail_guard.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.140000343322754,
+      1.2850000858306885,
+      0.3799999952316284
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/rail_guard.glb",
+      "id": "COL_rail_guard",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/rail_guard.png"
+    ]
+  },
+  {
+    "id": "ramp_service",
+    "type": "module",
+    "file": "kit/ramp_service.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      3.8,
+      1.9044787995517254,
+      6.0
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/ramp_service.glb",
+      "id": "COL_ramp_service",
+      "shape": "trimesh"
+    },
+    "previews": [
+      "previews/modules/ramp_service.png"
+    ]
+  },
+  {
+    "id": "stair_service",
+    "type": "module",
+    "file": "kit/stair_service.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      3.5199999809265137,
+      2.347394347190857,
+      3.8025001287460327
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/stair_service.glb",
+      "id": "COL_stair_service",
+      "shape": "trimesh"
+    },
+    "previews": [
+      "previews/modules/stair_service.png"
+    ]
+  },
+  {
+    "id": "terminal_service",
+    "type": "module",
+    "file": "kit/terminal_service.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      1.3899999856948853,
+      1.8481268882751465,
+      1.0175473093986511
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/terminal_service.glb",
+      "id": "COL_terminal_service",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/terminal_service.png"
+    ]
+  },
+  {
+    "id": "pipe_supply",
+    "type": "module",
+    "file": "kit/pipe_supply.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.0,
+      1.89755779504776,
+      1.0571999549865723
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/pipe_supply.glb",
+      "id": "COL_pipe_supply",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/pipe_supply.png"
+    ]
+  },
+  {
+    "id": "debris_spall",
+    "type": "module",
+    "file": "kit/debris_spall.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      4.625609278242683,
+      0.7612711936235428,
+      2.528968647268115
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/debris_spall.glb",
+      "id": "COL_debris_spall",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/debris_spall.png"
+    ]
+  },
+  {
+    "id": "decal_blood",
+    "type": "module",
+    "file": "kit/decal_blood.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      2.8603882766039073,
+      0.0,
+      1.361676126039187
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/decal_blood.png"
+    ]
+  },
+  {
+    "id": "mark_chevron",
+    "type": "module",
+    "file": "kit/mark_chevron.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      4.150000095367432,
+      0.07399999690055847,
+      0.5899999737739563
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/mark_chevron.png"
+    ]
+  },
+  {
+    "id": "floor_tread",
+    "type": "module",
+    "file": "kit/floor_tread.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      7.980000019073486,
+      0.6634999848902225,
+      7.980000019073486
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/floor_tread.glb",
+      "id": "COL_floor_tread",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/floor_tread.png"
+    ]
+  },
+  {
+    "id": "ceiling_coffer",
+    "type": "module",
+    "file": "kit/ceiling_coffer.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.0,
+      2.100000023841858,
+      7.960000038146973
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/ceiling_coffer.glb",
+      "id": "COL_ceiling_coffer",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/ceiling_coffer.png"
+    ]
+  },
+  {
+    "id": "beam_girder",
+    "type": "module",
+    "file": "kit/beam_girder.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.0,
+      1.7699999809265137,
+      0.7300000190734863
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": {
+      "file": "kit_collision/beam_girder.glb",
+      "id": "COL_beam_girder",
+      "shape": "cuboid"
+    },
+    "previews": [
+      "previews/modules/beam_girder.png"
+    ]
+  },
+  {
+    "id": "light_caged",
+    "type": "module",
+    "file": "kit/light_caged.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      2.52,
+      0.65,
+      0.5654999685287476
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/light_caged.png"
+    ]
+  },
+  {
+    "id": "anchor_grapple",
+    "type": "module",
+    "file": "kit/anchor_grapple.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      1.5087732672691345,
+      1.2091885805130005,
+      0.876139760017395
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/anchor_grapple.png"
+    ]
+  },
+  {
+    "id": "cable_catenary",
+    "type": "module",
+    "file": "kit/cable_catenary.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      8.048166275024414,
+      1.464323729276657,
+      0.7799999713897705
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/cable_catenary.png"
+    ]
+  },
+  {
+    "id": "sign_warning",
+    "type": "module",
+    "file": "kit/sign_warning.glb",
+    "source": "source/environment_kit.blend",
+    "dimensions_m": [
+      1.4700000286102295,
+      1.9499999999999997,
+      0.6000000238418579
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "collision": null,
+    "previews": [
+      "previews/modules/sign_warning.png"
+    ]
+  }
+]
