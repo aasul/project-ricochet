@@ -393,3 +393,239 @@ fn spawn(
     }
 }
 
+fn upright_pose(corpse: &CorpseItem, spatial: &SpatialQuery) -> Option<Transform> {
+    let point = corpse.position.0 + Vec3::Y * 0.4;
+    let floor = spatial.cast_ray(
+        point,
+        Dir3::NEG_Y,
+        2.3,
+        true,
+        &SpatialQueryFilter::default().with_mask(GameLayer::Arena),
+    )?;
+    let facing = (corpse.rotation.0 * Vec3::NEG_Z).with_y(0.0);
+    let yaw = (-facing.x).atan2(-facing.z);
+    let rotation = Quat::from_rotation_y(yaw);
+    let extent = -corpse.collider.aabb(Vec3::ZERO, rotation, 0.0).min.y;
+    (floor.normal.y >= 0.85).then_some(
+        Transform::from_translation(point + Vec3::Y * (extent + 0.02 - floor.distance))
+            .with_rotation(rotation),
+    )
+}
+
+fn rise_pose(
+    corpse: &CorpseItem,
+    from: Transform,
+    upright: Transform,
+    fraction: f32,
+    spatial: &SpatialQuery,
+) -> Option<Transform> {
+    let mut pose = blend_pose(from, upright, smooth(fraction));
+    let aabb = corpse.collider.aabb(Vec3::ZERO, pose.rotation, 0.0);
+    let floor_y = upright.translation.y
+        + corpse
+            .collider
+            .aabb(Vec3::ZERO, upright.rotation, 0.0)
+            .min
+            .y;
+    pose.translation.y = pose.translation.y.max(floor_y - aabb.min.y);
+    let mut start = corpse.position.0;
+    start.y = start.y.max(floor_y - aabb.min.y);
+    let filter = SpatialQueryFilter::from_excluded_entities([corpse.entity]).with_mask([
+        GameLayer::Arena,
+        GameLayer::Hazard,
+        GameLayer::Player,
+        GameLayer::Enemy,
+    ]);
+    if !spatial
+        .shape_intersections(
+            corpse.collider,
+            upright.translation,
+            upright.rotation,
+            &filter,
+        )
+        .is_empty()
+    {
+        return None;
+    }
+    (position_cast(
+        spatial,
+        corpse.collider,
+        start,
+        pose.translation,
+        pose.rotation,
+        &filter,
+    ) && spatial
+        .shape_intersections(corpse.collider, pose.translation, pose.rotation, &filter)
+        .is_empty())
+    .then_some(pose)
+}
+
+fn rise_animation(
+    commands: &mut Commands,
+    corpse: &CorpseItem,
+    assets: &GameAssets,
+    duration: f32,
+    animations: &mut Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let (graph, idle) = match corpse.ragdoll.kind {
+        EnemyKind::Brute => (&assets.brute_graph, assets.brute_clips.rc.idle),
+        EnemyKind::Shieldbearer => (
+            &assets.shieldbearer_graph,
+            assets.shieldbearer_clips.rc.idle,
+        ),
+        _ => (&assets.swarmer_graph, assets.swarmer_clips.rc.idle),
+    };
+    let player = corpse.binding.player_entity;
+    commands
+        .entity(player)
+        .try_insert(AnimationGraphHandle(graph.clone()));
+    if let Ok((mut animator, mut transitions)) = animations.get_mut(player) {
+        transitions
+            .play(&mut animator, idle, Duration::from_secs_f32(duration))
+            .repeat();
+    }
+    commands
+        .entity(corpse.entity)
+        .try_insert(BoundAnimationPlayer {
+            player_entity: player,
+            current_clip: Some(idle),
+        });
+}
+
+fn restore_host(
+    commands: &mut Commands,
+    hosts: &mut Hosts,
+    assets: &GameAssets,
+    host: Entity,
+    pose: Transform,
+) -> bool {
+    let Ok(corpse) = hosts.corpses.get(host) else {
+        return false;
+    };
+    if hosts.living.iter().count() >= hosts.director.active_cap {
+        return false;
+    }
+    commands
+        .entity(host)
+        .remove::<(
+            CorpseBounty,
+            ReservedBody,
+            Debris,
+            GloryKillRagdoll,
+            SettledDebris,
+            Sleeping,
+        )>()
+        .insert((
+            Enemy::reanimated(corpse.ragdoll.kind, pose.translation, corpse.bounty.0),
+            EnemyAnimController::default(),
+            EnemyVerticalState::default(),
+            RigidBody::Dynamic,
+            Position(pose.translation),
+            Rotation(pose.rotation),
+            LinearVelocity::ZERO,
+            AngularVelocity::ZERO,
+            LockedAxes::ROTATION_LOCKED,
+            GravityScale(if corpse.ragdoll.kind == EnemyKind::Swarmer {
+                2.2
+            } else {
+                2.4
+            }),
+            CollisionLayers::new(
+                GameLayer::Enemy,
+                [
+                    GameLayer::Arena,
+                    GameLayer::Player,
+                    GameLayer::Enemy,
+                    GameLayer::Hazard,
+                ],
+            ),
+            Restitution::new(0.42),
+            Friction::new(0.32),
+            LinearDamping(0.15),
+        ))
+        .insert(AngularDamping::default());
+    hosts.debris.entities.retain(|&entity| entity != host);
+    attach_enemy_cues(commands, assets, host, corpse.ragdoll.kind, false);
+    true
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn advance(
+    mut commands: Commands,
+    time: Res<Time>,
+    physics: Res<Time<Physics>>,
+    assets: Option<Res<GameAssets>>,
+    model: Option<Res<Model>>,
+    mut hosts: Hosts,
+    mut contacts: Contacts,
+    mut actors: Query<(
+        Entity,
+        &mut Parasite,
+        &mut Transform,
+        Has<BoundAnimationPlayer>,
+    )>,
+    mut last_wave: Local<Option<(u32, u32)>>,
+) {
+    let (Some(model), Some(assets)) = (model, assets) else {
+        return;
+    };
+    if actors.is_empty() {
+        contacts.strikes.clear();
+        contacts.blasts.clear();
+        spawn(
+            &mut commands,
+            &model,
+            &mut hosts,
+            &contacts.spatial,
+            &mut last_wave,
+        );
+        return;
+    }
+    let strikes: Vec<_> = contacts.strikes.read().collect();
+    let blasts: Vec<_> = contacts.blasts.read().copied().collect();
+    let dt = if physics.is_paused() {
+        0.0
+    } else {
+        time.delta_secs()
+    };
+    let arena = SpatialQueryFilter::default().with_mask(GameLayer::Arena);
+    for (entity, mut actor, mut transform, bound) in &mut actors {
+        if !bound {
+            continue;
+        }
+        let prior = actor.clock;
+        actor.clock += dt;
+        let fit = model.fit(actor.kind);
+        if let Phase::Released { interrupted } = actor.phase {
+            if actor.clock
+                >= (if interrupted {
+                    model.interrupted.1
+                } else {
+                    model.release.1
+                }) + 0.65
+            {
+                commands.entity(entity).try_despawn();
+            }
+            continue;
+        }
+        let socket = hosts.sockets.get(actor.socket).copied().ok();
+        let center = transform.transform_point(model.center);
+        let ray = SpatialQueryFilter::from_excluded_entities([actor.host])
+            .with_mask([GameLayer::Arena, GameLayer::Enemy]);
+        let struck = strikes.iter().any(|hit| {
+            let step = center - hit.origin;
+            Dir3::new(step).is_ok_and(|dir| {
+                step.length() <= hit.range
+                    && hit.forward.dot(*dir) >= hit.cone_cos
+                    && (actor.phase == Phase::Approach
+                        || dir.dot(transform.rotation * Vec3::Y) < -0.1)
+                    && contacts
+                        .spatial
+                        .cast_ray(hit.origin, dir, step.length(), true, &ray)
+                        .is_none()
+            })
+        });
+        let blasted = blasts.iter().any(|blast| {
+            blast.speed >= 30.0 && blast.origin.distance_squared(center) <= blast.radius.powi(2)
+        });
+
