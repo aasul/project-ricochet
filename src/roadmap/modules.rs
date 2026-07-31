@@ -310,3 +310,299 @@ impl ModuleLayout {
     }
 }
 
+fn load_layouts(
+    recipes: Res<Recipes>,
+    manifest: Res<RoadmapManifest>,
+    server: Res<AssetServer>,
+    mut layouts: ResMut<ModuleLayouts>,
+) {
+    for recipe in &recipes.configurations {
+        if let Some(layout) = ModuleLayout::load(recipe, &manifest, &server) {
+            layouts.0.push(layout);
+        } else {
+            warn!(
+                "Invalid room, port, or local clearance in roadmap recipe {}",
+                recipe.id
+            );
+        }
+    }
+}
+
+#[derive(Component)]
+struct OptionalRoom {
+    spawn_points: Vec<Vec3>,
+}
+
+#[expect(clippy::too_many_arguments)]
+fn place_modules(
+    mut commands: Commands,
+    layouts: Res<ModuleLayouts>,
+    server: Res<AssetServer>,
+    stats: Res<RunStats>,
+    mut layout: ResMut<ArenaLayout>,
+    spatial: SpatialQuery,
+    existing: Query<(), With<OptionalRoom>>,
+    mut last_attempt: Local<Option<(u32, u64)>>,
+) {
+    let run = (stats.run_id, layout.seed);
+    if *last_attempt == Some(run) || !existing.is_empty() {
+        return;
+    }
+    let Some(map) = &layout.authored_map else {
+        return;
+    };
+    let Some(stage) = layouts
+        .0
+        .iter()
+        .find(|stage| stage.recipe.base_arena == map.id)
+    else {
+        return;
+    };
+    if !stage
+        .rooms
+        .iter()
+        .all(|room| server.is_loaded_with_dependencies(&room.scene))
+    {
+        return;
+    }
+    *last_attempt = Some(run);
+    let mut rng = fastrand::Rng::with_seed(layout.seed);
+    let mut candidates: Vec<_> = (-8..=8)
+        .flat_map(|x| (-8..=8).map(move |z| (x, z)))
+        .collect();
+    rng.shuffle(&mut candidates);
+    let yaw = rng.u32(0..4);
+    let placement = candidates.into_iter().find_map(|(x, z)| {
+        let (x, z) = (x as f32 * 8.0, z as f32 * 8.0);
+        let origin = Vec3::new(x, layout.ground_y_at(x, z) + FLOOR_STEP, z);
+        (0..4).find_map(|turn| {
+            let rotation =
+                Quat::from_rotation_y(((yaw + turn) % 4) as f32 * std::f32::consts::FRAC_PI_2);
+            stage
+                .clear(&layout, &spatial, origin, rotation)
+                .then_some((origin, rotation))
+        })
+    });
+    let Some((origin, rotation)) = placement else {
+        warn!(
+            "Roadmap module recipe {} has no clear placement",
+            stage.recipe.id
+        );
+        return;
+    };
+    for room in &stage.rooms {
+        let mut entity = commands.spawn((
+            OptionalRoom {
+                spawn_points: room.spawn_points.clone(),
+            },
+            ArenaEntity {
+                run_id: stats.run_id,
+            },
+            Transform::from_translation(origin + rotation * room.offset).with_rotation(rotation),
+            Visibility::Inherited,
+            RigidBody::Static,
+            room.collider.clone(),
+            Friction::new(0.55),
+            CollisionLayers::new(
+                GameLayer::Arena,
+                [
+                    GameLayer::Player,
+                    GameLayer::Enemy,
+                    GameLayer::Hazard,
+                    GameLayer::Debris,
+                    GameLayer::Arena,
+                ],
+            ),
+        ));
+        entity.with_child((WorldAssetRoot(room.scene.clone()), Transform::IDENTITY));
+        if let Some(grapple) = room.grapple {
+            entity.with_child((GrappleAnchor, Transform::from_translation(grapple)));
+        }
+    }
+    layout.nav_lanes.push(NavLaneSpec {
+        id: stage.recipe.id.clone(),
+        kind: "roadmap_optional".into(),
+        waypoints: [stage.entry, stage.end]
+            .map(|point| origin + rotation * point)
+            .to_vec(),
+        width: 3.0,
+    });
+    info!(
+        "Roadmap module recipe {} installed at {origin}",
+        stage.recipe.id
+    );
+}
+
+fn audit_installed_route(
+    stats: Res<RunStats>,
+    layout: Res<ArenaLayout>,
+    rooms: Query<(&OptionalRoom, &Position, &Rotation), With<ColliderAabb>>,
+    spatial: SpatialQuery,
+    mut last_run: Local<Option<u32>>,
+) {
+    if *last_run == Some(stats.run_id) || rooms.is_empty() {
+        return;
+    }
+    let Some(route) = layout.nav_lanes.iter().find(|lane| {
+        lane.kind == "roadmap_optional" && lane.waypoints.len() == 2 && lane.width == 3.0
+    }) else {
+        return;
+    };
+    *last_run = Some(stats.run_id);
+    let capsule = Collider::capsule(CAPSULE_RADIUS, CAPSULE_HEIGHT);
+    let filter = SpatialQueryFilter::default().with_mask([GameLayer::Arena, GameLayer::Hazard]);
+    let path = route.waypoints[1] - route.waypoints[0];
+    let route_clear = Dir3::new(path).is_ok_and(|direction| {
+        spatial
+            .cast_shape(
+                &capsule,
+                player_center(route.waypoints[0]),
+                Quat::IDENTITY,
+                direction,
+                &ShapeCastConfig::from_max_distance(path.length()),
+                &filter,
+            )
+            .is_none()
+    });
+    let spawn_clear = rooms.iter().all(|(room, position, rotation)| {
+        room.spawn_points.iter().all(|point| {
+            spatial
+                .shape_intersections(
+                    &capsule,
+                    player_center(position.0 + rotation.0 * *point),
+                    Quat::IDENTITY,
+                    &filter,
+                )
+                .is_empty()
+        })
+    });
+    info!(
+        "Roadmap module clearance {} | route_clear={route_clear} spawn_clear={spawn_clear}",
+        route.id
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::roadmap::tests::{engine_app, until};
+    use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn optional_modules_reject_a_blocked_approach_and_keep_required_lanes() {
+        let mut app = engine_app();
+        let maps = crate::milestone::MilestoneRegistry::load_from_assets_dir("assets");
+        let map = maps
+            .maps_by_archetype
+            .values()
+            .find(|map| map.id == "sunken_foundry")
+            .unwrap();
+        let mut layout = ArenaLayout {
+            authored_map: Some(map.clone()),
+            player_spawn: Vec3::new(50.0, 0.0, 50.0),
+            nav_lanes: Vec::new(),
+            encounter_zones: Vec::new(),
+            sunken_zones: Vec::new(),
+            raised_zones: Vec::new(),
+            terminals: Vec::new(),
+            portal_socket: None,
+            ..default()
+        };
+        layout.nav_lanes.push(NavLaneSpec {
+            id: "required".into(),
+            kind: "lane".into(),
+            waypoints: vec![Vec3::new(-32.0, 0.0, -16.0), Vec3::new(-12.0, 0.0, -16.0)],
+            width: 3.0,
+        });
+        let recipes = ModulePlugin::from_args(&["--roadmap-modules".into()], "assets")
+            .0
+            .unwrap();
+        app.insert_resource(RoadmapManifest::load("assets"))
+            .insert_resource(layout)
+            .insert_resource(recipes)
+            .init_resource::<RunStats>()
+            .init_resource::<ModuleLayouts>()
+            .add_systems(Startup, load_layouts);
+        let floor_layers = CollisionLayers::new(GameLayer::Arena, GameLayer::Player);
+        app.world_mut().spawn((
+            Transform::from_xyz(0.0, -0.5, 0.0),
+            RigidBody::Static,
+            Collider::cuboid(160.0, 1.0, 160.0),
+            floor_layers,
+        ));
+        app.finish();
+        app.cleanup();
+        app.update();
+        assert_eq!(app.world().resource::<ModuleLayouts>().0.len(), 4);
+        let blocker = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(28.0, 1.0, 6.0),
+                RigidBody::Static,
+                Collider::cuboid(2.0, 2.0, 1.0),
+                floor_layers,
+            ))
+            .id();
+        for _ in 0..4 {
+            app.update();
+        }
+        let check = |app: &mut App, x| {
+            app.world_mut()
+                .run_system_once(
+                    move |layouts: Res<ModuleLayouts>,
+                          layout: Res<ArenaLayout>,
+                          spatial: SpatialQuery| {
+                        layouts.0[0].clear(
+                            &layout,
+                            &spatial,
+                            Vec3::new(x, FLOOR_STEP, 0.0),
+                            Quat::IDENTITY,
+                        )
+                    },
+                )
+                .unwrap()
+        };
+        assert!(!check(&mut app, 28.0), "entry sweep missed the blocker");
+        assert!(
+            !check(&mut app, -22.0),
+            "a room would block the required lane"
+        );
+        assert!(app.world_mut().despawn(blocker));
+        for _ in 0..4 {
+            app.update();
+        }
+        assert!(check(&mut app, 28.0));
+        until(&mut app, |world| {
+            let server = world.resource::<AssetServer>();
+            world.resource::<ModuleLayouts>().0[0]
+                .rooms
+                .iter()
+                .all(|room| server.is_loaded_with_dependencies(&room.scene))
+        });
+        app.world_mut().run_system_once(place_modules).unwrap();
+        for _ in 0..4 {
+            app.update();
+        }
+        app.world_mut()
+            .run_system_once(
+                |layout: Res<ArenaLayout>,
+                 spatial: SpatialQuery,
+                 rooms: Query<(), With<OptionalRoom>>| {
+                    assert_eq!(rooms.iter().count(), 3);
+                    assert_eq!(layout.nav_lanes[0].id, "required");
+                    let route = &layout.nav_lanes[1];
+                    let path = route.waypoints[1] - route.waypoints[0];
+                    let hit = spatial.cast_shape(
+                        &Collider::capsule(CAPSULE_RADIUS, CAPSULE_HEIGHT),
+                        player_center(route.waypoints[0]),
+                        Quat::IDENTITY,
+                        Dir3::new(path).unwrap(),
+                        &ShapeCastConfig::from_max_distance(path.length()),
+                        &SpatialQueryFilter::default().with_mask(GameLayer::Arena),
+                    );
+                    assert!(hit.is_none(), "installed route blocked at {hit:?}");
+                },
+            )
+            .unwrap();
+    }
+}
