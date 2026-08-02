@@ -245,3 +245,363 @@ fn spawn(
         .id()
 }
 
+fn eligible(enemy: &Enemy) -> bool {
+    matches!(enemy.kind, EnemyKind::Brute | EnemyKind::Stalker)
+        && !enemy.elite
+        && !enemy.launched
+        && enemy.stagger_timer <= 0.0
+        && enemy.glory_ready_timer <= 0.0
+        && !enemy.being_glory_killed
+        && !enemy.pinning_player
+}
+
+#[derive(SystemParam)]
+pub(crate) struct Encounter<'w, 's> {
+    model: Option<Res<'w, SymbioteModel>>,
+    stats: Res<'w, RunStats>,
+    showcase: Res<'w, ShowcaseState>,
+    player: Query<'w, 's, &'static Position, With<Player>>,
+    hosts: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static Enemy,
+            &'static Position,
+            &'static Rotation,
+            &'static EnemyBoneCache,
+        ),
+    >,
+    graph: Res<'w, FormationSupportGraph>,
+    sockets: Query<'w, 's, &'static GlobalTransform>,
+    active: Query<'w, 's, (), With<Symbiote>>,
+    spatial: SpatialQuery<'w, 's>,
+}
+
+pub(crate) fn spawn_for_wave(
+    mut commands: Commands,
+    encounter: Encounter,
+    mut director: ResMut<WaveDirector>,
+    mut last_wave: Local<Option<(u32, u32)>>,
+) {
+    let Some(model) = encounter.model else { return };
+    let run = (encounter.stats.run_id, director.wave);
+    let cost = WaveDirector::threat_cost(EnemyKind::Swarmer, false);
+    if !encounter.stats.endless_mode
+        || director.wave < 9
+        || director.is_boss_wave(encounter.stats.challenge)
+        || director.paused_spawning
+        || director.awaiting_act_portal
+        || director.remaining_to_spawn < 2
+        || director.budget_remaining < cost + 1.0
+        || *last_wave == Some(run)
+        || encounter.showcase.is_showcase_active()
+        || !encounter.active.is_empty()
+    {
+        return;
+    }
+    let Ok(player) = encounter.player.single() else {
+        return;
+    };
+    let mask = SpatialQueryFilter::default().with_mask(GameLayer::Arena);
+    let candidate = encounter
+        .hosts
+        .iter()
+        .filter_map(|(entity, enemy, position, rotation, cache)| {
+            if !eligible(enemy)
+                || encounter.graph.is_supporting(entity)
+                || encounter.graph.support_of(entity).is_some()
+            {
+                return None;
+            }
+            let distance = position.0.distance_squared(player.0);
+            if !(8.0f32.powi(2)..=22.0f32.powi(2)).contains(&distance) {
+                return None;
+            }
+            let socket = cache.bones.get(HOST_SOCKET)?.entity;
+            encounter.sockets.get(socket).ok()?;
+            let back = rotation.0 * Vec3::Z;
+            let point = position.0 + back * 2.5 + Vec3::Y;
+            let floor = encounter
+                .spatial
+                .cast_ray(point, Dir3::NEG_Y, 4.0, true, &mask)?;
+            if floor.normal.y < 0.8 {
+                return None;
+            }
+            let start = point - Vec3::Y * (floor.distance - 0.04);
+            encounter
+                .spatial
+                .shape_intersections(&model.collider, start, Quat::IDENTITY, &mask)
+                .is_empty()
+                .then_some((distance, entity, socket, enemy.kind, start))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    if let Some((_, entity, socket, kind, start)) = candidate {
+        spawn(&mut commands, &model, entity, socket, kind, start, run.0);
+        *last_wave = Some(run);
+        director.budget_remaining -= cost;
+    }
+}
+
+fn sweep_clear(spatial: &SpatialQuery, shape: &Collider, start: Vec3, end: Vec3) -> bool {
+    let delta = end - start;
+    let Ok(direction) = Dir3::new(delta) else {
+        return true;
+    };
+    spatial
+        .cast_shape(
+            shape,
+            start,
+            Quat::IDENTITY,
+            direction,
+            &ShapeCastConfig::from_max_distance(delta.length()),
+            &SpatialQueryFilter::default().with_mask(GameLayer::Arena),
+        )
+        .is_none()
+}
+
+#[derive(SystemParam)]
+pub(crate) struct Contacts<'w, 's> {
+    spatial: SpatialQuery<'w, 's>,
+    graph: Res<'w, FormationSupportGraph>,
+    sockets: Query<'w, 's, &'static GlobalTransform>,
+    hosts: Query<
+        'w,
+        's,
+        (
+            &'static mut Enemy,
+            &'static LinearVelocity,
+            &'static EnemyBoneCache,
+        ),
+    >,
+    strikes: MessageReader<'w, 's, StructureStrike>,
+    blasts: MessageReader<'w, 's, RadialBlastMessage>,
+}
+
+pub(crate) fn advance(
+    mut commands: Commands,
+    time: Res<Time>,
+    physics: Res<Time<Physics>>,
+    model: Option<Res<SymbioteModel>>,
+    mut contacts: Contacts,
+    mut actors: Query<(
+        Entity,
+        &mut Symbiote,
+        &mut Transform,
+        Option<&BoundAnimationPlayer>,
+    )>,
+) {
+    let Some(model) = model else { return };
+    if actors.is_empty() {
+        contacts.strikes.clear();
+        contacts.blasts.clear();
+        return;
+    }
+    let strikes: Vec<_> = contacts.strikes.read().collect();
+    let blasts: Vec<_> = contacts.blasts.read().copied().collect();
+    let arena = SpatialQueryFilter::default().with_mask(GameLayer::Arena);
+    let dt = if physics.is_paused() {
+        0.0
+    } else {
+        time.delta_secs()
+    };
+    let shape = &model.collider;
+    for (entity, mut actor, mut transform, bound) in &mut actors {
+        if bound.is_none() {
+            continue;
+        }
+        actor.clock += dt;
+        if actor.phase == Phase::Released {
+            if actor.clock >= model.release.length + 0.5 {
+                commands.entity(entity).try_despawn();
+            }
+            continue;
+        }
+
+        let host = contacts.hosts.get_mut(actor.host).ok();
+        let socket = contacts.sockets.get(actor.socket).copied().ok();
+        let use_host = host.as_ref().is_some_and(|(enemy, _, cache)| {
+            eligible(enemy)
+                && cache
+                    .bones
+                    .get(HOST_SOCKET)
+                    .is_some_and(|bone| bone.entity == actor.socket)
+                && !contacts.graph.is_supporting(actor.host)
+                && contacts.graph.support_of(actor.host).is_none()
+        });
+        let center = transform.transform_point(model.body.position);
+        let gate = SpatialQueryFilter::from_excluded_entities([actor.host])
+            .with_mask([GameLayer::Arena, GameLayer::Enemy]);
+        let struck = strikes.iter().any(|hit| {
+            let offset = center - hit.origin;
+            Dir3::new(offset).is_ok_and(|dir| {
+                offset.length() <= hit.range
+                    && hit.forward.dot(*dir) >= hit.cone_cos
+                    // The host capsule is larger than its torso mesh. Use the
+                    // exposed side of the mount to block strikes from the front.
+                    && (actor.phase == Phase::Approach
+                        || dir.dot(transform.rotation * Vec3::Y) <= -0.1)
+                    && contacts
+                        .spatial
+                        .cast_ray(hit.origin, dir, offset.length(), true, &gate)
+                        .is_none()
+            })
+        }) || blasts.iter().any(|blast| {
+            blast.speed >= 30.0 && blast.origin.distance_squared(center) <= blast.radius.powi(2)
+        });
+
+        if use_host
+            && !struck
+            && let Some(socket) = socket
+            && (actor.phase == Phase::Approach || {
+                let pose = actor.attached_pose(socket, &model);
+                sweep_clear(
+                    &contacts.spatial,
+                    shape,
+                    transform.translation,
+                    pose.translation,
+                ) && contacts
+                    .spatial
+                    .shape_intersections(shape, pose.translation, pose.rotation, &arena)
+                    .is_empty()
+            })
+            && let Some((mut enemy, _, _)) = host
+        {
+            let clips = model.host(actor.kind);
+            let mount = socket.transform_point(-model.mount);
+            let position = transform.translation;
+            match actor.phase {
+                Phase::Approach if actor.clock < 3.0 => {
+                    let difference = mount - position;
+                    let flat = difference.with_y(0.0);
+                    if flat.length_squared() < 0.70f32.powi(2)
+                        && difference.y.abs() < 2.7
+                        && sweep_clear(&contacts.spatial, shape, position, mount)
+                    {
+                        actor.phase = Phase::Attach(*transform);
+                        actor.clock = 0.0;
+                    } else {
+                        let dir = flat.normalize_or_zero();
+                        let step = position + dir * (6.5 * dt).min(flat.length());
+                        if let Some(floor) = contacts.spatial.cast_ray(
+                            step + Vec3::Y * 0.25,
+                            Dir3::NEG_Y,
+                            0.7,
+                            true,
+                            &arena,
+                        ) {
+                            let next = step + Vec3::Y * (0.29 - floor.distance);
+                            if floor.normal.y >= 0.8
+                                && sweep_clear(&contacts.spatial, shape, position, next)
+                            {
+                                transform.translation = next;
+                                if flat.length_squared() > 0.01 {
+                                    transform.rotation = Quat::from_rotation_y(dir.x.atan2(dir.z));
+                                }
+                            }
+                        }
+                    }
+                    continue;
+                }
+                Phase::Attach(_) => {
+                    if actor.clock >= clips.attach.length {
+                        actor.phase = Phase::Strengthen;
+                        actor.clock = 0.0;
+                    }
+                    continue;
+                }
+                Phase::Strengthen => {
+                    if actor.clock >= clips.boost && enemy.symbiote.is_none() {
+                        enemy.symbiote = Some(entity);
+                    }
+                    if actor.clock >= clips.strengthen.length {
+                        actor.phase = Phase::Hold;
+                        actor.clock = 0.0;
+                    }
+                    continue;
+                }
+                Phase::Hold if actor.clock < LEASE => continue,
+                _ => (),
+            }
+        }
+
+        let mut momentum = Vec3::ZERO;
+        if let Ok((mut enemy, velocity, _)) = contacts.hosts.get_mut(actor.host) {
+            if enemy.symbiote == Some(entity) {
+                enemy.symbiote = None;
+            }
+            momentum = velocity.0.clamp_length_max(14.0);
+        }
+        commands.entity(entity).insert((
+            RigidBody::Dynamic,
+            Position(transform.translation),
+            Rotation(transform.rotation),
+            shape.clone(),
+            CollisionLayers::new(GameLayer::Debris, GameLayer::Arena),
+            Mass(0.9),
+            LinearVelocity(momentum + transform.rotation * Vec3::Y * 3.6 + Vec3::Y * 2.2),
+            AngularVelocity(transform.rotation * Vec3::X * 4.0),
+            Restitution::new(0.26),
+            Friction::new(0.4),
+        ));
+        debug!(
+            "Symbiote {entity} released from {:?} | struck={struck} host_valid={use_host}",
+            actor.phase
+        );
+        actor.phase = Phase::Released;
+        actor.clock = 0.0;
+    }
+}
+
+fn sync_clips(
+    model: Option<Res<SymbioteModel>>,
+    mut actors: Query<(&Symbiote, &mut BoundAnimationPlayer)>,
+    mut animation_players: Query<&mut AnimationPlayer>,
+) {
+    let Some(model) = model else { return };
+    for (actor, mut bound) in &mut actors {
+        let clips = model.host(actor.kind);
+        let (clip, looping) = match actor.phase {
+            Phase::Approach => (model.approach, true),
+            Phase::Attach(_) => (clips.attach, false),
+            Phase::Strengthen => (clips.strengthen, false),
+            Phase::Hold => (clips.hold, true),
+            Phase::Released => (model.release, false),
+        };
+        if let Ok(mut animator) = animation_players.get_mut(bound.player_entity) {
+            if bound.current_clip != Some(clip.node) {
+                animator.stop_all().start(clip.node).pause();
+                bound.current_clip = Some(clip.node);
+            }
+            if let Some(animation) = animator.animation_mut(clip.node) {
+                let clock = if looping {
+                    actor.clock % clip.length
+                } else {
+                    actor.clock.min(clip.length)
+                };
+                animation.pause().set_seek_time(clock);
+            }
+        }
+    }
+}
+
+fn sync_mount(
+    model: Option<Res<SymbioteModel>>,
+    mut poses: ParamSet<(TransformHelper, Query<&mut Transform, With<Symbiote>>)>,
+    actors: Query<(Entity, &Symbiote)>,
+) {
+    let Some(model) = model else { return };
+    for (entity, actor) in &actors {
+        if matches!(
+            actor.phase,
+            Phase::Attach(_) | Phase::Strengthen | Phase::Hold
+        ) {
+            let socket = poses.p0().compute_global_transform(actor.socket).ok();
+            if let Some(socket) = socket
+                && let Ok(mut transform) = poses.p1().get_mut(entity)
+            {
+                *transform = actor.attached_pose(socket, &model);
+            }
+        }
+    }
+}
