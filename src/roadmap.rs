@@ -274,3 +274,337 @@ fn prepare_containers(
     }
 }
 
+fn warning_scale(armed: bool, speed: f32, time: f32, pulse: PulseRate) -> Option<f32> {
+    if !armed {
+        return None;
+    }
+    let hz = if speed >= 18.0 {
+        pulse.imminent
+    } else if speed >= 8.0 {
+        pulse.critical
+    } else {
+        0.0
+    };
+    Some(0.85 + 0.28 * (std::f32::consts::TAU * hz * time).sin())
+}
+
+fn animate_container_warning(
+    time: Res<Time>,
+    barrels: Query<(&ExplosiveBarrel, &LinearVelocity, &ReactiveContainer)>,
+    mut visuals: Query<(&mut Visibility, &mut Transform)>,
+) {
+    for (barrel, velocity, container) in &barrels {
+        let warning = warning_scale(
+            barrel.armed,
+            velocity.length(),
+            time.elapsed_secs(),
+            container.pulse,
+        );
+        for (visual, visible) in [
+            (container.normal, warning.is_none()),
+            (container.damaged, warning.is_some()),
+            (container.warning, warning.is_some()),
+        ] {
+            if let Ok((mut visibility, mut transform)) = visuals.get_mut(visual) {
+                let next = if visible {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                };
+                visibility.set_if_neq(next);
+                if visual == container.warning
+                    && let Some(scale) = warning
+                {
+                    transform.scale = Vec3::splat(scale);
+                }
+            }
+        }
+    }
+}
+
+#[derive(Component)]
+struct FragmentLifetime(Timer);
+
+pub fn spawn_container_rupture(
+    commands: &mut Commands,
+    containers: &ReactiveContainers,
+    container: &ReactiveContainer,
+    position: Vec3,
+    rotation: Quat,
+    velocity: Vec3,
+    run_id: u32,
+) {
+    let scenes = &containers.0[container.kind];
+    for (scene, proxy, visual, launch) in [
+        (
+            &scenes.ruptured,
+            &scenes.ruptured_proxy,
+            scenes.mount,
+            velocity.clamp_length_max(6.0) * 0.5,
+        ),
+        (
+            &scenes.fragment,
+            &scenes.fragment_proxy,
+            Transform::from_translation(scenes.fragment_center).with_scale(scenes.mount.scale),
+            velocity.clamp_length_max(10.0) * 0.8 + Vec3::Y * 3.0,
+        ),
+    ] {
+        let size = proxy.size_m * visual.scale;
+        let center = visual.transform_point(proxy.position);
+        commands
+            .spawn((
+                Name::new("ReactiveContainerFragment"),
+                ArenaEntity { run_id },
+                FragmentLifetime(Timer::new(Duration::from_secs(4), TimerMode::Once)),
+                RigidBody::Dynamic,
+                TransformInterpolation,
+                Visibility::Inherited,
+                Transform::from_translation(position + rotation * center).with_rotation(rotation),
+                Collider::cuboid(size.x, size.y, size.z),
+                CollisionLayers::new(GameLayer::Debris, GameLayer::Arena),
+                LinearVelocity(launch),
+                AngularVelocity(rotation * Vec3::new(2.0, 1.0, -1.0)),
+            ))
+            .with_child((
+                WorldAssetRoot(scene.clone()),
+                Transform {
+                    translation: visual.translation - center,
+                    ..visual
+                },
+            ));
+    }
+}
+
+fn expire_fragments(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut fragments: Query<(Entity, &mut FragmentLifetime)>,
+) {
+    for (entity, mut lifetime) in &mut fragments {
+        if lifetime.0.tick(time.delta()).is_finished() {
+            commands.entity(entity).try_despawn();
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use crate::{
+        arena::{BARREL_RESPAWN_SECS, BarrelRespawnSchedule},
+        audio::PlaySfx,
+        combat::{BlastSource, DebrisPool, RadialBlastMessage, add_barrel_scenario_systems},
+        quests::QuestEvent,
+        state::RunStats,
+        upgrades::ActiveUpgrades,
+        vfx::{SpawnCombatLight, SpawnDecal, SpawnShockwave, SpawnSparks, TriggerHitFlash},
+    };
+    use bevy::{
+        animation::AnimationPlugin, asset::AssetPlugin, gltf::GltfPlugin, image::ImagePlugin,
+        mesh::MeshPlugin, scene::ScenePlugin, state::app::StatesPlugin, time::TimeUpdateStrategy,
+        world_serialization::WorldSerializationPlugin,
+    };
+    use std::time::Instant;
+
+    pub(crate) fn engine_app() -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin {
+                file_path: format!("{}/assets", env!("CARGO_MANIFEST_DIR")),
+                ..default()
+            },
+            TransformPlugin,
+            StatesPlugin,
+            ScenePlugin,
+            WorldSerializationPlugin,
+            ImagePlugin::default(),
+            MeshPlugin,
+            AnimationPlugin,
+            GltfPlugin::default(),
+            PhysicsPlugins::default(),
+        ))
+        .init_asset::<StandardMaterial>()
+        .insert_state(GameState::Playing)
+        .init_resource::<RunStats>()
+        .add_message::<RadialBlastMessage>()
+        .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+            16,
+        )));
+        app
+    }
+
+    pub(super) fn until(app: &mut App, condition: impl Fn(&World) -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(15);
+        loop {
+            app.update();
+            if condition(app.world()) {
+                return;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "engine scenario did not reach its expected state"
+            );
+            std::thread::sleep(Duration::from_millis(8));
+        }
+    }
+
+    #[derive(Resource, Default)]
+    struct RecordedBlasts(Vec<RadialBlastMessage>);
+
+    fn record_blasts(
+        mut input: MessageReader<RadialBlastMessage>,
+        mut recorded: ResMut<RecordedBlasts>,
+    ) {
+        recorded.0.extend(input.read().copied());
+    }
+
+    #[test]
+    fn reactive_containers_warn_and_cascade_once_on_real_impacts() {
+        let mut app = engine_app();
+        app.add_plugins(RoadmapPlugin {
+            manifest: RoadmapManifest::load("assets"),
+        })
+        .insert_resource(BarrelRespawnSchedule {
+            timers: vec![None; 3],
+        })
+        .init_resource::<DebrisPool>()
+        .init_resource::<RecordedBlasts>()
+        .init_resource::<ActiveUpgrades>()
+        .add_message::<PlaySfx>()
+        .add_message::<SpawnShockwave>()
+        .add_message::<SpawnSparks>()
+        .add_message::<TriggerHitFlash>()
+        .add_message::<SpawnDecal>()
+        .add_message::<SpawnCombatLight>()
+        .add_message::<QuestEvent>()
+        .add_systems(PostUpdate, record_blasts);
+        add_barrel_scenario_systems(&mut app);
+        for (position, size) in [
+            (Vec3::new(0.0, -0.25, 0.0), Vec3::new(16.0, 0.5, 14.0)),
+            (Vec3::new(5.0, 1.5, 0.0), Vec3::new(0.8, 3.0, 14.0)),
+            (Vec3::new(-5.0, 1.5, 0.0), Vec3::new(0.8, 3.0, 14.0)),
+            (Vec3::new(0.0, 1.5, -6.7), Vec3::new(11.0, 3.0, 0.6)),
+            (Vec3::new(0.0, 1.5, 6.7), Vec3::new(11.0, 3.0, 0.6)),
+        ] {
+            app.world_mut().spawn((
+                Transform::from_translation(position),
+                RigidBody::Static,
+                Collider::cuboid(size.x, size.y, size.z),
+                CollisionLayers::new(GameLayer::Arena, [GameLayer::Hazard, GameLayer::Debris]),
+            ));
+        }
+        let barrels = [-3.0, 0.0, 3.0].map(|z| {
+            let idx = ((z + 3.0) / 3.0) as usize;
+            app.world_mut()
+                .spawn((
+                    Transform::from_xyz(0.0, 0.62, z),
+                    Visibility::Inherited,
+                    ExplosiveBarrel {
+                        spawner_index: Some(idx),
+                        prev_velocity: Vec3::ZERO,
+                        armed: false,
+                        detonated: false,
+                    },
+                    RigidBody::Dynamic,
+                    Collider::cylinder(0.38, 1.2),
+                    CollisionLayers::new(GameLayer::Hazard, GameLayer::Arena),
+                    SweptCcd::default(),
+                ))
+                .with_child((
+                    LegacyBarrelVisual,
+                    Transform::IDENTITY,
+                    Visibility::Inherited,
+                ))
+                .id()
+        });
+        app.finish();
+        app.cleanup();
+        app.update();
+        assert!(
+            app.world().contains_resource::<ReactiveContainers>(),
+            "container manifest did not load"
+        );
+        until(&mut app, |world| {
+            barrels
+                .iter()
+                .all(|&barrel| world.get::<ReactiveContainer>(barrel).is_some())
+        });
+        for (index, barrel) in barrels.into_iter().enumerate() {
+            let world = app.world_mut();
+            let container = world.get::<ReactiveContainer>(barrel).unwrap();
+            assert_eq!(container.kind, index);
+            assert_eq!(
+                *world.get::<Visibility>(container.warning).unwrap(),
+                Visibility::Hidden
+            );
+        }
+        for _ in 0..8 {
+            app.update();
+        }
+        assert!(app.world().resource::<RecordedBlasts>().0.is_empty());
+
+        let primary = barrels[1];
+        {
+            let world = app.world_mut();
+            let velocity = Vec3::X * 22.0;
+            let mut state = world.get_mut::<ExplosiveBarrel>(primary).unwrap();
+            state.armed = true;
+            state.prev_velocity = velocity;
+            world.get_mut::<LinearVelocity>(primary).unwrap().0 = velocity;
+        }
+        app.update();
+        {
+            let world = app.world();
+            let container = world.get::<ReactiveContainer>(primary).unwrap();
+            assert_eq!(
+                *world.get::<Visibility>(container.normal).unwrap(),
+                Visibility::Hidden
+            );
+            assert_eq!(
+                *world.get::<Visibility>(container.damaged).unwrap(),
+                Visibility::Inherited
+            );
+            assert_eq!(
+                *world.get::<Visibility>(container.warning).unwrap(),
+                Visibility::Inherited
+            );
+        }
+        until(&mut app, |world| !world.entities().contains(primary));
+        assert_eq!(app.world().resource::<RecordedBlasts>().0.len(), 1);
+        until(&mut app, |world| {
+            barrels
+                .iter()
+                .all(|&barrel| !world.entities().contains(barrel))
+        });
+        let world = app.world_mut();
+        let mut fragments =
+            world.query_filtered::<(&RigidBody, &Position), With<FragmentLifetime>>();
+        assert_eq!(fragments.iter(world).count(), 6);
+        assert!(
+            fragments
+                .iter(world)
+                .all(|(body, p)| *body == RigidBody::Dynamic && p.is_finite())
+        );
+        assert_eq!(
+            world.resource::<BarrelRespawnSchedule>().timers,
+            vec![Some(BARREL_RESPAWN_SECS); 3]
+        );
+        assert_eq!(world.resource::<RecordedBlasts>().0.len(), 3);
+        assert!(
+            world
+                .resource::<RecordedBlasts>()
+                .0
+                .iter()
+                .all(|blast| blast.source == BlastSource::Barrel
+                    && blast.chain_depth == 2
+                    && blast.speed == 52.0
+                    && blast.radius == 11.0)
+        );
+        for _ in 0..285 {
+            app.update();
+        }
+        assert_eq!(fragments.iter(app.world()).count(), 0);
+        assert_eq!(app.world().resource::<RecordedBlasts>().0.len(), 3);
+    }
+}
