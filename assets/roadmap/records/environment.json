@@ -1,0 +1,3591 @@
+[
+  {
+    "id": "reactive_barrel_normal",
+    "family": "explosive_container",
+    "state": "normal",
+    "file": "models/reactive_barrel_normal.glb",
+    "source": "source/reactive_barrel_normal.blend",
+    "collision_file": "collision/reactive_barrel_normal.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          -0.0
+        ],
+        "size_m": [
+          0.7896,
+          1.18,
+          0.7896
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.6136,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4366,
+          0.499
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4366,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 110,
+    "center_of_mass": [
+      0.0,
+      0.5664,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_red"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_barrel_damaged",
+    "family": "explosive_container",
+    "state": "damaged",
+    "file": "models/reactive_barrel_damaged.glb",
+    "source": "source/reactive_barrel_damaged.blend",
+    "collision_file": "collision/reactive_barrel_damaged.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          -0.0
+        ],
+        "size_m": [
+          0.7896,
+          1.18,
+          0.7896
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.6136,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4366,
+          0.499
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4366,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 110,
+    "center_of_mass": [
+      0.0,
+      0.5664,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_red"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_barrel_ruptured",
+    "family": "explosive_container",
+    "state": "ruptured",
+    "file": "models/reactive_barrel_ruptured.glb",
+    "source": "source/reactive_barrel_ruptured.blend",
+    "collision_file": "collision/reactive_barrel_ruptured.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.24,
+          -0.0
+        ],
+        "size_m": [
+          0.7896,
+          0.48,
+          0.7896
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.16,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4366,
+          0.499
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4366,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 46,
+    "center_of_mass": [
+      0.0,
+      0.18,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_red"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_pressure_tank_normal",
+    "family": "explosive_container",
+    "state": "normal",
+    "file": "models/reactive_pressure_tank_normal.glb",
+    "source": "source/reactive_pressure_tank_normal.blend",
+    "collision_file": "collision/reactive_pressure_tank_normal.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.86,
+          -0.0
+        ],
+        "size_m": [
+          0.7332,
+          1.72,
+          0.7332
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.8944,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.6364,
+          0.469
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.6364,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 160,
+    "center_of_mass": [
+      0.0,
+      0.8256,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_yellow"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_pressure_tank_damaged",
+    "family": "explosive_container",
+    "state": "damaged",
+    "file": "models/reactive_pressure_tank_damaged.glb",
+    "source": "source/reactive_pressure_tank_damaged.blend",
+    "collision_file": "collision/reactive_pressure_tank_damaged.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.86,
+          -0.0
+        ],
+        "size_m": [
+          0.7332,
+          1.72,
+          0.7332
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.8944,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.6364,
+          0.469
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.6364,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 160,
+    "center_of_mass": [
+      0.0,
+      0.8256,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_yellow"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_pressure_tank_ruptured",
+    "family": "explosive_container",
+    "state": "ruptured",
+    "file": "models/reactive_pressure_tank_ruptured.glb",
+    "source": "source/reactive_pressure_tank_ruptured.blend",
+    "collision_file": "collision/reactive_pressure_tank_ruptured.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.24,
+          -0.0
+        ],
+        "size_m": [
+          0.7332,
+          0.48,
+          0.7332
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.16,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.6364,
+          0.469
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.6364,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 67,
+    "center_of_mass": [
+      0.0,
+      0.18,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_yellow"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_chemical_cask_normal",
+    "family": "explosive_container",
+    "state": "normal",
+    "file": "models/reactive_chemical_cask_normal.glb",
+    "source": "source/reactive_chemical_cask_normal.blend",
+    "collision_file": "collision/reactive_chemical_cask_normal.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.67,
+          -0.0
+        ],
+        "size_m": [
+          1.0152,
+          1.34,
+          1.0152
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.6968,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4958,
+          0.619
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4958,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 210,
+    "center_of_mass": [
+      0.0,
+      0.6432,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_oxide"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_chemical_cask_damaged",
+    "family": "explosive_container",
+    "state": "damaged",
+    "file": "models/reactive_chemical_cask_damaged.glb",
+    "source": "source/reactive_chemical_cask_damaged.blend",
+    "collision_file": "collision/reactive_chemical_cask_damaged.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.67,
+          -0.0
+        ],
+        "size_m": [
+          1.0152,
+          1.34,
+          1.0152
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.6968,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4958,
+          0.619
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4958,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 210,
+    "center_of_mass": [
+      0.0,
+      0.6432,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_oxide"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_chemical_cask_ruptured",
+    "family": "explosive_container",
+    "state": "ruptured",
+    "file": "models/reactive_chemical_cask_ruptured.glb",
+    "source": "source/reactive_chemical_cask_ruptured.blend",
+    "collision_file": "collision/reactive_chemical_cask_ruptured.glb",
+    "collision": [
+      {
+        "id": "COL_container",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.24,
+          -0.0
+        ],
+        "size_m": [
+          1.0152,
+          0.48,
+          1.0152
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "explosion_origin",
+        "position": [
+          0.0,
+          0.16,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "leak_origin",
+        "position": [
+          0.12,
+          0.4958,
+          0.619
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "fragment_center",
+        "position": [
+          0.0,
+          0.4958,
+          -0.0
+        ],
+        "kind": "debris_source",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "mass_kg": 88,
+    "center_of_mass": [
+      0.0,
+      0.18,
+      -0.0
+    ],
+    "detached": [
+      "rupture_fragment_oxide"
+    ],
+    "material_states": {
+      "normal": "unlit",
+      "leak": "light",
+      "critical": "hot",
+      "imminent": "hot_pulse",
+      "destroyed": "unlit"
+    },
+    "warning_beacon": "reactive_warning_beacon",
+    "blast_radius_runtime": true
+  },
+  {
+    "id": "reactive_warning_beacon",
+    "family": "explosive_container",
+    "state": "warning",
+    "file": "models/reactive_warning_beacon.glb",
+    "source": "source/reactive_warning_beacon.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [],
+    "clips": [],
+    "presentation_only": true,
+    "pulse_hz": {
+      "critical": 2,
+      "imminent": 7
+    }
+  },
+  {
+    "id": "rupture_fragment_red",
+    "family": "explosive_container",
+    "state": "detached",
+    "file": "models/rupture_fragment_red.glb",
+    "source": "source/rupture_fragment_red.blend",
+    "collision_file": "collision/rupture_fragment_red.glb",
+    "collision": [
+      {
+        "id": "COL_shell_shard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.63,
+          0.54,
+          0.17
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 7.5,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "rupture_fragment_yellow",
+    "family": "explosive_container",
+    "state": "detached",
+    "file": "models/rupture_fragment_yellow.glb",
+    "source": "source/rupture_fragment_yellow.blend",
+    "collision_file": "collision/rupture_fragment_yellow.glb",
+    "collision": [
+      {
+        "id": "COL_shell_shard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.63,
+          0.54,
+          0.17
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 7.5,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "rupture_fragment_oxide",
+    "family": "explosive_container",
+    "state": "detached",
+    "file": "models/rupture_fragment_oxide.glb",
+    "source": "source/rupture_fragment_oxide.blend",
+    "collision_file": "collision/rupture_fragment_oxide.glb",
+    "collision": [
+      {
+        "id": "COL_shell_shard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.63,
+          0.54,
+          0.17
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 7.5,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "suspended_cargo_rig",
+    "family": "suspended_machinery",
+    "state": "suspended",
+    "file": "models/suspended_cargo_rig.glb",
+    "source": "source/suspended_cargo_rig.blend",
+    "collision_file": "collision/suspended_cargo_rig.glb",
+    "collision": [
+      {
+        "id": "COL_payload",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.39,
+          -0.0
+        ],
+        "size_m": [
+          2.14,
+          1.18,
+          1.28
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "payload",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_crane_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.07,
+          -0.0
+        ],
+        "size_m": [
+          1.29,
+          0.32,
+          0.68
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "ceiling",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "ceiling_mount",
+        "position": [
+          0.0,
+          4.07,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "node_transform",
+        "bone": "ceiling",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "release_pivot",
+        "position": [
+          0.0,
+          2.7912,
+          -0.0
+        ],
+        "kind": "release",
+        "space": "node_transform",
+        "bone": "payload"
+      },
+      {
+        "id": "impact_origin",
+        "position": [
+          0.0,
+          1.8,
+          -0.0
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "payload",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "suspension_idle",
+        "source": "source/suspended_cargo_rig.blend",
+        "file": "models/suspended_cargo_rig.glb",
+        "skeleton": "suspension_cargo_rig",
+        "fps": 24,
+        "frames": 84,
+        "duration_s": 3.5,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "suspended",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "suspension_idle",
+          "cable_damage"
+        ]
+      },
+      {
+        "id": "cable_damage",
+        "source": "source/suspended_cargo_rig.blend",
+        "file": "models/suspended_cargo_rig.glb",
+        "skeleton": "suspension_cargo_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "unstable",
+        "event_frames": {
+          "support_damage": 4,
+          "warning": 12
+        },
+        "events": {
+          "support_damage": 0.166667,
+          "warning": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "release"
+        ]
+      },
+      {
+        "id": "release",
+        "source": "source/suspended_cargo_rig.blend",
+        "file": "models/suspended_cargo_rig.glb",
+        "skeleton": "suspension_cargo_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "runtime_payload_after_detach",
+        "entry_pose": "unstable",
+        "exit_pose": "physics_release",
+        "event_frames": {
+          "cable_failure": 9,
+          "detach": 10
+        },
+        "events": {
+          "cable_failure": 0.375,
+          "detach": 0.416667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "mass_kg": 920,
+    "center_of_mass": [
+      0.0,
+      2.2838,
+      -0.0
+    ],
+    "aftermath": "suspended_cargo_wreck",
+    "detached": [
+      "suspension_severed_cable"
+    ],
+    "physics_release_node": "payload",
+    "hide_on_release": [
+      "release_cables"
+    ],
+    "support_invalidation": "release_ceiling_mount",
+    "skeleton": "suspension_cargo_rig",
+    "joints": {
+      "ceiling": null,
+      "cable_pivot": "ceiling",
+      "payload": "cable_pivot"
+    }
+  },
+  {
+    "id": "suspended_cargo_wreck",
+    "family": "suspended_machinery",
+    "state": "impact_aftermath",
+    "file": "models/suspended_cargo_wreck.glb",
+    "source": "source/suspended_cargo_wreck.blend",
+    "collision_file": "collision/suspended_cargo_wreck.glb",
+    "collision": [
+      {
+        "id": "COL_wreck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.72,
+          -0.0
+        ],
+        "size_m": [
+          2.14,
+          1.18,
+          1.28
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 920,
+    "center_of_mass": [
+      0.0,
+      0.602,
+      -0.0
+    ]
+  },
+  {
+    "id": "suspended_reactor_rig",
+    "family": "suspended_machinery",
+    "state": "suspended",
+    "file": "models/suspended_reactor_rig.glb",
+    "source": "source/suspended_reactor_rig.blend",
+    "collision_file": "collision/suspended_reactor_rig.glb",
+    "collision": [
+      {
+        "id": "COL_payload",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.46,
+          -0.0
+        ],
+        "size_m": [
+          1.66,
+          1.32,
+          1.66
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "payload",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_crane_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.39,
+          -0.0
+        ],
+        "size_m": [
+          1.29,
+          0.32,
+          0.68
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "ceiling",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "ceiling_mount",
+        "position": [
+          0.0,
+          4.39,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "node_transform",
+        "bone": "ceiling",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "release_pivot",
+        "position": [
+          0.0,
+          2.9088,
+          -0.0
+        ],
+        "kind": "release",
+        "space": "node_transform",
+        "bone": "payload"
+      },
+      {
+        "id": "impact_origin",
+        "position": [
+          0.0,
+          1.8,
+          -0.0
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "payload",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "suspension_idle",
+        "source": "source/suspended_reactor_rig.blend",
+        "file": "models/suspended_reactor_rig.glb",
+        "skeleton": "suspension_reactor_rig",
+        "fps": 24,
+        "frames": 84,
+        "duration_s": 3.5,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "suspended",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "suspension_idle",
+          "cable_damage"
+        ]
+      },
+      {
+        "id": "cable_damage",
+        "source": "source/suspended_reactor_rig.blend",
+        "file": "models/suspended_reactor_rig.glb",
+        "skeleton": "suspension_reactor_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "unstable",
+        "event_frames": {
+          "support_damage": 4,
+          "warning": 12
+        },
+        "events": {
+          "support_damage": 0.166667,
+          "warning": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "release"
+        ]
+      },
+      {
+        "id": "release",
+        "source": "source/suspended_reactor_rig.blend",
+        "file": "models/suspended_reactor_rig.glb",
+        "skeleton": "suspension_reactor_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "runtime_payload_after_detach",
+        "entry_pose": "unstable",
+        "exit_pose": "physics_release",
+        "event_frames": {
+          "cable_failure": 9,
+          "detach": 10
+        },
+        "events": {
+          "cable_failure": 0.375,
+          "detach": 0.416667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "mass_kg": 1170,
+    "center_of_mass": [
+      0.0,
+      2.3412,
+      -0.0
+    ],
+    "aftermath": "suspended_reactor_wreck",
+    "detached": [
+      "suspension_severed_cable"
+    ],
+    "physics_release_node": "payload",
+    "hide_on_release": [
+      "release_cables"
+    ],
+    "support_invalidation": "release_ceiling_mount",
+    "skeleton": "suspension_reactor_rig",
+    "joints": {
+      "ceiling": null,
+      "cable_pivot": "ceiling",
+      "payload": "cable_pivot"
+    }
+  },
+  {
+    "id": "suspended_reactor_wreck",
+    "family": "suspended_machinery",
+    "state": "impact_aftermath",
+    "file": "models/suspended_reactor_wreck.glb",
+    "source": "source/suspended_reactor_wreck.blend",
+    "collision_file": "collision/suspended_reactor_wreck.glb",
+    "collision": [
+      {
+        "id": "COL_wreck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.79,
+          -0.0
+        ],
+        "size_m": [
+          1.66,
+          1.32,
+          1.66
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1170,
+    "center_of_mass": [
+      0.0,
+      0.658,
+      -0.0
+    ]
+  },
+  {
+    "id": "suspended_counterweight_rig",
+    "family": "suspended_machinery",
+    "state": "suspended",
+    "file": "models/suspended_counterweight_rig.glb",
+    "source": "source/suspended_counterweight_rig.blend",
+    "collision_file": "collision/suspended_counterweight_rig.glb",
+    "collision": [
+      {
+        "id": "COL_payload",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.2,
+          -0.0
+        ],
+        "size_m": [
+          1.77,
+          0.8,
+          1.11
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "payload",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_crane_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          4.07,
+          -0.0
+        ],
+        "size_m": [
+          1.29,
+          0.32,
+          0.68
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "ceiling",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "ceiling_mount",
+        "position": [
+          0.0,
+          4.07,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "node_transform",
+        "bone": "ceiling",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "release_pivot",
+        "position": [
+          0.0,
+          2.472,
+          -0.0
+        ],
+        "kind": "release",
+        "space": "node_transform",
+        "bone": "payload"
+      },
+      {
+        "id": "impact_origin",
+        "position": [
+          0.0,
+          1.8,
+          -0.0
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "payload",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "suspension_idle",
+        "source": "source/suspended_counterweight_rig.blend",
+        "file": "models/suspended_counterweight_rig.glb",
+        "skeleton": "suspension_counterweight_rig",
+        "fps": 24,
+        "frames": 84,
+        "duration_s": 3.5,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "suspended",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "suspension_idle",
+          "cable_damage"
+        ]
+      },
+      {
+        "id": "cable_damage",
+        "source": "source/suspended_counterweight_rig.blend",
+        "file": "models/suspended_counterweight_rig.glb",
+        "skeleton": "suspension_counterweight_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "suspended",
+        "exit_pose": "unstable",
+        "event_frames": {
+          "support_damage": 4,
+          "warning": 12
+        },
+        "events": {
+          "support_damage": 0.166667,
+          "warning": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "release"
+        ]
+      },
+      {
+        "id": "release",
+        "source": "source/suspended_counterweight_rig.blend",
+        "file": "models/suspended_counterweight_rig.glb",
+        "skeleton": "suspension_counterweight_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "runtime_payload_after_detach",
+        "entry_pose": "unstable",
+        "exit_pose": "physics_release",
+        "event_frames": {
+          "cable_failure": 9,
+          "detach": 10
+        },
+        "events": {
+          "cable_failure": 0.375,
+          "detach": 0.416667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "mass_kg": 1480,
+    "center_of_mass": [
+      0.0,
+      2.128,
+      -0.0
+    ],
+    "aftermath": "suspended_counterweight_wreck",
+    "detached": [
+      "suspension_severed_cable"
+    ],
+    "physics_release_node": "payload",
+    "hide_on_release": [
+      "release_cables"
+    ],
+    "support_invalidation": "release_ceiling_mount",
+    "skeleton": "suspension_counterweight_rig",
+    "joints": {
+      "ceiling": null,
+      "cable_pivot": "ceiling",
+      "payload": "cable_pivot"
+    }
+  },
+  {
+    "id": "suspended_counterweight_wreck",
+    "family": "suspended_machinery",
+    "state": "impact_aftermath",
+    "file": "models/suspended_counterweight_wreck.glb",
+    "source": "source/suspended_counterweight_wreck.blend",
+    "collision_file": "collision/suspended_counterweight_wreck.glb",
+    "collision": [
+      {
+        "id": "COL_wreck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.53,
+          -0.0
+        ],
+        "size_m": [
+          1.77,
+          0.8,
+          1.11
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1480,
+    "center_of_mass": [
+      0.0,
+      0.45,
+      -0.0
+    ]
+  },
+  {
+    "id": "power_conduit_switchable",
+    "family": "electrical_conduit",
+    "state": "inactive",
+    "file": "models/power_conduit_switchable.glb",
+    "source": "source/power_conduit_switchable.blend",
+    "collision_file": "collision/power_conduit_switchable.glb",
+    "collision": [
+      {
+        "id": "COL_junction",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.45,
+          -0.03
+        ],
+        "size_m": [
+          2.3,
+          2.06,
+          0.58
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_arc_contact",
+        "shape": "cuboid",
+        "position": [
+          0.38,
+          1.48,
+          0.48
+        ],
+        "size_m": [
+          1.27,
+          0.95,
+          0.86
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "arc_anode",
+        "position": [
+          0.06,
+          1.575,
+          0.495
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "arc_cathode",
+        "position": [
+          0.53,
+          1.483,
+          0.495
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "floor_conductor",
+        "position": [
+          -0.49,
+          0.11,
+          0.34
+        ],
+        "kind": "electrical_contact",
+        "space": "asset_rest"
+      },
+      {
+        "id": "breaker_control",
+        "position": [
+          -0.44,
+          1.55,
+          0.455
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "breaker"
+      }
+    ],
+    "clips": [
+      {
+        "id": "energize",
+        "source": "source/power_conduit_switchable.blend",
+        "file": "models/power_conduit_switchable.glb",
+        "skeleton": "conduit_panel_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "inactive",
+        "exit_pose": "powered",
+        "event_frames": {
+          "indicator_on": 12
+        },
+        "events": {
+          "indicator_on": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "charge",
+          "overload",
+          "breaker_failure"
+        ]
+      },
+      {
+        "id": "charge",
+        "source": "source/power_conduit_switchable.blend",
+        "file": "models/power_conduit_switchable.glb",
+        "skeleton": "conduit_panel_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "powered",
+        "exit_pose": "charged",
+        "event_frames": {
+          "warning": 3
+        },
+        "events": {
+          "warning": 0.125
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "discharge"
+        ]
+      },
+      {
+        "id": "discharge",
+        "source": "source/power_conduit_switchable.blend",
+        "file": "models/power_conduit_switchable.glb",
+        "skeleton": "conduit_panel_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "charged",
+        "exit_pose": "powered",
+        "event_frames": {
+          "arc_on": 3,
+          "arc_off": 9
+        },
+        "events": {
+          "arc_on": 0.125,
+          "arc_off": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "charge",
+          "overload",
+          "breaker_failure"
+        ]
+      },
+      {
+        "id": "overload",
+        "source": "source/power_conduit_switchable.blend",
+        "file": "models/power_conduit_switchable.glb",
+        "skeleton": "conduit_panel_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "powered",
+        "exit_pose": "powered",
+        "event_frames": {
+          "warning": 2,
+          "arc_on": 8,
+          "arc_off": 17
+        },
+        "events": {
+          "warning": 0.083333,
+          "arc_on": 0.333333,
+          "arc_off": 0.708333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "charge",
+          "overload",
+          "breaker_failure"
+        ]
+      },
+      {
+        "id": "breaker_failure",
+        "source": "source/power_conduit_switchable.blend",
+        "file": "models/power_conduit_switchable.glb",
+        "skeleton": "conduit_panel_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "powered",
+        "exit_pose": "destroyed",
+        "event_frames": {
+          "breaker_release": 4,
+          "arc_off": 11
+        },
+        "events": {
+          "breaker_release": 0.166667,
+          "arc_off": 0.458333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "hazard_states": [
+      "discharging",
+      "overload"
+    ],
+    "effects": [
+      "electrical_arc_strip"
+    ],
+    "indicator": {
+      "inactive": "hidden",
+      "powered": "steady",
+      "charging": "ramp",
+      "discharging": "flash",
+      "overload": "strobe",
+      "destroyed": "hidden"
+    },
+    "skeleton": "conduit_panel_rig",
+    "joints": {
+      "frame": null,
+      "breaker": "frame",
+      "warning": "frame"
+    }
+  },
+  {
+    "id": "power_conduit_broken",
+    "family": "electrical_conduit",
+    "state": "destroyed",
+    "file": "models/power_conduit_broken.glb",
+    "source": "source/power_conduit_broken.blend",
+    "collision_file": "collision/power_conduit_broken.glb",
+    "collision": [
+      {
+        "id": "COL_junction",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.45,
+          -0.03
+        ],
+        "size_m": [
+          2.3,
+          2.06,
+          0.58
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_arc_contact",
+        "shape": "cuboid",
+        "position": [
+          0.38,
+          1.48,
+          0.48
+        ],
+        "size_m": [
+          1.27,
+          0.95,
+          0.86
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "arc_anode",
+        "position": [
+          0.06,
+          1.575,
+          0.495
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "arc_cathode",
+        "position": [
+          0.53,
+          1.483,
+          0.495
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "floor_conductor",
+        "position": [
+          -0.49,
+          0.11,
+          0.34
+        ],
+        "kind": "electrical_contact",
+        "space": "asset_rest"
+      },
+      {
+        "id": "breaker_control",
+        "position": [
+          -0.44,
+          1.55,
+          0.455
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "breaker"
+      }
+    ],
+    "clips": [],
+    "hazard_states": [
+      "discharging",
+      "overload"
+    ],
+    "effects": [
+      "electrical_arc_strip"
+    ],
+    "indicator": {
+      "inactive": "hidden",
+      "powered": "steady",
+      "charging": "ramp",
+      "discharging": "flash",
+      "overload": "strobe",
+      "destroyed": "hidden"
+    },
+    "skeleton": "conduit_panel_rig",
+    "joints": {
+      "frame": null,
+      "breaker": "frame",
+      "warning": "frame"
+    }
+  },
+  {
+    "id": "maintenance_partition_sealed",
+    "family": "breakable_wall",
+    "state": "sealed",
+    "file": "models/maintenance_partition_sealed.glb",
+    "source": "source/maintenance_partition_sealed.blend",
+    "collision_file": "collision/maintenance_partition_sealed.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1.88",
+        "shape": "cuboid",
+        "position": [
+          -1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_+1.88",
+        "shape": "cuboid",
+        "position": [
+          1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          -0.09
+        ],
+        "size_m": [
+          4.23,
+          0.48,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_sill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.075,
+          -0.0
+        ],
+        "size_m": [
+          3.39,
+          0.15,
+          0.84
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_breakable_fill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.55,
+          -0.01
+        ],
+        "size_m": [
+          3.24,
+          2.8,
+          0.62
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "secret_out",
+        "position": [
+          0.0,
+          0.15,
+          -0.62
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "secret_in",
+        "position": [
+          0.0,
+          0.15,
+          0.62
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "break_origin",
+        "position": [
+          0.04,
+          1.36,
+          0.34
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "revealed_connection": "maintenance_vault_optional",
+    "route_enabled": false,
+    "clearance_m": [
+      2.44,
+      2.68,
+      0.93
+    ],
+    "detached": [
+      "maintenance_partition_panel_fragment"
+    ]
+  },
+  {
+    "id": "maintenance_partition_cracked",
+    "family": "breakable_wall",
+    "state": "cracked",
+    "file": "models/maintenance_partition_cracked.glb",
+    "source": "source/maintenance_partition_cracked.blend",
+    "collision_file": "collision/maintenance_partition_cracked.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1.88",
+        "shape": "cuboid",
+        "position": [
+          -1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_+1.88",
+        "shape": "cuboid",
+        "position": [
+          1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          -0.09
+        ],
+        "size_m": [
+          4.23,
+          0.48,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_sill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.075,
+          -0.0
+        ],
+        "size_m": [
+          3.39,
+          0.15,
+          0.84
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_breakable_fill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.55,
+          -0.01
+        ],
+        "size_m": [
+          3.24,
+          2.8,
+          0.62
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "secret_out",
+        "position": [
+          0.0,
+          0.15,
+          -0.62
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "secret_in",
+        "position": [
+          0.0,
+          0.15,
+          0.62
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "break_origin",
+        "position": [
+          0.04,
+          1.36,
+          0.34
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "revealed_connection": "maintenance_vault_optional",
+    "route_enabled": false,
+    "clearance_m": [
+      2.44,
+      2.68,
+      0.93
+    ],
+    "detached": [
+      "maintenance_partition_panel_fragment"
+    ]
+  },
+  {
+    "id": "maintenance_partition_fractured",
+    "family": "breakable_wall",
+    "state": "fractured",
+    "file": "models/maintenance_partition_fractured.glb",
+    "source": "source/maintenance_partition_fractured.blend",
+    "collision_file": "collision/maintenance_partition_fractured.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1.88",
+        "shape": "cuboid",
+        "position": [
+          -1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_+1.88",
+        "shape": "cuboid",
+        "position": [
+          1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          -0.09
+        ],
+        "size_m": [
+          4.23,
+          0.48,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_sill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.075,
+          -0.0
+        ],
+        "size_m": [
+          3.39,
+          0.15,
+          0.84
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_left_remnant",
+        "shape": "cuboid",
+        "position": [
+          -1.13,
+          1.55,
+          -0.01
+        ],
+        "size_m": [
+          0.94,
+          2.8,
+          0.55
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_high_remnant",
+        "shape": "cuboid",
+        "position": [
+          0.7,
+          2.43,
+          -0.02
+        ],
+        "size_m": [
+          1.79,
+          1.06,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "secret_out",
+        "position": [
+          0.0,
+          0.15,
+          -0.62
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "secret_in",
+        "position": [
+          0.0,
+          0.15,
+          0.62
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "break_origin",
+        "position": [
+          0.04,
+          1.36,
+          0.34
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "revealed_connection": "maintenance_vault_optional",
+    "route_enabled": false,
+    "clearance_m": [
+      2.44,
+      2.68,
+      0.93
+    ],
+    "detached": [
+      "maintenance_partition_panel_fragment"
+    ]
+  },
+  {
+    "id": "maintenance_partition_open",
+    "family": "breakable_wall",
+    "state": "open",
+    "file": "models/maintenance_partition_open.glb",
+    "source": "source/maintenance_partition_open.blend",
+    "collision_file": "collision/maintenance_partition_open.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1.88",
+        "shape": "cuboid",
+        "position": [
+          -1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_+1.88",
+        "shape": "cuboid",
+        "position": [
+          1.88,
+          1.6,
+          -0.09
+        ],
+        "size_m": [
+          0.54,
+          3.2,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.2,
+          -0.09
+        ],
+        "size_m": [
+          4.23,
+          0.48,
+          0.93
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_sill",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.075,
+          -0.0
+        ],
+        "size_m": [
+          3.39,
+          0.15,
+          0.84
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_left_scrap",
+        "shape": "cuboid",
+        "position": [
+          -1.41,
+          0.281,
+          -0.01
+        ],
+        "size_m": [
+          0.42,
+          0.31,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_right_scrap",
+        "shape": "cuboid",
+        "position": [
+          1.5,
+          0.246,
+          -0.01
+        ],
+        "size_m": [
+          0.27,
+          0.2,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "secret_out",
+        "position": [
+          0.0,
+          0.15,
+          -0.62
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "secret_in",
+        "position": [
+          0.0,
+          0.15,
+          0.62
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "break_origin",
+        "position": [
+          0.04,
+          1.36,
+          0.34
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "revealed_connection": "maintenance_vault_optional",
+    "route_enabled": true,
+    "clearance_m": [
+      2.44,
+      2.68,
+      0.93
+    ],
+    "detached": [
+      "maintenance_partition_panel_fragment"
+    ]
+  },
+  {
+    "id": "maintenance_partition_panel_fragment",
+    "family": "breakable_wall",
+    "state": "detached",
+    "file": "models/maintenance_partition_panel_fragment.glb",
+    "source": "source/maintenance_partition_panel_fragment.blend",
+    "collision_file": "collision/maintenance_partition_panel_fragment.glb",
+    "collision": [
+      {
+        "id": "COL_fragment",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.95,
+          0.59,
+          0.31
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 63,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "forge_press_operable",
+    "family": "industrial_press",
+    "state": "idle",
+    "file": "models/forge_press_operable.glb",
+    "source": "source/forge_press_operable.blend",
+    "collision_file": "collision/forge_press_operable.glb",
+    "collision": [
+      {
+        "id": "COL_column_-1.28",
+        "shape": "cuboid",
+        "position": [
+          -1.28,
+          1.71,
+          -0.01
+        ],
+        "size_m": [
+          0.37,
+          3.2,
+          1.74
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_column_+1.28",
+        "shape": "cuboid",
+        "position": [
+          1.28,
+          1.71,
+          -0.01
+        ],
+        "size_m": [
+          0.37,
+          3.2,
+          1.74
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_plinth",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.2,
+          -0.0
+        ],
+        "size_m": [
+          2.98,
+          0.4,
+          1.89
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.35,
+          -0.0
+        ],
+        "size_m": [
+          2.98,
+          0.74,
+          1.27
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_die",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.51,
+          -0.0
+        ],
+        "size_m": [
+          2.12,
+          0.36,
+          1.38
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "ram",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_crushing_volume",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.4,
+          -0.0
+        ],
+        "size_m": [
+          1.94,
+          1.96,
+          1.26
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "ram_impact",
+        "position": [
+          0.0,
+          2.362,
+          -0.0
+        ],
+        "kind": "contact",
+        "space": "node_transform",
+        "bone": "ram",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "press_bed",
+        "position": [
+          0.0,
+          0.42,
+          -0.0
+        ],
+        "kind": "contact",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "press_control",
+        "position": [
+          1.57,
+          1.2,
+          0.827
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "warning_origin",
+        "position": [
+          0.0,
+          3.25,
+          0.746
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "warning"
+      }
+    ],
+    "clips": [
+      {
+        "id": "press_idle",
+        "source": "source/forge_press_operable.blend",
+        "file": "models/forge_press_operable.glb",
+        "skeleton": "forge_press_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "idle",
+        "exit_pose": "idle",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "press_idle",
+          "press_cycle"
+        ]
+      },
+      {
+        "id": "press_cycle",
+        "source": "source/forge_press_operable.blend",
+        "file": "models/forge_press_operable.glb",
+        "skeleton": "forge_press_rig",
+        "fps": 24,
+        "frames": 70,
+        "duration_s": 2.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "idle",
+        "exit_pose": "idle",
+        "event_frames": {
+          "telegraph": 5,
+          "descent": 27,
+          "impact": 36,
+          "hold_end": 44,
+          "retracted": 70
+        },
+        "events": {
+          "telegraph": 0.208333,
+          "descent": 1.125,
+          "impact": 1.5,
+          "hold_end": 1.833333,
+          "retracted": 2.916667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            22
+          ],
+          [
+            54,
+            70
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "press_idle",
+          "press_cycle"
+        ]
+      },
+      {
+        "id": "press_jam",
+        "source": "source/forge_press_operable.blend",
+        "file": "models/forge_press_operable.glb",
+        "skeleton": "forge_press_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "activating",
+        "exit_pose": "jammed",
+        "event_frames": {
+          "warning": 3,
+          "jam": 9,
+          "failure_sparks": 12
+        },
+        "events": {
+          "warning": 0.125,
+          "jam": 0.375,
+          "failure_sparks": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "stroke_m": 1.942,
+    "axis": [
+      0,
+      -1,
+      0
+    ],
+    "moving_joint": "ram",
+    "collider_sync": "evaluated animated joint or gameplay actuator",
+    "skeleton": "forge_press_rig",
+    "joints": {
+      "frame": null,
+      "ram": "frame",
+      "warning": "frame"
+    }
+  },
+  {
+    "id": "forge_press_failed",
+    "family": "industrial_press",
+    "state": "failure",
+    "file": "models/forge_press_failed.glb",
+    "source": "source/forge_press_failed.blend",
+    "collision_file": "collision/forge_press_failed.glb",
+    "collision": [
+      {
+        "id": "COL_column_-1.28",
+        "shape": "cuboid",
+        "position": [
+          -1.28,
+          1.71,
+          -0.01
+        ],
+        "size_m": [
+          0.37,
+          3.2,
+          1.74
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_column_+1.28",
+        "shape": "cuboid",
+        "position": [
+          1.28,
+          1.71,
+          -0.01
+        ],
+        "size_m": [
+          0.37,
+          3.2,
+          1.74
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_plinth",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.2,
+          -0.0
+        ],
+        "size_m": [
+          2.98,
+          0.4,
+          1.89
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.35,
+          -0.0
+        ],
+        "size_m": [
+          2.98,
+          0.74,
+          1.27
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_die",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.51,
+          -0.0
+        ],
+        "size_m": [
+          2.12,
+          0.36,
+          1.38
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "ram",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_crushing_volume",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.4,
+          -0.0
+        ],
+        "size_m": [
+          1.94,
+          1.96,
+          1.26
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "ram_impact",
+        "position": [
+          0.0,
+          2.362,
+          -0.0
+        ],
+        "kind": "contact",
+        "space": "node_transform",
+        "bone": "ram",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "press_bed",
+        "position": [
+          0.0,
+          0.42,
+          -0.0
+        ],
+        "kind": "contact",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "press_control",
+        "position": [
+          1.57,
+          1.2,
+          0.827
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "warning_origin",
+        "position": [
+          0.0,
+          3.25,
+          0.746
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "warning"
+      }
+    ],
+    "clips": [
+      {
+        "id": "press_jam",
+        "source": "source/forge_press_failed.blend",
+        "file": "models/forge_press_failed.glb",
+        "skeleton": "forge_press_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "activating",
+        "exit_pose": "jammed",
+        "event_frames": {
+          "warning": 3,
+          "jam": 9,
+          "failure_sparks": 12
+        },
+        "events": {
+          "warning": 0.125,
+          "jam": 0.375,
+          "failure_sparks": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "stroke_m": 1.942,
+    "axis": [
+      0,
+      -1,
+      0
+    ],
+    "moving_joint": "ram",
+    "collider_sync": "evaluated animated joint or gameplay actuator",
+    "skeleton": "forge_press_rig",
+    "joints": {
+      "frame": null,
+      "ram": "frame",
+      "warning": "frame"
+    }
+  },
+  {
+    "id": "gravity_inverter_operable",
+    "family": "gravity_generator",
+    "state": "inactive",
+    "file": "models/gravity_inverter_operable.glb",
+    "source": "source/gravity_inverter_operable.blend",
+    "collision_file": "collision/gravity_inverter_operable.glb",
+    "collision": [
+      {
+        "id": "COL_generator_base",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.31,
+          -0.0
+        ],
+        "size_m": [
+          2.52,
+          0.63,
+          2.4
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_yoke_-1",
+        "shape": "cuboid",
+        "position": [
+          -1.32,
+          1.5,
+          -0.08
+        ],
+        "size_m": [
+          0.34,
+          1.68,
+          0.47
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_yoke_1",
+        "shape": "cuboid",
+        "position": [
+          1.32,
+          1.5,
+          -0.08
+        ],
+        "size_m": [
+          0.34,
+          1.68,
+          0.47
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_ring_guard_envelope",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "size_m": [
+          2.21,
+          2.23,
+          0.55
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "azimuth",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_gravity_field_reference",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.55,
+          -0.0
+        ],
+        "size_m": [
+          10.0,
+          3.1,
+          10.0
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "field_origin",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "kind": "field_emitter",
+        "space": "node_transform",
+        "bone": "frame"
+      },
+      {
+        "id": "ring_axis",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "rotor",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "console",
+        "position": [
+          0.0,
+          0.651,
+          1.292
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "field_direction",
+        "position": [
+          0.0,
+          2.1,
+          0.39
+        ],
+        "kind": "direction_reference",
+        "space": "node_transform",
+        "bone": "azimuth",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "inverter_charge",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "inactive",
+        "exit_pose": "charged",
+        "event_frames": {
+          "telegraph": 7,
+          "field_ready": 40
+        },
+        "events": {
+          "telegraph": 0.291667,
+          "field_ready": 1.666667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "inverter_activate"
+        ]
+      },
+      {
+        "id": "inverter_activate",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "charged",
+        "exit_pose": "active",
+        "event_frames": {
+          "field_on": 5
+        },
+        "events": {
+          "field_on": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "inverter_stable",
+          "inverter_overload",
+          "inverter_shutdown"
+        ]
+      },
+      {
+        "id": "inverter_stable",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 48,
+        "duration_s": 2.0,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "active",
+        "exit_pose": "active",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "inverter_stable",
+          "inverter_overload",
+          "inverter_shutdown"
+        ]
+      },
+      {
+        "id": "inverter_overload",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "active",
+        "exit_pose": "overload",
+        "event_frames": {
+          "telegraph": 4,
+          "overload": 14
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "overload": 0.583333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "inverter_failure"
+        ]
+      },
+      {
+        "id": "inverter_shutdown",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "active",
+        "exit_pose": "inactive",
+        "event_frames": {
+          "field_off": 16
+        },
+        "events": {
+          "field_off": 0.666667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "inverter_charge"
+        ]
+      },
+      {
+        "id": "inverter_failure",
+        "source": "source/gravity_inverter_operable.blend",
+        "file": "models/gravity_inverter_operable.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "overload",
+        "exit_pose": "failed",
+        "event_frames": {
+          "field_cut": 8,
+          "core_sparks": 9,
+          "gimbal_jam": 14
+        },
+        "events": {
+          "field_cut": 0.333333,
+          "core_sparks": 0.375,
+          "gimbal_jam": 0.583333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "field_modes": [
+      "low",
+      "high",
+      "directional"
+    ],
+    "field_volume": "COL_gravity_field_reference",
+    "visual_power_node": "emissive_core",
+    "world_gravity_owned_by_runtime": true,
+    "skeleton": "gravity_inverter_rig",
+    "joints": {
+      "frame": null,
+      "azimuth": "frame",
+      "rotor": "azimuth",
+      "field_light": "frame"
+    }
+  },
+  {
+    "id": "gravity_inverter_failed",
+    "family": "gravity_generator",
+    "state": "failed",
+    "file": "models/gravity_inverter_failed.glb",
+    "source": "source/gravity_inverter_failed.blend",
+    "collision_file": "collision/gravity_inverter_failed.glb",
+    "collision": [
+      {
+        "id": "COL_generator_base",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.31,
+          -0.0
+        ],
+        "size_m": [
+          2.52,
+          0.63,
+          2.4
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_yoke_-1",
+        "shape": "cuboid",
+        "position": [
+          -1.32,
+          1.5,
+          -0.08
+        ],
+        "size_m": [
+          0.34,
+          1.68,
+          0.47
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_yoke_1",
+        "shape": "cuboid",
+        "position": [
+          1.32,
+          1.5,
+          -0.08
+        ],
+        "size_m": [
+          0.34,
+          1.68,
+          0.47
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_ring_guard_envelope",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "size_m": [
+          2.21,
+          2.23,
+          0.55
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "azimuth",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_gravity_field_reference",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.55,
+          -0.0
+        ],
+        "size_m": [
+          10.0,
+          3.1,
+          10.0
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "field_origin",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "kind": "field_emitter",
+        "space": "node_transform",
+        "bone": "frame"
+      },
+      {
+        "id": "ring_axis",
+        "position": [
+          0.0,
+          2.1,
+          -0.0
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "rotor",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "console",
+        "position": [
+          0.0,
+          0.651,
+          1.292
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "field_direction",
+        "position": [
+          0.0,
+          2.1,
+          0.39
+        ],
+        "kind": "direction_reference",
+        "space": "node_transform",
+        "bone": "azimuth",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "inverter_failure",
+        "source": "source/gravity_inverter_failed.blend",
+        "file": "models/gravity_inverter_failed.glb",
+        "skeleton": "gravity_inverter_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "overload",
+        "exit_pose": "failed",
+        "event_frames": {
+          "field_cut": 8,
+          "core_sparks": 9,
+          "gimbal_jam": 14
+        },
+        "events": {
+          "field_cut": 0.333333,
+          "core_sparks": 0.375,
+          "gimbal_jam": 0.583333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "field_modes": [
+      "low",
+      "high",
+      "directional"
+    ],
+    "field_volume": "COL_gravity_field_reference",
+    "visual_power_node": "emissive_core",
+    "world_gravity_owned_by_runtime": true,
+    "skeleton": "gravity_inverter_rig",
+    "joints": {
+      "frame": null,
+      "azimuth": "frame",
+      "rotor": "azimuth",
+      "field_light": "frame"
+    }
+  },
+  {
+    "id": "electrical_arc_strip",
+    "family": "mesh_effect",
+    "state": "reference",
+    "file": "models/electrical_arc_strip.glb",
+    "source": "source/electrical_arc_strip.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [
+      {
+        "id": "arc_start",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      },
+      {
+        "id": "arc_end",
+        "position": [
+          0.68,
+          0.0,
+          -0.005
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "gameplay_collision": false
+  },
+  {
+    "id": "pressure_burst_ground_flash",
+    "family": "mesh_effect",
+    "state": "reference",
+    "file": "models/pressure_burst_ground_flash.glb",
+    "source": "source/pressure_burst_ground_flash.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [
+      {
+        "id": "effect_origin",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "gameplay_collision": false
+  }
+]

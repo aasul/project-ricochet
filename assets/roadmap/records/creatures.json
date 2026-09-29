@@ -1,0 +1,1866 @@
+[
+  {
+    "id": "evolution_symbiote",
+    "family": "enemy_evolution",
+    "state": "independent",
+    "file": "models/evolution_symbiote.glb",
+    "source": "source/evolution_symbiote.blend",
+    "collision_file": "collision/evolution_symbiote.glb",
+    "collision": [
+      {
+        "id": "COL_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.37,
+          -0.0
+        ],
+        "size_m": [
+          0.72,
+          0.72,
+          0.74
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "clamp_pad_0",
+        "position": [
+          -0.483,
+          0.103,
+          0.314
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_0",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_1",
+        "position": [
+          0.483,
+          0.103,
+          0.314
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_1",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_2",
+        "position": [
+          -0.461,
+          0.103,
+          -0.116
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_2",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_3",
+        "position": [
+          0.461,
+          0.103,
+          -0.116
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_3",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "host_mount",
+        "position": [
+          0.0,
+          0.25,
+          -0.0
+        ],
+        "kind": "host_alignment",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "host_fx_origin",
+        "position": [
+          0.0,
+          0.51,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "mantle"
+      }
+    ],
+    "clips": [
+      {
+        "id": "symbiote_approach",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 28,
+        "duration_s": 1.166667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "foot_contact_a": 0,
+          "foot_contact_b": 12
+        },
+        "events": {
+          "foot_contact_a": 0.0,
+          "foot_contact_b": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            28
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_approach",
+          "symbiote_attach",
+          "symbiote_brute_attach",
+          "symbiote_enemy_stalker_attach"
+        ]
+      },
+      {
+        "id": "symbiote_attach",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_attached_idle",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_forced_separation",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "air",
+        "event_frames": {
+          "grip_lost": 4,
+          "host_released": 7,
+          "ragdoll": 20
+        },
+        "events": {
+          "grip_lost": 0.166667,
+          "host_released": 0.291667,
+          "ragdoll": 0.833333
+        },
+        "interruptible_frames": [
+          [
+            20,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_fall"
+        ]
+      },
+      {
+        "id": "symbiote_detach",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "air",
+        "event_frames": {
+          "release": 12
+        },
+        "events": {
+          "release": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            21
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_fall"
+        ]
+      },
+      {
+        "id": "symbiote_fall",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "fall",
+        "event_frames": {
+          "release": 2,
+          "ragdoll": 24
+        },
+        "events": {
+          "release": 0.083333,
+          "ragdoll": 1.0
+        },
+        "interruptible_frames": [
+          [
+            24,
+            24
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_recover"
+        ]
+      },
+      {
+        "id": "symbiote_recover",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "fall",
+        "exit_pose": "ground",
+        "event_frames": {
+          "landing": 3,
+          "recovery": 15
+        },
+        "events": {
+          "landing": 0.125,
+          "recovery": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_approach",
+          "symbiote_attach",
+          "symbiote_brute_attach",
+          "symbiote_enemy_stalker_attach"
+        ]
+      },
+      {
+        "id": "symbiote_strengthen_host",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "telegraph": 4,
+          "host_boost": 14
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "host_boost": 0.583333
+        },
+        "interruptible_frames": [
+          [
+            14,
+            34
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_host_hit_reaction",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "impact": 5
+        },
+        "events": {
+          "impact": 0.208333
+        },
+        "interruptible_frames": [
+          [
+            5,
+            17
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_brute_attach",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_brute_attached_idle",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_brute_strengthen_host",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "telegraph": 4,
+          "host_boost": 14
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "host_boost": 0.583333
+        },
+        "interruptible_frames": [
+          [
+            14,
+            34
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_enemy_stalker_attach",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_enemy_stalker_attached_idle",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      },
+      {
+        "id": "symbiote_enemy_stalker_strengthen_host",
+        "source": "source/evolution_symbiote.blend",
+        "file": "models/evolution_symbiote.glb",
+        "skeleton": "symbiote_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "telegraph": 4,
+          "host_boost": 14
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "host_boost": 0.583333
+        },
+        "interruptible_frames": [
+          [
+            14,
+            34
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "symbiote_attached_idle",
+          "symbiote_forced_separation",
+          "symbiote_detach",
+          "symbiote_strengthen_host",
+          "symbiote_host_hit_reaction",
+          "symbiote_brute_attached_idle",
+          "symbiote_brute_strengthen_host",
+          "symbiote_enemy_stalker_attached_idle",
+          "symbiote_enemy_stalker_strengthen_host"
+        ]
+      }
+    ],
+    "host": {
+      "eligible": [
+        "brute",
+        "enemy_stalker"
+      ],
+      "socket": "PK_Support_UpperBack",
+      "host_state": "alive",
+      "creature_socket": "host_mount",
+      "align_normal": true,
+      "disables_actor_motion_when_attached": true
+    },
+    "host_variant": null,
+    "independent_entity": true,
+    "center_of_mass": [
+      0.0,
+      0.35,
+      -0.0
+    ],
+    "host_contact_profiles": [
+      {
+        "host": "brute",
+        "mesh": "torso_mesh",
+        "socket": "PK_Support_UpperBack",
+        "contact_points_in_mount_m": [
+          [
+            -0.2749,
+            0.00079,
+            0.1585
+          ],
+          [
+            0.28959,
+            -0.01389,
+            0.1585
+          ],
+          [
+            -0.17997,
+            -0.16685,
+            -0.0
+          ],
+          [
+            0.11582,
+            -0.20361,
+            -0.0
+          ]
+        ],
+        "clips": {
+          "attach": {
+            "id": "symbiote_brute_attach",
+            "max_locked_gap_m": 0.0
+          },
+          "attached_idle": {
+            "id": "symbiote_brute_attached_idle",
+            "max_locked_gap_m": 0.0
+          },
+          "strengthen_host": {
+            "id": "symbiote_brute_strengthen_host",
+            "max_locked_gap_m": 0.0
+          }
+        }
+      },
+      {
+        "host": "enemy_stalker",
+        "mesh": "thorax_mesh",
+        "socket": "PK_Support_UpperBack",
+        "contact_points_in_mount_m": [
+          [
+            -0.10527,
+            -0.19675,
+            0.33028
+          ],
+          [
+            0.02264,
+            -0.17873,
+            0.22664
+          ],
+          [
+            -0.18341,
+            -0.16991,
+            -0.05064
+          ],
+          [
+            0.12595,
+            -0.21313,
+            -0.05848
+          ]
+        ],
+        "clips": {
+          "attach": {
+            "id": "symbiote_enemy_stalker_attach",
+            "max_locked_gap_m": 0.0
+          },
+          "attached_idle": {
+            "id": "symbiote_enemy_stalker_attached_idle",
+            "max_locked_gap_m": 0.0
+          },
+          "strengthen_host": {
+            "id": "symbiote_enemy_stalker_strengthen_host",
+            "max_locked_gap_m": 0.0
+          }
+        }
+      }
+    ],
+    "skeleton": "symbiote_rig",
+    "joints": {
+      "root": null,
+      "mantle": "root",
+      "arm_0": "mantle",
+      "clamp_0": "arm_0",
+      "arm_1": "mantle",
+      "clamp_1": "arm_1",
+      "arm_2": "mantle",
+      "clamp_2": "arm_2",
+      "arm_3": "mantle",
+      "clamp_3": "arm_3"
+    }
+  },
+  {
+    "id": "evolution_parasite",
+    "family": "enemy_evolution",
+    "state": "independent",
+    "file": "models/evolution_parasite.glb",
+    "source": "source/evolution_parasite.blend",
+    "collision_file": "collision/evolution_parasite.glb",
+    "collision": [
+      {
+        "id": "COL_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.29,
+          -0.0
+        ],
+        "size_m": [
+          0.72,
+          0.6,
+          0.74
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "clamp_pad_0",
+        "position": [
+          -0.483,
+          0.083,
+          0.384
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_0",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_1",
+        "position": [
+          0.483,
+          0.083,
+          0.384
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_1",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_2",
+        "position": [
+          -0.461,
+          0.083,
+          0.044
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_2",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_3",
+        "position": [
+          0.461,
+          0.083,
+          0.044
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_3",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_4",
+        "position": [
+          -0.439,
+          0.083,
+          -0.296
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_4",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "clamp_pad_5",
+        "position": [
+          0.439,
+          0.083,
+          -0.296
+        ],
+        "kind": "host_contact",
+        "space": "node_transform",
+        "bone": "clamp_5",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "host_mount",
+        "position": [
+          0.0,
+          0.225,
+          -0.0
+        ],
+        "kind": "host_alignment",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "host_fx_origin",
+        "position": [
+          0.0,
+          0.51,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "mantle"
+      }
+    ],
+    "clips": [
+      {
+        "id": "parasite_approach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "foot_contact_a": 0,
+          "foot_contact_b": 12
+        },
+        "events": {
+          "foot_contact_a": 0.0,
+          "foot_contact_b": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            24
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_approach",
+          "parasite_attach",
+          "parasite_defeat",
+          "parasite_brute_attach",
+          "parasite_enemy_shieldbearer_attach",
+          "parasite_swarmer_attach"
+        ]
+      },
+      {
+        "id": "parasite_attach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_attached_idle",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_forced_separation",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "air",
+        "event_frames": {
+          "grip_lost": 4,
+          "host_released": 7,
+          "ragdoll": 20
+        },
+        "events": {
+          "grip_lost": 0.166667,
+          "host_released": 0.291667,
+          "ragdoll": 0.833333
+        },
+        "interruptible_frames": [
+          [
+            20,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_fall"
+        ]
+      },
+      {
+        "id": "parasite_detach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "air",
+        "event_frames": {
+          "release": 12
+        },
+        "events": {
+          "release": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            21
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_fall"
+        ]
+      },
+      {
+        "id": "parasite_fall",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "fall",
+        "event_frames": {
+          "release": 2,
+          "ragdoll": 24
+        },
+        "events": {
+          "release": 0.083333,
+          "ragdoll": 1.0
+        },
+        "interruptible_frames": [
+          [
+            24,
+            24
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_recover"
+        ]
+      },
+      {
+        "id": "parasite_recover",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "fall",
+        "exit_pose": "ground",
+        "event_frames": {
+          "landing": 3,
+          "recovery": 15
+        },
+        "events": {
+          "landing": 0.125,
+          "recovery": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_approach",
+          "parasite_attach",
+          "parasite_defeat",
+          "parasite_brute_attach",
+          "parasite_enemy_shieldbearer_attach",
+          "parasite_swarmer_attach"
+        ]
+      },
+      {
+        "id": "parasite_reanimate",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 46,
+        "duration_s": 1.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "reanimation_start": 5,
+          "host_controls_live": 38
+        },
+        "events": {
+          "reanimation_start": 0.208333,
+          "host_controls_live": 1.583333
+        },
+        "interruptible_frames": [
+          [
+            38,
+            46
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_reanimation_interrupted",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "air",
+        "event_frames": {
+          "interrupt": 3,
+          "release": 10
+        },
+        "events": {
+          "interrupt": 0.125,
+          "release": 0.416667
+        },
+        "interruptible_frames": [
+          [
+            10,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "host_clamp_pads"
+        ],
+        "compatible_transitions": [
+          "parasite_fall"
+        ]
+      },
+      {
+        "id": "parasite_defeat",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "collapse": 9,
+          "ragdoll": 22
+        },
+        "events": {
+          "collapse": 0.375,
+          "ragdoll": 0.916667
+        },
+        "interruptible_frames": [
+          [
+            22,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "parasite_brute_attach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_brute_attached_idle",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_brute_reanimate",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 46,
+        "duration_s": 1.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "reanimation_start": 5,
+          "host_controls_live": 38
+        },
+        "events": {
+          "reanimation_start": 0.208333,
+          "host_controls_live": 1.583333
+        },
+        "interruptible_frames": [
+          [
+            38,
+            46
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_enemy_shieldbearer_attach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_enemy_shieldbearer_attached_idle",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_enemy_shieldbearer_reanimate",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 46,
+        "duration_s": 1.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "reanimation_start": 5,
+          "host_controls_live": 38
+        },
+        "events": {
+          "reanimation_start": 0.208333,
+          "host_controls_live": 1.583333
+        },
+        "interruptible_frames": [
+          [
+            38,
+            46
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_swarmer_attach",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "attached",
+        "event_frames": {
+          "clamp_approach": 5,
+          "grip": 13,
+          "host_parented": 18
+        },
+        "events": {
+          "clamp_approach": 0.208333,
+          "grip": 0.541667,
+          "host_parented": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_swarmer_attached_idle",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      },
+      {
+        "id": "parasite_swarmer_reanimate",
+        "source": "source/evolution_parasite.blend",
+        "file": "models/evolution_parasite.glb",
+        "skeleton": "parasite_rig",
+        "fps": 24,
+        "frames": 46,
+        "duration_s": 1.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "attached",
+        "exit_pose": "attached",
+        "event_frames": {
+          "reanimation_start": 5,
+          "host_controls_live": 38
+        },
+        "events": {
+          "reanimation_start": 0.208333,
+          "host_controls_live": 1.583333
+        },
+        "interruptible_frames": [
+          [
+            38,
+            46
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "parasite_attached_idle",
+          "parasite_forced_separation",
+          "parasite_detach",
+          "parasite_reanimate",
+          "parasite_reanimation_interrupted",
+          "parasite_brute_attached_idle",
+          "parasite_brute_reanimate",
+          "parasite_enemy_shieldbearer_attached_idle",
+          "parasite_enemy_shieldbearer_reanimate",
+          "parasite_swarmer_attached_idle",
+          "parasite_swarmer_reanimate"
+        ]
+      }
+    ],
+    "host": {
+      "eligible": [
+        "brute",
+        "enemy_shieldbearer",
+        "swarmer"
+      ],
+      "socket": "PK_Support_UpperBack",
+      "host_state": "defeated",
+      "creature_socket": "host_mount",
+      "align_normal": true,
+      "disables_actor_motion_when_attached": true
+    },
+    "host_variant": "parasite_host_marker",
+    "independent_entity": true,
+    "center_of_mass": [
+      0.0,
+      0.35,
+      -0.0
+    ],
+    "host_contact_profiles": [
+      {
+        "host": "brute",
+        "mesh": "torso_mesh",
+        "socket": "PK_Support_UpperBack",
+        "contact_points_in_mount_m": [
+          [
+            -0.31787,
+            -0.04217,
+            0.1585
+          ],
+          [
+            0.32984,
+            -0.05415,
+            0.1585
+          ],
+          [
+            -0.22315,
+            -0.13817,
+            -0.0
+          ],
+          [
+            0.158,
+            -0.19718,
+            -0.0
+          ],
+          [
+            -0.24697,
+            -0.04358,
+            -0.27863
+          ],
+          [
+            0.14939,
+            -0.04358,
+            -0.3013
+          ]
+        ],
+        "clips": {
+          "attach": {
+            "id": "parasite_brute_attach",
+            "max_locked_gap_m": 0.0
+          },
+          "attached_idle": {
+            "id": "parasite_brute_attached_idle",
+            "max_locked_gap_m": 0.0
+          },
+          "reanimate": {
+            "id": "parasite_brute_reanimate",
+            "max_locked_gap_m": 0.002218
+          }
+        }
+      },
+      {
+        "host": "enemy_shieldbearer",
+        "mesh": "torso_mesh",
+        "socket": "PK_Support_UpperBack",
+        "contact_points_in_mount_m": [
+          [
+            -0.18146,
+            -0.23,
+            0.0895
+          ],
+          [
+            0.03354,
+            -0.21738,
+            0.0725
+          ],
+          [
+            -0.22315,
+            -0.1785,
+            0.0475
+          ],
+          [
+            0.14354,
+            -0.19718,
+            -0.0
+          ],
+          [
+            -0.36646,
+            -0.11561,
+            -0.27863
+          ],
+          [
+            0.14354,
+            -0.17699,
+            -0.3013
+          ]
+        ],
+        "clips": {
+          "attach": {
+            "id": "parasite_enemy_shieldbearer_attach",
+            "max_locked_gap_m": 0.0
+          },
+          "attached_idle": {
+            "id": "parasite_enemy_shieldbearer_attached_idle",
+            "max_locked_gap_m": 0.0
+          },
+          "reanimate": {
+            "id": "parasite_enemy_shieldbearer_reanimate",
+            "max_locked_gap_m": 0.0
+          }
+        }
+      },
+      {
+        "host": "swarmer",
+        "mesh": "torso_mesh",
+        "socket": "PK_Support_UpperBack",
+        "contact_points_in_mount_m": [
+          [
+            -0.19933,
+            -0.16072,
+            0.032
+          ],
+          [
+            0.16661,
+            -0.21738,
+            0.032
+          ],
+          [
+            -0.22315,
+            -0.13817,
+            0.032
+          ],
+          [
+            0.158,
+            -0.19718,
+            0.032
+          ],
+          [
+            -0.2275,
+            -0.11561,
+            -0.27863
+          ],
+          [
+            0.14939,
+            -0.17699,
+            -0.291
+          ]
+        ],
+        "clips": {
+          "attach": {
+            "id": "parasite_swarmer_attach",
+            "max_locked_gap_m": 0.0
+          },
+          "attached_idle": {
+            "id": "parasite_swarmer_attached_idle",
+            "max_locked_gap_m": 0.0
+          },
+          "reanimate": {
+            "id": "parasite_swarmer_reanimate",
+            "max_locked_gap_m": 0.0
+          }
+        }
+      }
+    ],
+    "skeleton": "parasite_rig",
+    "joints": {
+      "root": null,
+      "mantle": "root",
+      "arm_0": "mantle",
+      "clamp_0": "arm_0",
+      "arm_1": "mantle",
+      "clamp_1": "arm_1",
+      "arm_2": "mantle",
+      "clamp_2": "arm_2",
+      "arm_3": "mantle",
+      "clamp_3": "arm_3",
+      "arm_4": "mantle",
+      "clamp_4": "arm_4",
+      "arm_5": "mantle",
+      "clamp_5": "arm_5"
+    }
+  },
+  {
+    "id": "parasite_host_marker",
+    "family": "enemy_evolution_attachment",
+    "state": "reanimated",
+    "file": "models/parasite_host_marker.glb",
+    "source": "source/parasite_host_marker.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [
+      {
+        "id": "mount",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "kind": "shared_host_mount",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "gameplay_collision": false,
+    "attachment_to": "PK_Support_UpperBack"
+  }
+]

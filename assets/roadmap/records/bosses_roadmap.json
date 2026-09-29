@@ -1,0 +1,3699 @@
+{
+  "assets": [
+    {
+      "id": "boss_hunter",
+      "family": "boss_hunter",
+      "state": "normal",
+      "file": "models/boss_hunter.glb",
+      "source": "source/boss_hunter.blend",
+      "collision_file": "collision/boss_hunter.glb",
+      "collision": [
+        {
+          "id": "COL_hunter",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.54,
+            -0.0
+          ],
+          "size_m": [
+            2.1,
+            3.06,
+            1.12
+          ],
+          "role": "character_reference",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "hunter_grapple",
+          "position": [
+            1.2,
+            1.58,
+            0.834
+          ],
+          "kind": "grapple_emitter",
+          "space": "node_transform",
+          "bone": "claw_L"
+        },
+        {
+          "id": "hunter_thrust",
+          "position": [
+            0.0,
+            2.1,
+            -0.93
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "torso"
+        },
+        {
+          "id": "hunter_vulnerability",
+          "position": [
+            0.0,
+            2.17,
+            0.624
+          ],
+          "kind": "damage_region",
+          "space": "node_transform",
+          "bone": "furnace"
+        }
+      ],
+      "clips": [
+        {
+          "id": "hunter_pursuit",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 25,
+          "duration_s": 1.041667,
+          "loop": true,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "foot_L": 0,
+            "foot_R": 12
+          },
+          "events": {
+            "foot_L": 0.0,
+            "foot_R": 0.5
+          },
+          "interruptible_frames": [
+            [
+              12,
+              25
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "hunter_pursuit",
+            "hunter_counter",
+            "hunter_evasion",
+            "hunter_phase_upper",
+            "hunter_defeat"
+          ]
+        },
+        {
+          "id": "hunter_wall_left",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 19,
+          "duration_s": 0.791667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_left",
+          "exit_pose": "air",
+          "event_frames": {
+            "wall_contact": 4,
+            "release": 13
+          },
+          "events": {
+            "wall_contact": 0.166667,
+            "release": 0.541667
+          },
+          "interruptible_frames": [
+            [
+              13,
+              19
+            ]
+          ],
+          "runtime_ik": [
+            "wall_foot"
+          ],
+          "compatible_transitions": [
+            "hunter_pillar_grip",
+            "hunter_grapple",
+            "hunter_lunge"
+          ]
+        },
+        {
+          "id": "hunter_wall_right",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 19,
+          "duration_s": 0.791667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_right",
+          "exit_pose": "air",
+          "event_frames": {
+            "wall_contact": 4,
+            "release": 13
+          },
+          "events": {
+            "wall_contact": 0.166667,
+            "release": 0.541667
+          },
+          "interruptible_frames": [
+            [
+              13,
+              19
+            ]
+          ],
+          "runtime_ik": [
+            "wall_foot"
+          ],
+          "compatible_transitions": [
+            "hunter_pillar_grip",
+            "hunter_grapple",
+            "hunter_lunge"
+          ]
+        },
+        {
+          "id": "hunter_pillar_grip",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 25,
+          "duration_s": 1.041667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "climb",
+          "event_frames": {
+            "grip": 10,
+            "support": 16
+          },
+          "events": {
+            "grip": 0.416667,
+            "support": 0.666667
+          },
+          "interruptible_frames": [
+            [
+              16,
+              25
+            ]
+          ],
+          "runtime_ik": [
+            "palm",
+            "foot"
+          ],
+          "compatible_transitions": [
+            "hunter_mantle"
+          ]
+        },
+        {
+          "id": "hunter_mantle",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 25,
+          "duration_s": 1.041667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "climb",
+          "exit_pose": "ground",
+          "event_frames": {
+            "ledge_grip": 7,
+            "mantle": 15,
+            "release": 20
+          },
+          "events": {
+            "ledge_grip": 0.291667,
+            "mantle": 0.625,
+            "release": 0.833333
+          },
+          "interruptible_frames": [
+            [
+              20,
+              25
+            ]
+          ],
+          "runtime_ik": [
+            "ledge_hand",
+            "mantle_foot"
+          ],
+          "compatible_transitions": [
+            "hunter_pursuit",
+            "hunter_counter",
+            "hunter_evasion",
+            "hunter_phase_upper",
+            "hunter_defeat"
+          ]
+        },
+        {
+          "id": "hunter_grapple",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 24,
+          "duration_s": 1.0,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "grapple",
+          "event_frames": {
+            "telegraph": 6,
+            "grapple_launch": 13
+          },
+          "events": {
+            "telegraph": 0.25,
+            "grapple_launch": 0.541667
+          },
+          "interruptible_frames": [
+            [
+              13,
+              24
+            ]
+          ],
+          "runtime_ik": [
+            "grapple_target"
+          ],
+          "compatible_transitions": []
+        },
+        {
+          "id": "hunter_lunge",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 4,
+            "impact": 8
+          },
+          "events": {
+            "telegraph": 0.166667,
+            "impact": 0.333333
+          },
+          "interruptible_frames": [
+            [
+              8,
+              22
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "hunter_pursuit",
+            "hunter_counter",
+            "hunter_evasion",
+            "hunter_phase_upper",
+            "hunter_defeat"
+          ]
+        },
+        {
+          "id": "hunter_counter",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 19,
+          "duration_s": 0.791667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 3,
+            "impact": 7
+          },
+          "events": {
+            "telegraph": 0.125,
+            "impact": 0.291667
+          },
+          "interruptible_frames": [
+            [
+              7,
+              19
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "hunter_pursuit",
+            "hunter_counter",
+            "hunter_evasion",
+            "hunter_phase_upper",
+            "hunter_defeat"
+          ]
+        },
+        {
+          "id": "hunter_evasion",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 19,
+          "duration_s": 0.791667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "evade": 5
+          },
+          "events": {
+            "evade": 0.208333
+          },
+          "interruptible_frames": [
+            [
+              5,
+              19
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "hunter_pursuit",
+            "hunter_counter",
+            "hunter_evasion",
+            "hunter_phase_upper",
+            "hunter_defeat"
+          ]
+        },
+        {
+          "id": "hunter_phase_upper",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 28,
+          "duration_s": 1.166667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "air",
+          "event_frames": {
+            "telegraph": 3,
+            "phase": 18
+          },
+          "events": {
+            "telegraph": 0.125,
+            "phase": 0.75
+          },
+          "interruptible_frames": [
+            [
+              18,
+              28
+            ]
+          ],
+          "runtime_ik": [
+            "grapple_target"
+          ],
+          "compatible_transitions": [
+            "hunter_pillar_grip",
+            "hunter_grapple",
+            "hunter_lunge"
+          ]
+        },
+        {
+          "id": "hunter_defeat",
+          "source": "source/boss_hunter.blend",
+          "file": "models/boss_hunter.glb",
+          "skeleton": "boss_warden_rig",
+          "fps": 24,
+          "frames": 36,
+          "duration_s": 1.5,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ragdoll",
+          "event_frames": {
+            "vulnerability": 17,
+            "ragdoll": 31
+          },
+          "events": {
+            "vulnerability": 0.708333,
+            "ragdoll": 1.291667
+          },
+          "interruptible_frames": [
+            [
+              31,
+              36
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        }
+      ],
+      "base": "vertical/actors/boss_warden.glb",
+      "encounter": "arena_hunter_vertical",
+      "weak_point": "hunter_vulnerability",
+      "damage_states": {
+        "functional": [],
+        "damaged": [
+          "hunter_traversal_turbines"
+        ]
+      },
+      "skeleton": "boss_warden_rig",
+      "joints": {
+        "root": null,
+        "torso": "root",
+        "helm": "torso",
+        "furnace": "torso",
+        "shoulder_L": "torso",
+        "elbow_L": "shoulder_L",
+        "claw_L": "elbow_L",
+        "hook": "claw_L",
+        "rib_L": "torso",
+        "shoulder_R": "torso",
+        "elbow_R": "shoulder_R",
+        "saw_R": "elbow_R",
+        "rib_R": "torso",
+        "hip_L": "root",
+        "knee_L": "hip_L",
+        "foot_L": "knee_L",
+        "hip_R": "root",
+        "knee_R": "hip_R",
+        "foot_R": "knee_R"
+      },
+      "inherited_clips": [
+        "idle",
+        "move",
+        "windup_slam",
+        "windup_barrage",
+        "phase_transition",
+        "idle_phase_2",
+        "stagger_glory_ready",
+        "gk_boss_finisher",
+        "death",
+        "rc_walk",
+        "rc_run",
+        "rc_idle",
+        "rc_turn_l",
+        "rc_turn_r",
+        "rc_attack_windup",
+        "rc_attack_strike",
+        "rc_attack_recover",
+        "rc_hit_l",
+        "rc_hit_r",
+        "rc_hit_front",
+        "rc_hit_back",
+        "rc_heavy_stagger",
+        "rc_glory_ready",
+        "rc_airborne",
+        "rc_knockback",
+        "rc_death",
+        "rc_ragdoll_entry",
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_elevated_land",
+        "pk_climb_fail",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_attack_above",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ]
+    },
+    {
+      "id": "boss_reflection",
+      "family": "boss_reflection",
+      "state": "normal",
+      "file": "models/boss_reflection.glb",
+      "source": "source/boss_reflection.blend",
+      "collision_file": "collision/boss_reflection.glb",
+      "collision": [
+        {
+          "id": "COL_reflection",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.87,
+            -0.0
+          ],
+          "size_m": [
+            0.86,
+            1.75,
+            0.57
+          ],
+          "role": "character_reference",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "reflection_grapple",
+          "position": [
+            0.44,
+            1.034,
+            0.488
+          ],
+          "kind": "grapple_emitter",
+          "space": "node_transform",
+          "bone": "blade_L"
+        },
+        {
+          "id": "reflection_return",
+          "position": [
+            0.0,
+            1.18,
+            0.337
+          ],
+          "kind": "damage_region",
+          "space": "node_transform",
+          "bone": "torso"
+        },
+        {
+          "id": "reflection_wall_foot_L",
+          "position": [
+            0.23,
+            0.12,
+            -0.09
+          ],
+          "kind": "wall_foot",
+          "space": "node_transform",
+          "bone": "shin_L",
+          "normal": [
+            1.0,
+            0.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "reflection_wall_foot_R",
+          "position": [
+            -0.23,
+            0.12,
+            -0.09
+          ],
+          "kind": "wall_foot",
+          "space": "node_transform",
+          "bone": "shin_R",
+          "normal": [
+            -1.0,
+            0.0,
+            -0.0
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "reflection_loom_grapple",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 32,
+          "duration_s": 1.333333,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "grapple",
+          "event_frames": {
+            "telegraph": 8,
+            "grapple_launch": 16
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "grapple_launch": 0.666667
+          },
+          "interruptible_frames": [
+            [
+              16,
+              32
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        },
+        {
+          "id": "reflection_loom_dash_left",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 5,
+            "dash": 11
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "dash": 0.458333
+          },
+          "interruptible_frames": [
+            [
+              11,
+              22
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_loom_dash_right",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 5,
+            "dash": 11
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "dash": 0.458333
+          },
+          "interruptible_frames": [
+            [
+              11,
+              22
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_loom_parry",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 24,
+          "duration_s": 1.0,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "counter",
+          "event_frames": {
+            "telegraph": 5,
+            "parry_contact": 12,
+            "vulnerability_open": 17
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "parry_contact": 0.5,
+            "vulnerability_open": 0.708333
+          },
+          "interruptible_frames": [
+            [
+              17,
+              24
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_counter",
+            "reflection_parry_dash_left",
+            "reflection_parry_dash_right"
+          ]
+        },
+        {
+          "id": "reflection_loom_counter",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 26,
+          "duration_s": 1.083333,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "counter",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 4,
+            "impact": 13
+          },
+          "events": {
+            "telegraph": 0.166667,
+            "impact": 0.541667
+          },
+          "interruptible_frames": [
+            [
+              13,
+              26
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_loom_meteor",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 8,
+            "impact": 17
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "impact": 0.708333
+          },
+          "interruptible_frames": [
+            [
+              17,
+              34
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_loom_climb",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 26,
+          "duration_s": 1.083333,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "air",
+          "exit_pose": "climb",
+          "event_frames": {
+            "wall_grip": 13
+          },
+          "events": {
+            "wall_grip": 0.541667
+          },
+          "interruptible_frames": [
+            [
+              13,
+              26
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_wall_jump"
+          ]
+        },
+        {
+          "id": "reflection_loom_wall_jump",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 24,
+          "duration_s": 1.0,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "climb",
+          "exit_pose": "air",
+          "event_frames": {
+            "wall_release": 12
+          },
+          "events": {
+            "wall_release": 0.5
+          },
+          "interruptible_frames": [
+            [
+              12,
+              24
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_grapple",
+            "reflection_loom_meteor",
+            "reflection_loom_climb"
+          ]
+        },
+        {
+          "id": "reflection_loom_phase",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 40,
+          "duration_s": 1.666667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "air",
+          "event_frames": {
+            "telegraph": 8,
+            "phase": 19
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "phase": 0.791667
+          },
+          "interruptible_frames": [
+            [
+              19,
+              40
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_grapple",
+            "reflection_loom_meteor",
+            "reflection_loom_climb"
+          ]
+        },
+        {
+          "id": "reflection_stagger",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 21,
+          "duration_s": 0.875,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ground",
+          "event_frames": {
+            "impact": 5,
+            "ground": 21
+          },
+          "events": {
+            "impact": 0.208333,
+            "ground": 0.875
+          },
+          "interruptible_frames": [
+            [
+              21,
+              21
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_defeat",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 37,
+          "duration_s": 1.541667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "ground",
+          "exit_pose": "ragdoll",
+          "event_frames": {
+            "impact": 5,
+            "ragdoll": 37
+          },
+          "events": {
+            "impact": 0.208333,
+            "ragdoll": 1.541667
+          },
+          "interruptible_frames": [
+            [
+              37,
+              37
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        },
+        {
+          "id": "reflection_wall_run_left",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": true,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_left",
+          "exit_pose": "wall_left",
+          "event_frames": {
+            "wall_foot_plant": 0,
+            "wall_foot_release": 14
+          },
+          "events": {
+            "wall_foot_plant": 0.0,
+            "wall_foot_release": 0.583333
+          },
+          "interruptible_frames": [
+            [
+              14,
+              22
+            ]
+          ],
+          "runtime_ik": [
+            "wall_side_palm",
+            "wall_side_foot"
+          ],
+          "compatible_transitions": [
+            "reflection_wall_run_left",
+            "reflection_wall_meteor_left"
+          ]
+        },
+        {
+          "id": "reflection_wall_run_right",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": true,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_right",
+          "exit_pose": "wall_right",
+          "event_frames": {
+            "wall_foot_plant": 0,
+            "wall_foot_release": 14
+          },
+          "events": {
+            "wall_foot_plant": 0.0,
+            "wall_foot_release": 0.583333
+          },
+          "interruptible_frames": [
+            [
+              14,
+              22
+            ]
+          ],
+          "runtime_ik": [
+            "wall_side_palm",
+            "wall_side_foot"
+          ],
+          "compatible_transitions": [
+            "reflection_wall_run_right",
+            "reflection_wall_meteor_right"
+          ]
+        },
+        {
+          "id": "reflection_parry_dash_left",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "counter",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 5,
+            "parry_contact": 10,
+            "dash": 16,
+            "counter_impact": 26
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "parry_contact": 0.416667,
+            "dash": 0.666667,
+            "counter_impact": 1.083333
+          },
+          "interruptible_frames": [
+            [
+              26,
+              34
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_wall_meteor_left",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 40,
+          "duration_s": 1.666667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_left",
+          "exit_pose": "ground",
+          "event_frames": {
+            "wall_foot_plant": 0,
+            "wall_release": 16,
+            "telegraph": 20,
+            "impact": 29
+          },
+          "events": {
+            "wall_foot_plant": 0.0,
+            "wall_release": 0.666667,
+            "telegraph": 0.833333,
+            "impact": 1.208333
+          },
+          "interruptible_frames": [
+            [
+              29,
+              40
+            ]
+          ],
+          "runtime_ik": [
+            "wall_side_foot",
+            "moving_ground_foot"
+          ],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_parry_dash_right",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "counter",
+          "exit_pose": "ground",
+          "event_frames": {
+            "telegraph": 5,
+            "parry_contact": 10,
+            "dash": 16,
+            "counter_impact": 26
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "parry_contact": 0.416667,
+            "dash": 0.666667,
+            "counter_impact": 1.083333
+          },
+          "interruptible_frames": [
+            [
+              26,
+              34
+            ]
+          ],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        },
+        {
+          "id": "reflection_wall_meteor_right",
+          "source": "source/boss_reflection.blend",
+          "file": "models/boss_reflection.glb",
+          "skeleton": "enemy_phaser_rig",
+          "fps": 24,
+          "frames": 40,
+          "duration_s": 1.666667,
+          "loop": false,
+          "root_motion": "in_place_actor_motion_owned_by_runtime",
+          "entry_pose": "wall_right",
+          "exit_pose": "ground",
+          "event_frames": {
+            "wall_foot_plant": 0,
+            "wall_release": 16,
+            "telegraph": 20,
+            "impact": 29
+          },
+          "events": {
+            "wall_foot_plant": 0.0,
+            "wall_release": 0.666667,
+            "telegraph": 0.833333,
+            "impact": 1.208333
+          },
+          "interruptible_frames": [
+            [
+              29,
+              40
+            ]
+          ],
+          "runtime_ik": [
+            "wall_side_foot",
+            "moving_ground_foot"
+          ],
+          "compatible_transitions": [
+            "reflection_loom_dash_left",
+            "reflection_loom_dash_right",
+            "reflection_loom_parry",
+            "reflection_loom_phase",
+            "reflection_stagger",
+            "reflection_defeat"
+          ]
+        }
+      ],
+      "base": "vertical/actors/enemy_phaser.glb",
+      "weak_point": "reflection_return",
+      "cue_material": "roadmap_violet",
+      "player_contact_timing_family": "distinct_hostile_telegraph",
+      "skeleton": "enemy_phaser_rig",
+      "joints": {
+        "root": null,
+        "torso": "root",
+        "visor": "torso",
+        "wing_L": "torso",
+        "shoulder_L": "torso",
+        "blade_L": "shoulder_L",
+        "wing_R": "torso",
+        "shoulder_R": "torso",
+        "blade_R": "shoulder_R",
+        "hip_L": "root",
+        "shin_L": "hip_L",
+        "hip_R": "root",
+        "shin_R": "hip_R"
+      },
+      "inherited_clips": [
+        "idle",
+        "move",
+        "attack_windup",
+        "attack_strike",
+        "stagger",
+        "stagger_glory_ready",
+        "ragdoll_tumble",
+        "ragdoll_wall_splat",
+        "gk_phaser_finisher",
+        "rc_walk",
+        "rc_run",
+        "rc_idle",
+        "rc_turn_l",
+        "rc_turn_r",
+        "rc_attack_windup",
+        "rc_attack_strike",
+        "rc_attack_recover",
+        "rc_hit_l",
+        "rc_hit_r",
+        "rc_hit_front",
+        "rc_hit_back",
+        "rc_heavy_stagger",
+        "rc_glory_ready",
+        "rc_airborne",
+        "rc_knockback",
+        "rc_death",
+        "rc_ragdoll_entry",
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_elevated_land",
+        "pk_climb_fail",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_attack_above",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ]
+    },
+    {
+      "id": "boss_reactor",
+      "family": "boss_reactor",
+      "state": "stable",
+      "file": "models/boss_reactor.glb",
+      "source": "source/boss_reactor.blend",
+      "collision_file": "collision/boss_reactor.glb",
+      "collision": [
+        {
+          "id": "COL_interlock_L",
+          "shape": "cuboid",
+          "position": [
+            1.12,
+            3.23,
+            0.79
+          ],
+          "size_m": [
+            1.38,
+            1.62,
+            0.28
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "blade_L",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_interlock_R",
+          "shape": "cuboid",
+          "position": [
+            -1.12,
+            3.23,
+            0.79
+          ],
+          "size_m": [
+            1.38,
+            1.62,
+            0.28
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "blade_R",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_reactor_base",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.54,
+            -0.0
+          ],
+          "size_m": [
+            4.04,
+            1.08,
+            4.04
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_reactor_core",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.21,
+            -0.0
+          ],
+          "size_m": [
+            2.67,
+            2.37,
+            2.67
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "core",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "reactor_vulnerable_core",
+          "position": [
+            0.0,
+            3.21,
+            1.777
+          ],
+          "kind": "damage_region",
+          "space": "node_transform",
+          "bone": "gimbal"
+        },
+        {
+          "id": "gravity_center",
+          "position": [
+            0.0,
+            3.21,
+            -0.0
+          ],
+          "kind": "field_emitter",
+          "space": "node_transform",
+          "bone": "core"
+        },
+        {
+          "id": "reactor_bus_arc",
+          "position": [
+            0.78,
+            4.36,
+            0.52
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "core"
+        }
+      ],
+      "clips": [
+        {
+          "id": "reactor_startup",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 43,
+          "duration_s": 1.791667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "offline",
+          "exit_pose": "stable",
+          "event_frames": {
+            "telegraph": 5,
+            "online": 33
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "online": 1.375
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_gravity_charge",
+            "reactor_hazard_activate",
+            "reactor_mechanical_pulse",
+            "reactor_overload_expose"
+          ]
+        },
+        {
+          "id": "reactor_gravity_charge",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 44,
+          "duration_s": 1.833333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "stable",
+          "exit_pose": "charged",
+          "event_frames": {
+            "warning": 7,
+            "field_ready": 38
+          },
+          "events": {
+            "warning": 0.291667,
+            "field_ready": 1.583333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_field_inversion"
+          ]
+        },
+        {
+          "id": "reactor_field_inversion",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 31,
+          "duration_s": 1.291667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "charged",
+          "exit_pose": "stable",
+          "event_frames": {
+            "field_direction_change": 16
+          },
+          "events": {
+            "field_direction_change": 0.666667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_gravity_charge",
+            "reactor_hazard_activate",
+            "reactor_mechanical_pulse",
+            "reactor_overload_expose"
+          ]
+        },
+        {
+          "id": "reactor_hazard_activate",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 26,
+          "duration_s": 1.083333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "stable",
+          "exit_pose": "stable",
+          "event_frames": {
+            "hazard_warning": 4,
+            "hazard_active": 16
+          },
+          "events": {
+            "hazard_warning": 0.166667,
+            "hazard_active": 0.666667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_gravity_charge",
+            "reactor_hazard_activate",
+            "reactor_mechanical_pulse",
+            "reactor_overload_expose"
+          ]
+        },
+        {
+          "id": "reactor_mechanical_pulse",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "stable",
+          "exit_pose": "stable",
+          "event_frames": {
+            "telegraph": 5,
+            "impact": 19
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "impact": 0.791667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_gravity_charge",
+            "reactor_hazard_activate",
+            "reactor_mechanical_pulse",
+            "reactor_overload_expose"
+          ]
+        },
+        {
+          "id": "reactor_overload_expose",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 39,
+          "duration_s": 1.625,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "stable",
+          "exit_pose": "vulnerable",
+          "event_frames": {
+            "overload": 12,
+            "vulnerability_open": 26
+          },
+          "events": {
+            "overload": 0.5,
+            "vulnerability_open": 1.083333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_reset_phase",
+            "reactor_mechanical_failure"
+          ]
+        },
+        {
+          "id": "reactor_reset_phase",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 37,
+          "duration_s": 1.541667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "vulnerable",
+          "exit_pose": "stable",
+          "event_frames": {
+            "vulnerability_close": 24,
+            "phase": 30
+          },
+          "events": {
+            "vulnerability_close": 1.0,
+            "phase": 1.25
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_gravity_charge",
+            "reactor_hazard_activate",
+            "reactor_mechanical_pulse",
+            "reactor_overload_expose"
+          ]
+        },
+        {
+          "id": "reactor_mechanical_failure",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 36,
+          "duration_s": 1.5,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "vulnerable",
+          "exit_pose": "failing",
+          "event_frames": {
+            "reactor_arc": 14,
+            "machinery_stop": 27
+          },
+          "events": {
+            "reactor_arc": 0.583333,
+            "machinery_stop": 1.125
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "reactor_final_destruction"
+          ]
+        },
+        {
+          "id": "reactor_final_destruction",
+          "source": "source/boss_reactor.blend",
+          "file": "models/boss_reactor.glb",
+          "skeleton": "boss_reactor_rig",
+          "fps": 24,
+          "frames": 50,
+          "duration_s": 2.083333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "failing",
+          "exit_pose": "destroyed",
+          "event_frames": {
+            "telegraph": 8,
+            "final_rupture": 28,
+            "settle": 46
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "final_rupture": 1.166667,
+            "settle": 1.916667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        }
+      ],
+      "encounter_dependencies": [
+        "gravity_inverter_operable",
+        "power_conduit_switchable",
+        "forge_press_operable"
+      ],
+      "weak_point": "reactor_vulnerable_core",
+      "detached": [
+        "reactor_interlock_fragment"
+      ],
+      "wreck_asset": "boss_reactor_wreck",
+      "wreck_swap_event": "settle",
+      "damage_states": {
+        "functional": [],
+        "overloaded": [
+          "reactor_interlock_L"
+        ],
+        "destroyed": [
+          "reactor_gravity_rotor"
+        ]
+      },
+      "skeleton": "boss_reactor_rig",
+      "joints": {
+        "base": null,
+        "core": "base",
+        "gimbal": "core",
+        "blade_L": "core",
+        "blade_R": "core",
+        "condenser": "base"
+      }
+    },
+    {
+      "id": "boss_architect",
+      "family": "boss_architect",
+      "state": "normal",
+      "file": "models/boss_architect.glb",
+      "source": "source/boss_architect.blend",
+      "collision_file": "collision/boss_architect.glb",
+      "collision": [
+        {
+          "id": "COL_architect",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.94,
+            -0.0
+          ],
+          "size_m": [
+            2.18,
+            3.88,
+            1.33
+          ],
+          "role": "character_reference",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "command_ray_upper_L",
+          "position": [
+            1.74,
+            2.77,
+            1.1
+          ],
+          "kind": "geometry_effect",
+          "space": "node_transform",
+          "bone": "piston_upper_L"
+        },
+        {
+          "id": "command_ray_lower_L",
+          "position": [
+            1.01,
+            1.67,
+            1.1
+          ],
+          "kind": "geometry_effect",
+          "space": "node_transform",
+          "bone": "piston_lower_L"
+        },
+        {
+          "id": "command_ray_upper_R",
+          "position": [
+            -1.74,
+            2.77,
+            1.1
+          ],
+          "kind": "geometry_effect",
+          "space": "node_transform",
+          "bone": "piston_upper_R"
+        },
+        {
+          "id": "command_ray_lower_R",
+          "position": [
+            -1.01,
+            1.67,
+            1.1
+          ],
+          "kind": "geometry_effect",
+          "space": "node_transform",
+          "bone": "piston_lower_R"
+        },
+        {
+          "id": "architect_vulnerable",
+          "position": [
+            0.0,
+            2.88,
+            0.784
+          ],
+          "kind": "damage_region",
+          "space": "node_transform",
+          "bone": "reactor"
+        }
+      ],
+      "clips": [
+        {
+          "id": "architect_survey",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 43,
+          "duration_s": 1.791667,
+          "loop": true,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {},
+          "events": {},
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_raise_platform",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {
+            "telegraph": 8,
+            "structure_activate": 20
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "structure_activate": 0.833333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_rotate_wall",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 32,
+          "duration_s": 1.333333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {
+            "telegraph": 8,
+            "structure_activate": 18
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "structure_activate": 0.75
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_deploy_bridge",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {
+            "telegraph": 8,
+            "structure_activate": 22
+          },
+          "events": {
+            "telegraph": 0.333333,
+            "structure_activate": 0.916667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_defensive_gate",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 26,
+          "duration_s": 1.083333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {
+            "telegraph": 5,
+            "structure_activate": 15
+          },
+          "events": {
+            "telegraph": 0.208333,
+            "structure_activate": 0.625
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_transition",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 41,
+          "duration_s": 1.708333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "ready",
+          "event_frames": {
+            "telegraph": 10,
+            "phase": 25
+          },
+          "events": {
+            "telegraph": 0.416667,
+            "phase": 1.041667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_survey",
+            "architect_raise_platform",
+            "architect_rotate_wall",
+            "architect_deploy_bridge",
+            "architect_defensive_gate",
+            "architect_transition",
+            "architect_interrupted"
+          ]
+        },
+        {
+          "id": "architect_interrupted",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 24,
+          "duration_s": 1.0,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "ready",
+          "exit_pose": "vulnerable",
+          "event_frames": {
+            "break_focus": 5,
+            "vulnerability_open": 13
+          },
+          "events": {
+            "break_focus": 0.208333,
+            "vulnerability_open": 0.541667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_vulnerability_hold",
+            "architect_defeat"
+          ]
+        },
+        {
+          "id": "architect_vulnerability_hold",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 43,
+          "duration_s": 1.791667,
+          "loop": true,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "vulnerable",
+          "exit_pose": "vulnerable",
+          "event_frames": {},
+          "events": {},
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "architect_vulnerability_hold",
+            "architect_defeat"
+          ]
+        },
+        {
+          "id": "architect_defeat",
+          "source": "source/boss_architect.blend",
+          "file": "models/boss_architect.glb",
+          "skeleton": "boss_overlord_rig",
+          "fps": 24,
+          "frames": 48,
+          "duration_s": 2.0,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "vulnerable",
+          "exit_pose": "ragdoll",
+          "event_frames": {
+            "commands_off": 12,
+            "ragdoll": 36
+          },
+          "events": {
+            "commands_off": 0.5,
+            "ragdoll": 1.5
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        }
+      ],
+      "base": "vertical/actors/boss_overlord.glb",
+      "arena_device_ids": [
+        "architect_arena_wall",
+        "architect_arena_platform",
+        "architect_arena_bridge",
+        "architect_arena_pillar",
+        "architect_arena_barrier"
+      ],
+      "phase_device_cue": "structure_activate",
+      "skeleton": "boss_overlord_rig",
+      "joints": {
+        "root": null,
+        "torso": "root",
+        "halo": "torso",
+        "reactor": "torso",
+        "shutter_L": "torso",
+        "shutter_R": "torso",
+        "shoulder_upper_L": "torso",
+        "elbow_upper_L": "shoulder_upper_L",
+        "piston_upper_L": "elbow_upper_L",
+        "shoulder_lower_L": "torso",
+        "elbow_lower_L": "shoulder_lower_L",
+        "piston_lower_L": "elbow_lower_L",
+        "shoulder_upper_R": "torso",
+        "elbow_upper_R": "shoulder_upper_R",
+        "piston_upper_R": "elbow_upper_R",
+        "shoulder_lower_R": "torso",
+        "elbow_lower_R": "shoulder_lower_R",
+        "piston_lower_R": "elbow_lower_R",
+        "hip_L": "root",
+        "knee_L": "hip_L",
+        "heel_L": "knee_L",
+        "hip_R": "root",
+        "knee_R": "hip_R",
+        "heel_R": "knee_R"
+      },
+      "inherited_clips": [
+        "idle",
+        "move",
+        "windup_slam",
+        "windup_barrage",
+        "phase_transition",
+        "idle_phase_2",
+        "stagger_glory_ready",
+        "gk_boss_finisher",
+        "death",
+        "rc_walk",
+        "rc_run",
+        "rc_idle",
+        "rc_turn_l",
+        "rc_turn_r",
+        "rc_attack_windup",
+        "rc_attack_strike",
+        "rc_attack_recover",
+        "rc_hit_l",
+        "rc_hit_r",
+        "rc_hit_front",
+        "rc_hit_back",
+        "rc_heavy_stagger",
+        "rc_glory_ready",
+        "rc_airborne",
+        "rc_knockback",
+        "rc_death",
+        "rc_ragdoll_entry",
+        "pk_elevated_approach",
+        "pk_look_up",
+        "pk_reach_up",
+        "pk_climb_attempt",
+        "pk_ledge_grab",
+        "pk_platform_pull",
+        "pk_elevated_jump",
+        "pk_elevated_land",
+        "pk_climb_fail",
+        "pk_elevated_fall",
+        "pk_air_impact",
+        "pk_attack_above",
+        "pk_attack_after_climb",
+        "pk_climb_to_combat"
+      ]
+    },
+    {
+      "id": "arena_hunter_vertical",
+      "family": "boss_encounter_environment",
+      "state": "intact",
+      "file": "models/arena_hunter_vertical.glb",
+      "source": "source/arena_hunter_vertical.blend",
+      "collision_file": "collision/arena_hunter_vertical.glb",
+      "collision": [
+        {
+          "id": "COL_grade",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.28,
+            -0.0
+          ],
+          "size_m": [
+            23,
+            0.56,
+            19
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_outer_wall_-1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.76,
+            9.1
+          ],
+          "size_m": [
+            22.87,
+            7.76,
+            0.56
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_outer_wall_1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.76,
+            -9.1
+          ],
+          "size_m": [
+            22.87,
+            7.76,
+            0.56
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_-7.7_-1.94",
+          "shape": "cuboid",
+          "position": [
+            -9.64,
+            1.125,
+            -3.8
+          ],
+          "size_m": [
+            0.5,
+            2.25,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_-7.7_1.94",
+          "shape": "cuboid",
+          "position": [
+            -5.76,
+            1.125,
+            -3.8
+          ],
+          "size_m": [
+            0.5,
+            2.25,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_deck_2.25",
+          "shape": "cuboid",
+          "position": [
+            -7.7,
+            2.07,
+            -3.8
+          ],
+          "size_m": [
+            4.94,
+            0.36,
+            3.4
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_ladder_backing_2.25",
+          "shape": "cuboid",
+          "position": [
+            -7.7,
+            1.125,
+            -2.24
+          ],
+          "size_m": [
+            0.97,
+            1.93,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_0_-1.94",
+          "shape": "cuboid",
+          "position": [
+            -1.94,
+            2.275,
+            -5.58
+          ],
+          "size_m": [
+            0.5,
+            4.55,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_0_1.94",
+          "shape": "cuboid",
+          "position": [
+            1.94,
+            2.275,
+            -5.58
+          ],
+          "size_m": [
+            0.5,
+            4.55,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_deck_4.55",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.37,
+            -5.58
+          ],
+          "size_m": [
+            4.94,
+            0.36,
+            3.4
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_ladder_backing_4.55",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            2.275,
+            -4.02
+          ],
+          "size_m": [
+            0.97,
+            4.2299999999999995,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_7.7_-1.94",
+          "shape": "cuboid",
+          "position": [
+            5.76,
+            3.0,
+            -3.12
+          ],
+          "size_m": [
+            0.5,
+            6.0,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_platform_shoe_7.7_1.94",
+          "shape": "cuboid",
+          "position": [
+            9.64,
+            3.0,
+            -3.12
+          ],
+          "size_m": [
+            0.5,
+            6.0,
+            0.72
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_deck_6",
+          "shape": "cuboid",
+          "position": [
+            7.7,
+            5.82,
+            -3.12
+          ],
+          "size_m": [
+            4.94,
+            0.36,
+            3.4
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_ladder_backing_6",
+          "shape": "cuboid",
+          "position": [
+            7.7,
+            3.0,
+            -1.56
+          ],
+          "size_m": [
+            0.97,
+            5.68,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "grapple_2.25_-1",
+          "position": [
+            -9.1,
+            2.17,
+            -2.14
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_2.25_1",
+          "position": [
+            -6.3,
+            2.17,
+            -2.14
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_4.55_-1",
+          "position": [
+            -1.4,
+            4.47,
+            -3.92
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_4.55_1",
+          "position": [
+            1.4,
+            4.47,
+            -3.92
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_6_-1",
+          "position": [
+            6.3,
+            5.92,
+            -1.46
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_6_1",
+          "position": [
+            9.1,
+            5.92,
+            -1.46
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hunter_spawn",
+          "position": [
+            6.92,
+            6.0,
+            -3.18
+          ],
+          "kind": "boss_spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "player_entry",
+          "position": [
+            0.0,
+            0.0,
+            7.82
+          ],
+          "kind": "entry",
+          "space": "asset_rest"
+        },
+        {
+          "id": "arena_egress",
+          "position": [
+            -9.8,
+            0.0,
+            7.82
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "traversal": [
+        {
+          "id": "ladder_2.25",
+          "modes": [
+            "climb",
+            "mantle"
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "boundary": [
+            [
+              -8.2,
+              0.32,
+              -2.07
+            ],
+            [
+              -7.2,
+              0.32,
+              -2.07
+            ],
+            [
+              -7.2,
+              2.25,
+              -2.07
+            ],
+            [
+              -8.2,
+              2.25,
+              -2.07
+            ]
+          ]
+        },
+        {
+          "id": "ladder_4.55",
+          "modes": [
+            "climb",
+            "mantle"
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "boundary": [
+            [
+              -0.5,
+              0.32,
+              -3.85
+            ],
+            [
+              0.5,
+              0.32,
+              -3.85
+            ],
+            [
+              0.5,
+              4.55,
+              -3.85
+            ],
+            [
+              -0.5,
+              4.55,
+              -3.85
+            ]
+          ]
+        },
+        {
+          "id": "ladder_6",
+          "modes": [
+            "climb",
+            "mantle"
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "boundary": [
+            [
+              7.2,
+              0.32,
+              -1.39
+            ],
+            [
+              8.2,
+              0.32,
+              -1.39
+            ],
+            [
+              8.2,
+              6.0,
+              -1.39
+            ],
+            [
+              7.2,
+              6.0,
+              -1.39
+            ]
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "id": "grade_egress",
+          "required": true,
+          "min_width_m": 2.8,
+          "waypoints": [
+            [
+              0.0,
+              0.0,
+              7.82
+            ],
+            [
+              -9.8,
+              0.0,
+              7.82
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boss_reactor_wreck",
+      "family": "boss_reactor",
+      "state": "destroyed",
+      "file": "models/boss_reactor_wreck.glb",
+      "source": "source/boss_reactor_wreck.blend",
+      "collision_file": "collision/boss_reactor_wreck.glb",
+      "collision": [
+        {
+          "id": "COL_base",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.4,
+            -0.0
+          ],
+          "size_m": [
+            3.66,
+            0.8,
+            3.66
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fallen_casing",
+          "shape": "cuboid",
+          "position": [
+            0.89,
+            1.16,
+            0.59
+          ],
+          "size_m": [
+            2.28,
+            1.51,
+            2.11
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "residual_fume",
+          "position": [
+            0.74,
+            1.39,
+            1.57
+          ],
+          "kind": "effect",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "hazards_disabled": true,
+      "detached": [
+        "reactor_interlock_fragment"
+      ]
+    },
+    {
+      "id": "architect_arena_wall",
+      "family": "architect_arena_device",
+      "state": "retracted",
+      "file": "models/architect_arena_wall.glb",
+      "source": "source/architect_arena_wall.blend",
+      "collision_file": "collision/architect_arena_wall.glb",
+      "collision": [
+        {
+          "id": "COL_wall",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.56,
+            -0.0
+          ],
+          "size_m": [
+            3.83,
+            3.12,
+            0.54
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_movement_clearance",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.86,
+            -0.0
+          ],
+          "size_m": [
+            8.18,
+            4.12,
+            0.9400000000000001
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "actuator_pivot",
+          "position": [
+            0.0,
+            1.56,
+            -0.0
+          ],
+          "kind": "pivot",
+          "space": "node_transform",
+          "bone": "device"
+        },
+        {
+          "id": "actuator_mount",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [
+        {
+          "id": "wall_deploy_reference",
+          "source": "source/architect_arena_wall.blend",
+          "file": "models/architect_arena_wall.glb",
+          "skeleton": "architect_wall_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "initial",
+          "exit_pose": "deployed",
+          "event_frames": {
+            "warning": 3,
+            "motion_start": 8,
+            "anchor_settled": 32
+          },
+          "events": {
+            "warning": 0.125,
+            "motion_start": 0.333333,
+            "anchor_settled": 1.333333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "wall_retract_reference"
+          ]
+        },
+        {
+          "id": "wall_retract_reference",
+          "source": "source/architect_arena_wall.blend",
+          "file": "models/architect_arena_wall.glb",
+          "skeleton": "architect_wall_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "deployed",
+          "exit_pose": "initial",
+          "event_frames": {
+            "warning": 0,
+            "motion_start": 6,
+            "anchor_settled": 29
+          },
+          "events": {
+            "warning": 0.0,
+            "motion_start": 0.25,
+            "anchor_settled": 1.208333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "wall_deploy_reference"
+          ]
+        }
+      ],
+      "config_id": "architect_wall",
+      "movement": {
+        "blender_rotation_degrees": [
+          0,
+          0,
+          30
+        ],
+        "offset": [
+          3.35,
+          0.0,
+          -0.0
+        ]
+      },
+      "clearance_id": "COL_movement_clearance",
+      "navigation_event": "anchor_settled",
+      "motion_owned_by_runtime": true,
+      "damaged_asset": "architect_arena_wall_damaged",
+      "skeleton": "architect_wall_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_wall_damaged",
+      "family": "architect_arena_device",
+      "state": "damaged",
+      "file": "models/architect_arena_wall_damaged.glb",
+      "source": "source/architect_arena_wall_damaged.blend",
+      "collision_file": "collision/architect_arena_wall_damaged.glb",
+      "collision": [
+        {
+          "id": "COL_remnant_0",
+          "shape": "cuboid",
+          "position": [
+            -0.98,
+            1.53,
+            -0.0
+          ],
+          "size_m": [
+            1.87,
+            3.06,
+            0.43
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_remnant_1",
+          "shape": "cuboid",
+          "position": [
+            0.91,
+            0.53,
+            -0.0
+          ],
+          "size_m": [
+            1.92,
+            1.06,
+            0.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "failure_sparks",
+          "position": [
+            0.0,
+            1.56,
+            -0.0
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "device"
+        }
+      ],
+      "clips": [],
+      "replaces": "architect_arena_wall",
+      "traversal_disabled": true,
+      "actuator_disabled": true,
+      "skeleton": "architect_wall_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_platform",
+      "family": "architect_arena_device",
+      "state": "retracted",
+      "file": "models/architect_arena_platform.glb",
+      "source": "source/architect_arena_platform.blend",
+      "collision_file": "collision/architect_arena_platform.glb",
+      "collision": [
+        {
+          "id": "COL_platform",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.29,
+            -0.0
+          ],
+          "size_m": [
+            3.76,
+            0.58,
+            3.05
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_movement_clearance",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.86,
+            -0.0
+          ],
+          "size_m": [
+            4.76,
+            4.08,
+            3.4499999999999997
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "actuator_pivot",
+          "position": [
+            0.0,
+            0.29,
+            -0.0
+          ],
+          "kind": "pivot",
+          "space": "node_transform",
+          "bone": "device"
+        },
+        {
+          "id": "actuator_mount",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest"
+        },
+        {
+          "id": "walk_surface",
+          "position": [
+            0.0,
+            0.58,
+            -0.0
+          ],
+          "kind": "traversal",
+          "space": "node_transform",
+          "bone": "device",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "platform_deploy_reference",
+          "source": "source/architect_arena_platform.blend",
+          "file": "models/architect_arena_platform.glb",
+          "skeleton": "architect_platform_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "initial",
+          "exit_pose": "deployed",
+          "event_frames": {
+            "warning": 3,
+            "motion_start": 8,
+            "anchor_settled": 32
+          },
+          "events": {
+            "warning": 0.125,
+            "motion_start": 0.333333,
+            "anchor_settled": 1.333333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "platform_retract_reference"
+          ]
+        },
+        {
+          "id": "platform_retract_reference",
+          "source": "source/architect_arena_platform.blend",
+          "file": "models/architect_arena_platform.glb",
+          "skeleton": "architect_platform_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "deployed",
+          "exit_pose": "initial",
+          "event_frames": {
+            "warning": 0,
+            "motion_start": 6,
+            "anchor_settled": 29
+          },
+          "events": {
+            "warning": 0.0,
+            "motion_start": 0.25,
+            "anchor_settled": 1.208333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "platform_deploy_reference"
+          ]
+        }
+      ],
+      "config_id": "architect_platform",
+      "movement": {
+        "blender_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "offset": [
+          0.0,
+          2.5,
+          -0.0
+        ]
+      },
+      "clearance_id": "COL_movement_clearance",
+      "navigation_event": "anchor_settled",
+      "motion_owned_by_runtime": true,
+      "damaged_asset": "architect_arena_platform_damaged",
+      "skeleton": "architect_platform_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_platform_damaged",
+      "family": "architect_arena_device",
+      "state": "damaged",
+      "file": "models/architect_arena_platform_damaged.glb",
+      "source": "source/architect_arena_platform_damaged.blend",
+      "collision_file": "collision/architect_arena_platform_damaged.glb",
+      "collision": [
+        {
+          "id": "COL_remnant_0",
+          "shape": "cuboid",
+          "position": [
+            -0.65,
+            0.21,
+            -0.0
+          ],
+          "size_m": [
+            2.46,
+            0.42,
+            3.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_remnant_1",
+          "shape": "cuboid",
+          "position": [
+            0.83,
+            0.14,
+            0.32
+          ],
+          "size_m": [
+            1.15,
+            0.28,
+            2.18
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "failure_sparks",
+          "position": [
+            0.0,
+            0.29,
+            -0.0
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "device"
+        }
+      ],
+      "clips": [],
+      "replaces": "architect_arena_platform",
+      "traversal_disabled": true,
+      "actuator_disabled": true,
+      "skeleton": "architect_platform_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_bridge",
+      "family": "architect_arena_device",
+      "state": "retracted",
+      "file": "models/architect_arena_bridge.glb",
+      "source": "source/architect_arena_bridge.blend",
+      "collision_file": "collision/architect_arena_bridge.glb",
+      "collision": [
+        {
+          "id": "COL_bridge",
+          "shape": "cuboid",
+          "position": [
+            2.01,
+            0.27,
+            -0.0
+          ],
+          "size_m": [
+            4.02,
+            0.36,
+            2.44
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_movement_clearance",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.86,
+            -0.0
+          ],
+          "size_m": [
+            5.02,
+            1.3599999999999999,
+            2.84
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "actuator_pivot",
+          "position": [
+            0.0,
+            0.27,
+            -0.0
+          ],
+          "kind": "pivot",
+          "space": "node_transform",
+          "bone": "device"
+        },
+        {
+          "id": "actuator_mount",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest"
+        },
+        {
+          "id": "walk_surface",
+          "position": [
+            2.01,
+            0.45,
+            -0.0
+          ],
+          "kind": "traversal",
+          "space": "node_transform",
+          "bone": "device",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "bridge_deploy_reference",
+          "source": "source/architect_arena_bridge.blend",
+          "file": "models/architect_arena_bridge.glb",
+          "skeleton": "architect_bridge_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "initial",
+          "exit_pose": "deployed",
+          "event_frames": {
+            "warning": 3,
+            "motion_start": 8,
+            "anchor_settled": 32
+          },
+          "events": {
+            "warning": 0.125,
+            "motion_start": 0.333333,
+            "anchor_settled": 1.333333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "bridge_retract_reference"
+          ]
+        },
+        {
+          "id": "bridge_retract_reference",
+          "source": "source/architect_arena_bridge.blend",
+          "file": "models/architect_arena_bridge.glb",
+          "skeleton": "architect_bridge_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "deployed",
+          "exit_pose": "initial",
+          "event_frames": {
+            "warning": 0,
+            "motion_start": 6,
+            "anchor_settled": 29
+          },
+          "events": {
+            "warning": 0.0,
+            "motion_start": 0.25,
+            "anchor_settled": 1.208333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "bridge_deploy_reference"
+          ]
+        }
+      ],
+      "config_id": "architect_bridge",
+      "movement": {
+        "blender_rotation_degrees": [
+          0,
+          -74,
+          0
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "clearance_id": "COL_movement_clearance",
+      "navigation_event": "anchor_settled",
+      "motion_owned_by_runtime": true,
+      "damaged_asset": "architect_arena_bridge_damaged",
+      "skeleton": "architect_bridge_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_bridge_damaged",
+      "family": "architect_arena_device",
+      "state": "damaged",
+      "file": "models/architect_arena_bridge_damaged.glb",
+      "source": "source/architect_arena_bridge_damaged.blend",
+      "collision_file": "collision/architect_arena_bridge_damaged.glb",
+      "collision": [
+        {
+          "id": "COL_remnant_0",
+          "shape": "cuboid",
+          "position": [
+            1.04,
+            0.23,
+            -0.0
+          ],
+          "size_m": [
+            2.08,
+            0.36,
+            2.44
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "failure_sparks",
+          "position": [
+            0.0,
+            0.27,
+            -0.0
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "device"
+        }
+      ],
+      "clips": [],
+      "replaces": "architect_arena_bridge",
+      "traversal_disabled": true,
+      "actuator_disabled": true,
+      "skeleton": "architect_bridge_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_pillar",
+      "family": "architect_arena_device",
+      "state": "retracted",
+      "file": "models/architect_arena_pillar.glb",
+      "source": "source/architect_arena_pillar.blend",
+      "collision_file": "collision/architect_arena_pillar.glb",
+      "collision": [
+        {
+          "id": "COL_pillar",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.625,
+            -0.0
+          ],
+          "size_m": [
+            1.45,
+            3.25,
+            1.45
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_movement_clearance",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.86,
+            -0.0
+          ],
+          "size_m": [
+            4.38,
+            5.0,
+            1.85
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "actuator_pivot",
+          "position": [
+            0.0,
+            0.1,
+            -0.0
+          ],
+          "kind": "pivot",
+          "space": "node_transform",
+          "bone": "device"
+        },
+        {
+          "id": "actuator_mount",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [
+        {
+          "id": "pillar_deploy_reference",
+          "source": "source/architect_arena_pillar.blend",
+          "file": "models/architect_arena_pillar.glb",
+          "skeleton": "architect_pillar_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "initial",
+          "exit_pose": "deployed",
+          "event_frames": {
+            "warning": 3,
+            "motion_start": 8,
+            "anchor_settled": 32
+          },
+          "events": {
+            "warning": 0.125,
+            "motion_start": 0.333333,
+            "anchor_settled": 1.333333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "pillar_retract_reference"
+          ]
+        },
+        {
+          "id": "pillar_retract_reference",
+          "source": "source/architect_arena_pillar.blend",
+          "file": "models/architect_arena_pillar.glb",
+          "skeleton": "architect_pillar_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "deployed",
+          "exit_pose": "initial",
+          "event_frames": {
+            "warning": 0,
+            "motion_start": 6,
+            "anchor_settled": 29
+          },
+          "events": {
+            "warning": 0.0,
+            "motion_start": 0.25,
+            "anchor_settled": 1.208333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "pillar_deploy_reference"
+          ]
+        }
+      ],
+      "config_id": "architect_pillar",
+      "movement": {
+        "blender_rotation_degrees": [
+          0,
+          0,
+          136
+        ],
+        "offset": [
+          1.93,
+          0.75,
+          -0.0
+        ]
+      },
+      "clearance_id": "COL_movement_clearance",
+      "navigation_event": "anchor_settled",
+      "motion_owned_by_runtime": true,
+      "damaged_asset": "architect_arena_pillar_damaged",
+      "skeleton": "architect_pillar_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_pillar_damaged",
+      "family": "architect_arena_device",
+      "state": "damaged",
+      "file": "models/architect_arena_pillar_damaged.glb",
+      "source": "source/architect_arena_pillar_damaged.blend",
+      "collision_file": "collision/architect_arena_pillar_damaged.glb",
+      "collision": [
+        {
+          "id": "COL_remnant_0",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.79,
+            -0.0
+          ],
+          "size_m": [
+            1.44,
+            1.58,
+            1.44
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "failure_sparks",
+          "position": [
+            0.0,
+            0.1,
+            -0.0
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "device"
+        }
+      ],
+      "clips": [],
+      "replaces": "architect_arena_pillar",
+      "traversal_disabled": true,
+      "actuator_disabled": true,
+      "skeleton": "architect_pillar_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_barrier",
+      "family": "architect_arena_device",
+      "state": "retracted",
+      "file": "models/architect_arena_barrier.glb",
+      "source": "source/architect_arena_barrier.blend",
+      "collision_file": "collision/architect_arena_barrier.glb",
+      "collision": [
+        {
+          "id": "COL_barrier",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.1,
+            -0.0
+          ],
+          "size_m": [
+            3.27,
+            2.2,
+            0.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_movement_clearance",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.86,
+            -0.0
+          ],
+          "size_m": [
+            4.27,
+            5.24,
+            0.8200000000000001
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "actuator_pivot",
+          "position": [
+            0.0,
+            0.85,
+            -0.0
+          ],
+          "kind": "pivot",
+          "space": "node_transform",
+          "bone": "device"
+        },
+        {
+          "id": "actuator_mount",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [
+        {
+          "id": "barrier_deploy_reference",
+          "source": "source/architect_arena_barrier.blend",
+          "file": "models/architect_arena_barrier.glb",
+          "skeleton": "architect_barrier_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "initial",
+          "exit_pose": "deployed",
+          "event_frames": {
+            "warning": 3,
+            "motion_start": 8,
+            "anchor_settled": 32
+          },
+          "events": {
+            "warning": 0.125,
+            "motion_start": 0.333333,
+            "anchor_settled": 1.333333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "barrier_retract_reference"
+          ]
+        },
+        {
+          "id": "barrier_retract_reference",
+          "source": "source/architect_arena_barrier.blend",
+          "file": "models/architect_arena_barrier.glb",
+          "skeleton": "architect_barrier_rig",
+          "fps": 24,
+          "frames": 34,
+          "duration_s": 1.416667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin",
+          "entry_pose": "deployed",
+          "exit_pose": "initial",
+          "event_frames": {
+            "warning": 0,
+            "motion_start": 6,
+            "anchor_settled": 29
+          },
+          "events": {
+            "warning": 0.0,
+            "motion_start": 0.25,
+            "anchor_settled": 1.208333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "barrier_deploy_reference"
+          ]
+        }
+      ],
+      "config_id": "architect_barrier",
+      "movement": {
+        "blender_rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "offset": [
+          0.0,
+          2.04,
+          -0.0
+        ]
+      },
+      "clearance_id": "COL_movement_clearance",
+      "navigation_event": "anchor_settled",
+      "motion_owned_by_runtime": true,
+      "damaged_asset": "architect_arena_barrier_damaged",
+      "skeleton": "architect_barrier_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    },
+    {
+      "id": "architect_arena_barrier_damaged",
+      "family": "architect_arena_device",
+      "state": "damaged",
+      "file": "models/architect_arena_barrier_damaged.glb",
+      "source": "source/architect_arena_barrier_damaged.blend",
+      "collision_file": "collision/architect_arena_barrier_damaged.glb",
+      "collision": [
+        {
+          "id": "COL_remnant_0",
+          "shape": "cuboid",
+          "position": [
+            -1.51,
+            0.54,
+            -0.0
+          ],
+          "size_m": [
+            0.26,
+            1.08,
+            0.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_remnant_1",
+          "shape": "cuboid",
+          "position": [
+            1.51,
+            0.54,
+            -0.0
+          ],
+          "size_m": [
+            0.26,
+            1.08,
+            0.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "device",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "failure_sparks",
+          "position": [
+            0.0,
+            0.85,
+            -0.0
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "device"
+        }
+      ],
+      "clips": [],
+      "replaces": "architect_arena_barrier",
+      "traversal_disabled": true,
+      "actuator_disabled": true,
+      "skeleton": "architect_barrier_rig",
+      "joints": {
+        "mount": null,
+        "device": "mount"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": "reactor_arena_shutdown",
+      "source": "source/reviews/reactor_arena_shutdown.blend",
+      "previews": [
+        "previews/reactor_arena_shutdown_008.png",
+        "previews/reactor_arena_shutdown_028.png",
+        "previews/reactor_arena_shutdown_046.png"
+      ],
+      "sequence": {
+        "reactor": "reactor_final_destruction",
+        "final_rupture": 28,
+        "wreck_swap": 46,
+        "inverter": "inverter_shutdown",
+        "conduit": "discharge",
+        "press_jam": 27,
+        "review_only": true
+      }
+    }
+  ]
+}

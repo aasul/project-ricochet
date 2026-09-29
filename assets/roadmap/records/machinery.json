@@ -1,0 +1,1363 @@
+[
+  {
+    "id": "foundry_axial_fan_guarded",
+    "family": "foundry_axial_fan",
+    "state": "guarded",
+    "file": "models/foundry_axial_fan_guarded.glb",
+    "source": "source/foundry_axial_fan_guarded.blend",
+    "collision_file": "collision/foundry_axial_fan_guarded.glb",
+    "collision": [
+      {
+        "id": "COL_guard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.78,
+          0.75
+        ],
+        "size_m": [
+          2.49,
+          2.49,
+          0.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_side_-1.44",
+        "shape": "cuboid",
+        "position": [
+          -1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_side_+1.44",
+        "shape": "cuboid",
+        "position": [
+          1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_0.28",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.28,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_3.22",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.22,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_blade_hazard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.78,
+          0.17
+        ],
+        "size_m": [
+          2.34,
+          2.34,
+          0.61
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "drive_axis",
+        "position": [
+          0.0,
+          1.78,
+          -0.0
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "rotor",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "rotor_contact",
+        "position": [
+          0.0,
+          1.78,
+          0.4
+        ],
+        "kind": "hazard_origin",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "motor_sparks",
+        "position": [
+          0.22,
+          2.13,
+          -0.61
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "motor"
+      },
+      {
+        "id": "service_control",
+        "position": [
+          1.54,
+          1.24,
+          0.57
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "startup",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "stopped",
+        "exit_pose": "normal",
+        "event_frames": {
+          "telegraph": 0,
+          "rotor_live": 18
+        },
+        "events": {
+          "telegraph": 0.0,
+          "rotor_live": 0.75
+        },
+        "interruptible_frames": [
+          [
+            0,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "normal_rotation",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "normal",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "high_speed_rotation",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "high_speed",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "high_speed_rotation",
+          "deceleration"
+        ]
+      },
+      {
+        "id": "deceleration",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "normal",
+        "event_frames": {
+          "warning_end": 39
+        },
+        "events": {
+          "warning_end": 1.625
+        },
+        "interruptible_frames": [
+          [
+            0,
+            42
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "mechanical_failure",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "jammed",
+        "event_frames": {
+          "telegraph": 0,
+          "blade_release": 6,
+          "motor_sparks": 10,
+          "rotor_stop": 21
+        },
+        "events": {
+          "telegraph": 0.0,
+          "blade_release": 0.25,
+          "motor_sparks": 0.416667,
+          "rotor_stop": 0.875
+        },
+        "interruptible_frames": [
+          [
+            0,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_axial_fan_guarded.blend",
+        "file": "models/foundry_axial_fan_guarded.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "stopped",
+        "event_frames": {
+          "rotor_stop": 25
+        },
+        "events": {
+          "rotor_stop": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "startup"
+        ]
+      }
+    ],
+    "hazard_states": [],
+    "detached": [
+      "foundry_axial_fan_blade"
+    ],
+    "swept_disk_radius_m": 1.23,
+    "guarded": true,
+    "skeleton": "axial_fan_rig",
+    "joints": {
+      "mount": null,
+      "rotor": "mount",
+      "motor": "mount"
+    }
+  },
+  {
+    "id": "foundry_axial_fan_exposed",
+    "family": "foundry_axial_fan",
+    "state": "exposed",
+    "file": "models/foundry_axial_fan_exposed.glb",
+    "source": "source/foundry_axial_fan_exposed.blend",
+    "collision_file": "collision/foundry_axial_fan_exposed.glb",
+    "collision": [
+      {
+        "id": "COL_shroud_side_-1.44",
+        "shape": "cuboid",
+        "position": [
+          -1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_side_+1.44",
+        "shape": "cuboid",
+        "position": [
+          1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_0.28",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.28,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_3.22",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.22,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_blade_hazard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.78,
+          0.17
+        ],
+        "size_m": [
+          2.34,
+          2.34,
+          0.61
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "drive_axis",
+        "position": [
+          0.0,
+          1.78,
+          -0.0
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "rotor",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "rotor_contact",
+        "position": [
+          0.0,
+          1.78,
+          0.4
+        ],
+        "kind": "hazard_origin",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "motor_sparks",
+        "position": [
+          0.22,
+          2.13,
+          -0.61
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "motor"
+      },
+      {
+        "id": "service_control",
+        "position": [
+          1.54,
+          1.24,
+          0.57
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "startup",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "stopped",
+        "exit_pose": "normal",
+        "event_frames": {
+          "telegraph": 0,
+          "rotor_live": 18
+        },
+        "events": {
+          "telegraph": 0.0,
+          "rotor_live": 0.75
+        },
+        "interruptible_frames": [
+          [
+            0,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "normal_rotation",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "normal",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "high_speed_rotation",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "high_speed",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "high_speed_rotation",
+          "deceleration"
+        ]
+      },
+      {
+        "id": "deceleration",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "normal",
+        "event_frames": {
+          "warning_end": 39
+        },
+        "events": {
+          "warning_end": 1.625
+        },
+        "interruptible_frames": [
+          [
+            0,
+            42
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "mechanical_failure",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "jammed",
+        "event_frames": {
+          "telegraph": 0,
+          "blade_release": 6,
+          "motor_sparks": 10,
+          "rotor_stop": 21
+        },
+        "events": {
+          "telegraph": 0.0,
+          "blade_release": 0.25,
+          "motor_sparks": 0.416667,
+          "rotor_stop": 0.875
+        },
+        "interruptible_frames": [
+          [
+            0,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_axial_fan_exposed.blend",
+        "file": "models/foundry_axial_fan_exposed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "stopped",
+        "event_frames": {
+          "rotor_stop": 25
+        },
+        "events": {
+          "rotor_stop": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "startup"
+        ]
+      }
+    ],
+    "hazard_states": [
+      "normal",
+      "high_speed",
+      "deceleration"
+    ],
+    "detached": [
+      "foundry_axial_fan_blade"
+    ],
+    "swept_disk_radius_m": 1.23,
+    "guarded": false,
+    "skeleton": "axial_fan_rig",
+    "joints": {
+      "mount": null,
+      "rotor": "mount",
+      "motor": "mount"
+    }
+  },
+  {
+    "id": "foundry_axial_fan_failed",
+    "family": "foundry_axial_fan",
+    "state": "failed",
+    "file": "models/foundry_axial_fan_failed.glb",
+    "source": "source/foundry_axial_fan_failed.blend",
+    "collision_file": "collision/foundry_axial_fan_failed.glb",
+    "collision": [
+      {
+        "id": "COL_shroud_side_-1.44",
+        "shape": "cuboid",
+        "position": [
+          -1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_side_+1.44",
+        "shape": "cuboid",
+        "position": [
+          1.44,
+          1.68,
+          -0.0
+        ],
+        "size_m": [
+          0.42,
+          3.24,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_0.28",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.28,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shroud_edge_3.22",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.22,
+          -0.0
+        ],
+        "size_m": [
+          2.64,
+          0.34,
+          1.12
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_blade_hazard",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.78,
+          0.17
+        ],
+        "size_m": [
+          2.34,
+          2.34,
+          0.61
+        ],
+        "role": "hazard",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "drive_axis",
+        "position": [
+          0.0,
+          1.78,
+          -0.0
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "rotor",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "rotor_contact",
+        "position": [
+          0.0,
+          1.78,
+          0.4
+        ],
+        "kind": "hazard_origin",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "motor_sparks",
+        "position": [
+          0.22,
+          2.13,
+          -0.61
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "motor"
+      },
+      {
+        "id": "service_control",
+        "position": [
+          1.54,
+          1.24,
+          0.57
+        ],
+        "kind": "interaction",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "startup",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "stopped",
+        "exit_pose": "normal",
+        "event_frames": {
+          "telegraph": 0,
+          "rotor_live": 18
+        },
+        "events": {
+          "telegraph": 0.0,
+          "rotor_live": 0.75
+        },
+        "interruptible_frames": [
+          [
+            0,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "normal_rotation",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "normal",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "high_speed_rotation",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "high_speed",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "high_speed_rotation",
+          "deceleration"
+        ]
+      },
+      {
+        "id": "deceleration",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "high_speed",
+        "exit_pose": "normal",
+        "event_frames": {
+          "warning_end": 39
+        },
+        "events": {
+          "warning_end": 1.625
+        },
+        "interruptible_frames": [
+          [
+            0,
+            42
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "normal_rotation",
+          "mechanical_failure",
+          "shutdown"
+        ]
+      },
+      {
+        "id": "mechanical_failure",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "jammed",
+        "event_frames": {
+          "telegraph": 0,
+          "blade_release": 6,
+          "motor_sparks": 10,
+          "rotor_stop": 21
+        },
+        "events": {
+          "telegraph": 0.0,
+          "blade_release": 0.25,
+          "motor_sparks": 0.416667,
+          "rotor_stop": 0.875
+        },
+        "interruptible_frames": [
+          [
+            0,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_axial_fan_failed.blend",
+        "file": "models/foundry_axial_fan_failed.glb",
+        "skeleton": "axial_fan_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "normal",
+        "exit_pose": "stopped",
+        "event_frames": {
+          "rotor_stop": 25
+        },
+        "events": {
+          "rotor_stop": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            25
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "startup"
+        ]
+      }
+    ],
+    "hazard_states": [],
+    "detached": [
+      "foundry_axial_fan_blade"
+    ],
+    "swept_disk_radius_m": 1.23,
+    "guarded": false,
+    "skeleton": "axial_fan_rig",
+    "joints": {
+      "mount": null,
+      "rotor": "mount",
+      "motor": "mount"
+    }
+  },
+  {
+    "id": "foundry_axial_fan_blade",
+    "family": "foundry_axial_fan",
+    "state": "detached",
+    "file": "models/foundry_axial_fan_blade.glb",
+    "source": "source/foundry_axial_fan_blade.blend",
+    "collision_file": "collision/foundry_axial_fan_blade.glb",
+    "collision": [
+      {
+        "id": "COL_blade",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.88,
+          0.37,
+          0.14
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 18,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "foundry_contract_terminal_blood",
+    "family": "foundry_contract_terminal",
+    "state": "blood",
+    "file": "models/foundry_contract_terminal_blood.glb",
+    "source": "source/foundry_contract_terminal_blood.blend",
+    "collision_file": "collision/foundry_contract_terminal_blood.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_blood.blend",
+        "file": "models/foundry_contract_terminal_blood.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "blood",
+    "indicator_material": "hot",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  }
+]

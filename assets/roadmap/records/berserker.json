@@ -1,0 +1,484 @@
+[
+  {
+    "id": "evolution_berserker",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_berserker.glb",
+    "source": "source/evolution_berserker.blend",
+    "collision_file": "collision/evolution_berserker.glb",
+    "collision": [
+      {
+        "id": "COL_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.23,
+          -0.0
+        ],
+        "size_m": [
+          1.42,
+          2.4,
+          0.9
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "armor_mount_L",
+        "position": [
+          0.76,
+          1.98,
+          -0.03
+        ],
+        "kind": "armor",
+        "space": "node_transform",
+        "bone": "shoulder_L"
+      },
+      {
+        "id": "armor_mount_R",
+        "position": [
+          -0.76,
+          1.98,
+          -0.03
+        ],
+        "kind": "armor",
+        "space": "node_transform",
+        "bone": "shoulder_R"
+      },
+      {
+        "id": "steam_exhaust",
+        "position": [
+          0.0,
+          1.93,
+          -0.76
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "torso"
+      },
+      {
+        "id": "core_exposure",
+        "position": [
+          0.0,
+          1.6,
+          0.506
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "torso"
+      }
+    ],
+    "clips": [
+      {
+        "id": "rage_activate",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "rage_ready",
+        "event_frames": {
+          "telegraph": 4,
+          "armor_exposed": 12,
+          "rage_live": 23
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "armor_exposed": 0.5,
+          "rage_live": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            36
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_idle",
+          "rage_sprint",
+          "rage_hammer",
+          "rage_chain",
+          "rage_stagger",
+          "rage_death"
+        ]
+      },
+      {
+        "id": "rage_idle",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "rage_ready",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            42
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_idle",
+          "rage_sprint",
+          "rage_hammer",
+          "rage_chain",
+          "rage_stagger",
+          "rage_death"
+        ]
+      },
+      {
+        "id": "rage_sprint",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "rage_ready",
+        "event_frames": {
+          "foot_L_down": 0,
+          "foot_R_down": 9
+        },
+        "events": {
+          "foot_L_down": 0.0,
+          "foot_R_down": 0.375
+        },
+        "interruptible_frames": [
+          [
+            0,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_idle",
+          "rage_sprint",
+          "rage_hammer",
+          "rage_chain",
+          "rage_stagger",
+          "rage_death"
+        ]
+      },
+      {
+        "id": "rage_hammer",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 28,
+        "duration_s": 1.166667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "rage_recovery",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 16
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.666667
+        },
+        "interruptible_frames": [
+          [
+            16,
+            28
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_recover"
+        ]
+      },
+      {
+        "id": "rage_chain",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "rage_recovery",
+        "event_frames": {
+          "telegraph": 5,
+          "impact": 23,
+          "impact_followup": 32
+        },
+        "events": {
+          "telegraph": 0.208333,
+          "impact": 0.958333,
+          "impact_followup": 1.333333
+        },
+        "interruptible_frames": [
+          [
+            32,
+            40
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_recover"
+        ]
+      },
+      {
+        "id": "rage_recover",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_recovery",
+        "exit_pose": "rage_ready",
+        "event_frames": {
+          "recovery": 12
+        },
+        "events": {
+          "recovery": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            17
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_idle",
+          "rage_sprint",
+          "rage_hammer",
+          "rage_chain",
+          "rage_stagger",
+          "rage_death"
+        ]
+      },
+      {
+        "id": "rage_stagger",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "rage_ready",
+        "event_frames": {
+          "stagger": 3
+        },
+        "events": {
+          "stagger": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "rage_idle",
+          "rage_sprint",
+          "rage_hammer",
+          "rage_chain",
+          "rage_stagger",
+          "rage_death"
+        ]
+      },
+      {
+        "id": "rage_death",
+        "source": "source/evolution_berserker.blend",
+        "file": "models/evolution_berserker.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "rage_ready",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "knee_impact": 20,
+          "ragdoll": 27
+        },
+        "events": {
+          "knee_impact": 0.833333,
+          "ragdoll": 1.125
+        },
+        "interruptible_frames": [
+          [
+            27,
+            27
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "visual_states": {
+      "normal": {
+        "hidden": []
+      },
+      "injured": {
+        "hidden": [
+          "breakaway_core_guard"
+        ]
+      },
+      "rage": {
+        "hidden": [
+          "breakaway_core_guard"
+        ],
+        "pose": "rage_idle"
+      },
+      "heavy_damage": {
+        "hidden": [
+          "breakaway_core_guard",
+          "rage_pauldron_R"
+        ],
+        "pose": "rage_idle"
+      }
+    },
+    "base": "vertical/actors/brute.glb",
+    "center_of_mass": [
+      0.0,
+      1.16,
+      -0.0
+    ],
+    "legacy_execution_ids": [
+      "rc_gk_brute_brute_front_core_excision"
+    ],
+    "lod_base": "vertical/actors/lod/brute.glb",
+    "authored_foot_contacts": {
+      "method": "sampled_two_bone",
+      "sprint_stride_from": "milestone Brute locomotion"
+    },
+    "skeleton": "brute_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "wrist_L": "elbow_L",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "wrist_R": "elbow_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "ankle_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "ankle_R": "knee_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "walk",
+      "windup",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_brute_helm_crusher",
+      "gk_brute_arm_breaker",
+      "gk_brute_core_excision",
+      "gk_brute_uppercut_decap",
+      "pin_brute_loop",
+      "pin_brute_smash",
+      "pin_brute_gore",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_stack_approach",
+      "pk_stack_grab",
+      "pk_stack_place_hands",
+      "pk_stack_step_on",
+      "pk_stack_pull",
+      "pk_stack_over_shoulders",
+      "pk_stack_reposition_feet",
+      "pk_stack_higher_reach",
+      "pk_stack_layer_transition",
+      "pk_stack_platform_exit",
+      "pk_stack_launch",
+      "pk_stack_lost_support",
+      "pk_upper_balance",
+      "pk_upper_reach",
+      "pk_upper_ledge_grab",
+      "pk_upper_lunge",
+      "pk_upper_jump",
+      "pk_upper_attack",
+      "pk_upper_fall",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  }
+]

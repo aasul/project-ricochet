@@ -1,0 +1,2245 @@
+[
+  {
+    "id": "foundry_contract_terminal_overload",
+    "family": "foundry_contract_terminal",
+    "state": "overload",
+    "file": "models/foundry_contract_terminal_overload.glb",
+    "source": "source/foundry_contract_terminal_overload.blend",
+    "collision_file": "collision/foundry_contract_terminal_overload.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_overload.blend",
+        "file": "models/foundry_contract_terminal_overload.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "overload",
+    "indicator_material": "light",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  },
+  {
+    "id": "foundry_contract_terminal_containment_breach",
+    "family": "foundry_contract_terminal",
+    "state": "containment_breach",
+    "file": "models/foundry_contract_terminal_containment_breach.glb",
+    "source": "source/foundry_contract_terminal_containment_breach.blend",
+    "collision_file": "collision/foundry_contract_terminal_containment_breach.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_containment_breach.blend",
+        "file": "models/foundry_contract_terminal_containment_breach.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "containment_breach",
+    "indicator_material": "hot",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  },
+  {
+    "id": "foundry_contract_terminal_last_stand",
+    "family": "foundry_contract_terminal",
+    "state": "last_stand",
+    "file": "models/foundry_contract_terminal_last_stand.glb",
+    "source": "source/foundry_contract_terminal_last_stand.blend",
+    "collision_file": "collision/foundry_contract_terminal_last_stand.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_last_stand.blend",
+        "file": "models/foundry_contract_terminal_last_stand.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "last_stand",
+    "indicator_material": "roadmap_green",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  },
+  {
+    "id": "foundry_contract_terminal_unstable_gravity",
+    "family": "foundry_contract_terminal",
+    "state": "unstable_gravity",
+    "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+    "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+    "collision_file": "collision/foundry_contract_terminal_unstable_gravity.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_unstable_gravity.blend",
+        "file": "models/foundry_contract_terminal_unstable_gravity.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "unstable_gravity",
+    "indicator_material": "roadmap_violet",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  },
+  {
+    "id": "foundry_contract_terminal_no_escape",
+    "family": "foundry_contract_terminal",
+    "state": "no_escape",
+    "file": "models/foundry_contract_terminal_no_escape.glb",
+    "source": "source/foundry_contract_terminal_no_escape.blend",
+    "collision_file": "collision/foundry_contract_terminal_no_escape.glb",
+    "collision": [
+      {
+        "id": "COL_cabinet",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.564,
+          -0.045
+        ],
+        "size_m": [
+          1.08,
+          1.13,
+          0.83
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_display",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.7,
+          0.232
+        ],
+        "size_m": [
+          1.06,
+          0.8,
+          0.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "display",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "interact",
+        "position": [
+          0.34,
+          1.28,
+          0.5
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "lever"
+      },
+      {
+        "id": "display_surface",
+        "position": [
+          0.0,
+          1.7,
+          0.459
+        ],
+        "kind": "display",
+        "space": "node_transform",
+        "bone": "display",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "status_light",
+        "position": [
+          0.0,
+          2.134,
+          0.432
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "status"
+      }
+    ],
+    "clips": [
+      {
+        "id": "activate",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "off",
+        "exit_pose": "presented",
+        "event_frames": {
+          "display_live": 18,
+          "interact_enabled": 24
+        },
+        "events": {
+          "display_live": 0.75,
+          "interact_enabled": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "present",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "accept",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "accepted",
+        "event_frames": {
+          "accept_indicator": 9
+        },
+        "events": {
+          "accept_indicator": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_start"
+        ]
+      },
+      {
+        "id": "reject",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "presented",
+        "exit_pose": "presented",
+        "event_frames": {
+          "reject_indicator": 5
+        },
+        "events": {
+          "reject_indicator": 0.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "present",
+          "accept",
+          "reject"
+        ]
+      },
+      {
+        "id": "challenge_start",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "accepted",
+        "exit_pose": "challenge",
+        "event_frames": {
+          "telegraph": 0,
+          "challenge_indicator": 12
+        },
+        "events": {
+          "telegraph": 0.0,
+          "challenge_indicator": 0.5
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_complete"
+        ]
+      },
+      {
+        "id": "challenge_complete",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "challenge",
+        "exit_pose": "complete",
+        "event_frames": {
+          "reward_indicator": 4
+        },
+        "events": {
+          "reward_indicator": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "shutdown"
+        ]
+      },
+      {
+        "id": "shutdown",
+        "source": "source/foundry_contract_terminal_no_escape.blend",
+        "file": "models/foundry_contract_terminal_no_escape.glb",
+        "skeleton": "contract_console_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "complete",
+        "exit_pose": "off",
+        "event_frames": {
+          "display_dark": 7
+        },
+        "events": {
+          "display_dark": 0.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "activate"
+        ]
+      }
+    ],
+    "contract": "no_escape",
+    "indicator_material": "roadmap_cyan",
+    "glyph_node": "contract_glyph",
+    "live_states": [
+      "presented",
+      "accepted",
+      "challenge",
+      "complete"
+    ],
+    "skeleton": "contract_console_rig",
+    "joints": {
+      "base": null,
+      "display": "base",
+      "status": "display",
+      "lever": "base"
+    }
+  },
+  {
+    "id": "contract_fixture_blood",
+    "family": "contract_environment",
+    "state": "blood",
+    "file": "models/contract_fixture_blood.glb",
+    "source": "source/contract_fixture_blood.blend",
+    "collision_file": "collision/contract_fixture_blood.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.525,
+          -0.0
+        ],
+        "size_m": [
+          1.52,
+          1.05,
+          1.52
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          1.05,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "blood",
+    "indicator_material": "hot",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "contract_fixture_overload",
+    "family": "contract_environment",
+    "state": "overload",
+    "file": "models/contract_fixture_overload.glb",
+    "source": "source/contract_fixture_overload.blend",
+    "collision_file": "collision/contract_fixture_overload.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.93,
+          -0.0
+        ],
+        "size_m": [
+          1.06,
+          1.86,
+          0.88
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          1.78,
+          -0.0
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "overload",
+    "indicator_material": "light",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "contract_fixture_containment_breach",
+    "family": "contract_environment",
+    "state": "containment_breach",
+    "file": "models/contract_fixture_containment_breach.glb",
+    "source": "source/contract_fixture_containment_breach.blend",
+    "collision_file": "collision/contract_fixture_containment_breach.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.74,
+          -0.0
+        ],
+        "size_m": [
+          1.81,
+          1.48,
+          0.89
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          0.96,
+          0.34
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "containment_breach",
+    "indicator_material": "hot",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "contract_fixture_last_stand",
+    "family": "contract_environment",
+    "state": "last_stand",
+    "file": "models/contract_fixture_last_stand.glb",
+    "source": "source/contract_fixture_last_stand.blend",
+    "collision_file": "collision/contract_fixture_last_stand.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.815,
+          -0.0
+        ],
+        "size_m": [
+          1.43,
+          1.63,
+          0.82
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          1.16,
+          0.47
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "last_stand",
+    "indicator_material": "roadmap_green",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "contract_fixture_unstable_gravity",
+    "family": "contract_environment",
+    "state": "unstable_gravity",
+    "file": "models/contract_fixture_unstable_gravity.glb",
+    "source": "source/contract_fixture_unstable_gravity.blend",
+    "collision_file": "collision/contract_fixture_unstable_gravity.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.82,
+          -0.0
+        ],
+        "size_m": [
+          1.27,
+          1.64,
+          1.25
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          1.13,
+          0.29
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "unstable_gravity",
+    "indicator_material": "roadmap_violet",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "contract_fixture_no_escape",
+    "family": "contract_environment",
+    "state": "no_escape",
+    "file": "models/contract_fixture_no_escape.glb",
+    "source": "source/contract_fixture_no_escape.blend",
+    "collision_file": "collision/contract_fixture_no_escape.glb",
+    "collision": [
+      {
+        "id": "COL_fixture",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          -0.0
+        ],
+        "size_m": [
+          1.92,
+          1.18,
+          0.49
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "contract_indicator",
+        "position": [
+          0.0,
+          0.55,
+          0.31
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [],
+    "contract": "no_escape",
+    "indicator_material": "roadmap_cyan",
+    "stage_origin": [
+      0.0,
+      0.0,
+      -0.0
+    ]
+  },
+  {
+    "id": "challenge_gate_containment_breach",
+    "family": "contract_chamber_gate",
+    "state": "containment_breach",
+    "file": "models/challenge_gate_containment_breach.glb",
+    "source": "source/challenge_gate_containment_breach.blend",
+    "collision_file": "collision/challenge_gate_containment_breach.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1",
+        "shape": "cuboid",
+        "position": [
+          -1.89,
+          1.84,
+          -0.02
+        ],
+        "size_m": [
+          0.49,
+          3.68,
+          0.69
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_1",
+        "shape": "cuboid",
+        "position": [
+          1.89,
+          1.84,
+          -0.02
+        ],
+        "size_m": [
+          0.49,
+          3.68,
+          0.69
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.46,
+          -0.02
+        ],
+        "size_m": [
+          4.21,
+          0.54,
+          0.68
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shutter_L",
+        "shape": "cuboid",
+        "position": [
+          0.82,
+          1.62,
+          -0.0
+        ],
+        "size_m": [
+          1.56,
+          3.12,
+          0.31
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "gate_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shutter_R",
+        "shape": "cuboid",
+        "position": [
+          -0.82,
+          1.62,
+          -0.0
+        ],
+        "size_m": [
+          1.56,
+          3.12,
+          0.31
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "gate_R",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "challenge_inside",
+        "position": [
+          0.0,
+          0.0,
+          -0.63
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "challenge_outside",
+        "position": [
+          0.0,
+          0.0,
+          0.63
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "gate_warning",
+        "position": [
+          0.0,
+          3.47,
+          0.455
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "challenge_lockdown",
+        "source": "source/challenge_gate_containment_breach.blend",
+        "file": "models/challenge_gate_containment_breach.glb",
+        "skeleton": "contract_gate_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "open",
+        "exit_pose": "locked",
+        "event_frames": {
+          "warning": 0,
+          "barrier_seated": 31
+        },
+        "events": {
+          "warning": 0.0,
+          "barrier_seated": 1.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_open"
+        ]
+      },
+      {
+        "id": "challenge_open",
+        "source": "source/challenge_gate_containment_breach.blend",
+        "file": "models/challenge_gate_containment_breach.glb",
+        "skeleton": "contract_gate_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "locked",
+        "exit_pose": "open",
+        "event_frames": {
+          "gate_clear": 26
+        },
+        "events": {
+          "gate_clear": 1.083333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_lockdown"
+        ]
+      }
+    ],
+    "contract": "containment_breach",
+    "portal_clearance_m": [
+      3.28,
+      3.2,
+      0.69
+    ],
+    "route_policy": "optional_chamber_only",
+    "replaces_required_route": false,
+    "skeleton": "contract_gate_rig",
+    "joints": {
+      "frame": null,
+      "gate_L": "frame",
+      "gate_R": "frame"
+    }
+  },
+  {
+    "id": "challenge_gate_no_escape",
+    "family": "contract_chamber_gate",
+    "state": "no_escape",
+    "file": "models/challenge_gate_no_escape.glb",
+    "source": "source/challenge_gate_no_escape.blend",
+    "collision_file": "collision/challenge_gate_no_escape.glb",
+    "collision": [
+      {
+        "id": "COL_jamb_-1",
+        "shape": "cuboid",
+        "position": [
+          -1.89,
+          1.84,
+          -0.02
+        ],
+        "size_m": [
+          0.49,
+          3.68,
+          0.69
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_jamb_1",
+        "shape": "cuboid",
+        "position": [
+          1.89,
+          1.84,
+          -0.02
+        ],
+        "size_m": [
+          0.49,
+          3.68,
+          0.69
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lintel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          3.46,
+          -0.02
+        ],
+        "size_m": [
+          4.21,
+          0.54,
+          0.68
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shutter_L",
+        "shape": "cuboid",
+        "position": [
+          0.82,
+          1.62,
+          -0.0
+        ],
+        "size_m": [
+          1.56,
+          3.12,
+          0.31
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "gate_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shutter_R",
+        "shape": "cuboid",
+        "position": [
+          -0.82,
+          1.62,
+          -0.0
+        ],
+        "size_m": [
+          1.56,
+          3.12,
+          0.31
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "gate_R",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "challenge_inside",
+        "position": [
+          0.0,
+          0.0,
+          -0.63
+        ],
+        "kind": "route_exit",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "challenge_outside",
+        "position": [
+          0.0,
+          0.0,
+          0.63
+        ],
+        "kind": "route_entry",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "gate_warning",
+        "position": [
+          0.0,
+          3.47,
+          0.455
+        ],
+        "kind": "effect",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "challenge_lockdown",
+        "source": "source/challenge_gate_no_escape.blend",
+        "file": "models/challenge_gate_no_escape.glb",
+        "skeleton": "contract_gate_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "open",
+        "exit_pose": "locked",
+        "event_frames": {
+          "warning": 0,
+          "barrier_seated": 31
+        },
+        "events": {
+          "warning": 0.0,
+          "barrier_seated": 1.291667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_open"
+        ]
+      },
+      {
+        "id": "challenge_open",
+        "source": "source/challenge_gate_no_escape.blend",
+        "file": "models/challenge_gate_no_escape.glb",
+        "skeleton": "contract_gate_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "locked",
+        "exit_pose": "open",
+        "event_frames": {
+          "gate_clear": 26
+        },
+        "events": {
+          "gate_clear": 1.083333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "challenge_lockdown"
+        ]
+      }
+    ],
+    "contract": "no_escape",
+    "portal_clearance_m": [
+      3.28,
+      3.2,
+      0.69
+    ],
+    "route_policy": "optional_chamber_only",
+    "replaces_required_route": false,
+    "skeleton": "contract_gate_rig",
+    "joints": {
+      "frame": null,
+      "gate_L": "frame",
+      "gate_R": "frame"
+    }
+  },
+  {
+    "id": "contract_reward_case",
+    "family": "contract_reward",
+    "state": "sealed",
+    "file": "models/contract_reward_case.glb",
+    "source": "source/contract_reward_case.blend",
+    "collision_file": "collision/contract_reward_case.glb",
+    "collision": [
+      {
+        "id": "COL_case",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.338,
+          -0.0
+        ],
+        "size_m": [
+          1.6,
+          0.66,
+          1.06
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_lid",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.725,
+          -0.0
+        ],
+        "size_m": [
+          1.52,
+          0.172,
+          1.01
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "lid",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "reward_origin",
+        "position": [
+          0.0,
+          0.325,
+          -0.0
+        ],
+        "kind": "reward_attachment",
+        "space": "node_transform",
+        "bone": "case"
+      },
+      {
+        "id": "case_interact",
+        "position": [
+          0.0,
+          0.616,
+          0.644
+        ],
+        "kind": "interaction",
+        "space": "node_transform",
+        "bone": "latch"
+      },
+      {
+        "id": "hinge",
+        "position": [
+          0.0,
+          0.65,
+          -0.48
+        ],
+        "kind": "pivot",
+        "space": "node_transform",
+        "bone": "lid",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "reward_open",
+        "source": "source/contract_reward_case.blend",
+        "file": "models/contract_reward_case.glb",
+        "skeleton": "contract_case_rig",
+        "fps": 24,
+        "frames": 31,
+        "duration_s": 1.291667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "sealed",
+        "exit_pose": "open",
+        "event_frames": {
+          "latch_release": 6,
+          "reward_reveal": 20,
+          "interact_reward": 28
+        },
+        "events": {
+          "latch_release": 0.25,
+          "reward_reveal": 0.833333,
+          "interact_reward": 1.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "skeleton": "contract_case_rig",
+    "joints": {
+      "case": null,
+      "lid": "case",
+      "latch": "case"
+    }
+  }
+]

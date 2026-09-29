@@ -1,0 +1,2232 @@
+[
+  {
+    "id": "replay_player_body",
+    "family": "replay_player",
+    "state": "full_body",
+    "file": "models/replay_player_body.glb",
+    "source": "source/replay_player_body.blend",
+    "collision_file": "collision/replay_player_body.glb",
+    "collision": [
+      {
+        "id": "COL_player_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.94,
+          -0.0
+        ],
+        "size_m": [
+          0.62,
+          1.88,
+          0.45
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "player_palm_L",
+        "position": [
+          0.392,
+          0.894,
+          0.232
+        ],
+        "kind": "grip",
+        "space": "node_transform",
+        "bone": "wrist_L",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "player_foot_L",
+        "position": [
+          0.162,
+          0.006,
+          0.096
+        ],
+        "kind": "foot",
+        "space": "node_transform",
+        "bone": "ankle_L",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "elbow_pole_L",
+        "position": [
+          0.72,
+          1.2,
+          -0.044
+        ],
+        "kind": "ik_pole",
+        "space": "asset_rest"
+      },
+      {
+        "id": "knee_pole_L",
+        "position": [
+          0.23,
+          0.49,
+          0.57
+        ],
+        "kind": "ik_pole",
+        "space": "asset_rest"
+      },
+      {
+        "id": "device_mount_L",
+        "position": [
+          0.39,
+          1.02,
+          0.09
+        ],
+        "kind": "weapon",
+        "space": "node_transform",
+        "bone": "elbow_L"
+      },
+      {
+        "id": "equipment_wrist_L",
+        "position": [
+          0.39,
+          0.956,
+          0.11
+        ],
+        "kind": "equipment_mount",
+        "space": "node_transform",
+        "bone": "wrist_L"
+      },
+      {
+        "id": "player_palm_R",
+        "position": [
+          -0.392,
+          0.894,
+          0.232
+        ],
+        "kind": "grip",
+        "space": "node_transform",
+        "bone": "wrist_R",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "player_foot_R",
+        "position": [
+          -0.162,
+          0.006,
+          0.096
+        ],
+        "kind": "foot",
+        "space": "node_transform",
+        "bone": "ankle_R",
+        "normal": [
+          0.0,
+          -1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "elbow_pole_R",
+        "position": [
+          -0.72,
+          1.2,
+          -0.044
+        ],
+        "kind": "ik_pole",
+        "space": "asset_rest"
+      },
+      {
+        "id": "knee_pole_R",
+        "position": [
+          -0.23,
+          0.49,
+          0.57
+        ],
+        "kind": "ik_pole",
+        "space": "asset_rest"
+      },
+      {
+        "id": "device_mount_R",
+        "position": [
+          -0.39,
+          1.02,
+          0.09
+        ],
+        "kind": "weapon",
+        "space": "node_transform",
+        "bone": "elbow_R"
+      },
+      {
+        "id": "equipment_wrist_R",
+        "position": [
+          -0.39,
+          0.956,
+          0.11
+        ],
+        "kind": "equipment_mount",
+        "space": "node_transform",
+        "bone": "wrist_R"
+      },
+      {
+        "id": "replay_camera_eye",
+        "position": [
+          0.0,
+          1.77,
+          0.194
+        ],
+        "kind": "camera",
+        "space": "node_transform",
+        "bone": "head",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "player_grapple_muzzle",
+        "position": [
+          0.39,
+          0.968,
+          0.262
+        ],
+        "kind": "grapple_origin",
+        "space": "node_transform",
+        "bone": "grapple_hatch",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "body_idle",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 72,
+        "duration_s": 3.0,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            72
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_breathe",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_walk",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            32
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_walk",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_sprint",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "foot_L": 0,
+          "foot_R": 10
+        },
+        "events": {
+          "foot_L": 0.0,
+          "foot_R": 0.416667
+        },
+        "interruptible_frames": [
+          [
+            10,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_sprint",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_dash_forward",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 12,
+        "duration_s": 0.5,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "dash": 3
+        },
+        "events": {
+          "dash": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            12
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_dash_forward",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_dash_back",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 14,
+        "duration_s": 0.583333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "dash": 4
+        },
+        "events": {
+          "dash": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            14
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_dash_back",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_dash_left",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 13,
+        "duration_s": 0.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "dash": 3
+        },
+        "events": {
+          "dash": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            13
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_dash_l",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_dash_right",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 13,
+        "duration_s": 0.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "dash": 3
+        },
+        "events": {
+          "dash": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            13
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_dash_r",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_jump",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "air",
+        "event_frames": {
+          "takeoff": 4
+        },
+        "events": {
+          "takeoff": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_jump",
+        "compatible_transitions": [
+          "body_fall",
+          "body_land",
+          "body_ledge_grab",
+          "body_grapple",
+          "body_meteor_slam",
+          "body_ragdoll_entry"
+        ]
+      },
+      {
+        "id": "body_fall",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "air",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_fall",
+        "compatible_transitions": [
+          "body_fall",
+          "body_land",
+          "body_ledge_grab",
+          "body_grapple",
+          "body_meteor_slam",
+          "body_ragdoll_entry"
+        ]
+      },
+      {
+        "id": "body_land",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "ground_contact": 4
+        },
+        "events": {
+          "ground_contact": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_land_heavy",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_slide",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 12,
+        "duration_s": 0.5,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "slide",
+        "event_frames": {
+          "slide_contact": 3
+        },
+        "events": {
+          "slide_contact": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            12
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "pk_slide_entry",
+        "compatible_transitions": []
+      },
+      {
+        "id": "body_wall_run_left",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_left",
+        "exit_pose": "wall_left",
+        "event_frames": {
+          "wall_foot_plant": 6,
+          "wall_foot_release": 11
+        },
+        "events": {
+          "wall_foot_plant": 0.25,
+          "wall_foot_release": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_wall_run_left",
+        "compatible_transitions": [
+          "body_wall_run_left"
+        ]
+      },
+      {
+        "id": "body_wall_run_right",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_right",
+        "exit_pose": "wall_right",
+        "event_frames": {
+          "wall_foot_plant": 6,
+          "wall_foot_release": 11
+        },
+        "events": {
+          "wall_foot_plant": 0.25,
+          "wall_foot_release": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_wall_run_right",
+        "compatible_transitions": [
+          "body_wall_run_right"
+        ]
+      },
+      {
+        "id": "body_wall_jump",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 12,
+        "duration_s": 0.5,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "air",
+        "event_frames": {
+          "wall_foot_push": 4
+        },
+        "events": {
+          "wall_foot_push": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            12
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_wall_jump_directional",
+        "compatible_transitions": [
+          "body_fall",
+          "body_land",
+          "body_ledge_grab",
+          "body_grapple",
+          "body_meteor_slam",
+          "body_ragdoll_entry"
+        ]
+      },
+      {
+        "id": "body_pillar_climb",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 26,
+        "duration_s": 1.083333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "climb",
+        "exit_pose": "climb",
+        "event_frames": {
+          "hand_L": 0,
+          "hand_R": 15
+        },
+        "events": {
+          "hand_L": 0.0,
+          "hand_R": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            26
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_pillar_front",
+        "compatible_transitions": [
+          "body_pillar_climb"
+        ]
+      },
+      {
+        "id": "body_ledge_grab",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ledge",
+        "event_frames": {
+          "grip": 9
+        },
+        "events": {
+          "grip": 0.375
+        },
+        "interruptible_frames": [
+          [
+            9,
+            15
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_airborne_ledge",
+        "compatible_transitions": [
+          "body_mantle"
+        ]
+      },
+      {
+        "id": "body_mantle",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ledge",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grip": 4,
+          "hand_release": 13
+        },
+        "events": {
+          "grip": 0.166667,
+          "hand_release": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "palm_and_foot_live_contact"
+        ],
+        "first_person_reference": "pk_hang_to_mantle",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_grapple",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "grapple",
+        "event_frames": {
+          "launch": 6
+        },
+        "events": {
+          "launch": 0.25
+        },
+        "interruptible_frames": [
+          [
+            6,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_grapple_deploy",
+        "compatible_transitions": []
+      },
+      {
+        "id": "body_punch_left",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 11,
+        "duration_s": 0.458333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "impact": 4
+        },
+        "events": {
+          "impact": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            11
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_punch_l",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_punch_right",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 11,
+        "duration_s": 0.458333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "impact": 4
+        },
+        "events": {
+          "impact": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            11
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_punch_r",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_parry_left",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 11,
+        "duration_s": 0.458333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "parry": 3
+        },
+        "events": {
+          "parry": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            11
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_parry_l",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_parry_right",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 11,
+        "duration_s": 0.458333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "parry": 3
+        },
+        "events": {
+          "parry": 0.125
+        },
+        "interruptible_frames": [
+          [
+            3,
+            11
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_parry_r",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_meteor_slam",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "impact": 12
+        },
+        "events": {
+          "impact": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_meteor_slam",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_damage_left",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "damage": 5
+        },
+        "events": {
+          "damage": 0.208333
+        },
+        "interruptible_frames": [
+          [
+            5,
+            17
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_hurt_l",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_damage_right",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "damage": 5
+        },
+        "events": {
+          "damage": 0.208333
+        },
+        "interruptible_frames": [
+          [
+            5,
+            17
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": "rc_hurt_r",
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_death",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "ragdoll": 28
+        },
+        "events": {
+          "ragdoll": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            28,
+            33
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": null,
+        "compatible_transitions": []
+      },
+      {
+        "id": "body_ragdoll_entry",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "ragdoll": 13
+        },
+        "events": {
+          "ragdoll": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            17
+          ]
+        ],
+        "runtime_ik": [],
+        "first_person_reference": null,
+        "compatible_transitions": []
+      },
+      {
+        "id": "body_execution_jaw_rip",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 5,
+          "impact": 11,
+          "release": 15,
+          "complete": 20
+        },
+        "events": {
+          "contact": 0.208333,
+          "impact": 0.458333,
+          "release": 0.625,
+          "complete": 0.833333
+        },
+        "interruptible_frames": [
+          [
+            20,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_swarmer_front_jaw_rip",
+        "replay_execution_variant": "FrontJawRip",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_swarmer_front_jaw_rip/victim/swarmer.glb",
+        "paired_eye": [
+          0.0,
+          1.2215,
+          0.9465
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_swarmer_rear_spine_snap",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 23,
+        "duration_s": 0.958333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 6,
+          "impact": 13,
+          "release": 18,
+          "complete": 23
+        },
+        "events": {
+          "contact": 0.25,
+          "impact": 0.541667,
+          "release": 0.75,
+          "complete": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            23
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_swarmer_rear_spine_snap",
+        "replay_execution_variant": "RearSpineSnap",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_swarmer_rear_spine_snap/victim/swarmer.glb",
+        "paired_eye": [
+          0.0,
+          0.9715,
+          -0.938
+        ],
+        "paired_yaw_radians": 0,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_brute_brute_front_core_excision",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 6,
+          "impact": 14,
+          "release": 19,
+          "complete": 25
+        },
+        "events": {
+          "contact": 0.25,
+          "impact": 0.583333,
+          "release": 0.791667,
+          "complete": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_brute_brute_front_core_excision",
+        "replay_execution_variant": "BruteFrontCoreExcision",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_brute_brute_front_core_excision/victim/brute.glb",
+        "paired_eye": [
+          0.0,
+          1.7835,
+          1.171
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_volatile_orb_orb_core_shove",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 4,
+          "impact": 9,
+          "release": 13,
+          "complete": 17
+        },
+        "events": {
+          "contact": 0.166667,
+          "impact": 0.375,
+          "release": 0.541667,
+          "complete": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            17
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_volatile_orb_orb_core_shove",
+        "replay_execution_variant": "OrbCoreShove",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_volatile_orb_orb_core_shove/victim/volatile_orb.glb",
+        "paired_eye": [
+          0.0,
+          0.704,
+          1.29
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_stalker_stalker_front_rip",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 5,
+          "impact": 10,
+          "release": 15,
+          "complete": 19
+        },
+        "events": {
+          "contact": 0.208333,
+          "impact": 0.416667,
+          "release": 0.625,
+          "complete": 0.791667
+        },
+        "interruptible_frames": [
+          [
+            19,
+            19
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_stalker_stalker_front_rip",
+        "replay_execution_variant": "StalkerFrontRip",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_enemy_stalker_stalker_front_rip/victim/enemy_stalker.glb",
+        "paired_eye": [
+          -0.0175,
+          1.1955,
+          1.108
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 6,
+          "impact": 14,
+          "release": 19,
+          "complete": 25
+        },
+        "events": {
+          "contact": 0.25,
+          "impact": 0.583333,
+          "release": 0.791667,
+          "complete": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+        "replay_execution_variant": "ShieldbearerFrontBreach",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.074378,
+          "R": 0.052713
+        },
+        "paired_victim": "executions/rc_gk_enemy_shieldbearer_shieldbearer_front_breach/victim/enemy_shieldbearer.glb",
+        "paired_eye": [
+          0.0525,
+          1.4925,
+          1.38886
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_mortar_mortar_front_turret_crush",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 7,
+          "impact": 15,
+          "release": 21,
+          "complete": 27
+        },
+        "events": {
+          "contact": 0.291667,
+          "impact": 0.625,
+          "release": 0.875,
+          "complete": 1.125
+        },
+        "interruptible_frames": [
+          [
+            27,
+            27
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_mortar_mortar_front_turret_crush",
+        "replay_execution_variant": "MortarFrontTurretCrush",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_enemy_mortar_mortar_front_turret_crush/victim/enemy_mortar.glb",
+        "paired_eye": [
+          0.0,
+          1.6815,
+          1.53361
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_siphon_siphon_airborne_core_rip",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 5,
+          "impact": 12,
+          "release": 16,
+          "complete": 21
+        },
+        "events": {
+          "contact": 0.208333,
+          "impact": 0.5,
+          "release": 0.666667,
+          "complete": 0.875
+        },
+        "interruptible_frames": [
+          [
+            21,
+            21
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+        "replay_execution_variant": "SiphonAirborneCoreRip",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_enemy_siphon_siphon_airborne_core_rip/victim/enemy_siphon.glb",
+        "paired_eye": [
+          0.0,
+          1.0505,
+          1.22196
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_splitter_splitter_front_shell_crack",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 6,
+          "impact": 13,
+          "release": 18,
+          "complete": 24
+        },
+        "events": {
+          "contact": 0.25,
+          "impact": 0.541667,
+          "release": 0.75,
+          "complete": 1.0
+        },
+        "interruptible_frames": [
+          [
+            24,
+            24
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_splitter_splitter_front_shell_crack",
+        "replay_execution_variant": "SplitterFrontShellCrack",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_enemy_splitter_splitter_front_shell_crack/victim/enemy_splitter.glb",
+        "paired_eye": [
+          -0.0525,
+          1.3645,
+          1.26633
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_enemy_phaser_phaser_front_visor_shatter",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 4,
+          "impact": 10,
+          "release": 14,
+          "complete": 18
+        },
+        "events": {
+          "contact": 0.166667,
+          "impact": 0.416667,
+          "release": 0.583333,
+          "complete": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+        "replay_execution_variant": "PhaserFrontVisorShatter",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_enemy_phaser_phaser_front_visor_shatter/victim/enemy_phaser.glb",
+        "paired_eye": [
+          0.0,
+          1.7345,
+          0.94
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_boss_warden_boss_front_core_execution",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 29,
+        "duration_s": 1.208333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 7,
+          "impact": 16,
+          "release": 22,
+          "complete": 29
+        },
+        "events": {
+          "contact": 0.291667,
+          "impact": 0.666667,
+          "release": 0.916667,
+          "complete": 1.208333
+        },
+        "interruptible_frames": [
+          [
+            29,
+            29
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_boss_warden_boss_front_core_execution",
+        "replay_execution_variant": "BossFrontCoreExecution",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.0,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_boss_warden_boss_front_core_execution/victim/boss_warden.glb",
+        "paired_eye": [
+          0.0,
+          2.3535,
+          1.43975
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_boss_overlord_boss_airborne_execution",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 8,
+          "impact": 18,
+          "release": 25,
+          "complete": 32
+        },
+        "events": {
+          "contact": 0.333333,
+          "impact": 0.75,
+          "release": 1.041667,
+          "complete": 1.333333
+        },
+        "interruptible_frames": [
+          [
+            32,
+            32
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_boss_overlord_boss_airborne_execution",
+        "replay_execution_variant": "BossAirborneExecution",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.010425,
+          "R": 0.080506
+        },
+        "paired_victim": "executions/rc_gk_boss_overlord_boss_airborne_execution/victim/boss_overlord.glb",
+        "paired_eye": [
+          0.0,
+          3.0215,
+          1.65832
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_boss_cryo_archon_boss_airborne_execution",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 28,
+        "duration_s": 1.166667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 7,
+          "impact": 15,
+          "release": 22,
+          "complete": 28
+        },
+        "events": {
+          "contact": 0.291667,
+          "impact": 0.625,
+          "release": 0.916667,
+          "complete": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            28,
+            28
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_boss_cryo_archon_boss_airborne_execution",
+        "replay_execution_variant": "BossAirborneExecution",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.001622,
+          "R": 0.0
+        },
+        "paired_victim": "executions/rc_gk_boss_cryo_archon_boss_airborne_execution/victim/boss_cryo_archon.glb",
+        "paired_eye": [
+          0.0,
+          2.6515,
+          1.59896
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      },
+      {
+        "id": "body_rc_gk_boss_apex_colossus_boss_front_core_execution",
+        "source": "source/replay_player_body.blend",
+        "file": "models/replay_player_body.glb",
+        "skeleton": "replay_player_body_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution",
+        "exit_pose": "ground",
+        "event_frames": {
+          "contact": 8,
+          "impact": 18,
+          "release": 25,
+          "complete": 32
+        },
+        "events": {
+          "contact": 0.333333,
+          "impact": 0.75,
+          "release": 1.041667,
+          "complete": 1.333333
+        },
+        "interruptible_frames": [
+          [
+            32,
+            32
+          ]
+        ],
+        "runtime_ik": [
+          "live_paired_wrist_contact"
+        ],
+        "first_person_reference": "rc_gk_boss_apex_colossus_boss_front_core_execution",
+        "replay_execution_variant": "BossFrontCoreExecution",
+        "contact_frame_max_wrist_error_m": {
+          "L": 0.017427,
+          "R": 0.025115
+        },
+        "paired_victim": "executions/rc_gk_boss_apex_colossus_boss_front_core_execution/victim/boss_apex_colossus.glb",
+        "paired_eye": [
+          0.0,
+          3.4605,
+          2.0304
+        ],
+        "paired_yaw_radians": 3.141592653589793,
+        "compatible_transitions": [
+          "body_idle",
+          "body_walk",
+          "body_sprint",
+          "body_dash_forward",
+          "body_dash_back",
+          "body_dash_left",
+          "body_dash_right",
+          "body_jump",
+          "body_slide",
+          "body_punch_left",
+          "body_punch_right",
+          "body_parry_left",
+          "body_parry_right",
+          "body_damage_left",
+          "body_damage_right",
+          "body_death"
+        ]
+      }
+    ],
+    "first_person_base": "vertical/actors/player_gauntlets.glb",
+    "asset_forward": [
+      0,
+      0,
+      1
+    ],
+    "dimensions_m": [
+      0.81,
+      1.92,
+      0.67
+    ],
+    "eye_visibility": "hide_head_for_live_first_person_camera",
+    "replay_state_keys": [
+      "asset_id",
+      "skeleton",
+      "clip",
+      "clip_seconds",
+      "root_transform",
+      "gear",
+      "bone_overrides",
+      "attachment",
+      "visibility",
+      "damage_state"
+    ],
+    "skeleton": "replay_player_body_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "wrist_L": "elbow_L",
+      "grapple_hatch": "wrist_L",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "wrist_R": "elbow_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "ankle_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "ankle_R": "knee_R"
+    }
+  }
+]

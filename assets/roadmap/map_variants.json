@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "base_manifest": "vertical/manifest.json",
+  "placement_space": "existing arena world basis",
+  "port_profile": "service3x330",
+  "placement_validation": ["match_opposed_port_normals", "match_port_clearance", "sweep_module_footprint", "validate_spawn_clearance", "retain_required_route"],
+  "configurations": [
+    {
+      "id": "foundry_service_detour",
+      "base_arena": "sunken_foundry",
+      "anchor_hint": "zone.approach",
+      "return_landmark": "casting_balcony_1",
+      "condition": "active_machinery",
+      "modules": ["run_corridor_straight", "run_maintenance_room", "run_secret_vault"],
+      "optional_gate": "maintenance_partition_sealed",
+      "devices": ["foundry_axial_fan_guarded", "forge_press_operable"],
+      "existing_route_required": true
+    },
+    {
+      "id": "dual_sump_lockdown",
+      "base_arena": "twin_crater_yard",
+      "anchor_hint": "zone.approach",
+      "condition": "emergency_lockdown",
+      "modules": ["run_corridor_cross", "run_challenge_chamber", "run_reward_chamber"],
+      "optional_gate": "challenge_gate_no_escape",
+      "devices": ["foundry_contract_terminal_no_escape", "contract_reward_case"],
+      "existing_route_required": true
+    },
+    {
+      "id": "skybridge_breached_registry",
+      "base_arena": "skybridge_citadel",
+      "anchor_hint": "zone.approach",
+      "condition": "containment_failure",
+      "modules": ["run_corridor_cross", "run_traversal_gallery", "run_rare_encounter_bay"],
+      "optional_gate": "challenge_gate_containment_breach",
+      "devices": ["foundry_contract_terminal_containment_breach", "power_conduit_broken"],
+      "existing_route_required": true
+    },
+    {
+      "id": "crown_induction_siding",
+      "base_arena": "pillar_colosseum",
+      "anchor_hint": "zone.approach",
+      "condition": "gravity_instability",
+      "modules": ["run_corridor_straight", "run_challenge_chamber", "run_reward_chamber"],
+      "optional_gate": null,
+      "devices": ["foundry_contract_terminal_unstable_gravity", "gravity_inverter_operable"],
+      "existing_route_required": true
+    }
+  ]
+}

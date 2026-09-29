@@ -1,0 +1,3756 @@
+[
+  {
+    "id": "boss_leviathan",
+    "family": "boss_leviathan",
+    "state": "operational",
+    "file": "models/boss_leviathan.glb",
+    "source": "source/boss_leviathan.blend",
+    "collision_file": "collision/boss_leviathan.glb",
+    "collision": [
+      {
+        "id": "COL_rung_L_0",
+        "shape": "cuboid",
+        "position": [
+          1.98,
+          1.62,
+          1.08
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_1",
+        "shape": "cuboid",
+        "position": [
+          2.32,
+          2.04,
+          0.89
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_2",
+        "shape": "cuboid",
+        "position": [
+          2.53,
+          2.54,
+          0.72
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_3",
+        "shape": "cuboid",
+        "position": [
+          2.53,
+          3.03,
+          0.66
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_4",
+        "shape": "cuboid",
+        "position": [
+          2.39,
+          3.45,
+          0.61
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_5",
+        "shape": "cuboid",
+        "position": [
+          2.23,
+          3.87,
+          0.6
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_mantle_L",
+        "shape": "cuboid",
+        "position": [
+          2.09,
+          4.015,
+          0.56
+        ],
+        "size_m": [
+          0.74,
+          0.145,
+          1.53
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_0",
+        "shape": "cuboid",
+        "position": [
+          -1.98,
+          1.62,
+          1.08
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_1",
+        "shape": "cuboid",
+        "position": [
+          -2.32,
+          2.04,
+          0.89
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_2",
+        "shape": "cuboid",
+        "position": [
+          -2.53,
+          2.54,
+          0.72
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_3",
+        "shape": "cuboid",
+        "position": [
+          -2.53,
+          3.03,
+          0.66
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_4",
+        "shape": "cuboid",
+        "position": [
+          -2.39,
+          3.45,
+          0.61
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_5",
+        "shape": "cuboid",
+        "position": [
+          -2.23,
+          3.87,
+          0.6
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_mantle_R",
+        "shape": "cuboid",
+        "position": [
+          -2.09,
+          4.015,
+          0.56
+        ],
+        "size_m": [
+          0.74,
+          0.145,
+          1.53
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L0",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L0",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L0",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L1",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L1",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L1",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L2",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L2",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L2",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R0",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R0",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R0",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R1",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R1",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R1",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R2",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R2",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R2",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_keel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.57,
+          -0.0
+        ],
+        "size_m": [
+          3.67,
+          1.49,
+          5.3
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "keel",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.77,
+          3.84
+        ],
+        "size_m": [
+          1.75,
+          1.17,
+          1.61
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "head",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "flank_L_rung_0",
+        "position": [
+          1.98,
+          1.62,
+          1.08
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_1",
+        "position": [
+          2.32,
+          2.04,
+          0.89
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_2",
+        "position": [
+          2.53,
+          2.54,
+          0.72
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_3",
+        "position": [
+          2.53,
+          3.03,
+          0.66
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_4",
+        "position": [
+          2.39,
+          3.45,
+          0.61
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_5",
+        "position": [
+          2.23,
+          3.87,
+          0.6
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "mantle_deck_L",
+        "position": [
+          2.12,
+          4.102,
+          0.53
+        ],
+        "kind": "mantle",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_0",
+        "position": [
+          -1.98,
+          1.62,
+          1.08
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_1",
+        "position": [
+          -2.32,
+          2.04,
+          0.89
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_2",
+        "position": [
+          -2.53,
+          2.54,
+          0.72
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_3",
+        "position": [
+          -2.53,
+          3.03,
+          0.66
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_4",
+        "position": [
+          -2.39,
+          3.45,
+          0.61
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_5",
+        "position": [
+          -2.23,
+          3.87,
+          0.6
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "mantle_deck_R",
+        "position": [
+          -2.12,
+          4.102,
+          0.53
+        ],
+        "kind": "mantle",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "heart_weak_point",
+        "position": [
+          0.0,
+          4.21,
+          0.58
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "heart"
+      },
+      {
+        "id": "jaw_impact",
+        "position": [
+          0.0,
+          2.36,
+          4.75
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "jaw"
+      },
+      {
+        "id": "dust_origin",
+        "position": [
+          0.0,
+          0.1,
+          1.55
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "root"
+      }
+    ],
+    "clips": [
+      {
+        "id": "leviathan_idle",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 64,
+        "duration_s": 2.666667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            64
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_heavy_walk",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 50,
+        "duration_s": 2.083333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 25
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            50
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_turn",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 52,
+        "duration_s": 2.166667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 26
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.083333
+        },
+        "interruptible_frames": [
+          [
+            26,
+            52
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stomp",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 6,
+          "impact": 25
+        },
+        "events": {
+          "telegraph": 0.25,
+          "impact": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            42
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_sweep",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 10,
+          "impact": 23
+        },
+        "events": {
+          "telegraph": 0.416667,
+          "impact": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            40
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_shake",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 37,
+        "duration_s": 1.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "warning": 8,
+          "hard_shake": 16,
+          "regrip_allowed": 33
+        },
+        "events": {
+          "warning": 0.333333,
+          "hard_shake": 0.666667,
+          "regrip_allowed": 1.375
+        },
+        "interruptible_frames": [
+          [
+            33,
+            37
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_expose",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "exposed",
+        "event_frames": {
+          "vulnerability_open": 23
+        },
+        "events": {
+          "vulnerability_open": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            32
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      },
+      {
+        "id": "leviathan_phase",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 4,
+          "phase": 23
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "phase": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            38
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stagger",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "stagger": 8
+        },
+        "events": {
+          "stagger": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            24
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_collapse",
+        "source": "source/boss_leviathan.blend",
+        "file": "models/boss_leviathan.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 54,
+        "duration_s": 2.25,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "fallen",
+        "event_frames": {
+          "traversal_off": 9,
+          "impact": 44,
+          "ragdoll": 54
+        },
+        "events": {
+          "traversal_off": 0.375,
+          "impact": 1.833333,
+          "ragdoll": 2.25
+        },
+        "interruptible_frames": [
+          [
+            54,
+            54
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      }
+    ],
+    "moving_surfaces": [
+      {
+        "id": "leviathan_L_access",
+        "bone": "carapace_L",
+        "route": [
+          "flank_L_rung_0",
+          "flank_L_rung_1",
+          "flank_L_rung_2",
+          "flank_L_rung_3",
+          "flank_L_rung_4",
+          "flank_L_rung_5",
+          "mantle_deck_L"
+        ],
+        "modes": [
+          "climb",
+          "mantle"
+        ],
+        "sample_space": "socket_node_world",
+        "clearance_m": 0.56,
+        "invalidate_on": [
+          "carapace_lost",
+          "hard_shake",
+          "defeat"
+        ]
+      },
+      {
+        "id": "leviathan_R_access",
+        "bone": "carapace_R",
+        "route": [
+          "flank_R_rung_0",
+          "flank_R_rung_1",
+          "flank_R_rung_2",
+          "flank_R_rung_3",
+          "flank_R_rung_4",
+          "flank_R_rung_5",
+          "mantle_deck_R"
+        ],
+        "modes": [
+          "climb",
+          "mantle"
+        ],
+        "sample_space": "socket_node_world",
+        "clearance_m": 0.56,
+        "invalidate_on": [
+          "carapace_lost",
+          "hard_shake",
+          "defeat"
+        ]
+      }
+    ],
+    "wreck_asset": "boss_leviathan_wreck",
+    "damage_variants": {
+      "L": "boss_leviathan_breached_l",
+      "R": "boss_leviathan_breached_r"
+    },
+    "detached": [
+      "boss_leviathan_shell_fragment"
+    ],
+    "invalidated_surfaces": [],
+    "skeleton": "leviathan_rig",
+    "joints": {
+      "root": null,
+      "keel": "root",
+      "neck": "keel",
+      "head": "neck",
+      "jaw": "head",
+      "tail": "keel",
+      "tail_tip": "tail",
+      "carapace_L": "keel",
+      "carapace_R": "keel",
+      "heart": "keel",
+      "hip_L0": "keel",
+      "shin_L0": "hip_L0",
+      "foot_L0": "shin_L0",
+      "hip_L1": "keel",
+      "shin_L1": "hip_L1",
+      "foot_L1": "shin_L1",
+      "hip_L2": "keel",
+      "shin_L2": "hip_L2",
+      "foot_L2": "shin_L2",
+      "hip_R0": "keel",
+      "shin_R0": "hip_R0",
+      "foot_R0": "shin_R0",
+      "hip_R1": "keel",
+      "shin_R1": "hip_R1",
+      "foot_R1": "shin_R1",
+      "hip_R2": "keel",
+      "shin_R2": "hip_R2",
+      "foot_R2": "shin_R2"
+    }
+  },
+  {
+    "id": "boss_leviathan_breached_l",
+    "family": "boss_leviathan",
+    "state": "breached_l",
+    "file": "models/boss_leviathan_breached_l.glb",
+    "source": "source/boss_leviathan_breached_l.blend",
+    "collision_file": "collision/boss_leviathan_breached_l.glb",
+    "collision": [
+      {
+        "id": "COL_rung_R_0",
+        "shape": "cuboid",
+        "position": [
+          -1.98,
+          1.62,
+          1.08
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_1",
+        "shape": "cuboid",
+        "position": [
+          -2.32,
+          2.04,
+          0.89
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_2",
+        "shape": "cuboid",
+        "position": [
+          -2.53,
+          2.54,
+          0.72
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_3",
+        "shape": "cuboid",
+        "position": [
+          -2.53,
+          3.03,
+          0.66
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_4",
+        "shape": "cuboid",
+        "position": [
+          -2.39,
+          3.45,
+          0.61
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_R_5",
+        "shape": "cuboid",
+        "position": [
+          -2.23,
+          3.87,
+          0.6
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_mantle_R",
+        "shape": "cuboid",
+        "position": [
+          -2.09,
+          4.015,
+          0.56
+        ],
+        "size_m": [
+          0.74,
+          0.145,
+          1.53
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "carapace_R",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L0",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L0",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L0",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L1",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L1",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L1",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L2",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L2",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L2",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R0",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R0",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R0",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R1",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R1",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R1",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R2",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R2",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R2",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_keel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.57,
+          -0.0
+        ],
+        "size_m": [
+          3.67,
+          1.49,
+          5.3
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "keel",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.77,
+          3.84
+        ],
+        "size_m": [
+          1.75,
+          1.17,
+          1.61
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "head",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "shell_release_L",
+        "position": [
+          2.02,
+          3.35,
+          0.6
+        ],
+        "kind": "debris_source",
+        "space": "node_transform",
+        "bone": "carapace_L"
+      },
+      {
+        "id": "flank_R_rung_0",
+        "position": [
+          -1.98,
+          1.62,
+          1.08
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_1",
+        "position": [
+          -2.32,
+          2.04,
+          0.89
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_2",
+        "position": [
+          -2.53,
+          2.54,
+          0.72
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_3",
+        "position": [
+          -2.53,
+          3.03,
+          0.66
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_4",
+        "position": [
+          -2.39,
+          3.45,
+          0.61
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_R_rung_5",
+        "position": [
+          -2.23,
+          3.87,
+          0.6
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "mantle_deck_R",
+        "position": [
+          -2.12,
+          4.102,
+          0.53
+        ],
+        "kind": "mantle",
+        "space": "node_transform",
+        "bone": "carapace_R",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "heart_weak_point",
+        "position": [
+          0.0,
+          4.21,
+          0.58
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "heart"
+      },
+      {
+        "id": "jaw_impact",
+        "position": [
+          0.0,
+          2.36,
+          4.75
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "jaw"
+      },
+      {
+        "id": "dust_origin",
+        "position": [
+          0.0,
+          0.1,
+          1.55
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "root"
+      }
+    ],
+    "clips": [
+      {
+        "id": "leviathan_idle",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 64,
+        "duration_s": 2.666667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            64
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_heavy_walk",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 50,
+        "duration_s": 2.083333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 25
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            50
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_turn",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 52,
+        "duration_s": 2.166667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 26
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.083333
+        },
+        "interruptible_frames": [
+          [
+            26,
+            52
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stomp",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 6,
+          "impact": 25
+        },
+        "events": {
+          "telegraph": 0.25,
+          "impact": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            42
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_sweep",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 10,
+          "impact": 23
+        },
+        "events": {
+          "telegraph": 0.416667,
+          "impact": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            40
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_shake",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 37,
+        "duration_s": 1.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "warning": 8,
+          "hard_shake": 16,
+          "regrip_allowed": 33
+        },
+        "events": {
+          "warning": 0.333333,
+          "hard_shake": 0.666667,
+          "regrip_allowed": 1.375
+        },
+        "interruptible_frames": [
+          [
+            33,
+            37
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_expose",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "exposed",
+        "event_frames": {
+          "vulnerability_open": 23
+        },
+        "events": {
+          "vulnerability_open": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            32
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      },
+      {
+        "id": "leviathan_phase",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 4,
+          "phase": 23
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "phase": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            38
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stagger",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "stagger": 8
+        },
+        "events": {
+          "stagger": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            24
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_collapse",
+        "source": "source/boss_leviathan_breached_l.blend",
+        "file": "models/boss_leviathan_breached_l.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 54,
+        "duration_s": 2.25,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "fallen",
+        "event_frames": {
+          "traversal_off": 9,
+          "impact": 44,
+          "ragdoll": 54
+        },
+        "events": {
+          "traversal_off": 0.375,
+          "impact": 1.833333,
+          "ragdoll": 2.25
+        },
+        "interruptible_frames": [
+          [
+            54,
+            54
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      }
+    ],
+    "moving_surfaces": [
+      {
+        "id": "leviathan_R_access",
+        "bone": "carapace_R",
+        "route": [
+          "flank_R_rung_0",
+          "flank_R_rung_1",
+          "flank_R_rung_2",
+          "flank_R_rung_3",
+          "flank_R_rung_4",
+          "flank_R_rung_5",
+          "mantle_deck_R"
+        ],
+        "modes": [
+          "climb",
+          "mantle"
+        ],
+        "sample_space": "socket_node_world",
+        "clearance_m": 0.56,
+        "invalidate_on": [
+          "carapace_lost",
+          "hard_shake",
+          "defeat"
+        ]
+      }
+    ],
+    "wreck_asset": "boss_leviathan_wreck",
+    "damage_variants": {
+      "L": "boss_leviathan_breached_l",
+      "R": "boss_leviathan_breached_r"
+    },
+    "detached": [
+      "boss_leviathan_shell_fragment"
+    ],
+    "invalidated_surfaces": [
+      "leviathan_L_access"
+    ],
+    "skeleton": "leviathan_rig",
+    "joints": {
+      "root": null,
+      "keel": "root",
+      "neck": "keel",
+      "head": "neck",
+      "jaw": "head",
+      "tail": "keel",
+      "tail_tip": "tail",
+      "carapace_L": "keel",
+      "carapace_R": "keel",
+      "heart": "keel",
+      "hip_L0": "keel",
+      "shin_L0": "hip_L0",
+      "foot_L0": "shin_L0",
+      "hip_L1": "keel",
+      "shin_L1": "hip_L1",
+      "foot_L1": "shin_L1",
+      "hip_L2": "keel",
+      "shin_L2": "hip_L2",
+      "foot_L2": "shin_L2",
+      "hip_R0": "keel",
+      "shin_R0": "hip_R0",
+      "foot_R0": "shin_R0",
+      "hip_R1": "keel",
+      "shin_R1": "hip_R1",
+      "foot_R1": "shin_R1",
+      "hip_R2": "keel",
+      "shin_R2": "hip_R2",
+      "foot_R2": "shin_R2"
+    }
+  },
+  {
+    "id": "boss_leviathan_breached_r",
+    "family": "boss_leviathan",
+    "state": "breached_r",
+    "file": "models/boss_leviathan_breached_r.glb",
+    "source": "source/boss_leviathan_breached_r.blend",
+    "collision_file": "collision/boss_leviathan_breached_r.glb",
+    "collision": [
+      {
+        "id": "COL_rung_L_0",
+        "shape": "cuboid",
+        "position": [
+          1.98,
+          1.62,
+          1.08
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_1",
+        "shape": "cuboid",
+        "position": [
+          2.32,
+          2.04,
+          0.89
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_2",
+        "shape": "cuboid",
+        "position": [
+          2.53,
+          2.54,
+          0.72
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_3",
+        "shape": "cuboid",
+        "position": [
+          2.53,
+          3.03,
+          0.66
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_4",
+        "shape": "cuboid",
+        "position": [
+          2.39,
+          3.45,
+          0.61
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rung_L_5",
+        "shape": "cuboid",
+        "position": [
+          2.23,
+          3.87,
+          0.6
+        ],
+        "size_m": [
+          0.136,
+          0.136,
+          0.84
+        ],
+        "role": "climb",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_mantle_L",
+        "shape": "cuboid",
+        "position": [
+          2.09,
+          4.015,
+          0.56
+        ],
+        "size_m": [
+          0.74,
+          0.145,
+          1.53
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "carapace_L",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L0",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L0",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L0",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L1",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L1",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L1",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_L2",
+        "shape": "cuboid",
+        "position": [
+          2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_L2",
+        "shape": "cuboid",
+        "position": [
+          3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_L2",
+        "shape": "cuboid",
+        "position": [
+          4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_L2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R0",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          2.05
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.7399999570846558
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R0",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          2.095
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.6500000429153443
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R0",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          2.175
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100001287460328
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R0",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R1",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -0.35
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R1",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -0.58
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R1",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -0.435
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R1",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_hip_R2",
+        "shape": "cuboid",
+        "position": [
+          -2.41,
+          2.035,
+          -2.14
+        ],
+        "size_m": [
+          2.2199998569488524,
+          0.610000081062317,
+          0.5799999904632569
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "hip_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_shin_R2",
+        "shape": "cuboid",
+        "position": [
+          -3.82,
+          1.14,
+          -2.37
+        ],
+        "size_m": [
+          1.2400003147125245,
+          1.82,
+          0.54
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "shin_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_foot_R2",
+        "shape": "cuboid",
+        "position": [
+          -4.28,
+          0.285,
+          -2.225
+        ],
+        "size_m": [
+          0.54,
+          0.54,
+          0.8100000095367432
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "foot_R2",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_keel",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.57,
+          -0.0
+        ],
+        "size_m": [
+          3.67,
+          1.49,
+          5.3
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "keel",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_head",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.77,
+          3.84
+        ],
+        "size_m": [
+          1.75,
+          1.17,
+          1.61
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "head",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "flank_L_rung_0",
+        "position": [
+          1.98,
+          1.62,
+          1.08
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_1",
+        "position": [
+          2.32,
+          2.04,
+          0.89
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_2",
+        "position": [
+          2.53,
+          2.54,
+          0.72
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_3",
+        "position": [
+          2.53,
+          3.03,
+          0.66
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_4",
+        "position": [
+          2.39,
+          3.45,
+          0.61
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "flank_L_rung_5",
+        "position": [
+          2.23,
+          3.87,
+          0.6
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "mantle_deck_L",
+        "position": [
+          2.12,
+          4.102,
+          0.53
+        ],
+        "kind": "mantle",
+        "space": "node_transform",
+        "bone": "carapace_L",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "shell_release_R",
+        "position": [
+          -2.02,
+          3.35,
+          0.6
+        ],
+        "kind": "debris_source",
+        "space": "node_transform",
+        "bone": "carapace_R"
+      },
+      {
+        "id": "heart_weak_point",
+        "position": [
+          0.0,
+          4.21,
+          0.58
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "heart"
+      },
+      {
+        "id": "jaw_impact",
+        "position": [
+          0.0,
+          2.36,
+          4.75
+        ],
+        "kind": "impact",
+        "space": "node_transform",
+        "bone": "jaw"
+      },
+      {
+        "id": "dust_origin",
+        "position": [
+          0.0,
+          0.1,
+          1.55
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "root"
+      }
+    ],
+    "clips": [
+      {
+        "id": "leviathan_idle",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 64,
+        "duration_s": 2.666667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            64
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_heavy_walk",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 50,
+        "duration_s": 2.083333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 25
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            50
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_turn",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 52,
+        "duration_s": 2.166667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "foot_group_A": 0,
+          "foot_group_B": 26
+        },
+        "events": {
+          "foot_group_A": 0.0,
+          "foot_group_B": 1.083333
+        },
+        "interruptible_frames": [
+          [
+            26,
+            52
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stomp",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 42,
+        "duration_s": 1.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 6,
+          "impact": 25
+        },
+        "events": {
+          "telegraph": 0.25,
+          "impact": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            42
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_sweep",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 10,
+          "impact": 23
+        },
+        "events": {
+          "telegraph": 0.416667,
+          "impact": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            40
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_shake",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 37,
+        "duration_s": 1.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "warning": 8,
+          "hard_shake": 16,
+          "regrip_allowed": 33
+        },
+        "events": {
+          "warning": 0.333333,
+          "hard_shake": 0.666667,
+          "regrip_allowed": 1.375
+        },
+        "interruptible_frames": [
+          [
+            33,
+            37
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_expose",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 32,
+        "duration_s": 1.333333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "exposed",
+        "event_frames": {
+          "vulnerability_open": 23
+        },
+        "events": {
+          "vulnerability_open": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            32
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      },
+      {
+        "id": "leviathan_phase",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "telegraph": 4,
+          "phase": 23
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "phase": 0.958333
+        },
+        "interruptible_frames": [
+          [
+            23,
+            38
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_stagger",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "stable",
+        "event_frames": {
+          "stagger": 8
+        },
+        "events": {
+          "stagger": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            24
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": [
+          "leviathan_idle",
+          "leviathan_heavy_walk",
+          "leviathan_turn",
+          "leviathan_stomp",
+          "leviathan_sweep",
+          "leviathan_shake",
+          "leviathan_expose",
+          "leviathan_phase",
+          "leviathan_stagger",
+          "leviathan_collapse"
+        ]
+      },
+      {
+        "id": "leviathan_collapse",
+        "source": "source/boss_leviathan_breached_r.blend",
+        "file": "models/boss_leviathan_breached_r.glb",
+        "skeleton": "leviathan_rig",
+        "fps": 24,
+        "frames": 54,
+        "duration_s": 2.25,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "stable",
+        "exit_pose": "fallen",
+        "event_frames": {
+          "traversal_off": 9,
+          "impact": 44,
+          "ragdoll": 54
+        },
+        "events": {
+          "traversal_off": 0.375,
+          "impact": 1.833333,
+          "ragdoll": 2.25
+        },
+        "interruptible_frames": [
+          [
+            54,
+            54
+          ]
+        ],
+        "runtime_ik": [
+          "bone_relative_climb_contact",
+          "foot_sweeps"
+        ],
+        "compatible_transitions": []
+      }
+    ],
+    "moving_surfaces": [
+      {
+        "id": "leviathan_L_access",
+        "bone": "carapace_L",
+        "route": [
+          "flank_L_rung_0",
+          "flank_L_rung_1",
+          "flank_L_rung_2",
+          "flank_L_rung_3",
+          "flank_L_rung_4",
+          "flank_L_rung_5",
+          "mantle_deck_L"
+        ],
+        "modes": [
+          "climb",
+          "mantle"
+        ],
+        "sample_space": "socket_node_world",
+        "clearance_m": 0.56,
+        "invalidate_on": [
+          "carapace_lost",
+          "hard_shake",
+          "defeat"
+        ]
+      }
+    ],
+    "wreck_asset": "boss_leviathan_wreck",
+    "damage_variants": {
+      "L": "boss_leviathan_breached_l",
+      "R": "boss_leviathan_breached_r"
+    },
+    "detached": [
+      "boss_leviathan_shell_fragment"
+    ],
+    "invalidated_surfaces": [
+      "leviathan_R_access"
+    ],
+    "skeleton": "leviathan_rig",
+    "joints": {
+      "root": null,
+      "keel": "root",
+      "neck": "keel",
+      "head": "neck",
+      "jaw": "head",
+      "tail": "keel",
+      "tail_tip": "tail",
+      "carapace_L": "keel",
+      "carapace_R": "keel",
+      "heart": "keel",
+      "hip_L0": "keel",
+      "shin_L0": "hip_L0",
+      "foot_L0": "shin_L0",
+      "hip_L1": "keel",
+      "shin_L1": "hip_L1",
+      "foot_L1": "shin_L1",
+      "hip_L2": "keel",
+      "shin_L2": "hip_L2",
+      "foot_L2": "shin_L2",
+      "hip_R0": "keel",
+      "shin_R0": "hip_R0",
+      "foot_R0": "shin_R0",
+      "hip_R1": "keel",
+      "shin_R1": "hip_R1",
+      "foot_R1": "shin_R1",
+      "hip_R2": "keel",
+      "shin_R2": "hip_R2",
+      "foot_R2": "shin_R2"
+    }
+  },
+  {
+    "id": "boss_leviathan_shell_fragment",
+    "family": "boss_leviathan",
+    "state": "detached",
+    "file": "models/boss_leviathan_shell_fragment.glb",
+    "source": "source/boss_leviathan_shell_fragment.blend",
+    "collision_file": "collision/boss_leviathan_shell_fragment.glb",
+    "collision": [
+      {
+        "id": "COL_shell",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          1.18,
+          1.15,
+          0.48
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 165,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "boss_leviathan_wreck",
+    "family": "boss_leviathan",
+    "state": "wreck",
+    "file": "models/boss_leviathan_wreck.glb",
+    "source": "source/boss_leviathan_wreck.blend",
+    "collision_file": "collision/boss_leviathan_wreck.glb",
+    "collision": [
+      {
+        "id": "COL_hull",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.58,
+          -0.3
+        ],
+        "size_m": [
+          3.62,
+          1.16,
+          4.94
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_wreck_head",
+        "shape": "cuboid",
+        "position": [
+          0.33,
+          0.53,
+          2.89
+        ],
+        "size_m": [
+          1.64,
+          1.05,
+          1.51
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "wreck_heat",
+        "position": [
+          0.0,
+          1.61,
+          0.45
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "ruptured_heart"
+      }
+    ],
+    "clips": [
+      {
+        "id": "leviathan_wreck_settle",
+        "source": "source/boss_leviathan_wreck.blend",
+        "file": "models/boss_leviathan_wreck.glb",
+        "skeleton": "leviathan_wreck_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": false,
+        "root_motion": "local_aftermath_runtime_owns_debris",
+        "entry_pose": "fallen",
+        "exit_pose": "settled",
+        "event_frames": {
+          "heat_vent": 7,
+          "rubble_contact": 18,
+          "settled": 34
+        },
+        "events": {
+          "heat_vent": 0.291667,
+          "rubble_contact": 0.75,
+          "settled": 1.416667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "detached": [
+      "boss_leviathan_shell_fragment"
+    ],
+    "traversal_disabled": true,
+    "skeleton": "leviathan_wreck_rig",
+    "joints": {
+      "base": null,
+      "ruptured_heart": "base",
+      "loose_shell": "base"
+    }
+  }
+]

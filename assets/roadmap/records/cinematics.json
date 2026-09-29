@@ -1,0 +1,1226 @@
+{
+  "reviews": [
+    {
+      "id": "pursuer_entrance",
+      "source": "source/reviews/pursuer_entrance.blend",
+      "previews": [
+        "previews/pursuer_entrance_008.png",
+        "previews/pursuer_entrance_027.png",
+        "previews/pursuer_entrance_039.png"
+      ],
+      "cameras": [
+        "Wide establishing",
+        "Close combat",
+        "Low boss",
+        "Tracking",
+        "Slow-motion impact",
+        "Overhead collapse",
+        "First-person"
+      ]
+    },
+    {
+      "id": "pursuer_persistent_damage",
+      "source": "source/reviews/pursuer_persistent_damage.blend",
+      "previews": [
+        "previews/pursuer_persistent_damage_009.png",
+        "previews/pursuer_persistent_damage_017.png"
+      ]
+    },
+    {
+      "id": "replay_player_motion",
+      "source": "source/reviews/replay_player_motion.blend",
+      "previews": [
+        "previews/replay_player_motion_006.png",
+        "previews/replay_player_motion_012.png",
+        "previews/replay_player_motion_017.png"
+      ],
+      "cameras": [
+        "Wide establishing",
+        "Close combat",
+        "Low boss",
+        "Tracking",
+        "Slow-motion impact",
+        "Overhead collapse",
+        "First-person"
+      ]
+    },
+    {
+      "id": "boss_phase_telegraphs",
+      "source": "source/reviews/boss_phase_telegraphs.blend",
+      "previews": [
+        "previews/boss_phase_telegraphs_008.png",
+        "previews/boss_phase_telegraphs_017.png",
+        "previews/boss_phase_telegraphs_028.png"
+      ]
+    },
+    {
+      "id": "meteor_and_ricochet",
+      "source": "source/reviews/meteor_and_ricochet.blend",
+      "previews": [
+        "previews/meteor_and_ricochet_007.png",
+        "previews/meteor_and_ricochet_014.png",
+        "previews/meteor_and_ricochet_022.png",
+        "previews/meteor_and_ricochet_032.png"
+      ],
+      "cameras": [
+        "Wide establishing",
+        "Close combat",
+        "Low boss",
+        "Tracking",
+        "Slow-motion impact",
+        "Overhead collapse",
+        "First-person"
+      ],
+      "preview_motion_only": true
+    },
+    {
+      "id": "first_person_combo_contact",
+      "source": "source/reviews/first_person_combo_contact.blend",
+      "previews": [
+        "previews/first_person_combo_contact_004.png",
+        "previews/first_person_combo_contact_013.png",
+        "previews/first_person_combo_contact_019.png"
+      ]
+    },
+    {
+      "id": "structural_support_variants",
+      "source": "source/reviews/structural_support_variants.blend",
+      "previews": [
+        "previews/structural_support_variants_000.png"
+      ]
+    },
+    {
+      "id": "leviathan_moving_surface",
+      "source": "source/reviews/leviathan_moving_surface.blend",
+      "previews": [
+        "previews/leviathan_moving_surface_000.png",
+        "previews/leviathan_moving_surface_014.png",
+        "previews/leviathan_moving_surface_028.png",
+        "previews/leviathan_moving_surface_048.png"
+      ],
+      "socket_checks": [
+        {
+          "frame": 0,
+          "local_drift_m": 0.0,
+          "target": [
+            2.5514,
+            2.91381,
+            0.66
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 7e-07,
+            "player_foot_L": 7e-07,
+            "player_palm_R": 4e-07,
+            "player_foot_R": 7e-07
+          }
+        },
+        {
+          "frame": 8,
+          "local_drift_m": 4e-07,
+          "target": [
+            2.56042,
+            2.82503,
+            0.60626
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 5e-07,
+            "player_foot_L": 3e-07,
+            "player_palm_R": 7e-07,
+            "player_foot_R": 7e-07
+          }
+        },
+        {
+          "frame": 14,
+          "local_drift_m": 3e-07,
+          "target": [
+            2.54762,
+            2.86831,
+            0.59785
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 4e-07,
+            "player_foot_L": 2e-07,
+            "player_palm_R": 5e-07,
+            "player_foot_R": 2e-07
+          }
+        },
+        {
+          "frame": 20,
+          "local_drift_m": 5e-07,
+          "target": [
+            2.52239,
+            3.06042,
+            0.62345
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 4e-07,
+            "player_foot_L": 3e-07,
+            "player_palm_R": 6e-07,
+            "player_foot_R": 7e-07
+          }
+        },
+        {
+          "frame": 28,
+          "local_drift_m": 3e-07,
+          "target": [
+            2.49554,
+            3.14279,
+            0.68236
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 2e-07,
+            "player_foot_L": 4e-07,
+            "player_palm_R": 0.0,
+            "player_foot_R": 0.0
+          }
+        },
+        {
+          "frame": 36,
+          "local_drift_m": 5e-07,
+          "target": [
+            2.50181,
+            2.93617,
+            0.71961
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 4e-07,
+            "player_foot_L": 4e-07,
+            "player_palm_R": 5e-07,
+            "player_foot_R": 5e-07
+          }
+        },
+        {
+          "frame": 48,
+          "local_drift_m": 4e-07,
+          "target": [
+            2.54546,
+            2.91613,
+            0.67556
+          ],
+          "measured_contact_error_m": {
+            "player_palm_L": 4e-07,
+            "player_foot_L": 3e-07,
+            "player_palm_R": 6e-07,
+            "player_foot_R": 3e-07
+          }
+        }
+      ],
+      "review_contact_samples": [
+        {
+          "limb": "wrist_L",
+          "time": 0.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.02083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.02083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.02083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.02083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.04167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.04167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.04167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.04167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.0625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.0625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.0625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.0625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.08333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.08333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.08333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.08333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.10417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.10417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.10417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.10417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.14583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.14583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.14583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.14583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.16667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.16667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.16667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.16667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.1875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.1875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.1875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.1875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.20833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.20833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.20833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.20833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.22917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.22917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.22917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.22917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.25,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.25,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.25,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.25,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.27083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.27083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.27083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.27083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.29167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.29167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.29167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.29167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.3125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.3125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.3125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.3125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.33333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.33333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.33333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.33333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.35417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.35417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.35417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.35417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.39583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.39583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.39583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.39583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.41667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.41667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.41667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.41667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.4375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.4375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.4375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.4375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.45833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.45833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.45833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.45833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.47917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.47917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.47917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.47917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.5,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.5,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.5,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.5,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.52083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.52083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.52083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.52083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.54167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.54167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.54167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.54167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.5625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.5625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.5625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.5625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.58333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.58333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.58333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.58333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.60417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.60417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.60417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.60417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.625,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.64583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.64583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.64583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.64583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.66667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.66667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.66667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.66667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.6875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.6875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.6875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.6875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.70833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.70833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.70833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.70833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.72917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.72917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.72917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.72917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.75,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.75,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.75,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.75,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.77083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.77083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.77083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.77083,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.79167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.79167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.79167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.79167,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.8125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.8125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.8125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.8125,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.83333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.83333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.83333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.83333,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.85417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.85417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.85417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.85417,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.875,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.89583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.89583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.89583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.89583,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.91667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.91667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.91667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.91667,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.9375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.9375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.9375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.9375,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.95833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.95833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.95833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.95833,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 0.97917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 0.97917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 0.97917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 0.97917,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_L",
+          "time": 1.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_L",
+          "time": 1.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "wrist_R",
+          "time": 1.0,
+          "error_m": 0.0
+        },
+        {
+          "limb": "ankle_R",
+          "time": 1.0,
+          "error_m": 0.0
+        }
+      ],
+      "review_max_contact_error_m": 7e-07,
+      "verification_scope": "Mechanical mount drift and four evaluated body contact nodes in the editable reference."
+    },
+    {
+      "id": "synchronized_glory_kill",
+      "source": "source/reviews/synchronized_glory_kill.blend",
+      "previews": [
+        "previews/synchronized_glory_kill_014.png",
+        "previews/synchronized_glory_kill_022.png",
+        "previews/synchronized_glory_kill_027.png",
+        "previews/synchronized_glory_kill_052.png"
+      ],
+      "cameras": [
+        "Wide establishing",
+        "Close combat",
+        "Low boss",
+        "Tracking",
+        "Slow-motion impact",
+        "Overhead collapse",
+        "First-person"
+      ],
+      "execution_pair": "rc_gk_brute_brute_front_core_excision",
+      "events": {
+        "contact": 14,
+        "impact": 22,
+        "release": 27,
+        "complete": 33
+      },
+      "synchronized_cast": [
+        "replay_player_body",
+        "brute",
+        "swarmer",
+        "swarmer"
+      ]
+    }
+  ]
+}

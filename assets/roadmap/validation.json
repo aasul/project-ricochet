@@ -1,0 +1,1366 @@
+{
+  "validated": 167,
+  "errors": [
+    "Unfinished roadmap coverage: industrial_fans, predator, berserker, colossus, mimic, pursuer, wall_jump_meteor, grapple_stack, parry_dash, glory_grapple, wall_run_melee, meteor_debris, collective, leviathan, hunter, reactor, reflection, architect, procedural_variation, replay_player"
+  ],
+  "unfinished_coverage": [
+    "industrial_fans",
+    "predator",
+    "berserker",
+    "colossus",
+    "mimic",
+    "pursuer",
+    "wall_jump_meteor",
+    "grapple_stack",
+    "parry_dash",
+    "glory_grapple",
+    "wall_run_melee",
+    "meteor_debris",
+    "collective",
+    "leviathan",
+    "hunter",
+    "reactor",
+    "reflection",
+    "architect",
+    "procedural_variation",
+    "replay_player"
+  ],
+  "assets": [
+    {
+      "id": "evolution_berserker",
+      "triangles": 3240,
+      "proxy_triangles": 12,
+      "clips": 94,
+      "new_clips": 8,
+      "bytes": 1751384
+    },
+    {
+      "id": "boss_hunter",
+      "triangles": 3744,
+      "proxy_triangles": 12,
+      "clips": 52,
+      "new_clips": 11,
+      "bytes": 1318468
+    },
+    {
+      "id": "boss_reflection",
+      "triangles": 1508,
+      "proxy_triangles": 12,
+      "clips": 58,
+      "new_clips": 17,
+      "bytes": 820548
+    },
+    {
+      "id": "boss_reactor",
+      "triangles": 2300,
+      "proxy_triangles": 48,
+      "clips": 9,
+      "new_clips": 9,
+      "bytes": 380244
+    },
+    {
+      "id": "boss_architect",
+      "triangles": 5680,
+      "proxy_triangles": 12,
+      "clips": 50,
+      "new_clips": 9,
+      "bytes": 1586996
+    },
+    {
+      "id": "arena_hunter_vertical",
+      "triangles": 2352,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 400764
+    },
+    {
+      "id": "boss_reactor_wreck",
+      "triangles": 1288,
+      "proxy_triangles": 24,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 248956
+    },
+    {
+      "id": "architect_arena_wall",
+      "triangles": 196,
+      "proxy_triangles": 12,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 184528
+    },
+    {
+      "id": "architect_arena_wall_damaged",
+      "triangles": 100,
+      "proxy_triangles": 24,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 173764
+    },
+    {
+      "id": "architect_arena_platform",
+      "triangles": 420,
+      "proxy_triangles": 12,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 197544
+    },
+    {
+      "id": "architect_arena_platform_damaged",
+      "triangles": 112,
+      "proxy_triangles": 24,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 174116
+    },
+    {
+      "id": "architect_arena_bridge",
+      "triangles": 364,
+      "proxy_triangles": 12,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 195484
+    },
+    {
+      "id": "architect_arena_bridge_damaged",
+      "triangles": 132,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 94296
+    },
+    {
+      "id": "architect_arena_pillar",
+      "triangles": 276,
+      "proxy_triangles": 12,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 192908
+    },
+    {
+      "id": "architect_arena_pillar_damaged",
+      "triangles": 196,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 100728
+    },
+    {
+      "id": "architect_arena_barrier",
+      "triangles": 252,
+      "proxy_triangles": 12,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 23612
+    },
+    {
+      "id": "architect_arena_barrier_damaged",
+      "triangles": 256,
+      "proxy_triangles": 24,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 19244
+    },
+    {
+      "id": "foundry_bridge_release_body",
+      "triangles": 2440,
+      "proxy_triangles": 36,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 317396
+    },
+    {
+      "id": "roadmap_bridge_collapse",
+      "triangles": 588,
+      "proxy_triangles": 60,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 203416
+    },
+    {
+      "id": "foundry_machinery_release_body",
+      "triangles": 2052,
+      "proxy_triangles": 48,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 296876
+    },
+    {
+      "id": "roadmap_machinery_collapse",
+      "triangles": 476,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 112884
+    },
+    {
+      "id": "boss_collective_command",
+      "triangles": 1396,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 308364
+    },
+    {
+      "id": "player_combination_gauntlets",
+      "triangles": 1808,
+      "proxy_triangles": 0,
+      "clips": 182,
+      "new_clips": 22,
+      "bytes": 3101400
+    },
+    {
+      "id": "enemy_combination_swarmer",
+      "triangles": 972,
+      "proxy_triangles": 12,
+      "clips": 97,
+      "new_clips": 10,
+      "bytes": 1261464
+    },
+    {
+      "id": "foundry_contract_terminal_overload",
+      "triangles": 1092,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 261664
+    },
+    {
+      "id": "foundry_contract_terminal_containment_breach",
+      "triangles": 1132,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 264188
+    },
+    {
+      "id": "foundry_contract_terminal_last_stand",
+      "triangles": 1112,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 262948
+    },
+    {
+      "id": "foundry_contract_terminal_unstable_gravity",
+      "triangles": 1132,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 264216
+    },
+    {
+      "id": "foundry_contract_terminal_no_escape",
+      "triangles": 1132,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 264220
+    },
+    {
+      "id": "contract_fixture_blood",
+      "triangles": 260,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 103092
+    },
+    {
+      "id": "contract_fixture_overload",
+      "triangles": 544,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 119812
+    },
+    {
+      "id": "contract_fixture_containment_breach",
+      "triangles": 372,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 192992
+    },
+    {
+      "id": "contract_fixture_last_stand",
+      "triangles": 260,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 186144
+    },
+    {
+      "id": "contract_fixture_unstable_gravity",
+      "triangles": 216,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 98912
+    },
+    {
+      "id": "contract_fixture_no_escape",
+      "triangles": 196,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 98636
+    },
+    {
+      "id": "challenge_gate_containment_breach",
+      "triangles": 884,
+      "proxy_triangles": 60,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 232852
+    },
+    {
+      "id": "challenge_gate_no_escape",
+      "triangles": 820,
+      "proxy_triangles": 60,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 231008
+    },
+    {
+      "id": "contract_reward_case",
+      "triangles": 616,
+      "proxy_triangles": 24,
+      "clips": 1,
+      "new_clips": 1,
+      "bytes": 214820
+    },
+    {
+      "id": "evolution_symbiote",
+      "triangles": 840,
+      "proxy_triangles": 12,
+      "clips": 15,
+      "new_clips": 15,
+      "bytes": 399740
+    },
+    {
+      "id": "evolution_parasite",
+      "triangles": 1132,
+      "proxy_triangles": 12,
+      "clips": 19,
+      "new_clips": 19,
+      "bytes": 549748
+    },
+    {
+      "id": "parasite_host_marker",
+      "triangles": 504,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 32700
+    },
+    {
+      "id": "reactive_barrel_normal",
+      "triangles": 660,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 46872
+    },
+    {
+      "id": "reactive_barrel_damaged",
+      "triangles": 796,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 57500
+    },
+    {
+      "id": "reactive_barrel_ruptured",
+      "triangles": 260,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 103924
+    },
+    {
+      "id": "reactive_pressure_tank_normal",
+      "triangles": 648,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 45536
+    },
+    {
+      "id": "reactive_pressure_tank_damaged",
+      "triangles": 784,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 56160
+    },
+    {
+      "id": "reactive_pressure_tank_ruptured",
+      "triangles": 260,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 103960
+    },
+    {
+      "id": "reactive_chemical_cask_normal",
+      "triangles": 524,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 203008
+    },
+    {
+      "id": "reactive_chemical_cask_damaged",
+      "triangles": 660,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 213640
+    },
+    {
+      "id": "reactive_chemical_cask_ruptured",
+      "triangles": 260,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 103744
+    },
+    {
+      "id": "reactive_warning_beacon",
+      "triangles": 148,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 12540
+    },
+    {
+      "id": "rupture_fragment_red",
+      "triangles": 36,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4588
+    },
+    {
+      "id": "rupture_fragment_yellow",
+      "triangles": 36,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4592
+    },
+    {
+      "id": "rupture_fragment_oxide",
+      "triangles": 36,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 86860
+    },
+    {
+      "id": "suspended_cargo_rig",
+      "triangles": 600,
+      "proxy_triangles": 24,
+      "clips": 3,
+      "new_clips": 3,
+      "bytes": 218148
+    },
+    {
+      "id": "suspended_cargo_wreck",
+      "triangles": 328,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 189684
+    },
+    {
+      "id": "suspended_reactor_rig",
+      "triangles": 776,
+      "proxy_triangles": 24,
+      "clips": 3,
+      "new_clips": 3,
+      "bytes": 229024
+    },
+    {
+      "id": "suspended_reactor_wreck",
+      "triangles": 504,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 118908
+    },
+    {
+      "id": "suspended_counterweight_rig",
+      "triangles": 520,
+      "proxy_triangles": 24,
+      "clips": 3,
+      "new_clips": 3,
+      "bytes": 297424
+    },
+    {
+      "id": "suspended_counterweight_wreck",
+      "triangles": 248,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 187700
+    },
+    {
+      "id": "power_conduit_switchable",
+      "triangles": 1364,
+      "proxy_triangles": 12,
+      "clips": 5,
+      "new_clips": 5,
+      "bytes": 264148
+    },
+    {
+      "id": "power_conduit_broken",
+      "triangles": 1324,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 251492
+    },
+    {
+      "id": "maintenance_partition_sealed",
+      "triangles": 608,
+      "proxy_triangles": 60,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 297136
+    },
+    {
+      "id": "maintenance_partition_cracked",
+      "triangles": 824,
+      "proxy_triangles": 60,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 310928
+    },
+    {
+      "id": "maintenance_partition_fractured",
+      "triangles": 396,
+      "proxy_triangles": 72,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 280716
+    },
+    {
+      "id": "maintenance_partition_open",
+      "triangles": 328,
+      "proxy_triangles": 72,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 273992
+    },
+    {
+      "id": "maintenance_partition_panel_fragment",
+      "triangles": 80,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 89532
+    },
+    {
+      "id": "forge_press_operable",
+      "triangles": 1380,
+      "proxy_triangles": 60,
+      "clips": 3,
+      "new_clips": 3,
+      "bytes": 267668
+    },
+    {
+      "id": "forge_press_failed",
+      "triangles": 1380,
+      "proxy_triangles": 60,
+      "clips": 1,
+      "new_clips": 1,
+      "bytes": 262012
+    },
+    {
+      "id": "gravity_inverter_operable",
+      "triangles": 2324,
+      "proxy_triangles": 48,
+      "clips": 6,
+      "new_clips": 6,
+      "bytes": 346356
+    },
+    {
+      "id": "gravity_inverter_failed",
+      "triangles": 2324,
+      "proxy_triangles": 48,
+      "clips": 1,
+      "new_clips": 1,
+      "bytes": 328632
+    },
+    {
+      "id": "electrical_arc_strip",
+      "triangles": 396,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 26308
+    },
+    {
+      "id": "pressure_burst_ground_flash",
+      "triangles": 12,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 3872
+    },
+    {
+      "id": "evolution_predator",
+      "triangles": 2116,
+      "proxy_triangles": 12,
+      "clips": 92,
+      "new_clips": 8,
+      "bytes": 1788020
+    },
+    {
+      "id": "evolution_guardian",
+      "triangles": 2324,
+      "proxy_triangles": 12,
+      "clips": 69,
+      "new_clips": 6,
+      "bytes": 1293452
+    },
+    {
+      "id": "evolution_adaptive",
+      "triangles": 1364,
+      "proxy_triangles": 12,
+      "clips": 45,
+      "new_clips": 4,
+      "bytes": 794228
+    },
+    {
+      "id": "evolution_mimic",
+      "triangles": 1496,
+      "proxy_triangles": 12,
+      "clips": 52,
+      "new_clips": 11,
+      "bytes": 799892
+    },
+    {
+      "id": "evolution_colossus_support",
+      "triangles": 1396,
+      "proxy_triangles": 12,
+      "clips": 90,
+      "new_clips": 3,
+      "bytes": 1385196
+    },
+    {
+      "id": "conduit_floor_inactive",
+      "triangles": 836,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219688
+    },
+    {
+      "id": "conduit_floor_powered",
+      "triangles": 836,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219892
+    },
+    {
+      "id": "suspension_severed_cable",
+      "triangles": 432,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 112124
+    },
+    {
+      "id": "breakable_concrete_bulkhead_closed",
+      "triangles": 260,
+      "proxy_triangles": 48,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 192516
+    },
+    {
+      "id": "breakable_concrete_bulkhead_cracked",
+      "triangles": 260,
+      "proxy_triangles": 48,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 192524
+    },
+    {
+      "id": "breakable_concrete_bulkhead_fractured",
+      "triangles": 220,
+      "proxy_triangles": 60,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 185792
+    },
+    {
+      "id": "breakable_concrete_bulkhead_open",
+      "triangles": 384,
+      "proxy_triangles": 36,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 191304
+    },
+    {
+      "id": "bulkhead_concrete_shard",
+      "triangles": 98,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 9900
+    },
+    {
+      "id": "reactor_interlock_fragment",
+      "triangles": 100,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 173880
+    },
+    {
+      "id": "boss_leviathan",
+      "triangles": 5316,
+      "proxy_triangles": 408,
+      "clips": 10,
+      "new_clips": 10,
+      "bytes": 885724
+    },
+    {
+      "id": "boss_leviathan_breached_l",
+      "triangles": 4808,
+      "proxy_triangles": 324,
+      "clips": 10,
+      "new_clips": 10,
+      "bytes": 852608
+    },
+    {
+      "id": "boss_leviathan_breached_r",
+      "triangles": 4808,
+      "proxy_triangles": 324,
+      "clips": 10,
+      "new_clips": 10,
+      "bytes": 852588
+    },
+    {
+      "id": "boss_leviathan_shell_fragment",
+      "triangles": 92,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 90088
+    },
+    {
+      "id": "boss_leviathan_wreck",
+      "triangles": 844,
+      "proxy_triangles": 24,
+      "clips": 1,
+      "new_clips": 1,
+      "bytes": 227020
+    },
+    {
+      "id": "foundry_axial_fan_guarded",
+      "triangles": 4528,
+      "proxy_triangles": 60,
+      "clips": 6,
+      "new_clips": 6,
+      "bytes": 496184
+    },
+    {
+      "id": "foundry_axial_fan_exposed",
+      "triangles": 2864,
+      "proxy_triangles": 48,
+      "clips": 6,
+      "new_clips": 6,
+      "bytes": 380132
+    },
+    {
+      "id": "foundry_axial_fan_failed",
+      "triangles": 2820,
+      "proxy_triangles": 48,
+      "clips": 6,
+      "new_clips": 6,
+      "bytes": 375700
+    },
+    {
+      "id": "foundry_axial_fan_blade",
+      "triangles": 40,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4780
+    },
+    {
+      "id": "foundry_contract_terminal_blood",
+      "triangles": 1112,
+      "proxy_triangles": 24,
+      "clips": 7,
+      "new_clips": 7,
+      "bytes": 262904
+    },
+    {
+      "id": "run_corridor_straight",
+      "triangles": 1776,
+      "proxy_triangles": 156,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 365200
+    },
+    {
+      "id": "run_corridor_cross",
+      "triangles": 2000,
+      "proxy_triangles": 156,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 379912
+    },
+    {
+      "id": "run_maintenance_room",
+      "triangles": 2480,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 408244
+    },
+    {
+      "id": "run_challenge_chamber",
+      "triangles": 1888,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 372660
+    },
+    {
+      "id": "run_secret_vault",
+      "triangles": 1776,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 364796
+    },
+    {
+      "id": "run_reward_chamber",
+      "triangles": 1776,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 365368
+    },
+    {
+      "id": "run_traversal_gallery",
+      "triangles": 2592,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 415136
+    },
+    {
+      "id": "run_rare_encounter_bay",
+      "triangles": 2480,
+      "proxy_triangles": 180,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 407292
+    },
+    {
+      "id": "replay_player_body",
+      "triangles": 2132,
+      "proxy_triangles": 12,
+      "clips": 41,
+      "new_clips": 41,
+      "bytes": 888612
+    },
+    {
+      "id": "replay_gear_char_reaper_claws",
+      "triangles": 392,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 38600
+    },
+    {
+      "id": "replay_gear_char_volt_tethers",
+      "triangles": 752,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 60816
+    },
+    {
+      "id": "replay_gear_char_colossus_hammers",
+      "triangles": 568,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 52648
+    },
+    {
+      "id": "replay_gear_char_bastion_shield",
+      "triangles": 448,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 41304
+    },
+    {
+      "id": "replay_gear_char_vulcan_pilebunker",
+      "triangles": 336,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 29736
+    },
+    {
+      "id": "replay_gear_mod_pilebunker_lances",
+      "triangles": 336,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 31548
+    },
+    {
+      "id": "replay_gear_mod_gravity_palms",
+      "triangles": 1464,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 112208
+    },
+    {
+      "id": "replay_gear_mod_arc_knuckles",
+      "triangles": 3800,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 248188
+    },
+    {
+      "id": "rival_pursuer",
+      "triangles": 2918,
+      "proxy_triangles": 12,
+      "clips": 112,
+      "new_clips": 26,
+      "bytes": 1937272
+    },
+    {
+      "id": "pursuer_armor_fragment",
+      "triangles": 40,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 87060
+    },
+    {
+      "id": "rival_pursuer_lod",
+      "triangles": 2208,
+      "proxy_triangles": 0,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 387348
+    },
+    {
+      "id": "roadmap_casting_bay",
+      "triangles": 3196,
+      "proxy_triangles": 84,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 457896
+    },
+    {
+      "id": "foundry_concrete_pier_intact",
+      "triangles": 1220,
+      "proxy_triangles": 84,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 183568
+    },
+    {
+      "id": "foundry_concrete_pier_light_damage",
+      "triangles": 1220,
+      "proxy_triangles": 84,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 183704
+    },
+    {
+      "id": "foundry_concrete_pier_heavy_damage",
+      "triangles": 1428,
+      "proxy_triangles": 36,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 192632
+    },
+    {
+      "id": "foundry_concrete_pier_failure",
+      "triangles": 1060,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 156468
+    },
+    {
+      "id": "foundry_concrete_pier_destroyed",
+      "triangles": 1080,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 159724
+    },
+    {
+      "id": "pier_debris_00",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4152
+    },
+    {
+      "id": "pier_debris_01",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4148
+    },
+    {
+      "id": "pier_debris_02",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4152
+    },
+    {
+      "id": "pier_debris_10",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4156
+    },
+    {
+      "id": "pier_debris_11",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4152
+    },
+    {
+      "id": "pier_debris_12",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4156
+    },
+    {
+      "id": "pier_debris_20",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4148
+    },
+    {
+      "id": "pier_debris_21",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4152
+    },
+    {
+      "id": "pier_debris_22",
+      "triangles": 20,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 4160
+    },
+    {
+      "id": "foundry_hinged_catwalk_intact",
+      "triangles": 2756,
+      "proxy_triangles": 72,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 338888
+    },
+    {
+      "id": "foundry_hinged_catwalk_damaged",
+      "triangles": 2720,
+      "proxy_triangles": 60,
+      "clips": 2,
+      "new_clips": 2,
+      "bytes": 343856
+    },
+    {
+      "id": "foundry_hinged_catwalk_inboard",
+      "triangles": 1264,
+      "proxy_triangles": 36,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 245460
+    },
+    {
+      "id": "foundry_hinged_catwalk_detached_section",
+      "triangles": 1312,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 248448
+    },
+    {
+      "id": "foundry_hinged_catwalk_broken_rail",
+      "triangles": 92,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 90072
+    },
+    {
+      "id": "steel_column_intact",
+      "triangles": 444,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 196044
+    },
+    {
+      "id": "steel_column_light_damage",
+      "triangles": 444,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 196048
+    },
+    {
+      "id": "steel_column_heavy_damage",
+      "triangles": 444,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 196052
+    },
+    {
+      "id": "steel_column_failure",
+      "triangles": 336,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 189140
+    },
+    {
+      "id": "steel_column_destroyed",
+      "triangles": 336,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 189144
+    },
+    {
+      "id": "reactor_support_intact",
+      "triangles": 1576,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 273908
+    },
+    {
+      "id": "reactor_support_light_damage",
+      "triangles": 1576,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 273916
+    },
+    {
+      "id": "reactor_support_heavy_damage",
+      "triangles": 1192,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 247036
+    },
+    {
+      "id": "reactor_support_failure",
+      "triangles": 972,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 233300
+    },
+    {
+      "id": "reactor_support_destroyed",
+      "triangles": 780,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219868
+    },
+    {
+      "id": "cylindrical_support_intact",
+      "triangles": 1176,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 248820
+    },
+    {
+      "id": "cylindrical_support_light_damage",
+      "triangles": 1176,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 248824
+    },
+    {
+      "id": "cylindrical_support_heavy_damage",
+      "triangles": 1080,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 239028
+    },
+    {
+      "id": "cylindrical_support_failure",
+      "triangles": 972,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 232148
+    },
+    {
+      "id": "cylindrical_support_destroyed",
+      "triangles": 780,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 218708
+    },
+    {
+      "id": "reinforced_beam_intact",
+      "triangles": 836,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219892
+    },
+    {
+      "id": "reinforced_beam_light_damage",
+      "triangles": 836,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219896
+    },
+    {
+      "id": "reinforced_beam_heavy_damage",
+      "triangles": 836,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 219896
+    },
+    {
+      "id": "reinforced_beam_failure",
+      "triangles": 336,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 189148
+    },
+    {
+      "id": "reinforced_beam_destroyed",
+      "triangles": 336,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 189152
+    },
+    {
+      "id": "platform_brace_intact",
+      "triangles": 672,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 208948
+    },
+    {
+      "id": "platform_brace_light_damage",
+      "triangles": 672,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 208956
+    },
+    {
+      "id": "platform_brace_heavy_damage",
+      "triangles": 616,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 122400
+    },
+    {
+      "id": "platform_brace_failure",
+      "triangles": 508,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 115492
+    },
+    {
+      "id": "platform_brace_destroyed",
+      "triangles": 508,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 115492
+    },
+    {
+      "id": "steel_column_shear_fragment",
+      "triangles": 44,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 5036
+    },
+    {
+      "id": "reactor_support_shear_fragment",
+      "triangles": 36,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 86876
+    },
+    {
+      "id": "cylindrical_support_shear_fragment",
+      "triangles": 36,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 86880
+    },
+    {
+      "id": "reinforced_beam_shear_fragment",
+      "triangles": 44,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 5040
+    },
+    {
+      "id": "platform_brace_shear_fragment",
+      "triangles": 44,
+      "proxy_triangles": 12,
+      "clips": 0,
+      "new_clips": 0,
+      "bytes": 5040
+    }
+  ]
+}

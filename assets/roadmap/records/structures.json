@@ -1,0 +1,1611 @@
+[
+  {
+    "id": "foundry_concrete_pier_intact",
+    "family": "foundry_concrete_pier",
+    "state": "intact",
+    "file": "models/foundry_concrete_pier_intact.glb",
+    "source": "source/foundry_concrete_pier_intact.blend",
+    "collision_file": "collision/foundry_concrete_pier_intact.glb",
+    "collision": [
+      {
+        "id": "COL_pier",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          -0.0
+        ],
+        "size_m": [
+          1.36,
+          3.2,
+          1.16
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_0",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.95,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.31,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.67,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.03,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.39,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "support_top",
+        "position": [
+          0.0,
+          3.2,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "damage_core",
+        "position": [
+          0.11,
+          1.55,
+          0.48
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "traversal": [
+      {
+        "id": "service_rungs",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "boundary": [
+          [
+            -0.48,
+            0.55,
+            0.743
+          ],
+          [
+            0.48,
+            0.55,
+            0.743
+          ],
+          [
+            0.48,
+            2.48,
+            0.743
+          ],
+          [
+            -0.48,
+            2.48,
+            0.743
+          ]
+        ],
+        "invalidate_on": [
+          "heavy_damage",
+          "failure",
+          "destroyed"
+        ]
+      }
+    ],
+    "supports": "foundry_hinged_catwalk",
+    "debris": [],
+    "damage_region": {
+      "center": [
+        0.0,
+        1.55,
+        -0.0
+      ],
+      "size_m": [
+        1.36,
+        1.45,
+        1.16
+      ]
+    }
+  },
+  {
+    "id": "foundry_concrete_pier_light_damage",
+    "family": "foundry_concrete_pier",
+    "state": "light_damage",
+    "file": "models/foundry_concrete_pier_light_damage.glb",
+    "source": "source/foundry_concrete_pier_light_damage.blend",
+    "collision_file": "collision/foundry_concrete_pier_light_damage.glb",
+    "collision": [
+      {
+        "id": "COL_pier",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.6,
+          -0.0
+        ],
+        "size_m": [
+          1.36,
+          3.2,
+          1.16
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_0",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.95,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_2",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.31,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_3",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.67,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_4",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.03,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rung_5",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.39,
+          0.7
+        ],
+        "size_m": [
+          0.96,
+          0.1,
+          0.1
+        ],
+        "role": "climb",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "support_top",
+        "position": [
+          0.0,
+          3.2,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "damage_core",
+        "position": [
+          0.11,
+          1.55,
+          0.48
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "traversal": [
+      {
+        "id": "service_rungs",
+        "modes": [
+          "climb"
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "boundary": [
+          [
+            -0.48,
+            0.55,
+            0.743
+          ],
+          [
+            0.48,
+            0.55,
+            0.743
+          ],
+          [
+            0.48,
+            2.48,
+            0.743
+          ],
+          [
+            -0.48,
+            2.48,
+            0.743
+          ]
+        ],
+        "invalidate_on": [
+          "heavy_damage",
+          "failure",
+          "destroyed"
+        ]
+      }
+    ],
+    "supports": "foundry_hinged_catwalk",
+    "debris": [],
+    "damage_region": {
+      "center": [
+        0.0,
+        1.55,
+        -0.0
+      ],
+      "size_m": [
+        1.36,
+        1.45,
+        1.16
+      ]
+    }
+  },
+  {
+    "id": "foundry_concrete_pier_heavy_damage",
+    "family": "foundry_concrete_pier",
+    "state": "heavy_damage",
+    "file": "models/foundry_concrete_pier_heavy_damage.glb",
+    "source": "source/foundry_concrete_pier_heavy_damage.blend",
+    "collision_file": "collision/foundry_concrete_pier_heavy_damage.glb",
+    "collision": [
+      {
+        "id": "COL_pier_remnant_0",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.46,
+          -0.0
+        ],
+        "size_m": [
+          1.36,
+          0.9,
+          1.16
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_pier_remnant_1",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          2.62,
+          -0.0
+        ],
+        "size_m": [
+          1.36,
+          1.15,
+          1.16
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_pier_spine",
+        "shape": "cuboid",
+        "position": [
+          -0.45,
+          1.48,
+          -0.0
+        ],
+        "size_m": [
+          0.38,
+          1.28,
+          1.16
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "support_top",
+        "position": [
+          0.0,
+          3.2,
+          -0.0
+        ],
+        "kind": "structural_support",
+        "space": "asset_rest",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "damage_core",
+        "position": [
+          0.11,
+          1.55,
+          0.48
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "supports": "foundry_hinged_catwalk",
+    "debris": [
+      "pier_debris_11",
+      "pier_debris_12"
+    ],
+    "damage_region": {
+      "center": [
+        0.0,
+        1.55,
+        -0.0
+      ],
+      "size_m": [
+        1.36,
+        1.45,
+        1.16
+      ]
+    }
+  },
+  {
+    "id": "foundry_concrete_pier_failure",
+    "family": "foundry_concrete_pier",
+    "state": "failure",
+    "file": "models/foundry_concrete_pier_failure.glb",
+    "source": "source/foundry_concrete_pier_failure.blend",
+    "collision_file": "collision/foundry_concrete_pier_failure.glb",
+    "collision": [
+      {
+        "id": "COL_stump",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.42,
+          -0.0
+        ],
+        "size_m": [
+          1.45,
+          0.84,
+          1.3
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "damage_core",
+        "position": [
+          0.11,
+          1.55,
+          0.48
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "supports": null,
+    "debris": [
+      "pier_debris_10",
+      "pier_debris_20",
+      "pier_debris_11",
+      "pier_debris_21",
+      "pier_debris_12",
+      "pier_debris_22"
+    ],
+    "damage_region": {
+      "center": [
+        0.0,
+        1.55,
+        -0.0
+      ],
+      "size_m": [
+        1.36,
+        1.45,
+        1.16
+      ]
+    }
+  },
+  {
+    "id": "foundry_concrete_pier_destroyed",
+    "family": "foundry_concrete_pier",
+    "state": "destroyed",
+    "file": "models/foundry_concrete_pier_destroyed.glb",
+    "source": "source/foundry_concrete_pier_destroyed.blend",
+    "collision_file": "collision/foundry_concrete_pier_destroyed.glb",
+    "collision": [
+      {
+        "id": "COL_stump",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.42,
+          -0.0
+        ],
+        "size_m": [
+          1.45,
+          0.84,
+          1.3
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "damage_core",
+        "position": [
+          0.11,
+          1.55,
+          0.48
+        ],
+        "kind": "damage_region",
+        "space": "asset_rest"
+      }
+    ],
+    "clips": [],
+    "supports": null,
+    "debris": [
+      "pier_debris_20",
+      "pier_debris_11",
+      "pier_debris_21",
+      "pier_debris_12",
+      "pier_debris_22"
+    ],
+    "damage_region": {
+      "center": [
+        0.0,
+        1.55,
+        -0.0
+      ],
+      "size_m": [
+        1.36,
+        1.45,
+        1.16
+      ]
+    }
+  },
+  {
+    "id": "pier_debris_00",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_00.glb",
+    "source": "source/pier_debris_00.blend",
+    "collision_file": "collision/pier_debris_00.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.4136000000000001,
+          0.7480000000000001,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 816,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_00",
+    "source_position": [
+      -0.465,
+      0.5775,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_01",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_01.glb",
+    "source": "source/pier_debris_01.blend",
+    "collision_file": "collision/pier_debris_01.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.5983999999999999,
+          0.8623999999999999,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1121,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_01",
+    "source_position": [
+      0.025,
+      0.61,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_02",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_02.glb",
+    "source": "source/pier_debris_02.blend",
+    "collision_file": "collision/pier_debris_02.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.4136000000000001,
+          0.8623999999999999,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 765,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_02",
+    "source_position": [
+      0.49,
+      0.5775,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_10",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_10.glb",
+    "source": "source/pier_debris_10.blend",
+    "collision_file": "collision/pier_debris_10.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.49280000000000007,
+          1.2056,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1324,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_10",
+    "source_position": [
+      -0.4425,
+      1.5325,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_11",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_11.glb",
+    "source": "source/pier_debris_11.blend",
+    "collision_file": "collision/pier_debris_11.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.5983999999999999,
+          1.0295999999999998,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1190,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_11",
+    "source_position": [
+      0.0575,
+      1.515,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_12",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_12.glb",
+    "source": "source/pier_debris_12.blend",
+    "collision_file": "collision/pier_debris_12.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.37840000000000007,
+          1.4608,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1119,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_12",
+    "source_position": [
+      0.5,
+      1.6225,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_20",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_20.glb",
+    "source": "source/pier_debris_20.blend",
+    "collision_file": "collision/pier_debris_20.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.49280000000000007,
+          0.9768000000000001,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 904,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_20",
+    "source_position": [
+      -0.46,
+      2.545,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_21",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_21.glb",
+    "source": "source/pier_debris_21.blend",
+    "collision_file": "collision/pier_debris_21.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.66,
+          0.9768000000000001,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 1370,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_21",
+    "source_position": [
+      0.04,
+      2.495,
+      -0.0
+    ]
+  },
+  {
+    "id": "pier_debris_22",
+    "family": "foundry_concrete_pier",
+    "state": "detached",
+    "file": "models/pier_debris_22.glb",
+    "source": "source/pier_debris_22.blend",
+    "collision_file": "collision/pier_debris_22.glb",
+    "collision": [
+      {
+        "id": "COL_chunk",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.37840000000000007,
+          0.8008000000000002,
+          1.0208
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 601,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ],
+    "fracture_slot": "concrete_22",
+    "source_position": [
+      0.5,
+      2.635,
+      -0.0
+    ]
+  },
+  {
+    "id": "foundry_hinged_catwalk_intact",
+    "family": "foundry_hinged_catwalk",
+    "state": "intact",
+    "file": "models/foundry_hinged_catwalk_intact.glb",
+    "source": "source/foundry_hinged_catwalk_intact.blend",
+    "collision_file": "collision/foundry_hinged_catwalk_intact.glb",
+    "collision": [
+      {
+        "id": "COL_deck_inboard",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          1.94,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_deck_outboard",
+        "shape": "cuboid",
+        "position": [
+          3.18,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          2.12,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "deck_split",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_inboard_-0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_outboard_-0.95",
+        "shape": "cuboid",
+        "position": [
+          3.18,
+          0.76,
+          0.95
+        ],
+        "size_m": [
+          2.12,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_split",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_inboard_+0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          -0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_outboard_+0.95",
+        "shape": "cuboid",
+        "position": [
+          3.18,
+          0.76,
+          -0.95
+        ],
+        "size_m": [
+          2.12,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_split",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "hinge_axis",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "kind": "hinge",
+        "space": "node_transform",
+        "bone": "frame",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "support_bearing",
+        "position": [
+          3.6,
+          -0.43,
+          -0.0
+        ],
+        "kind": "structural_bearing",
+        "space": "node_transform",
+        "bone": "deck_split"
+      },
+      {
+        "id": "grapple_end",
+        "position": [
+          4.18,
+          -0.08,
+          -0.0
+        ],
+        "kind": "grapple",
+        "space": "node_transform",
+        "bone": "deck_split"
+      }
+    ],
+    "clips": [],
+    "requires_support": "foundry_concrete_pier",
+    "mass_kg": 910,
+    "center_of_mass": [
+      2.23,
+      -0.1,
+      -0.0
+    ],
+    "detached": [
+      "foundry_hinged_catwalk_detached_section",
+      "foundry_hinged_catwalk_broken_rail"
+    ],
+    "retained_deck": "foundry_hinged_catwalk_inboard",
+    "split_origin": [
+      3.18,
+      0.0,
+      -0.0
+    ],
+    "traversal": [
+      {
+        "id": "catwalk_deck",
+        "modes": [
+          "walk",
+          "mantle"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "boundary": [
+          [
+            0.24,
+            0.015,
+            0.84
+          ],
+          [
+            4.19,
+            0.015,
+            0.84
+          ],
+          [
+            4.19,
+            0.015,
+            -0.84
+          ],
+          [
+            0.24,
+            0.015,
+            -0.84
+          ]
+        ],
+        "invalidate_on": [
+          "support_lost",
+          "deck_detached"
+        ]
+      }
+    ],
+    "movement_bounds_degrees": [
+      0,
+      57
+    ],
+    "runtime_owns_motion": true,
+    "skeleton": "catwalk_hinge",
+    "joints": {
+      "frame": null,
+      "deck_hinge": "frame",
+      "deck_split": "deck_hinge"
+    }
+  },
+  {
+    "id": "foundry_hinged_catwalk_damaged",
+    "family": "foundry_hinged_catwalk",
+    "state": "damaged",
+    "file": "models/foundry_hinged_catwalk_damaged.glb",
+    "source": "source/foundry_hinged_catwalk_damaged.blend",
+    "collision_file": "collision/foundry_hinged_catwalk_damaged.glb",
+    "collision": [
+      {
+        "id": "COL_deck_inboard",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          1.94,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_deck_outboard",
+        "shape": "cuboid",
+        "position": [
+          3.18,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          2.12,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true,
+        "follows": "deck_split",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_inboard_-0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_inboard_+0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          -0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_hinge",
+        "space": "asset_rest"
+      },
+      {
+        "id": "COL_rail_outboard_+0.95",
+        "shape": "cuboid",
+        "position": [
+          3.18,
+          0.76,
+          -0.95
+        ],
+        "size_m": [
+          2.12,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true,
+        "follows": "deck_split",
+        "space": "asset_rest"
+      }
+    ],
+    "sockets": [
+      {
+        "id": "hinge_axis",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "kind": "hinge",
+        "space": "node_transform",
+        "bone": "frame",
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      {
+        "id": "support_bearing",
+        "position": [
+          3.6,
+          -0.43,
+          -0.0
+        ],
+        "kind": "structural_bearing",
+        "space": "node_transform",
+        "bone": "deck_split"
+      },
+      {
+        "id": "grapple_end",
+        "position": [
+          4.18,
+          -0.08,
+          -0.0
+        ],
+        "kind": "grapple",
+        "space": "node_transform",
+        "bone": "deck_split"
+      }
+    ],
+    "clips": [
+      {
+        "id": "hinged_collapse_reference",
+        "source": "source/foundry_hinged_catwalk_damaged.blend",
+        "file": "models/foundry_hinged_catwalk_damaged.glb",
+        "skeleton": "catwalk_hinge",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "reference_only_runtime_hinge_and_detach",
+        "entry_pose": "seated",
+        "exit_pose": "hanging",
+        "event_frames": {
+          "support_lost": 3,
+          "hinge_stop_impact": 29
+        },
+        "events": {
+          "support_lost": 0.125,
+          "hinge_stop_impact": 1.208333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "partial_collapse_reference",
+        "source": "source/foundry_hinged_catwalk_damaged.blend",
+        "file": "models/foundry_hinged_catwalk_damaged.glb",
+        "skeleton": "catwalk_hinge",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "reference_only_runtime_hinge_and_detach",
+        "entry_pose": "seated",
+        "exit_pose": "outboard_drop",
+        "event_frames": {
+          "support_lost": 2,
+          "deck_split": 9
+        },
+        "events": {
+          "support_lost": 0.083333,
+          "deck_split": 0.375
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "requires_support": "foundry_concrete_pier",
+    "mass_kg": 910,
+    "center_of_mass": [
+      2.23,
+      -0.1,
+      -0.0
+    ],
+    "detached": [
+      "foundry_hinged_catwalk_detached_section",
+      "foundry_hinged_catwalk_broken_rail"
+    ],
+    "retained_deck": "foundry_hinged_catwalk_inboard",
+    "split_origin": [
+      3.18,
+      0.0,
+      -0.0
+    ],
+    "traversal": [
+      {
+        "id": "catwalk_deck",
+        "modes": [
+          "walk",
+          "mantle"
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "boundary": [
+          [
+            0.24,
+            0.015,
+            0.84
+          ],
+          [
+            4.19,
+            0.015,
+            0.84
+          ],
+          [
+            4.19,
+            0.015,
+            -0.84
+          ],
+          [
+            0.24,
+            0.015,
+            -0.84
+          ]
+        ],
+        "invalidate_on": [
+          "support_lost",
+          "deck_detached"
+        ]
+      }
+    ],
+    "movement_bounds_degrees": [
+      0,
+      57
+    ],
+    "runtime_owns_motion": true,
+    "skeleton": "catwalk_hinge",
+    "joints": {
+      "frame": null,
+      "deck_hinge": "frame",
+      "deck_split": "deck_hinge"
+    }
+  },
+  {
+    "id": "foundry_hinged_catwalk_inboard",
+    "family": "foundry_hinged_catwalk",
+    "state": "inboard",
+    "file": "models/foundry_hinged_catwalk_inboard.glb",
+    "source": "source/foundry_hinged_catwalk_inboard.blend",
+    "collision_file": "collision/foundry_hinged_catwalk_inboard.glb",
+    "collision": [
+      {
+        "id": "COL_deck_inboard",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          1.94,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rail_-0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_rail_+0.95",
+        "shape": "cuboid",
+        "position": [
+          1.16,
+          0.76,
+          -0.95
+        ],
+        "size_m": [
+          1.94,
+          0.45,
+          0.1
+        ],
+        "role": "guardrail",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 455,
+    "center_of_mass": [
+      1.16,
+      -0.1,
+      -0.0
+    ]
+  },
+  {
+    "id": "foundry_hinged_catwalk_detached_section",
+    "family": "foundry_hinged_catwalk",
+    "state": "detached_section",
+    "file": "models/foundry_hinged_catwalk_detached_section.glb",
+    "source": "source/foundry_hinged_catwalk_detached_section.blend",
+    "collision_file": "collision/foundry_hinged_catwalk_detached_section.glb",
+    "collision": [
+      {
+        "id": "COL_deck",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          -0.13,
+          -0.0
+        ],
+        "size_m": [
+          2.12,
+          0.29,
+          2.08
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 455,
+    "center_of_mass": [
+      0.0,
+      -0.1,
+      -0.0
+    ]
+  },
+  {
+    "id": "foundry_hinged_catwalk_broken_rail",
+    "family": "foundry_hinged_catwalk",
+    "state": "broken_rail",
+    "file": "models/foundry_hinged_catwalk_broken_rail.glb",
+    "source": "source/foundry_hinged_catwalk_broken_rail.blend",
+    "collision_file": "collision/foundry_hinged_catwalk_broken_rail.glb",
+    "collision": [
+      {
+        "id": "COL_rail",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          1.32,
+          0.24,
+          0.22
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 21,
+    "center_of_mass": [
+      0.0,
+      -0.05,
+      -0.0
+    ]
+  }
+]

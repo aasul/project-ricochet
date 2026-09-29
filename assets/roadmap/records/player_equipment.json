@@ -1,0 +1,597 @@
+{
+  "assets": [
+    {
+      "id": "replay_gear_char_reaper_claws",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_char_reaper_claws.glb",
+      "source": "source/replay_gear_char_reaper_claws.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/char_reaper_claws.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_char_volt_tethers",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_char_volt_tethers.glb",
+      "source": "source/replay_gear_char_volt_tethers.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/char_volt_tethers.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_char_colossus_hammers",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_char_colossus_hammers.glb",
+      "source": "source/replay_gear_char_colossus_hammers.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/char_colossus_hammers.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_char_bastion_shield",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_char_bastion_shield.glb",
+      "source": "source/replay_gear_char_bastion_shield.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/char_bastion_shield.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_char_vulcan_pilebunker",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_char_vulcan_pilebunker.glb",
+      "source": "source/replay_gear_char_vulcan_pilebunker.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/char_vulcan_pilebunker.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_mod_pilebunker_lances",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_mod_pilebunker_lances.glb",
+      "source": "source/replay_gear_mod_pilebunker_lances.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/mod_pilebunker_lances.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_mod_gravity_palms",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_mod_gravity_palms.glb",
+      "source": "source/replay_gear_mod_gravity_palms.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/mod_gravity_palms.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    },
+    {
+      "id": "replay_gear_mod_arc_knuckles",
+      "family": "replay_equipment",
+      "state": "mounted",
+      "file": "models/replay_gear_mod_arc_knuckles.glb",
+      "source": "source/replay_gear_mod_arc_knuckles.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "device_L",
+          "position": [
+            0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_L",
+          "position": [
+            0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "device_R",
+          "position": [
+            -0.29,
+            0.0,
+            -0.0
+          ],
+          "kind": "equipment_root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "equipment_contact_R",
+          "position": [
+            -0.29343,
+            -0.11554,
+            0.06978
+          ],
+          "kind": "reference_contact",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "first_person_base": "vertical/actors/mod_arc_knuckles.glb",
+      "replay_mounts": [
+        {
+          "node": "device_L",
+          "body_socket": "equipment_wrist_L",
+          "replace_nodes": [
+            "player_gauntlet_L",
+            "player_grapple_hatch"
+          ]
+        },
+        {
+          "node": "device_R",
+          "body_socket": "equipment_wrist_R",
+          "replace_nodes": [
+            "player_gauntlet_R"
+          ]
+        }
+      ],
+      "visual_only": true,
+      "fit_scale": 0.86,
+      "paired_execution_uses_live_contact": true
+    }
+  ],
+  "reviews": [
+    {
+      "id": "replay_alternate_equipment",
+      "source": "source/reviews/replay_alternate_equipment.blend",
+      "previews": [
+        "previews/replay_alternate_equipment_000.png"
+      ]
+    }
+  ]
+}

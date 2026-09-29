@@ -1,0 +1,2 @@
+Unfinished roadmap coverage: industrial_fans, predator, berserker, colossus, mimic, pursuer, wall_jump_meteor, grapple_stack, parry_dash, glory_grapple, wall_run_melee, meteor_debris, collective, leviathan, hunter, reactor, reflection, architect, procedural_variation, replay_player
+167/167 assets validated, 34 review scenes, 359 new clips, 20 open coverage rows

@@ -1,0 +1,1676 @@
+[
+  {
+    "id": "player_combination_gauntlets",
+    "family": "ability_combination",
+    "state": "normal",
+    "file": "models/player_combination_gauntlets.glb",
+    "source": "source/player_combination_gauntlets.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [],
+    "clips": [
+      {
+        "id": "combo_wall_jump_meteor_left",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_left",
+        "exit_pose": "ground",
+        "event_frames": {
+          "wall_foot_push": 4,
+          "wall_release": 7,
+          "slam_telegraph": 13,
+          "impact": 19,
+          "foot_contact": 22
+        },
+        "events": {
+          "wall_foot_push": 0.166667,
+          "wall_release": 0.291667,
+          "slam_telegraph": 0.541667,
+          "impact": 0.791667,
+          "foot_contact": 0.916667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            3
+          ],
+          [
+            23,
+            40
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "impact_surface"
+        ],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_parry_dash_left",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "parry_contact": 3,
+          "redirect": 9,
+          "dash_entry": 10,
+          "counter_impact": 20
+        },
+        "events": {
+          "parry_contact": 0.125,
+          "redirect": 0.375,
+          "dash_entry": 0.416667,
+          "counter_impact": 0.833333
+        },
+        "interruptible_frames": [
+          [
+            4,
+            5
+          ],
+          [
+            22,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_wall_run_melee_left",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 37,
+        "duration_s": 1.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_left",
+        "exit_pose": "ground",
+        "event_frames": {
+          "wall_foot_contact": 4,
+          "wall_release": 9,
+          "impact": 12,
+          "ground_contact": 28
+        },
+        "events": {
+          "wall_foot_contact": 0.166667,
+          "wall_release": 0.375,
+          "impact": 0.5,
+          "ground_contact": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            3
+          ],
+          [
+            18,
+            37
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "landing_surface"
+        ],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_wall_jump_meteor_right",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 40,
+        "duration_s": 1.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_right",
+        "exit_pose": "ground",
+        "event_frames": {
+          "wall_foot_push": 4,
+          "wall_release": 7,
+          "slam_telegraph": 13,
+          "impact": 19,
+          "foot_contact": 22
+        },
+        "events": {
+          "wall_foot_push": 0.166667,
+          "wall_release": 0.291667,
+          "slam_telegraph": 0.541667,
+          "impact": 0.791667,
+          "foot_contact": 0.916667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            3
+          ],
+          [
+            23,
+            40
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "impact_surface"
+        ],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_parry_dash_right",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 30,
+        "duration_s": 1.25,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "parry_contact": 3,
+          "redirect": 9,
+          "dash_entry": 10,
+          "counter_impact": 20
+        },
+        "events": {
+          "parry_contact": 0.125,
+          "redirect": 0.375,
+          "dash_entry": 0.416667,
+          "counter_impact": 0.833333
+        },
+        "interruptible_frames": [
+          [
+            4,
+            5
+          ],
+          [
+            22,
+            30
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_wall_run_melee_right",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 37,
+        "duration_s": 1.541667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_right",
+        "exit_pose": "ground",
+        "event_frames": {
+          "wall_foot_contact": 4,
+          "wall_release": 9,
+          "impact": 12,
+          "ground_contact": 28
+        },
+        "events": {
+          "wall_foot_contact": 0.166667,
+          "wall_release": 0.375,
+          "impact": 0.5,
+          "ground_contact": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            0,
+            3
+          ],
+          [
+            18,
+            37
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "landing_surface"
+        ],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_grapple_support_pull",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 50,
+        "duration_s": 2.083333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "hang_right",
+        "exit_pose": "air",
+        "event_frames": {
+          "aim": 4,
+          "grapple_launch": 14,
+          "tension": 22,
+          "pull": 27,
+          "support_disrupted": 31,
+          "release": 35
+        },
+        "events": {
+          "aim": 0.166667,
+          "grapple_launch": 0.583333,
+          "tension": 0.916667,
+          "pull": 1.125,
+          "support_disrupted": 1.291667,
+          "release": 1.458333
+        },
+        "interruptible_frames": [
+          [
+            0,
+            13
+          ],
+          [
+            35,
+            50
+          ]
+        ],
+        "runtime_ik": [
+          "support_hand_until_grapple_tension",
+          "live_enemy_support_socket"
+        ],
+        "compatible_transitions": [
+          "combo_meteor_debris"
+        ]
+      },
+      {
+        "id": "combo_execution_grapple_followthrough",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_swarmer_front_jaw_rip",
+        "victim_asset": "swarmer",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_swarmer_rear_spine_snap",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_swarmer_rear_spine_snap",
+        "victim_asset": "swarmer",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_brute_brute_front_core_excision",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_brute_brute_front_core_excision",
+        "victim_asset": "brute",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_volatile_orb_orb_core_shove",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_volatile_orb_orb_core_shove",
+        "victim_asset": "volatile_orb",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_stalker_stalker_front_rip",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_stalker_stalker_front_rip",
+        "victim_asset": "enemy_stalker",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_shieldbearer_shieldbearer_front_breach",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_shieldbearer_shieldbearer_front_breach",
+        "victim_asset": "enemy_shieldbearer",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_mortar_mortar_front_turret_crush",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_mortar_mortar_front_turret_crush",
+        "victim_asset": "enemy_mortar",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_siphon_siphon_airborne_core_rip",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_siphon_siphon_airborne_core_rip",
+        "victim_asset": "enemy_siphon",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_splitter_splitter_front_shell_crack",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_splitter_splitter_front_shell_crack",
+        "victim_asset": "enemy_splitter",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_enemy_phaser_phaser_front_visor_shatter",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_enemy_phaser_phaser_front_visor_shatter",
+        "victim_asset": "enemy_phaser",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_boss_warden_boss_front_core_execution",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_boss_warden_boss_front_core_execution",
+        "victim_asset": "boss_warden",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_boss_overlord_boss_airborne_execution",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_boss_overlord_boss_airborne_execution",
+        "victim_asset": "boss_overlord",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_boss_cryo_archon_boss_airborne_execution",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_boss_cryo_archon_boss_airborne_execution",
+        "victim_asset": "boss_cryo_archon",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_corpse_boss_apex_colossus_boss_front_core_execution",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 44,
+        "duration_s": 1.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "execution_complete",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grapple_launch": 7,
+          "corpse_attachment": 11,
+          "pull": 19,
+          "corpse_release": 25,
+          "follow_through": 27
+        },
+        "events": {
+          "grapple_launch": 0.291667,
+          "corpse_attachment": 0.458333,
+          "pull": 0.791667,
+          "corpse_release": 1.041667,
+          "follow_through": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            26,
+            44
+          ]
+        ],
+        "runtime_ik": [
+          "selected_corpse_attachment"
+        ],
+        "execution_pair": "rc_gk_boss_apex_colossus_boss_front_core_execution",
+        "victim_asset": "boss_apex_colossus",
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      },
+      {
+        "id": "combo_meteor_debris",
+        "source": "source/player_combination_gauntlets.blend",
+        "file": "models/player_combination_gauntlets.glb",
+        "skeleton": "player_gauntlets_rig",
+        "fps": 24,
+        "frames": 47,
+        "duration_s": 1.958333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 7,
+          "impact": 12,
+          "foot_contact": 15,
+          "secondary_response": 27
+        },
+        "events": {
+          "telegraph": 0.291667,
+          "impact": 0.5,
+          "foot_contact": 0.625,
+          "secondary_response": 1.125
+        },
+        "interruptible_frames": [
+          [
+            0,
+            6
+          ],
+          [
+            31,
+            47
+          ]
+        ],
+        "runtime_ik": [
+          "ground_contact"
+        ],
+        "compatible_transitions": [
+          "combo_parry_dash_left",
+          "combo_parry_dash_right"
+        ]
+      }
+    ],
+    "base": "vertical/actors/player_gauntlets.glb",
+    "viewmodel_parent_yaw_radians": 3.141592654,
+    "viewmodel_origin": "camera eye",
+    "reference_root": "view_root",
+    "execution_pair": "rc_gk_swarmer_front_jaw_rip",
+    "execution_reference_victim_node": "SOCKET_TorsoBack",
+    "player_starts_after_legacy_execution_complete": true,
+    "reference_effects": [
+      "pressure_burst_ground_flash"
+    ],
+    "skeleton": "player_gauntlets_rig",
+    "joints": {
+      "view_root": null,
+      "shoulder_L": "view_root",
+      "elbow_L": "shoulder_L",
+      "wrist_L": "elbow_L",
+      "grapple_hatch": "wrist_L",
+      "PK_Finger_L_0": "wrist_L",
+      "PK_Finger_L_0_tip": "PK_Finger_L_0",
+      "PK_Finger_L_1": "wrist_L",
+      "PK_Finger_L_1_tip": "PK_Finger_L_1",
+      "PK_Finger_L_2": "wrist_L",
+      "PK_Finger_L_2_tip": "PK_Finger_L_2",
+      "PK_Finger_L_3": "wrist_L",
+      "PK_Finger_L_3_tip": "PK_Finger_L_3",
+      "PK_Thumb_L": "wrist_L",
+      "PK_Thumb_L_tip": "PK_Thumb_L",
+      "shoulder_R": "view_root",
+      "elbow_R": "shoulder_R",
+      "wrist_R": "elbow_R",
+      "PK_Finger_R_0": "wrist_R",
+      "PK_Finger_R_0_tip": "PK_Finger_R_0",
+      "PK_Finger_R_1": "wrist_R",
+      "PK_Finger_R_1_tip": "PK_Finger_R_1",
+      "PK_Finger_R_2": "wrist_R",
+      "PK_Finger_R_2_tip": "PK_Finger_R_2",
+      "PK_Finger_R_3": "wrist_R",
+      "PK_Finger_R_3_tip": "PK_Finger_R_3",
+      "PK_Thumb_R": "wrist_R",
+      "PK_Thumb_R_tip": "PK_Thumb_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "punch_left",
+      "punch_right",
+      "slam_down",
+      "grapple_fire",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_arm_beatdown",
+      "gk_swarmer_clap_crush",
+      "gk_brute_helm_crusher",
+      "gk_brute_arm_breaker",
+      "gk_brute_core_excision",
+      "gk_brute_uppercut_decap",
+      "gk_orb_core_shove",
+      "pin_swarmer_loop",
+      "pin_swarmer_smash",
+      "pin_swarmer_gore",
+      "pin_stalker_loop",
+      "pin_stalker_smash",
+      "pin_stalker_gore",
+      "pin_brute_loop",
+      "pin_brute_smash",
+      "pin_brute_gore",
+      "pin_orb_loop",
+      "pin_orb_gore",
+      "pin_siphon_loop",
+      "pin_siphon_gore",
+      "pin_shield_crush_counter",
+      "pin_mortar_press_counter",
+      "gk_splitter_finisher",
+      "gk_phaser_finisher",
+      "rc_breathe",
+      "rc_walk",
+      "rc_sprint",
+      "rc_strafe_l",
+      "rc_strafe_r",
+      "rc_backpedal",
+      "rc_jump",
+      "rc_fall",
+      "rc_land_light",
+      "rc_land_heavy",
+      "rc_punch_l",
+      "rc_punch_r",
+      "rc_punch_combo",
+      "rc_parry_l",
+      "rc_parry_r",
+      "rc_dash_l",
+      "rc_dash_r",
+      "rc_dash_forward",
+      "rc_dash_back",
+      "rc_grapple_deploy",
+      "rc_grapple_pull",
+      "rc_grapple_release",
+      "rc_meteor_slam",
+      "rc_hurt_l",
+      "rc_hurt_r",
+      "rc_ability",
+      "rc_recovery",
+      "pk_climb_up",
+      "pk_mantle_chest",
+      "pk_surface_approach",
+      "pk_grip_left",
+      "pk_grip_right",
+      "pk_attach_both",
+      "pk_climb_down",
+      "pk_climb_left",
+      "pk_climb_right",
+      "pk_hang",
+      "pk_hang_one_handed",
+      "pk_reach_higher",
+      "pk_reposition_hands",
+      "pk_climb_pull",
+      "pk_pillar_front",
+      "pk_pillar_alternate",
+      "pk_pillar_lateral",
+      "pk_pillar_cylinder",
+      "pk_pillar_next_face",
+      "pk_corner_external",
+      "pk_corner_internal",
+      "pk_pillar_top_reach",
+      "pk_pillar_top_out",
+      "pk_pillar_launch",
+      "pk_grip_fail",
+      "pk_climb_release",
+      "pk_fall_away",
+      "pk_jump_away",
+      "pk_emergency_grab",
+      "pk_missed_grip_recovery",
+      "pk_mantle_low",
+      "pk_mantle_waist",
+      "pk_ledge_overhead",
+      "pk_hang_to_mantle",
+      "pk_running_mantle",
+      "pk_sprinting_mantle",
+      "pk_airborne_ledge",
+      "pk_falling_ledge_recovery",
+      "pk_sideways_ledge",
+      "pk_one_handed_ledge",
+      "pk_grapple_to_ledge",
+      "pk_dash_to_ledge",
+      "pk_ledge_release",
+      "pk_vault_low",
+      "pk_vault_running",
+      "pk_vault_sprinting",
+      "pk_vault_one_handed",
+      "pk_vault_two_handed",
+      "pk_vault_directional",
+      "pk_vault_to_air",
+      "pk_vault_to_land",
+      "pk_wall_run_left_entry",
+      "pk_wall_run_right_entry",
+      "pk_wall_run_left",
+      "pk_wall_run_right",
+      "pk_wall_run_accelerate",
+      "pk_wall_run_release",
+      "pk_wall_run_jump",
+      "pk_wall_run_to_grapple",
+      "pk_wall_run_to_mantle",
+      "pk_wall_run_to_dash",
+      "pk_wall_kick_front",
+      "pk_wall_kick_left",
+      "pk_wall_kick_right",
+      "pk_wall_jump_backward",
+      "pk_wall_jump_upward",
+      "pk_wall_jump_directional",
+      "pk_wall_jump_recovery",
+      "pk_slide_entry",
+      "pk_slide_hold",
+      "pk_slide_left",
+      "pk_slide_right",
+      "pk_slide_recovery",
+      "pk_slide_to_jump",
+      "pk_slide_to_attack",
+      "pk_air_speed",
+      "pk_air_adjust_left",
+      "pk_air_adjust_right",
+      "pk_air_fall",
+      "pk_air_controlled_descent",
+      "pk_land_light",
+      "pk_land_heavy",
+      "pk_land_momentum",
+      "pk_land_to_sprint",
+      "pk_land_to_attack",
+      "pk_pillar_launch_attack",
+      "pk_climb_to_meteor",
+      "pk_wall_run_to_meteor",
+      "pk_wall_jump_melee",
+      "pk_grapple_air",
+      "pk_grapple_hang",
+      "pk_grapple_to_climb",
+      "pk_grapple_to_mantle",
+      "pk_climb_to_dash",
+      "pk_air_parry",
+      "pk_air_melee_left",
+      "pk_air_melee_right",
+      "pk_hang_guard_right",
+      "pk_elevated_glory_entry",
+      "pk_air_glory_entry",
+      "pk_traversal_interrupt"
+    ]
+  },
+  {
+    "id": "enemy_combination_swarmer",
+    "family": "ability_combination",
+    "state": "normal",
+    "file": "models/enemy_combination_swarmer.glb",
+    "source": "source/enemy_combination_swarmer.blend",
+    "collision_file": "collision/enemy_combination_swarmer.glb",
+    "collision": [
+      {
+        "id": "COL_swarmer_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.59,
+          -0.0
+        ],
+        "size_m": [
+          0.71,
+          1.18,
+          0.56
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "electric_contact",
+        "position": [
+          0.0,
+          0.77,
+          0.23
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "torso"
+      }
+    ],
+    "clips": [
+      {
+        "id": "combo_stack_support_disrupted_left",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "support",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "support_loss": 5,
+          "support_release": 11,
+          "ragdoll": 22
+        },
+        "events": {
+          "support_loss": 0.208333,
+          "support_release": 0.458333,
+          "ragdoll": 0.916667
+        },
+        "interruptible_frames": [
+          [
+            22,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_stack_support_disrupted_right",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "support",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "support_loss": 5,
+          "support_release": 11,
+          "ragdoll": 22
+        },
+        "events": {
+          "support_loss": 0.208333,
+          "support_release": 0.458333,
+          "ragdoll": 0.916667
+        },
+        "interruptible_frames": [
+          [
+            22,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_stack_fall_transition_left",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "support",
+        "exit_pose": "fall",
+        "event_frames": {
+          "contact_release": 4,
+          "ragdoll": 19
+        },
+        "events": {
+          "contact_release": 0.166667,
+          "ragdoll": 0.791667
+        },
+        "interruptible_frames": [
+          [
+            19,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_stack_fall_transition_right",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "support",
+        "exit_pose": "fall",
+        "event_frames": {
+          "contact_release": 4,
+          "ragdoll": 19
+        },
+        "events": {
+          "contact_release": 0.166667,
+          "ragdoll": 0.791667
+        },
+        "interruptible_frames": [
+          [
+            19,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_debris_knockback_left",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "air",
+        "event_frames": {
+          "impact": 4,
+          "ragdoll": 18
+        },
+        "events": {
+          "impact": 0.166667,
+          "ragdoll": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_debris_knockback_right",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "air",
+        "event_frames": {
+          "impact": 4,
+          "ragdoll": 18
+        },
+        "events": {
+          "impact": 0.166667,
+          "ragdoll": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_electrical_stagger_left",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "arc_contact": 3,
+          "stagger": 5,
+          "stagger_clear": 16
+        },
+        "events": {
+          "arc_contact": 0.125,
+          "stagger": 0.208333,
+          "stagger_clear": 0.666667
+        },
+        "interruptible_frames": [
+          [
+            16,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "combo_debris_knockback_left",
+          "combo_debris_knockback_right",
+          "combo_electrical_stagger_left",
+          "combo_electrical_stagger_right",
+          "combo_electrical_ragdoll_left",
+          "combo_electrical_ragdoll_right"
+        ]
+      },
+      {
+        "id": "combo_electrical_stagger_right",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "arc_contact": 3,
+          "stagger": 5,
+          "stagger_clear": 16
+        },
+        "events": {
+          "arc_contact": 0.125,
+          "stagger": 0.208333,
+          "stagger_clear": 0.666667
+        },
+        "interruptible_frames": [
+          [
+            16,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "combo_debris_knockback_left",
+          "combo_debris_knockback_right",
+          "combo_electrical_stagger_left",
+          "combo_electrical_stagger_right",
+          "combo_electrical_ragdoll_left",
+          "combo_electrical_ragdoll_right"
+        ]
+      },
+      {
+        "id": "combo_electrical_ragdoll_left",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 28,
+        "duration_s": 1.166667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "arc_contact": 4,
+          "stagger": 7,
+          "ragdoll": 28
+        },
+        "events": {
+          "arc_contact": 0.166667,
+          "stagger": 0.291667,
+          "ragdoll": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            28,
+            28
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "combo_electrical_ragdoll_right",
+        "source": "source/enemy_combination_swarmer.blend",
+        "file": "models/enemy_combination_swarmer.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 28,
+        "duration_s": 1.166667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "arc_contact": 4,
+          "stagger": 7,
+          "ragdoll": 28
+        },
+        "events": {
+          "arc_contact": 0.166667,
+          "stagger": 0.291667,
+          "ragdoll": 1.166667
+        },
+        "interruptible_frames": [
+          [
+            28,
+            28
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "base": "vertical/actors/swarmer.glb",
+    "effect_attachment": "electric_contact",
+    "effects": [
+      "electrical_arc_strip",
+      "pressure_burst_ground_flash"
+    ],
+    "paired_support_clip": "combo_grapple_support_pull",
+    "handoff_to_physics": true,
+    "skeleton": "swarmer_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "jaw": "head",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "ankle_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "ankle_R": "knee_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "run",
+      "stagger",
+      "flail",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_arm_beatdown",
+      "gk_swarmer_clap_crush",
+      "pin_swarmer_loop",
+      "pin_swarmer_smash",
+      "pin_swarmer_gore",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_stack_approach",
+      "pk_stack_grab",
+      "pk_stack_place_hands",
+      "pk_stack_step_on",
+      "pk_stack_pull",
+      "pk_stack_over_shoulders",
+      "pk_stack_reposition_feet",
+      "pk_stack_higher_reach",
+      "pk_stack_layer_transition",
+      "pk_stack_platform_exit",
+      "pk_stack_launch",
+      "pk_stack_lost_support",
+      "pk_upper_balance",
+      "pk_upper_reach",
+      "pk_upper_ledge_grab",
+      "pk_upper_lunge",
+      "pk_upper_jump",
+      "pk_upper_attack",
+      "pk_upper_fall",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  }
+]

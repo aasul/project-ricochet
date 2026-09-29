@@ -1,0 +1,1320 @@
+[
+  {
+    "id": "rival_pursuer",
+    "family": "rival_pursuer",
+    "state": "normal",
+    "file": "models/rival_pursuer.glb",
+    "source": "source/rival_pursuer.blend",
+    "collision_file": "collision/rival_pursuer.glb",
+    "collision": [
+      {
+        "id": "COL_pursuer",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.21,
+          -0.0
+        ],
+        "size_m": [
+          1.63,
+          2.61,
+          0.96
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "armor_release_L",
+        "position": [
+          0.91,
+          2.03,
+          0.26
+        ],
+        "kind": "armor_detach",
+        "space": "node_transform",
+        "bone": "shoulder_L"
+      },
+      {
+        "id": "armor_release_R",
+        "position": [
+          -0.91,
+          2.03,
+          0.26
+        ],
+        "kind": "armor_detach",
+        "space": "node_transform",
+        "bone": "shoulder_R"
+      },
+      {
+        "id": "pursuer_tether_muzzle",
+        "position": [
+          0.92,
+          1.055,
+          0.658
+        ],
+        "kind": "grapple_emitter",
+        "space": "node_transform",
+        "bone": "wrist_L"
+      },
+      {
+        "id": "pursuer_vent",
+        "position": [
+          0.0,
+          1.41,
+          -0.82
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "torso"
+      },
+      {
+        "id": "pursuer_chest_damage",
+        "position": [
+          0.0,
+          1.62,
+          0.554
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "torso"
+      }
+    ],
+    "clips": [
+      {
+        "id": "pursuer_idle",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 46,
+        "duration_s": 1.916667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            46
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_stalk",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 35,
+        "duration_s": 1.458333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            35
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_sprint",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "foot_L": 0,
+          "foot_R": 10
+        },
+        "events": {
+          "foot_L": 0.0,
+          "foot_R": 0.416667
+        },
+        "interruptible_frames": [
+          [
+            10,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_pursuit_left",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "pursuit_side": 0
+        },
+        "events": {
+          "pursuit_side": 0.0
+        },
+        "interruptible_frames": [
+          [
+            0,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_pursuit_right",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "pursuit_side": 0
+        },
+        "events": {
+          "pursuit_side": 0.0
+        },
+        "interruptible_frames": [
+          [
+            0,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_climb",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "climb",
+        "exit_pose": "climb",
+        "event_frames": {
+          "grip": 11,
+          "support": 15
+        },
+        "events": {
+          "grip": 0.458333,
+          "support": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            21
+          ]
+        ],
+        "runtime_ik": [
+          "wall_palm",
+          "wall_foot"
+        ],
+        "compatible_transitions": [
+          "pursuer_climb",
+          "pursuer_pillar_traverse"
+        ]
+      },
+      {
+        "id": "pursuer_pillar_traverse",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "climb",
+        "exit_pose": "climb",
+        "event_frames": {
+          "grip": 10,
+          "step": 17
+        },
+        "events": {
+          "grip": 0.416667,
+          "step": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "moving_surface"
+        ],
+        "compatible_transitions": [
+          "pursuer_climb",
+          "pursuer_pillar_traverse"
+        ]
+      },
+      {
+        "id": "pursuer_ledge_grab",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ledge",
+        "event_frames": {
+          "grip": 11
+        },
+        "events": {
+          "grip": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "ledge_hand"
+        ],
+        "compatible_transitions": [
+          "pursuer_mantle"
+        ]
+      },
+      {
+        "id": "pursuer_mantle",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 23,
+        "duration_s": 0.958333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ledge",
+        "exit_pose": "ground",
+        "event_frames": {
+          "grip": 6,
+          "mantle": 13,
+          "release": 19
+        },
+        "events": {
+          "grip": 0.25,
+          "mantle": 0.541667,
+          "release": 0.791667
+        },
+        "interruptible_frames": [
+          [
+            19,
+            23
+          ]
+        ],
+        "runtime_ik": [
+          "ledge_hand",
+          "landing_foot"
+        ],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_wall_run",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "wall",
+        "event_frames": {
+          "foot_contact": 10
+        },
+        "events": {
+          "foot_contact": 0.416667
+        },
+        "interruptible_frames": [
+          [
+            10,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "wall_foot"
+        ],
+        "compatible_transitions": [
+          "pursuer_wall_run",
+          "pursuer_wall_jump"
+        ]
+      },
+      {
+        "id": "pursuer_wall_jump",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "air",
+        "event_frames": {
+          "wall_load": 6,
+          "push_off": 11
+        },
+        "events": {
+          "wall_load": 0.25,
+          "push_off": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "wall_foot"
+        ],
+        "compatible_transitions": [
+          "pursuer_ledge_grab",
+          "pursuer_grapple",
+          "pursuer_airborne_attack",
+          "pursuer_ragdoll_entry"
+        ]
+      },
+      {
+        "id": "pursuer_grapple",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 23,
+        "duration_s": 0.958333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "grapple",
+        "event_frames": {
+          "telegraph": 5,
+          "grapple_launch": 13
+        },
+        "events": {
+          "telegraph": 0.208333,
+          "grapple_launch": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            23
+          ]
+        ],
+        "runtime_ik": [
+          "grapple_anchor"
+        ],
+        "compatible_transitions": []
+      },
+      {
+        "id": "pursuer_airborne_attack",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 23,
+        "duration_s": 0.958333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 5,
+          "impact": 13
+        },
+        "events": {
+          "telegraph": 0.208333,
+          "impact": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            23
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_left_melee",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 11
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_right_melee",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 11
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.458333
+        },
+        "interruptible_frames": [
+          [
+            11,
+            20
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_heavy_melee",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 31,
+        "duration_s": 1.291667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 7,
+          "impact": 17
+        },
+        "events": {
+          "telegraph": 0.291667,
+          "impact": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            31
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_counter",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 12
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_defend",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "guard": 12
+        },
+        "events": {
+          "guard": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            22
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_parry_react",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "parry_contact": 10
+        },
+        "events": {
+          "parry_contact": 0.416667
+        },
+        "interruptible_frames": [
+          [
+            10,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_stagger",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "stagger": 4
+        },
+        "events": {
+          "stagger": 0.166667
+        },
+        "interruptible_frames": [
+          [
+            4,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_injured",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 33,
+        "duration_s": 1.375,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            33
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_reposition",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [
+          [
+            0,
+            27
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_entrance",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 39,
+        "duration_s": 1.625,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "entering",
+        "exit_pose": "ground",
+        "event_frames": {
+          "arrival_cue": 15
+        },
+        "events": {
+          "arrival_cue": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            39
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_idle",
+          "pursuer_stalk",
+          "pursuer_sprint",
+          "pursuer_pursuit_left",
+          "pursuer_pursuit_right",
+          "pursuer_left_melee",
+          "pursuer_right_melee",
+          "pursuer_heavy_melee",
+          "pursuer_counter",
+          "pursuer_defend",
+          "pursuer_parry_react",
+          "pursuer_stagger",
+          "pursuer_injured",
+          "pursuer_reposition",
+          "pursuer_retreat",
+          "pursuer_defeat"
+        ]
+      },
+      {
+        "id": "pursuer_retreat",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 31,
+        "duration_s": 1.291667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "air",
+        "event_frames": {
+          "optional_retreat_push": 25
+        },
+        "events": {
+          "optional_retreat_push": 1.041667
+        },
+        "interruptible_frames": [
+          [
+            25,
+            31
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "pursuer_ledge_grab",
+          "pursuer_grapple",
+          "pursuer_airborne_attack",
+          "pursuer_ragdoll_entry"
+        ]
+      },
+      {
+        "id": "pursuer_defeat",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "defeat": 19,
+          "ragdoll": 35
+        },
+        "events": {
+          "defeat": 0.791667,
+          "ragdoll": 1.458333
+        },
+        "interruptible_frames": [
+          [
+            35,
+            38
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "pursuer_ragdoll_entry",
+        "source": "source/rival_pursuer.blend",
+        "file": "models/rival_pursuer.glb",
+        "skeleton": "brute_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ragdoll",
+        "event_frames": {
+          "ragdoll": 18
+        },
+        "events": {
+          "ragdoll": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      }
+    ],
+    "base": "vertical/actors/brute.glb",
+    "damage_states": {
+      "undamaged": {
+        "hidden": [
+          "pursuer_exposed_drive",
+          "pursuer_scar_mask"
+        ],
+        "pose": "pursuer_idle"
+      },
+      "scored": {
+        "hidden": [
+          "pursuer_exposed_drive"
+        ],
+        "visible": [
+          "pursuer_scar_mask"
+        ]
+      },
+      "exposed": {
+        "hidden": [
+          "pursuer_chest_armor",
+          "pursuer_scar_mask"
+        ],
+        "pose": "pursuer_injured"
+      },
+      "missing_right_shoulder": {
+        "hidden": [
+          "pursuer_shoulder_plate_R"
+        ],
+        "detached": "pursuer_armor_fragment"
+      },
+      "compromised_grapple": {
+        "hidden": [
+          "pursuer_tether_launcher"
+        ],
+        "effect": "pursuer_tether_muzzle"
+      }
+    },
+    "lod": "rival_pursuer_lod",
+    "detached": [
+      "pursuer_armor_fragment"
+    ],
+    "visual_state_scope": "current_run",
+    "retreat_optional": true,
+    "skeleton": "brute_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "wrist_L": "elbow_L",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "wrist_R": "elbow_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "ankle_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "ankle_R": "knee_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "walk",
+      "windup",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_brute_helm_crusher",
+      "gk_brute_arm_breaker",
+      "gk_brute_core_excision",
+      "gk_brute_uppercut_decap",
+      "pin_brute_loop",
+      "pin_brute_smash",
+      "pin_brute_gore",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_stack_approach",
+      "pk_stack_grab",
+      "pk_stack_place_hands",
+      "pk_stack_step_on",
+      "pk_stack_pull",
+      "pk_stack_over_shoulders",
+      "pk_stack_reposition_feet",
+      "pk_stack_higher_reach",
+      "pk_stack_layer_transition",
+      "pk_stack_platform_exit",
+      "pk_stack_launch",
+      "pk_stack_lost_support",
+      "pk_upper_balance",
+      "pk_upper_reach",
+      "pk_upper_ledge_grab",
+      "pk_upper_lunge",
+      "pk_upper_jump",
+      "pk_upper_attack",
+      "pk_upper_fall",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  },
+  {
+    "id": "pursuer_armor_fragment",
+    "family": "rival_pursuer",
+    "state": "detached",
+    "file": "models/pursuer_armor_fragment.glb",
+    "source": "source/pursuer_armor_fragment.blend",
+    "collision_file": "collision/pursuer_armor_fragment.glb",
+    "collision": [
+      {
+        "id": "COL_pauldron",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.0,
+          -0.0
+        ],
+        "size_m": [
+          0.7,
+          0.54,
+          0.24
+        ],
+        "role": "solid",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [],
+    "clips": [],
+    "mass_kg": 12,
+    "center_of_mass": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "rival_pursuer_lod",
+    "family": "rival_pursuer",
+    "state": "distance",
+    "file": "models/rival_pursuer_lod.glb",
+    "source": "source/rival_pursuer_lod.blend",
+    "collision_file": null,
+    "collision": [],
+    "sockets": [],
+    "clips": [],
+    "lod_of": "rival_pursuer"
+  }
+]

@@ -1,0 +1,594 @@
+{
+  "assets": [
+    {
+      "id": "foundry_bridge_release_body",
+      "family": "collapse_body",
+      "state": "seated",
+      "file": "models/foundry_bridge_release_body.glb",
+      "source": "source/foundry_bridge_release_body.blend",
+      "collision_file": "collision/foundry_bridge_release_body.glb",
+      "collision": [
+        {
+          "id": "COL_deck",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.22,
+            -0.0
+          ],
+          "size_m": [
+            5.7,
+            0.44,
+            2.08
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_rail_-1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.73,
+            0.95
+          ],
+          "size_m": [
+            5.7,
+            0.55,
+            0.11
+          ],
+          "role": "guardrail",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_rail_1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.73,
+            -0.95
+          ],
+          "size_m": [
+            5.7,
+            0.55,
+            0.11
+          ],
+          "role": "guardrail",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "seat_0",
+          "position": [
+            -1.92,
+            -0.44,
+            -0.0
+          ],
+          "kind": "structural_bearing",
+          "space": "asset_rest"
+        },
+        {
+          "id": "seat_1",
+          "position": [
+            1.92,
+            -0.44,
+            -0.0
+          ],
+          "kind": "structural_bearing",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_edge",
+          "position": [
+            -2.73,
+            -0.08,
+            -0.0
+          ],
+          "kind": "grapple",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "mass_kg": 1050,
+      "center_of_mass": [
+        0.0,
+        -0.1,
+        -0.0
+      ],
+      "motion_owned_by_runtime": true
+    },
+    {
+      "id": "roadmap_bridge_collapse",
+      "family": "collapse_layout",
+      "state": "intact",
+      "file": "models/roadmap_bridge_collapse.glb",
+      "source": "source/roadmap_bridge_collapse.blend",
+      "collision_file": "collision/roadmap_bridge_collapse.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.2,
+            -0.0
+          ],
+          "size_m": [
+            16,
+            0.4,
+            13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_landing_-1",
+          "shape": "cuboid",
+          "position": [
+            -4.3,
+            3.49,
+            -0.0
+          ],
+          "size_m": [
+            2.84,
+            0.3,
+            2.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_permanent_leg_-1",
+          "shape": "cuboid",
+          "position": [
+            -4.3,
+            1.67,
+            -0.0
+          ],
+          "size_m": [
+            0.46,
+            3.33,
+            1.99
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_landing_1",
+          "shape": "cuboid",
+          "position": [
+            4.3,
+            3.49,
+            -0.0
+          ],
+          "size_m": [
+            2.84,
+            0.3,
+            2.42
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_permanent_leg_1",
+          "shape": "cuboid",
+          "position": [
+            4.3,
+            1.67,
+            -0.0
+          ],
+          "size_m": [
+            0.46,
+            3.33,
+            1.99
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "egress_-1",
+          "position": [
+            -6.8,
+            0.02,
+            4.6
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        },
+        {
+          "id": "egress_1",
+          "position": [
+            6.8,
+            0.02,
+            -4.6
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "instances": [
+        {
+          "id": "release_body",
+          "asset": "foundry_bridge_release_body",
+          "origin": [
+            0.0,
+            3.64,
+            -0.0
+          ],
+          "role": "supported_deck"
+        },
+        {
+          "id": "pier_0",
+          "asset": "foundry_concrete_pier_intact",
+          "origin": [
+            -1.92,
+            0.0,
+            -0.0
+          ],
+          "role": "support"
+        },
+        {
+          "id": "pier_1",
+          "asset": "foundry_concrete_pier_intact",
+          "origin": [
+            1.92,
+            0.0,
+            -0.0
+          ],
+          "role": "support"
+        }
+      ],
+      "supports": [
+        {
+          "id": "bearing_0",
+          "provider": "pier_0",
+          "socket": "support_top",
+          "dependent": "release_body",
+          "bearing": "seat_0",
+          "on_failure": "invalidate_and_release"
+        },
+        {
+          "id": "bearing_1",
+          "provider": "pier_1",
+          "socket": "support_top",
+          "dependent": "release_body",
+          "bearing": "seat_1",
+          "on_failure": "invalidate_and_release"
+        }
+      ],
+      "routes": [
+        {
+          "id": "grade_bypass_-1",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              -6.8,
+              0.0,
+              4.6
+            ],
+            [
+              0.0,
+              0.0,
+              4.6
+            ],
+            [
+              6.8,
+              0.0,
+              4.6
+            ]
+          ]
+        },
+        {
+          "id": "grade_bypass_1",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              -6.8,
+              0.0,
+              -4.6
+            ],
+            [
+              0.0,
+              0.0,
+              -4.6
+            ],
+            [
+              6.8,
+              0.0,
+              -4.6
+            ]
+          ]
+        },
+        {
+          "id": "upper_bridge",
+          "required": false,
+          "depends_on": [
+            "bearing_0",
+            "bearing_1"
+          ],
+          "waypoints": [
+            [
+              -5.2,
+              3.64,
+              -0.0
+            ],
+            [
+              5.2,
+              3.64,
+              -0.0
+            ]
+          ]
+        }
+      ],
+      "release_requires": "all_bearings_lost"
+    },
+    {
+      "id": "foundry_machinery_release_body",
+      "family": "collapse_body",
+      "state": "seated",
+      "file": "models/foundry_machinery_release_body.glb",
+      "source": "source/foundry_machinery_release_body.blend",
+      "collision_file": "collision/foundry_machinery_release_body.glb",
+      "collision": [
+        {
+          "id": "COL_deck",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.22,
+            -0.0
+          ],
+          "size_m": [
+            3.3,
+            0.44,
+            2.08
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_rail_-1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.73,
+            0.95
+          ],
+          "size_m": [
+            3.3,
+            0.55,
+            0.11
+          ],
+          "role": "guardrail",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_rail_1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.73,
+            -0.95
+          ],
+          "size_m": [
+            3.3,
+            0.55,
+            0.11
+          ],
+          "role": "guardrail",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_pump",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.75,
+            -0.0
+          ],
+          "size_m": [
+            1.78,
+            1.28,
+            1.39
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "pump_impact",
+          "position": [
+            0.0,
+            0.75,
+            -0.0
+          ],
+          "kind": "impact",
+          "space": "asset_rest"
+        },
+        {
+          "id": "seat_0",
+          "position": [
+            0.0,
+            -0.44,
+            -0.0
+          ],
+          "kind": "structural_bearing",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_edge",
+          "position": [
+            -1.53,
+            -0.08,
+            -0.0
+          ],
+          "kind": "grapple",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "mass_kg": 1360,
+      "center_of_mass": [
+        0.0,
+        0.41,
+        -0.0
+      ],
+      "motion_owned_by_runtime": true
+    },
+    {
+      "id": "roadmap_machinery_collapse",
+      "family": "collapse_layout",
+      "state": "intact",
+      "file": "models/roadmap_machinery_collapse.glb",
+      "source": "source/roadmap_machinery_collapse.blend",
+      "collision_file": "collision/roadmap_machinery_collapse.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.2,
+            -0.0
+          ],
+          "size_m": [
+            16,
+            0.4,
+            13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "egress_-1",
+          "position": [
+            -6.8,
+            0.02,
+            4.6
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        },
+        {
+          "id": "egress_1",
+          "position": [
+            6.8,
+            0.02,
+            -4.6
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "instances": [
+        {
+          "id": "release_body",
+          "asset": "foundry_machinery_release_body",
+          "origin": [
+            0.0,
+            3.64,
+            -0.0
+          ],
+          "role": "supported_deck"
+        },
+        {
+          "id": "pier_0",
+          "asset": "foundry_concrete_pier_intact",
+          "origin": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "role": "support"
+        }
+      ],
+      "supports": [
+        {
+          "id": "bearing_0",
+          "provider": "pier_0",
+          "socket": "support_top",
+          "dependent": "release_body",
+          "bearing": "seat_0",
+          "on_failure": "invalidate_and_release"
+        }
+      ],
+      "routes": [
+        {
+          "id": "grade_bypass_-1",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              -6.8,
+              0.0,
+              4.6
+            ],
+            [
+              0.0,
+              0.0,
+              4.6
+            ],
+            [
+              6.8,
+              0.0,
+              4.6
+            ]
+          ]
+        },
+        {
+          "id": "grade_bypass_1",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              -6.8,
+              0.0,
+              -4.6
+            ],
+            [
+              0.0,
+              0.0,
+              -4.6
+            ],
+            [
+              6.8,
+              0.0,
+              -4.6
+            ]
+          ]
+        }
+      ],
+      "release_requires": "all_bearings_lost"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "bridge_support_collapse",
+      "source": "source/reviews/bridge_support_collapse.blend",
+      "previews": [
+        "previews/bridge_support_collapse_000.png",
+        "previews/bridge_support_collapse_015.png",
+        "previews/bridge_support_collapse_034.png"
+      ]
+    },
+    {
+      "id": "machinery_support_collapse",
+      "source": "source/reviews/machinery_support_collapse.blend",
+      "previews": [
+        "previews/machinery_support_collapse_000.png",
+        "previews/machinery_support_collapse_015.png",
+        "previews/machinery_support_collapse_034.png"
+      ]
+    }
+  ]
+}

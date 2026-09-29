@@ -1,0 +1,1808 @@
+[
+  {
+    "id": "evolution_predator",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_predator.glb",
+    "source": "source/evolution_predator.blend",
+    "collision_file": "collision/evolution_predator.glb",
+    "collision": [
+      {
+        "id": "COL_character",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.69,
+          -0.0
+        ],
+        "size_m": [
+          1.05,
+          1.38,
+          0.73
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "rake_contact_R",
+        "position": [
+          -0.505,
+          0.465,
+          0.627
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "scythe_R"
+      },
+      {
+        "id": "rake_contact_L",
+        "position": [
+          0.505,
+          0.465,
+          0.627
+        ],
+        "kind": "climb_contact",
+        "space": "node_transform",
+        "bone": "scythe_L"
+      }
+    ],
+    "clips": [
+      {
+        "id": "predator_wall_run_left",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "wall",
+        "event_frames": {
+          "wall_foot": 3,
+          "wall_foot_followup": 13
+        },
+        "events": {
+          "wall_foot": 0.125,
+          "wall_foot_followup": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "palm_offset_and_clearance"
+        ],
+        "compatible_transitions": [
+          "predator_wall_run_left",
+          "predator_wall_jump_left",
+          "predator_wall_run_right",
+          "predator_wall_jump_right"
+        ]
+      },
+      {
+        "id": "predator_wall_jump_left",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "air",
+        "event_frames": {
+          "wall_load": 4,
+          "push_off": 10,
+          "release": 12
+        },
+        "events": {
+          "wall_load": 0.166667,
+          "push_off": 0.416667,
+          "release": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot"
+        ],
+        "compatible_transitions": [
+          "predator_lunge_left",
+          "predator_lunge_right",
+          "predator_failed_traverse",
+          "predator_land_attack"
+        ]
+      },
+      {
+        "id": "predator_lunge_left",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "air",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 12
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            21
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "predator_lunge_left",
+          "predator_lunge_right",
+          "predator_failed_traverse",
+          "predator_land_attack"
+        ]
+      },
+      {
+        "id": "predator_wall_run_right",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "wall",
+        "event_frames": {
+          "wall_foot": 3,
+          "wall_foot_followup": 13
+        },
+        "events": {
+          "wall_foot": 0.125,
+          "wall_foot_followup": 0.541667
+        },
+        "interruptible_frames": [
+          [
+            13,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot",
+          "palm_offset_and_clearance"
+        ],
+        "compatible_transitions": [
+          "predator_wall_run_left",
+          "predator_wall_jump_left",
+          "predator_wall_run_right",
+          "predator_wall_jump_right"
+        ]
+      },
+      {
+        "id": "predator_wall_jump_right",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall",
+        "exit_pose": "air",
+        "event_frames": {
+          "wall_load": 4,
+          "push_off": 10,
+          "release": 12
+        },
+        "events": {
+          "wall_load": 0.166667,
+          "push_off": 0.416667,
+          "release": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            18
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot"
+        ],
+        "compatible_transitions": [
+          "predator_lunge_left",
+          "predator_lunge_right",
+          "predator_failed_traverse",
+          "predator_land_attack"
+        ]
+      },
+      {
+        "id": "predator_lunge_right",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "air",
+        "event_frames": {
+          "telegraph": 4,
+          "impact": 12
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "impact": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            21
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "predator_lunge_left",
+          "predator_lunge_right",
+          "predator_failed_traverse",
+          "predator_land_attack"
+        ]
+      },
+      {
+        "id": "predator_failed_traverse",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 19,
+        "duration_s": 0.791667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "fall",
+        "event_frames": {
+          "release": 3,
+          "ragdoll": 18
+        },
+        "events": {
+          "release": 0.125,
+          "ragdoll": 0.75
+        },
+        "interruptible_frames": [
+          [
+            18,
+            19
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": []
+      },
+      {
+        "id": "predator_land_attack",
+        "source": "source/evolution_predator.blend",
+        "file": "models/evolution_predator.glb",
+        "skeleton": "enemy_stalker_rig",
+        "fps": 24,
+        "frames": 20,
+        "duration_s": 0.833333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "foot_contact": 4,
+          "telegraph": 8,
+          "impact": 12
+        },
+        "events": {
+          "foot_contact": 0.166667,
+          "telegraph": 0.333333,
+          "impact": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            20
+          ]
+        ],
+        "runtime_ik": [
+          "moving_ground_foot"
+        ],
+        "compatible_transitions": []
+      }
+    ],
+    "base": "vertical/actors/enemy_stalker.glb",
+    "lod_base": "vertical/actors/lod/enemy_stalker.glb",
+    "inherited_traversal": [
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_climb_attempt",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_attack_above"
+    ],
+    "skeleton": "enemy_stalker_rig",
+    "joints": {
+      "root": null,
+      "thorax": "root",
+      "head": "thorax",
+      "shoulder_L": "thorax",
+      "elbow_L": "shoulder_L",
+      "scythe_L": "elbow_L",
+      "spark_L": "scythe_L",
+      "shoulder_R": "thorax",
+      "elbow_R": "shoulder_R",
+      "scythe_R": "elbow_R",
+      "spark_R": "scythe_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "hock_L": "knee_L",
+      "foot_L": "hock_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "hock_R": "knee_R",
+      "foot_R": "hock_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "move",
+      "attack_windup",
+      "attack_strike",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_stalker_finisher",
+      "pin_stalker_loop",
+      "pin_stalker_smash",
+      "pin_stalker_gore",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_stack_approach",
+      "pk_stack_grab",
+      "pk_stack_place_hands",
+      "pk_stack_step_on",
+      "pk_stack_pull",
+      "pk_stack_over_shoulders",
+      "pk_stack_reposition_feet",
+      "pk_stack_higher_reach",
+      "pk_stack_layer_transition",
+      "pk_stack_platform_exit",
+      "pk_stack_launch",
+      "pk_stack_lost_support",
+      "pk_upper_balance",
+      "pk_upper_reach",
+      "pk_upper_ledge_grab",
+      "pk_upper_lunge",
+      "pk_upper_jump",
+      "pk_upper_attack",
+      "pk_upper_fall",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  },
+  {
+    "id": "evolution_guardian",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_guardian.glb",
+    "source": "source/evolution_guardian.blend",
+    "collision_file": "collision/evolution_guardian.glb",
+    "collision": [
+      {
+        "id": "COL_guardian",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.93,
+          -0.0
+        ],
+        "size_m": [
+          1.1,
+          1.86,
+          0.63
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      },
+      {
+        "id": "COL_shield_field",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "size_m": [
+          5.2,
+          2.0,
+          5.2
+        ],
+        "role": "field_reference",
+        "proxy_mesh": false
+      }
+    ],
+    "sockets": [
+      {
+        "id": "shield_field_origin",
+        "position": [
+          0.36,
+          1.115,
+          0.78
+        ],
+        "kind": "protected_field",
+        "space": "node_transform",
+        "bone": "shield",
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "id": "field_fail_sparks",
+        "position": [
+          0.29,
+          1.66,
+          -0.56
+        ],
+        "kind": "effect",
+        "space": "node_transform",
+        "bone": "torso"
+      }
+    ],
+    "clips": [
+      {
+        "id": "guard_deploy",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "ground",
+        "exit_pose": "guarding",
+        "event_frames": {
+          "telegraph": 4,
+          "shield_deployed": 16
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "shield_deployed": 0.666667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_sustain",
+          "guard_ally_signal",
+          "guard_impact",
+          "guard_break"
+        ]
+      },
+      {
+        "id": "guard_sustain",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "guarding",
+        "exit_pose": "guarding",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_sustain",
+          "guard_ally_signal",
+          "guard_impact",
+          "guard_break"
+        ]
+      },
+      {
+        "id": "guard_ally_signal",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "guarding",
+        "exit_pose": "guarding",
+        "event_frames": {
+          "protection_signal": 11
+        },
+        "events": {
+          "protection_signal": 0.458333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_sustain",
+          "guard_ally_signal",
+          "guard_impact",
+          "guard_break"
+        ]
+      },
+      {
+        "id": "guard_impact",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 15,
+        "duration_s": 0.625,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "guarding",
+        "exit_pose": "guarding",
+        "event_frames": {
+          "impact": 4
+        },
+        "events": {
+          "impact": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_sustain",
+          "guard_ally_signal",
+          "guard_impact",
+          "guard_break"
+        ]
+      },
+      {
+        "id": "guard_break",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "guarding",
+        "exit_pose": "vulnerable",
+        "event_frames": {
+          "guard_failed": 7,
+          "vulnerability_open": 8
+        },
+        "events": {
+          "guard_failed": 0.291667,
+          "vulnerability_open": 0.333333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_recover"
+        ]
+      },
+      {
+        "id": "guard_recover",
+        "source": "source/evolution_guardian.blend",
+        "file": "models/evolution_guardian.glb",
+        "skeleton": "enemy_shieldbearer_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "vulnerable",
+        "exit_pose": "ground",
+        "event_frames": {
+          "vulnerability_end": 21
+        },
+        "events": {
+          "vulnerability_end": 0.875
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "guard_deploy"
+        ]
+      }
+    ],
+    "base": "vertical/actors/enemy_shieldbearer.glb",
+    "protected_volume_id": "COL_shield_field",
+    "lod_base": "vertical/actors/lod/enemy_shieldbearer.glb",
+    "skeleton": "enemy_shieldbearer_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "shield": "elbow_L",
+      "viewport": "shield",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "baton": "elbow_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "boot_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "boot_R": "knee_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "move",
+      "attack_windup",
+      "attack_strike",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_shieldbearer_finisher",
+      "pin_shield_crush_counter",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  },
+  {
+    "id": "evolution_adaptive",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_adaptive.glb",
+    "source": "source/evolution_adaptive.blend",
+    "collision_file": "collision/evolution_adaptive.glb",
+    "collision": [
+      {
+        "id": "COL_adaptive_body",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.85,
+          -0.0
+        ],
+        "size_m": [
+          0.82,
+          1.72,
+          0.51
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "temporary_vulnerability",
+        "position": [
+          0.0,
+          1.15,
+          0.28
+        ],
+        "kind": "damage_region",
+        "space": "node_transform",
+        "bone": "torso"
+      }
+    ],
+    "clips": [
+      {
+        "id": "adapt_deploy",
+        "source": "source/evolution_adaptive.blend",
+        "file": "models/evolution_adaptive.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 21,
+        "duration_s": 0.875,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "ground",
+        "exit_pose": "adapted",
+        "event_frames": {
+          "telegraph": 4,
+          "resistance_shown": 17
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "resistance_shown": 0.708333
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "adapt_sustain",
+          "adapt_chip_impact",
+          "adapt_expire"
+        ]
+      },
+      {
+        "id": "adapt_sustain",
+        "source": "source/evolution_adaptive.blend",
+        "file": "models/evolution_adaptive.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 36,
+        "duration_s": 1.5,
+        "loop": true,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "adapted",
+        "exit_pose": "adapted",
+        "event_frames": {},
+        "events": {},
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "adapt_sustain",
+          "adapt_chip_impact",
+          "adapt_expire"
+        ]
+      },
+      {
+        "id": "adapt_chip_impact",
+        "source": "source/evolution_adaptive.blend",
+        "file": "models/evolution_adaptive.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 14,
+        "duration_s": 0.583333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "adapted",
+        "exit_pose": "adapted",
+        "event_frames": {
+          "armor_impact": 4
+        },
+        "events": {
+          "armor_impact": 0.166667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "adapt_sustain",
+          "adapt_chip_impact",
+          "adapt_expire"
+        ]
+      },
+      {
+        "id": "adapt_expire",
+        "source": "source/evolution_adaptive.blend",
+        "file": "models/evolution_adaptive.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "adapted",
+        "exit_pose": "ground",
+        "event_frames": {
+          "vulnerability_open": 16,
+          "armor_retracted": 24
+        },
+        "events": {
+          "vulnerability_open": 0.666667,
+          "armor_retracted": 1.0
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "adapt_deploy"
+        ]
+      }
+    ],
+    "base": "vertical/actors/enemy_phaser.glb",
+    "channels": [
+      {
+        "id": "strike",
+        "nodes": [
+          "adaptive_strike_L",
+          "adaptive_strike_R"
+        ],
+        "emissive": "hot"
+      },
+      {
+        "id": "velocity",
+        "nodes": [
+          "adaptive_velocity_L",
+          "adaptive_velocity_R"
+        ],
+        "emissive": "roadmap_cyan"
+      },
+      {
+        "id": "field",
+        "nodes": [
+          "adaptive_field_L",
+          "adaptive_field_R"
+        ],
+        "emissive": "roadmap_violet"
+      }
+    ],
+    "modifier_is_temporary": true,
+    "skeleton": "enemy_phaser_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "visor": "torso",
+      "wing_L": "torso",
+      "shoulder_L": "torso",
+      "blade_L": "shoulder_L",
+      "wing_R": "torso",
+      "shoulder_R": "torso",
+      "blade_R": "shoulder_R",
+      "hip_L": "root",
+      "shin_L": "hip_L",
+      "hip_R": "root",
+      "shin_R": "hip_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "move",
+      "attack_windup",
+      "attack_strike",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_phaser_finisher",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat"
+    ]
+  },
+  {
+    "id": "evolution_mimic",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_mimic.glb",
+    "source": "source/evolution_mimic.blend",
+    "collision_file": "collision/evolution_mimic.glb",
+    "collision": [
+      {
+        "id": "COL_mimic",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.87,
+          -0.0
+        ],
+        "size_m": [
+          0.82,
+          1.72,
+          0.53
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "mimic_grapple_origin",
+        "position": [
+          0.44,
+          1.101,
+          0.468
+        ],
+        "kind": "grapple_emitter",
+        "space": "node_transform",
+        "bone": "blade_L"
+      },
+      {
+        "id": "mimic_slam_origin",
+        "position": [
+          0.0,
+          0.29,
+          0.5
+        ],
+        "kind": "impact",
+        "space": "asset_rest"
+      },
+      {
+        "id": "hostile_wall_foot_L",
+        "position": [
+          0.23,
+          0.12,
+          -0.09
+        ],
+        "kind": "wall_foot",
+        "space": "node_transform",
+        "bone": "shin_L",
+        "normal": [
+          1.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "hostile_wall_foot_R",
+        "position": [
+          -0.23,
+          0.12,
+          -0.09
+        ],
+        "kind": "wall_foot",
+        "space": "node_transform",
+        "bone": "shin_R",
+        "normal": [
+          -1.0,
+          0.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "hostile_grapple",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 25,
+        "duration_s": 1.041667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "grapple_tension",
+        "event_frames": {
+          "telegraph": 4,
+          "grapple_launch": 12,
+          "tension": 17
+        },
+        "events": {
+          "telegraph": 0.166667,
+          "grapple_launch": 0.5,
+          "tension": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            25
+          ]
+        ],
+        "runtime_ik": [
+          "grapple_target"
+        ],
+        "compatible_transitions": [
+          "hostile_ability_miss"
+        ]
+      },
+      {
+        "id": "hostile_dash_left",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 2,
+          "dash": 8
+        },
+        "events": {
+          "telegraph": 0.083333,
+          "dash": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "hostile_dash_left",
+          "hostile_dash_right",
+          "hostile_parry"
+        ]
+      },
+      {
+        "id": "hostile_dash_right",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 2,
+          "dash": 8
+        },
+        "events": {
+          "telegraph": 0.083333,
+          "dash": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            16
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "hostile_dash_left",
+          "hostile_dash_right",
+          "hostile_parry"
+        ]
+      },
+      {
+        "id": "hostile_parry",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "ground",
+        "exit_pose": "counter_ready",
+        "event_frames": {
+          "telegraph": 3,
+          "parry_contact": 9
+        },
+        "events": {
+          "telegraph": 0.125,
+          "parry_contact": 0.375
+        },
+        "interruptible_frames": [
+          [
+            9,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "hostile_counter"
+        ]
+      },
+      {
+        "id": "hostile_counter",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 18,
+        "duration_s": 0.75,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "counter_ready",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 3,
+          "impact": 9
+        },
+        "events": {
+          "telegraph": 0.125,
+          "impact": 0.375
+        },
+        "interruptible_frames": [
+          [
+            9,
+            18
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "hostile_dash_left",
+          "hostile_dash_right",
+          "hostile_parry"
+        ]
+      },
+      {
+        "id": "hostile_meteor_slam",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 27,
+        "duration_s": 1.125,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "ground",
+        "event_frames": {
+          "telegraph": 5,
+          "impact": 14,
+          "heavy_land": 17
+        },
+        "events": {
+          "telegraph": 0.208333,
+          "impact": 0.583333,
+          "heavy_land": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            27
+          ]
+        ],
+        "runtime_ik": [
+          "moving_ground_foot"
+        ],
+        "compatible_transitions": [
+          "hostile_dash_left",
+          "hostile_dash_right",
+          "hostile_parry"
+        ]
+      },
+      {
+        "id": "hostile_climb_reach",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "air",
+        "exit_pose": "climb",
+        "event_frames": {
+          "grip": 10,
+          "support": 15
+        },
+        "events": {
+          "grip": 0.416667,
+          "support": 0.625
+        },
+        "interruptible_frames": [
+          [
+            15,
+            22
+          ]
+        ],
+        "runtime_ik": [
+          "wall_climb_hands",
+          "wall_climb_feet"
+        ],
+        "compatible_transitions": [
+          "hostile_wall_release"
+        ]
+      },
+      {
+        "id": "hostile_wall_release",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 16,
+        "duration_s": 0.666667,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "climb",
+        "exit_pose": "air",
+        "event_frames": {
+          "foot_contact": 4,
+          "wall_release": 8
+        },
+        "events": {
+          "foot_contact": 0.166667,
+          "wall_release": 0.333333
+        },
+        "interruptible_frames": [
+          [
+            8,
+            16
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_foot"
+        ],
+        "compatible_transitions": [
+          "hostile_grapple",
+          "hostile_meteor_slam",
+          "hostile_climb_reach"
+        ]
+      },
+      {
+        "id": "hostile_ability_miss",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 17,
+        "duration_s": 0.708333,
+        "loop": false,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "grapple_tension",
+        "exit_pose": "air",
+        "event_frames": {
+          "grip_failed": 9,
+          "release": 12
+        },
+        "events": {
+          "grip_failed": 0.375,
+          "release": 0.5
+        },
+        "interruptible_frames": [
+          [
+            12,
+            17
+          ]
+        ],
+        "runtime_ik": [],
+        "compatible_transitions": [
+          "hostile_grapple",
+          "hostile_meteor_slam",
+          "hostile_climb_reach"
+        ]
+      },
+      {
+        "id": "hostile_wall_run_left",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_left",
+        "exit_pose": "wall_left",
+        "event_frames": {
+          "wall_foot_plant": 0,
+          "wall_foot_release": 14
+        },
+        "events": {
+          "wall_foot_plant": 0.0,
+          "wall_foot_release": 0.583333
+        },
+        "interruptible_frames": [
+          [
+            14,
+            22
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_palm",
+          "wall_side_foot"
+        ],
+        "compatible_transitions": [
+          "hostile_wall_run_left"
+        ]
+      },
+      {
+        "id": "hostile_wall_run_right",
+        "source": "source/evolution_mimic.blend",
+        "file": "models/evolution_mimic.glb",
+        "skeleton": "enemy_phaser_rig",
+        "fps": 24,
+        "frames": 22,
+        "duration_s": 0.916667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "wall_right",
+        "exit_pose": "wall_right",
+        "event_frames": {
+          "wall_foot_plant": 0,
+          "wall_foot_release": 14
+        },
+        "events": {
+          "wall_foot_plant": 0.0,
+          "wall_foot_release": 0.583333
+        },
+        "interruptible_frames": [
+          [
+            14,
+            22
+          ]
+        ],
+        "runtime_ik": [
+          "wall_side_palm",
+          "wall_side_foot"
+        ],
+        "compatible_transitions": [
+          "hostile_wall_run_right"
+        ]
+      }
+    ],
+    "base": "vertical/actors/enemy_phaser.glb",
+    "skeleton": "enemy_phaser_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "visor": "torso",
+      "wing_L": "torso",
+      "shoulder_L": "torso",
+      "blade_L": "shoulder_L",
+      "wing_R": "torso",
+      "shoulder_R": "torso",
+      "blade_R": "shoulder_R",
+      "hip_L": "root",
+      "shin_L": "hip_L",
+      "hip_R": "root",
+      "shin_R": "hip_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "move",
+      "attack_windup",
+      "attack_strike",
+      "stagger",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_phaser_finisher",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat"
+    ]
+  },
+  {
+    "id": "evolution_colossus_support",
+    "family": "enemy_evolution",
+    "state": "normal",
+    "file": "models/evolution_colossus_support.glb",
+    "source": "source/evolution_colossus_support.blend",
+    "collision_file": "collision/evolution_colossus_support.glb",
+    "collision": [
+      {
+        "id": "COL_support_member",
+        "shape": "cuboid",
+        "position": [
+          0.0,
+          0.66,
+          -0.0
+        ],
+        "size_m": [
+          0.78,
+          1.24,
+          0.6
+        ],
+        "role": "character_reference",
+        "proxy_mesh": true
+      }
+    ],
+    "sockets": [
+      {
+        "id": "formation_saddle",
+        "position": [
+          0.0,
+          1.139,
+          -0.393
+        ],
+        "kind": "formation_support",
+        "space": "node_transform",
+        "bone": "torso",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "saddle_foot_R",
+        "position": [
+          -0.15,
+          1.16,
+          -0.393
+        ],
+        "kind": "formation_foot",
+        "space": "node_transform",
+        "bone": "torso",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      },
+      {
+        "id": "saddle_foot_L",
+        "position": [
+          0.15,
+          1.16,
+          -0.393
+        ],
+        "kind": "formation_foot",
+        "space": "node_transform",
+        "bone": "torso",
+        "normal": [
+          0.0,
+          1.0,
+          -0.0
+        ]
+      }
+    ],
+    "clips": [
+      {
+        "id": "saddle_lock",
+        "source": "source/evolution_colossus_support.blend",
+        "file": "models/evolution_colossus_support.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 24,
+        "duration_s": 1.0,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "brace",
+        "exit_pose": "support",
+        "event_frames": {
+          "support_lock": 16
+        },
+        "events": {
+          "support_lock": 0.666667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [
+          "formation_foot",
+          "support_palm"
+        ],
+        "compatible_transitions": [
+          "colossus_load_stride",
+          "colossus_formation_hammer"
+        ]
+      },
+      {
+        "id": "colossus_load_stride",
+        "source": "source/evolution_colossus_support.blend",
+        "file": "models/evolution_colossus_support.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 34,
+        "duration_s": 1.416667,
+        "loop": true,
+        "root_motion": "in_place_actor_motion_owned_by_runtime",
+        "entry_pose": "support",
+        "exit_pose": "support",
+        "event_frames": {
+          "left_support": 0,
+          "right_support": 17
+        },
+        "events": {
+          "left_support": 0.0,
+          "right_support": 0.708333
+        },
+        "interruptible_frames": [
+          [
+            17,
+            34
+          ]
+        ],
+        "runtime_ik": [
+          "formation_foot",
+          "support_palm"
+        ],
+        "compatible_transitions": [
+          "colossus_load_stride",
+          "colossus_formation_hammer"
+        ]
+      },
+      {
+        "id": "colossus_formation_hammer",
+        "source": "source/evolution_colossus_support.blend",
+        "file": "models/evolution_colossus_support.glb",
+        "skeleton": "swarmer_rig",
+        "fps": 24,
+        "frames": 38,
+        "duration_s": 1.583333,
+        "loop": false,
+        "root_motion": "fixed_asset_origin",
+        "entry_pose": "support",
+        "exit_pose": "support",
+        "event_frames": {
+          "telegraph": 6,
+          "strike_commit": 17,
+          "impact": 24,
+          "reset": 34
+        },
+        "events": {
+          "telegraph": 0.25,
+          "strike_commit": 0.708333,
+          "impact": 1.0,
+          "reset": 1.416667
+        },
+        "interruptible_frames": [],
+        "runtime_ik": [
+          "formation_foot",
+          "retained_support_contacts"
+        ],
+        "compatible_transitions": [
+          "colossus_load_stride",
+          "colossus_formation_hammer"
+        ]
+      }
+    ],
+    "base": "vertical/actors/swarmer.glb",
+    "lod_base": "vertical/actors/lod/swarmer.glb",
+    "formation_clips": [
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_overload",
+      "pk_stack_place_hands",
+      "pk_stack_layer_transition",
+      "pk_collapse_partial",
+      "pk_collapse_support_removed",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover"
+    ],
+    "formation_members_are_independent": true,
+    "skeleton": "swarmer_rig",
+    "joints": {
+      "root": null,
+      "torso": "root",
+      "head": "torso",
+      "jaw": "head",
+      "shoulder_L": "torso",
+      "elbow_L": "shoulder_L",
+      "shoulder_R": "torso",
+      "elbow_R": "shoulder_R",
+      "hip_L": "root",
+      "knee_L": "hip_L",
+      "ankle_L": "knee_L",
+      "hip_R": "root",
+      "knee_R": "hip_R",
+      "ankle_R": "knee_R"
+    },
+    "inherited_clips": [
+      "idle",
+      "run",
+      "stagger",
+      "flail",
+      "stagger_glory_ready",
+      "ragdoll_tumble",
+      "ragdoll_wall_splat",
+      "gk_swarmer_jaw_rip",
+      "gk_swarmer_spine_snap",
+      "gk_swarmer_piston_curb",
+      "gk_swarmer_arm_beatdown",
+      "gk_swarmer_clap_crush",
+      "pin_swarmer_loop",
+      "pin_swarmer_smash",
+      "pin_swarmer_gore",
+      "rc_walk",
+      "rc_run",
+      "rc_idle",
+      "rc_turn_l",
+      "rc_turn_r",
+      "rc_attack_windup",
+      "rc_attack_strike",
+      "rc_attack_recover",
+      "rc_hit_l",
+      "rc_hit_r",
+      "rc_hit_front",
+      "rc_hit_back",
+      "rc_heavy_stagger",
+      "rc_glory_ready",
+      "rc_airborne",
+      "rc_knockback",
+      "rc_death",
+      "rc_ragdoll_entry",
+      "pk_elevated_approach",
+      "pk_look_up",
+      "pk_reach_up",
+      "pk_climb_attempt",
+      "pk_ledge_grab",
+      "pk_platform_pull",
+      "pk_elevated_jump",
+      "pk_elevated_land",
+      "pk_climb_fail",
+      "pk_elevated_fall",
+      "pk_air_impact",
+      "pk_attack_above",
+      "pk_attack_after_climb",
+      "pk_climb_to_combat",
+      "pk_brace_wall",
+      "pk_lower_center",
+      "pk_support_crouch",
+      "pk_support_load",
+      "pk_support_hold",
+      "pk_support_shift",
+      "pk_support_balance",
+      "pk_support_overload",
+      "pk_support_impact",
+      "pk_support_stumble",
+      "pk_support_collapse",
+      "pk_stack_approach",
+      "pk_stack_grab",
+      "pk_stack_place_hands",
+      "pk_stack_step_on",
+      "pk_stack_pull",
+      "pk_stack_over_shoulders",
+      "pk_stack_reposition_feet",
+      "pk_stack_higher_reach",
+      "pk_stack_layer_transition",
+      "pk_stack_platform_exit",
+      "pk_stack_launch",
+      "pk_stack_lost_support",
+      "pk_upper_balance",
+      "pk_upper_reach",
+      "pk_upper_ledge_grab",
+      "pk_upper_lunge",
+      "pk_upper_jump",
+      "pk_upper_attack",
+      "pk_upper_fall",
+      "pk_collapse_support_removed",
+      "pk_collapse_knockaway",
+      "pk_collapse_partial",
+      "pk_collapse_full",
+      "pk_collapse_fall_low",
+      "pk_collapse_fall_high",
+      "pk_collapse_collision",
+      "pk_collapse_ragdoll",
+      "pk_collapse_recover",
+      "pk_collapse_to_combat"
+    ]
+  }
+]

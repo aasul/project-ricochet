@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "units": "meters, radians and seconds",
+  "rotation_order": "xyzw quaternion",
+  "authoritative_fields": {
+    "snapshot": ["tick", "clock_seconds", "asset_manifest_version", "entity_states"],
+    "entity": ["entity_id", "asset_id", "root_transform", "linear_velocity", "angular_velocity", "visibility"],
+    "rig": ["skeleton_id", "clip_id", "clip_seconds", "playback_rate", "blend_clip_id", "blend_weight", "bone_overrides"],
+    "appearance": ["material_state_id", "damage_state_ids", "hidden_nodes", "lod_id", "equipped_asset_ids"],
+    "attachment": ["parent_entity_id", "socket_id", "attachment_transform", "support_relationship_id", "ik_target_overrides"],
+    "destruction": ["destruction_state_id", "disabled_colliders", "removed_traversal_ids", "detached_entity_ids"],
+    "effect": ["effect_id", "source_entity_id", "effect_origin_socket", "event_sequence", "start_seconds", "lifetime_seconds"],
+    "highlight": ["event_id", "start_tick", "end_tick", "related_entities", "metric_value", "camera_preset_id"]
+  },
+  "player_visual": "replay_player_body",
+  "source_clock_hz": 24,
+  "formation_entity_rule": "Record the command unit, every member, and every dynamic support edge separately.",
+  "dynamic_geometry_rule": "Capture the active visual/collision variant, live part transforms and persistent attachment changes.",
+  "replay_root_rule": "Interpolate recorded entity transforms and replay recorded clip time. Capture ragdoll transforms and runtime IK targets when they affect presentation.",
+  "effect_rule": "Resolve the stable source socket in the recorded rig pose and deduplicate by event sequence."
+}

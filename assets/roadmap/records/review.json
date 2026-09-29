@@ -1,0 +1,353 @@
+{
+  "assets": [
+    {
+      "id": "roadmap_casting_bay",
+      "family": "arena_reference",
+      "state": "intact",
+      "file": "models/roadmap_casting_bay.glb",
+      "source": "source/roadmap_casting_bay.blend",
+      "collision_file": "collision/roadmap_casting_bay.glb",
+      "collision": [
+        {
+          "id": "COL_grade",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.19,
+            -0.0
+          ],
+          "size_m": [
+            16,
+            0.38,
+            16
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_flank_-1",
+          "shape": "cuboid",
+          "position": [
+            -7.85,
+            2.3,
+            -1.7
+          ],
+          "size_m": [
+            0.3,
+            4.6,
+            12.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_flank_1",
+          "shape": "cuboid",
+          "position": [
+            7.85,
+            2.3,
+            -1.7
+          ],
+          "size_m": [
+            0.3,
+            4.6,
+            12.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_service_bulkhead",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            2.78,
+            -7.84
+          ],
+          "size_m": [
+            16,
+            5.55,
+            0.33
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_independent_landing",
+          "shape": "cuboid",
+          "position": [
+            -6.0,
+            3.49,
+            -1.55
+          ],
+          "size_m": [
+            3.83,
+            0.28,
+            3.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_landing_foot_0.2",
+          "shape": "cuboid",
+          "position": [
+            -6.15,
+            1.74,
+            -0.2
+          ],
+          "size_m": [
+            0.36,
+            3.48,
+            0.38
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_landing_foot_2.9",
+          "shape": "cuboid",
+          "position": [
+            -6.15,
+            1.74,
+            -2.9
+          ],
+          "size_m": [
+            0.36,
+            3.48,
+            0.38
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "bay_entry",
+          "position": [
+            0.0,
+            0.02,
+            7.2
+          ],
+          "kind": "entry",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "west_egress",
+          "position": [
+            -6.2,
+            0.02,
+            4.5
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        },
+        {
+          "id": "east_egress",
+          "position": [
+            6.2,
+            0.02,
+            4.5
+          ],
+          "kind": "egress",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_east",
+          "position": [
+            3.5,
+            0.02,
+            -4.0
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_west",
+          "position": [
+            -5.75,
+            0.02,
+            -5.75
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "instances": [
+        {
+          "id": "bay_support",
+          "asset": "foundry_concrete_pier_intact",
+          "origin": [
+            -0.48,
+            0.0,
+            -1.55
+          ],
+          "role": "support"
+        },
+        {
+          "id": "bay_catwalk",
+          "asset": "foundry_hinged_catwalk_intact",
+          "origin": [
+            -4.08,
+            3.63,
+            -1.55
+          ],
+          "role": "supported_deck"
+        },
+        {
+          "id": "bay_fan",
+          "asset": "foundry_axial_fan_guarded",
+          "origin": [
+            4.55,
+            0.0,
+            -6.46
+          ],
+          "role": "hazard"
+        },
+        {
+          "id": "bay_contract",
+          "asset": "foundry_contract_terminal_blood",
+          "origin": [
+            5.58,
+            0.0,
+            -1.5
+          ],
+          "role": "contract"
+        },
+        {
+          "id": "bay_evolution",
+          "asset": "evolution_berserker",
+          "origin": [
+            2.7,
+            0.0,
+            -2.9
+          ],
+          "role": "enemy_preview"
+        }
+      ],
+      "supports": [
+        {
+          "id": "bearing_a",
+          "provider": "bay_support",
+          "socket": "support_top",
+          "dependent": "bay_catwalk",
+          "bearing": "support_bearing",
+          "retained_hinge": "independent_landing",
+          "on_failure": "invalidate_and_release"
+        }
+      ],
+      "routes": [
+        {
+          "id": "entry_to_east",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              0.0,
+              0.0,
+              7.2
+            ],
+            [
+              4.0,
+              0.0,
+              6.0
+            ],
+            [
+              6.2,
+              0.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "entry_to_west",
+          "required": true,
+          "min_width_m": 2.5,
+          "waypoints": [
+            [
+              0.0,
+              0.0,
+              7.2
+            ],
+            [
+              -4.0,
+              0.0,
+              6.0
+            ],
+            [
+              -6.2,
+              0.0,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "upper_lane",
+          "required": false,
+          "depends_on": [
+            "bearing_a"
+          ],
+          "waypoints": [
+            [
+              -6.2,
+              3.63,
+              -1.55
+            ],
+            [
+              0.07,
+              3.63,
+              -1.55
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "casting_bay",
+      "source": "source/reviews/casting_bay.blend",
+      "previews": [
+        "previews/casting_bay_023.png"
+      ]
+    },
+    {
+      "id": "bay_collapse",
+      "source": "source/reviews/bay_collapse.blend",
+      "previews": [
+        "previews/bay_collapse_004.png",
+        "previews/bay_collapse_017.png",
+        "previews/bay_collapse_031.png"
+      ]
+    },
+    {
+      "id": "pier_damage_progression",
+      "source": "source/reviews/pier_damage_progression.blend",
+      "previews": [
+        "previews/pier_damage_progression_000.png"
+      ]
+    },
+    {
+      "id": "fan_assemblies",
+      "source": "source/reviews/fan_assemblies.blend",
+      "previews": [
+        "previews/fan_assemblies_005.png"
+      ]
+    },
+    {
+      "id": "berserker_rage",
+      "source": "source/reviews/berserker_rage.blend",
+      "previews": [
+        "previews/berserker_rage_000.png",
+        "previews/berserker_rage_021.png",
+        "previews/berserker_rage_035.png"
+      ]
+    }
+  ]
+}

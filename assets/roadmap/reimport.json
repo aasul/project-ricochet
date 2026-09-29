@@ -1,0 +1,1282 @@
+{
+  "blender": "5.3.1",
+  "passed": {
+    "models/evolution_berserker.glb": {
+      "meshes": 20,
+      "actions": 94
+    },
+    "collision/evolution_berserker.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_hunter.glb": {
+      "meshes": 22,
+      "actions": 52
+    },
+    "collision/boss_hunter.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_reflection.glb": {
+      "meshes": 16,
+      "actions": 58
+    },
+    "collision/boss_reflection.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_reactor.glb": {
+      "meshes": 6,
+      "actions": 9
+    },
+    "collision/boss_reactor.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/boss_architect.glb": {
+      "meshes": 29,
+      "actions": 50
+    },
+    "collision/boss_architect.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/arena_hunter_vertical.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "collision/arena_hunter_vertical.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/boss_reactor_wreck.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "collision/boss_reactor_wreck.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/architect_arena_wall.glb": {
+      "meshes": 1,
+      "actions": 2
+    },
+    "collision/architect_arena_wall.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_wall_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/architect_arena_wall_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/architect_arena_platform.glb": {
+      "meshes": 1,
+      "actions": 2
+    },
+    "collision/architect_arena_platform.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_platform_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/architect_arena_platform_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/architect_arena_bridge.glb": {
+      "meshes": 1,
+      "actions": 2
+    },
+    "collision/architect_arena_bridge.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_bridge_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/architect_arena_bridge_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_pillar.glb": {
+      "meshes": 1,
+      "actions": 2
+    },
+    "collision/architect_arena_pillar.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_pillar_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/architect_arena_pillar_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_barrier.glb": {
+      "meshes": 1,
+      "actions": 2
+    },
+    "collision/architect_arena_barrier.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/architect_arena_barrier_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/architect_arena_barrier_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_bridge_release_body.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/foundry_bridge_release_body.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/roadmap_bridge_collapse.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/roadmap_bridge_collapse.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/foundry_machinery_release_body.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/foundry_machinery_release_body.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/roadmap_machinery_collapse.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/roadmap_machinery_collapse.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_collective_command.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/boss_collective_command.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/player_combination_gauntlets.glb": {
+      "meshes": 27,
+      "actions": 182
+    },
+    "models/enemy_combination_swarmer.glb": {
+      "meshes": 14,
+      "actions": 97
+    },
+    "collision/enemy_combination_swarmer.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_overload.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_overload.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_containment_breach.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_containment_breach.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_last_stand.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_last_stand.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_unstable_gravity.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_unstable_gravity.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_no_escape.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_no_escape.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/contract_fixture_blood.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_blood.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/contract_fixture_overload.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_overload.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/contract_fixture_containment_breach.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_containment_breach.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/contract_fixture_last_stand.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_last_stand.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/contract_fixture_unstable_gravity.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_unstable_gravity.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/contract_fixture_no_escape.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/contract_fixture_no_escape.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/challenge_gate_containment_breach.glb": {
+      "meshes": 3,
+      "actions": 2
+    },
+    "collision/challenge_gate_containment_breach.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/challenge_gate_no_escape.glb": {
+      "meshes": 3,
+      "actions": 2
+    },
+    "collision/challenge_gate_no_escape.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/contract_reward_case.glb": {
+      "meshes": 3,
+      "actions": 1
+    },
+    "collision/contract_reward_case.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/evolution_symbiote.glb": {
+      "meshes": 9,
+      "actions": 15
+    },
+    "collision/evolution_symbiote.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_parasite.glb": {
+      "meshes": 13,
+      "actions": 19
+    },
+    "collision/evolution_parasite.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/parasite_host_marker.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_barrel_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactive_barrel_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_barrel_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_barrel_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_barrel_ruptured.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_barrel_ruptured.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_pressure_tank_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactive_pressure_tank_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_pressure_tank_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_pressure_tank_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_pressure_tank_ruptured.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_pressure_tank_ruptured.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_chemical_cask_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactive_chemical_cask_normal.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_chemical_cask_damaged.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_chemical_cask_damaged.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_chemical_cask_ruptured.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/reactive_chemical_cask_ruptured.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactive_warning_beacon.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/rupture_fragment_red.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/rupture_fragment_red.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/rupture_fragment_yellow.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/rupture_fragment_yellow.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/rupture_fragment_oxide.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/rupture_fragment_oxide.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/suspended_cargo_rig.glb": {
+      "meshes": 3,
+      "actions": 3
+    },
+    "collision/suspended_cargo_rig.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/suspended_cargo_wreck.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/suspended_cargo_wreck.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/suspended_reactor_rig.glb": {
+      "meshes": 3,
+      "actions": 3
+    },
+    "collision/suspended_reactor_rig.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/suspended_reactor_wreck.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/suspended_reactor_wreck.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/suspended_counterweight_rig.glb": {
+      "meshes": 3,
+      "actions": 3
+    },
+    "collision/suspended_counterweight_rig.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/suspended_counterweight_wreck.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/suspended_counterweight_wreck.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/power_conduit_switchable.glb": {
+      "meshes": 3,
+      "actions": 5
+    },
+    "collision/power_conduit_switchable.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/power_conduit_broken.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "collision/power_conduit_broken.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/maintenance_partition_sealed.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/maintenance_partition_sealed.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/maintenance_partition_cracked.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/maintenance_partition_cracked.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/maintenance_partition_fractured.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "collision/maintenance_partition_fractured.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "models/maintenance_partition_open.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/maintenance_partition_open.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "models/maintenance_partition_panel_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/maintenance_partition_panel_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/forge_press_operable.glb": {
+      "meshes": 3,
+      "actions": 3
+    },
+    "collision/forge_press_operable.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/forge_press_failed.glb": {
+      "meshes": 3,
+      "actions": 1
+    },
+    "collision/forge_press_failed.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/gravity_inverter_operable.glb": {
+      "meshes": 4,
+      "actions": 6
+    },
+    "collision/gravity_inverter_operable.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/gravity_inverter_failed.glb": {
+      "meshes": 4,
+      "actions": 1
+    },
+    "collision/gravity_inverter_failed.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/electrical_arc_strip.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pressure_burst_ground_flash.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_predator.glb": {
+      "meshes": 22,
+      "actions": 92
+    },
+    "collision/evolution_predator.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_guardian.glb": {
+      "meshes": 18,
+      "actions": 69
+    },
+    "collision/evolution_guardian.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_adaptive.glb": {
+      "meshes": 19,
+      "actions": 45
+    },
+    "collision/evolution_adaptive.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_mimic.glb": {
+      "meshes": 15,
+      "actions": 52
+    },
+    "collision/evolution_mimic.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/evolution_colossus_support.glb": {
+      "meshes": 17,
+      "actions": 90
+    },
+    "collision/evolution_colossus_support.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/conduit_floor_inactive.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/conduit_floor_inactive.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/conduit_floor_powered.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/conduit_floor_powered.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/suspension_severed_cable.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/breakable_concrete_bulkhead_closed.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "collision/breakable_concrete_bulkhead_closed.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/breakable_concrete_bulkhead_cracked.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "collision/breakable_concrete_bulkhead_cracked.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/breakable_concrete_bulkhead_fractured.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "collision/breakable_concrete_bulkhead_fractured.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/breakable_concrete_bulkhead_open.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "collision/breakable_concrete_bulkhead_open.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/bulkhead_concrete_shard.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/bulkhead_concrete_shard.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_interlock_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_interlock_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_leviathan.glb": {
+      "meshes": 27,
+      "actions": 10
+    },
+    "collision/boss_leviathan.glb": {
+      "meshes": 34,
+      "actions": 0
+    },
+    "models/boss_leviathan_breached_l.glb": {
+      "meshes": 27,
+      "actions": 10
+    },
+    "collision/boss_leviathan_breached_l.glb": {
+      "meshes": 27,
+      "actions": 0
+    },
+    "models/boss_leviathan_breached_r.glb": {
+      "meshes": 27,
+      "actions": 10
+    },
+    "collision/boss_leviathan_breached_r.glb": {
+      "meshes": 27,
+      "actions": 0
+    },
+    "models/boss_leviathan_shell_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/boss_leviathan_shell_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/boss_leviathan_wreck.glb": {
+      "meshes": 3,
+      "actions": 1
+    },
+    "collision/boss_leviathan_wreck.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/foundry_axial_fan_guarded.glb": {
+      "meshes": 9,
+      "actions": 6
+    },
+    "collision/foundry_axial_fan_guarded.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/foundry_axial_fan_exposed.glb": {
+      "meshes": 8,
+      "actions": 6
+    },
+    "collision/foundry_axial_fan_exposed.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/foundry_axial_fan_failed.glb": {
+      "meshes": 7,
+      "actions": 6
+    },
+    "collision/foundry_axial_fan_failed.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/foundry_axial_fan_blade.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/foundry_axial_fan_blade.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/foundry_contract_terminal_blood.glb": {
+      "meshes": 5,
+      "actions": 7
+    },
+    "collision/foundry_contract_terminal_blood.glb": {
+      "meshes": 2,
+      "actions": 0
+    },
+    "models/run_corridor_straight.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "collision/run_corridor_straight.glb": {
+      "meshes": 13,
+      "actions": 0
+    },
+    "models/run_corridor_cross.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "collision/run_corridor_cross.glb": {
+      "meshes": 13,
+      "actions": 0
+    },
+    "models/run_maintenance_room.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_maintenance_room.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/run_challenge_chamber.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_challenge_chamber.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/run_secret_vault.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_secret_vault.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/run_reward_chamber.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_reward_chamber.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/run_traversal_gallery.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_traversal_gallery.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/run_rare_encounter_bay.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/run_rare_encounter_bay.glb": {
+      "meshes": 15,
+      "actions": 0
+    },
+    "models/replay_player_body.glb": {
+      "meshes": 16,
+      "actions": 41
+    },
+    "collision/replay_player_body.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/replay_gear_char_reaper_claws.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/replay_gear_char_volt_tethers.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/replay_gear_char_colossus_hammers.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/replay_gear_char_bastion_shield.glb": {
+      "meshes": 4,
+      "actions": 0
+    },
+    "models/replay_gear_char_vulcan_pilebunker.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/replay_gear_mod_pilebunker_lances.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/replay_gear_mod_gravity_palms.glb": {
+      "meshes": 7,
+      "actions": 0
+    },
+    "models/replay_gear_mod_arc_knuckles.glb": {
+      "meshes": 7,
+      "actions": 0
+    },
+    "models/rival_pursuer.glb": {
+      "meshes": 23,
+      "actions": 112
+    },
+    "collision/rival_pursuer.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pursuer_armor_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pursuer_armor_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/rival_pursuer_lod.glb": {
+      "meshes": 24,
+      "actions": 0
+    },
+    "models/roadmap_casting_bay.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/roadmap_casting_bay.glb": {
+      "meshes": 7,
+      "actions": 0
+    },
+    "models/foundry_concrete_pier_intact.glb": {
+      "meshes": 13,
+      "actions": 0
+    },
+    "collision/foundry_concrete_pier_intact.glb": {
+      "meshes": 7,
+      "actions": 0
+    },
+    "models/foundry_concrete_pier_light_damage.glb": {
+      "meshes": 13,
+      "actions": 0
+    },
+    "collision/foundry_concrete_pier_light_damage.glb": {
+      "meshes": 7,
+      "actions": 0
+    },
+    "models/foundry_concrete_pier_heavy_damage.glb": {
+      "meshes": 10,
+      "actions": 0
+    },
+    "collision/foundry_concrete_pier_heavy_damage.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/foundry_concrete_pier_failure.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "collision/foundry_concrete_pier_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/foundry_concrete_pier_destroyed.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "collision/foundry_concrete_pier_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_00.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_00.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_01.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_01.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_02.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_02.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_10.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_10.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_11.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_11.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_12.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_12.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_20.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_20.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_21.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_21.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/pier_debris_22.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/pier_debris_22.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/foundry_hinged_catwalk_intact.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "collision/foundry_hinged_catwalk_intact.glb": {
+      "meshes": 6,
+      "actions": 0
+    },
+    "models/foundry_hinged_catwalk_damaged.glb": {
+      "meshes": 3,
+      "actions": 2
+    },
+    "collision/foundry_hinged_catwalk_damaged.glb": {
+      "meshes": 5,
+      "actions": 0
+    },
+    "models/foundry_hinged_catwalk_inboard.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/foundry_hinged_catwalk_inboard.glb": {
+      "meshes": 3,
+      "actions": 0
+    },
+    "models/foundry_hinged_catwalk_detached_section.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/foundry_hinged_catwalk_detached_section.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/foundry_hinged_catwalk_broken_rail.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/foundry_hinged_catwalk_broken_rail.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_intact.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_light_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_heavy_damage.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_failure.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_destroyed.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/steel_column_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/steel_column_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reactor_support_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reactor_support_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/cylindrical_support_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/cylindrical_support_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/reinforced_beam_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/reinforced_beam_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "models/platform_brace_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    },
+    "collision/platform_brace_shear_fragment.glb": {
+      "meshes": 1,
+      "actions": 0
+    }
+  },
+  "errors": {}
+}

@@ -1,0 +1,49 @@
+{
+  "reviews": [
+    {
+      "id": "container_damage_states",
+      "source": "source/reviews/container_damage_states.blend",
+      "previews": [
+        "previews/container_damage_states_000.png"
+      ]
+    },
+    {
+      "id": "suspension_release",
+      "source": "source/reviews/suspension_release.blend",
+      "previews": [
+        "previews/suspension_release_002.png",
+        "previews/suspension_release_010.png"
+      ]
+    },
+    {
+      "id": "maintenance_reveal",
+      "source": "source/reviews/maintenance_reveal.blend",
+      "previews": [
+        "previews/maintenance_reveal_000.png"
+      ]
+    },
+    {
+      "id": "conduit_discharge",
+      "source": "source/reviews/conduit_discharge.blend",
+      "previews": [
+        "previews/conduit_discharge_003.png"
+      ]
+    },
+    {
+      "id": "press_cycle",
+      "source": "source/reviews/press_cycle.blend",
+      "previews": [
+        "previews/press_cycle_010.png",
+        "previews/press_cycle_036.png",
+        "previews/press_cycle_067.png"
+      ]
+    },
+    {
+      "id": "gravity_field_modes",
+      "source": "source/reviews/gravity_field_modes.blend",
+      "previews": [
+        "previews/gravity_field_modes_012.png"
+      ]
+    }
+  ]
+}

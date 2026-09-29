@@ -1,0 +1,4105 @@
+{
+  "assets": [
+    {
+      "id": "run_corridor_straight",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_corridor_straight.glb",
+      "source": "source/run_corridor_straight.blend",
+      "collision_file": "collision/run_corridor_straight.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            4.6,
+            0.34,
+            8.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -1.9,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            0.7999999999999998,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            1.9,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            0.7999999999999998,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.05,
+            -3.84
+          ],
+          "size_m": [
+            3.0,
+            1.5,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -3.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -1.9,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            0.7999999999999998,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            1.9,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            0.7999999999999998,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.05,
+            3.84
+          ],
+          "size_m": [
+            3.0,
+            1.5,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            3.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            2.14,
+            2.4,
+            2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            2.14,
+            2.4,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            2.14,
+            2.4,
+            -2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -2.14,
+            2.4,
+            2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -2.14,
+            2.4,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -2.14,
+            2.4,
+            -2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -4.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -1.27,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            1.27,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            1.26,
+            0.0,
+            -1.84
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -4.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        4.6,
+        8.0
+      ],
+      "ceiling_clearance_m": 4.8,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": false,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    },
+    {
+      "id": "run_corridor_cross",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_corridor_cross.glb",
+      "source": "source/run_corridor_cross.blend",
+      "collision_file": "collision/run_corridor_cross.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            8.0,
+            0.34,
+            8.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.05,
+            -3.84
+          ],
+          "size_m": [
+            3.0,
+            1.5,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -3.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.05,
+            3.84
+          ],
+          "size_m": [
+            3.0,
+            1.5,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            3.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_return_-1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.4,
+            2.75
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.4,
+            -2.75
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_head",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            4.05,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            1.5,
+            3.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_east",
+          "shape": "cuboid",
+          "position": [
+            3.3,
+            1.59,
+            -0.0
+          ],
+          "size_m": [
+            1.4,
+            3.18,
+            2.83
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_west_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.4,
+            2.75
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_return_1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.4,
+            -2.75
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_head",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            4.05,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            1.5,
+            3.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_west",
+          "shape": "cuboid",
+          "position": [
+            -3.3,
+            1.59,
+            -0.0
+          ],
+          "size_m": [
+            1.4,
+            3.18,
+            2.83
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -4.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "port_east",
+          "position": [
+            4.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            1.0,
+            0.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "port_west",
+          "position": [
+            -4.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            -1.0,
+            0.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -2.97,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            2.97,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            2.96,
+            0.0,
+            -1.84
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -4.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        },
+        {
+          "id": "port_east",
+          "origin": [
+            4.0,
+            0.0,
+            -0.0
+          ],
+          "forward": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_east"
+        },
+        {
+          "id": "port_west",
+          "origin": [
+            -4.0,
+            0.0,
+            -0.0
+          ],
+          "forward": [
+            -1.0,
+            0.0,
+            -0.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_west"
+        }
+      ],
+      "footprint_m": [
+        8.0,
+        8.0
+      ],
+      "ceiling_clearance_m": 4.8,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": false,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south",
+        "COL_port_clear_east",
+        "COL_port_clear_west"
+      ],
+      "props_mounts": [],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    },
+    {
+      "id": "run_maintenance_room",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_maintenance_room.glb",
+      "source": "source/run_maintenance_room.blend",
+      "collision_file": "collision/run_maintenance_room.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            8.0,
+            0.34,
+            10.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.6,
+            -4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.6,
+            -4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.25,
+            -4.84
+          ],
+          "size_m": [
+            3.0,
+            1.9000000000000004,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -4.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.6,
+            4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.6,
+            4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.25,
+            4.84
+          ],
+          "size_m": [
+            3.0,
+            1.9000000000000004,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            4.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.97,
+            1.01,
+            2.59
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_1",
+          "shape": "cuboid",
+          "position": [
+            2.97,
+            1.01,
+            -2.41
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -2.97,
+            0.02,
+            -2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            2.97,
+            0.02,
+            2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            2.96,
+            0.0,
+            -2.3
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        8.0,
+        10.0
+      ],
+      "ceiling_clearance_m": 5.2,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": false,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    },
+    {
+      "id": "run_challenge_chamber",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_challenge_chamber.glb",
+      "source": "source/run_challenge_chamber.blend",
+      "collision_file": "collision/run_challenge_chamber.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            10.0,
+            0.34,
+            10.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.25,
+            2.8,
+            -4.84
+          ],
+          "size_m": [
+            3.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.25,
+            2.8,
+            -4.84
+          ],
+          "size_m": [
+            3.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.45,
+            -4.84
+          ],
+          "size_m": [
+            3.0,
+            2.3,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -4.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.25,
+            2.8,
+            4.84
+          ],
+          "size_m": [
+            3.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.25,
+            2.8,
+            4.84
+          ],
+          "size_m": [
+            3.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.45,
+            4.84
+          ],
+          "size_m": [
+            3.0,
+            2.3,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            4.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            2.8,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            2.8,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            2.8,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            2.8,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            2.8,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            2.8,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.97,
+            0.29,
+            -3.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_1",
+          "shape": "cuboid",
+          "position": [
+            3.97,
+            0.29,
+            -3.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "fixture_-1",
+          "position": [
+            -3.97,
+            0.634,
+            -3.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -3.97,
+            0.02,
+            2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "fixture_1",
+          "position": [
+            3.97,
+            0.634,
+            -3.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            3.97,
+            0.02,
+            2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            3.96,
+            0.0,
+            -2.3
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -5.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        10.0,
+        10.0
+      ],
+      "ceiling_clearance_m": 5.6,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": true,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [
+        "fixture_-1",
+        "fixture_1"
+      ],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    },
+    {
+      "id": "run_secret_vault",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_secret_vault.glb",
+      "source": "source/run_secret_vault.blend",
+      "collision_file": "collision/run_secret_vault.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            8.0,
+            0.34,
+            8.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_0",
+          "shape": "cuboid",
+          "position": [
+            -2.66,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_2",
+          "shape": "cuboid",
+          "position": [
+            2.66,
+            2.4,
+            -3.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.4,
+            3.84
+          ],
+          "size_m": [
+            2.5,
+            4.8,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.05,
+            3.84
+          ],
+          "size_m": [
+            3.0,
+            1.5,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            3.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.4,
+            2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.4,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.4,
+            -2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.4,
+            2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.4,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.4,
+            -2.66
+          ],
+          "size_m": [
+            0.32,
+            4.8,
+            2.6470000000000002
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.97,
+            0.29,
+            -2.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_1",
+          "shape": "cuboid",
+          "position": [
+            2.97,
+            0.29,
+            -2.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "fixture_-1",
+          "position": [
+            -2.97,
+            0.634,
+            -2.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -2.97,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "fixture_1",
+          "position": [
+            2.97,
+            0.634,
+            -2.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            2.97,
+            0.02,
+            2.32
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            2.96,
+            0.0,
+            -1.84
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            4.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        8.0,
+        8.0
+      ],
+      "ceiling_clearance_m": 4.8,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": true,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [
+        "fixture_-1",
+        "fixture_1"
+      ],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": []
+    },
+    {
+      "id": "run_reward_chamber",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_reward_chamber.glb",
+      "source": "source/run_reward_chamber.blend",
+      "collision_file": "collision/run_reward_chamber.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            8.0,
+            0.34,
+            10.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_0",
+          "shape": "cuboid",
+          "position": [
+            -2.66,
+            2.6,
+            -4.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_1",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            2.6,
+            -4.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_span_2",
+          "shape": "cuboid",
+          "position": [
+            2.66,
+            2.6,
+            -4.84
+          ],
+          "size_m": [
+            2.6470000000000002,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.6,
+            4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.6,
+            4.84
+          ],
+          "size_m": [
+            2.5,
+            5.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.25,
+            4.84
+          ],
+          "size_m": [
+            3.0,
+            1.9000000000000004,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            4.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.6,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.6,
+            -3.32667
+          ],
+          "size_m": [
+            0.32,
+            5.2,
+            3.3136666666666668
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.97,
+            0.29,
+            -3.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_fixture_plinth_1",
+          "shape": "cuboid",
+          "position": [
+            2.97,
+            0.29,
+            -3.7
+          ],
+          "size_m": [
+            1.24,
+            0.58,
+            1.13
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "fixture_-1",
+          "position": [
+            -2.97,
+            0.634,
+            -3.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -2.97,
+            0.02,
+            2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "fixture_1",
+          "position": [
+            2.97,
+            0.634,
+            -3.7
+          ],
+          "kind": "fixture_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            2.97,
+            0.02,
+            2.9
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            2.96,
+            0.0,
+            -2.3
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "ports": [
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            5.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        8.0,
+        10.0
+      ],
+      "ceiling_clearance_m": 5.2,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": true,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [
+        "fixture_-1",
+        "fixture_1"
+      ],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": []
+    },
+    {
+      "id": "run_traversal_gallery",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_traversal_gallery.glb",
+      "source": "source/run_traversal_gallery.blend",
+      "collision_file": "collision/run_traversal_gallery.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            8.0,
+            0.34,
+            12.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.8,
+            -5.84
+          ],
+          "size_m": [
+            2.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.8,
+            -5.84
+          ],
+          "size_m": [
+            2.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.45,
+            -5.84
+          ],
+          "size_m": [
+            3.0,
+            2.3,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -5.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.75,
+            2.8,
+            5.84
+          ],
+          "size_m": [
+            2.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            2.75,
+            2.8,
+            5.84
+          ],
+          "size_m": [
+            2.5,
+            5.6,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.45,
+            5.84
+          ],
+          "size_m": [
+            3.0,
+            2.3,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            5.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_return_-1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.8,
+            3.75
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            4.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            2.8,
+            -3.75
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            4.5
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_head",
+          "shape": "cuboid",
+          "position": [
+            3.84,
+            4.45,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            2.3,
+            3.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_east",
+          "shape": "cuboid",
+          "position": [
+            3.3,
+            1.59,
+            -0.0
+          ],
+          "size_m": [
+            1.4,
+            3.18,
+            2.83
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.8,
+            3.99333
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.8,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -3.84,
+            2.8,
+            -3.99333
+          ],
+          "size_m": [
+            0.32,
+            5.6,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_-1",
+          "shape": "cuboid",
+          "position": [
+            -2.97,
+            1.01,
+            3.09
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_1",
+          "shape": "cuboid",
+          "position": [
+            2.97,
+            1.01,
+            -2.91
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -6.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "port_east",
+          "position": [
+            4.0,
+            0.0,
+            -0.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            1.0,
+            0.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -2.97,
+            0.02,
+            -3.48
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            2.97,
+            0.02,
+            3.48
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_high",
+          "position": [
+            -3.49,
+            4.24,
+            -0.81
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            2.96,
+            0.0,
+            -2.76
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "traversal": [
+        {
+          "id": "west_wall_run",
+          "modes": [
+            "wall_run"
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "boundary": [
+            [
+              -3.62,
+              0.4,
+              1.5
+            ],
+            [
+              -3.62,
+              0.4,
+              -1.5
+            ],
+            [
+              -3.62,
+              3.45,
+              -1.5
+            ],
+            [
+              -3.62,
+              3.45,
+              1.5
+            ]
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -6.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        },
+        {
+          "id": "port_east",
+          "origin": [
+            4.0,
+            0.0,
+            -0.0
+          ],
+          "forward": [
+            1.0,
+            0.0,
+            -0.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_east"
+        }
+      ],
+      "footprint_m": [
+        8.0,
+        12.0
+      ],
+      "ceiling_clearance_m": 5.6,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": false,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south",
+        "COL_port_clear_east"
+      ],
+      "props_mounts": [],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    },
+    {
+      "id": "run_rare_encounter_bay",
+      "family": "run_variation_room",
+      "state": "intact",
+      "file": "models/run_rare_encounter_bay.glb",
+      "source": "source/run_rare_encounter_bay.blend",
+      "collision_file": "collision/run_rare_encounter_bay.glb",
+      "collision": [
+        {
+          "id": "COL_floor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.17,
+            -0.0
+          ],
+          "size_m": [
+            10.0,
+            0.34,
+            12.0
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.25,
+            3.1,
+            -5.84
+          ],
+          "size_m": [
+            3.5,
+            6.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.25,
+            3.1,
+            -5.84
+          ],
+          "size_m": [
+            3.5,
+            6.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_north_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.75,
+            -5.84
+          ],
+          "size_m": [
+            3.0,
+            2.9000000000000004,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_north",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            -5.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_south_return_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.25,
+            3.1,
+            5.84
+          ],
+          "size_m": [
+            3.5,
+            6.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_return_1",
+          "shape": "cuboid",
+          "position": [
+            3.25,
+            3.1,
+            5.84
+          ],
+          "size_m": [
+            3.5,
+            6.2,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_south_head",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            4.75,
+            5.84
+          ],
+          "size_m": [
+            3.0,
+            2.9000000000000004,
+            0.32
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_port_clear_south",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.59,
+            5.3
+          ],
+          "size_m": [
+            2.83,
+            3.18,
+            1.4
+          ],
+          "role": "clearance",
+          "proxy_mesh": false
+        },
+        {
+          "id": "COL_east_span_0",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            3.1,
+            3.99333
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_1",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            3.1,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_east_span_2",
+          "shape": "cuboid",
+          "position": [
+            4.84,
+            3.1,
+            -3.99333
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_0",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            3.1,
+            3.99333
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_1",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            3.1,
+            -0.0
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_west_span_2",
+          "shape": "cuboid",
+          "position": [
+            -4.84,
+            3.1,
+            -3.99333
+          ],
+          "size_m": [
+            0.32,
+            6.2,
+            3.9803333333333337
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_-1",
+          "shape": "cuboid",
+          "position": [
+            -3.97,
+            1.01,
+            3.09
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_manifold_1",
+          "shape": "cuboid",
+          "position": [
+            3.97,
+            1.01,
+            -2.91
+          ],
+          "size_m": [
+            0.76,
+            1.85,
+            1.14
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "port_north",
+          "position": [
+            0.0,
+            0.0,
+            -6.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "port_south",
+          "position": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "kind": "room_port",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "spawn_-1",
+          "position": [
+            -3.97,
+            0.02,
+            -3.48
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "spawn_1",
+          "position": [
+            3.97,
+            0.02,
+            3.48
+          ],
+          "kind": "spawn",
+          "space": "asset_rest"
+        },
+        {
+          "id": "grapple_high",
+          "position": [
+            -4.49,
+            4.24,
+            -0.81
+          ],
+          "kind": "grapple_anchor",
+          "space": "asset_rest"
+        },
+        {
+          "id": "hazard_mount",
+          "position": [
+            3.96,
+            0.0,
+            -2.76
+          ],
+          "kind": "hazard_mount",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "traversal": [
+        {
+          "id": "west_wall_run",
+          "modes": [
+            "wall_run"
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "boundary": [
+            [
+              -4.62,
+              0.4,
+              1.5
+            ],
+            [
+              -4.62,
+              0.4,
+              -1.5
+            ],
+            [
+              -4.62,
+              3.45,
+              -1.5
+            ],
+            [
+              -4.62,
+              3.45,
+              1.5
+            ]
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "port_north",
+          "origin": [
+            0.0,
+            0.0,
+            -6.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_north"
+        },
+        {
+          "id": "port_south",
+          "origin": [
+            0.0,
+            0.0,
+            6.0
+          ],
+          "forward": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "profile": "service3x330",
+          "width_m": 3.0,
+          "height_m": 3.3,
+          "compatible_profiles": [
+            "service3x330"
+          ],
+          "clearance_id": "COL_port_clear_south"
+        }
+      ],
+      "footprint_m": [
+        10.0,
+        12.0
+      ],
+      "ceiling_clearance_m": 6.2,
+      "compatible_neighbors": [
+        "corridor_straight",
+        "corridor_cross",
+        "maintenance_room",
+        "challenge_chamber",
+        "secret_vault",
+        "reward_chamber",
+        "traversal_gallery",
+        "rare_encounter_bay"
+      ],
+      "condition_groups": {
+        "normal_operation": {
+          "lights": "steady",
+          "additions": []
+        },
+        "emergency_lockdown": {
+          "lights": "red_flash",
+          "additions": [
+            "challenge_gate_no_escape"
+          ]
+        },
+        "containment_failure": {
+          "lights": "red_flash",
+          "additions": [
+            "maintenance_partition_fractured"
+          ]
+        },
+        "electrical_overload": {
+          "lights": "cyan_pulse",
+          "additions": [
+            "power_conduit_switchable"
+          ]
+        },
+        "structural_damage": {
+          "lights": "amber_partial",
+          "additions": [
+            "foundry_concrete_pier_heavy_damage"
+          ]
+        },
+        "gravity_instability": {
+          "lights": "violet_pulse",
+          "additions": [
+            "gravity_inverter_operable"
+          ]
+        },
+        "abandoned": {
+          "lights": "off",
+          "additions": [
+            "maintenance_partition_open"
+          ]
+        },
+        "active_machinery": {
+          "lights": "amber_telegraph",
+          "additions": [
+            "forge_press_operable",
+            "foundry_axial_fan_guarded"
+          ]
+        },
+        "post_combat": {
+          "lights": "intermittent",
+          "additions": [
+            "foundry_concrete_pier_destroyed",
+            "reactive_barrel_ruptured"
+          ]
+        }
+      },
+      "optional_room": true,
+      "spawn_regions": [
+        {
+          "id": "spawn_-1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        },
+        {
+          "id": "spawn_1",
+          "size_m": [
+            1.2,
+            2.8,
+            1.2
+          ]
+        }
+      ],
+      "enemy_approach_regions": [
+        "COL_port_clear_north",
+        "COL_port_clear_south"
+      ],
+      "props_mounts": [],
+      "hazard_regions": [
+        "hazard_mount"
+      ],
+      "required_route": [
+        "port_south",
+        "port_north"
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "modular_route_crossroads",
+      "source": "source/reviews/modular_route_crossroads.blend",
+      "previews": [
+        "previews/modular_route_crossroads_024.png"
+      ],
+      "connections": [
+        {
+          "a": "run_corridor_cross.port_north",
+          "b": "run_maintenance_room.port_south",
+          "at": [
+            0,
+            0,
+            -4
+          ]
+        },
+        {
+          "a": "run_corridor_cross.port_south",
+          "b": "run_traversal_gallery.port_north",
+          "at": [
+            0,
+            0,
+            4
+          ]
+        },
+        {
+          "a": "run_corridor_cross.port_west",
+          "b": "run_reward_chamber.port_south",
+          "at": [
+            -4,
+            0,
+            0
+          ]
+        },
+        {
+          "a": "run_corridor_cross.port_east",
+          "b": "run_challenge_chamber.port_south",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        }
+      ],
+      "optional_routes": true
+    }
+  ]
+}

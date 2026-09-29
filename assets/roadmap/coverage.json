@@ -1,0 +1,952 @@
+[
+  {
+    "id": "structural_supports",
+    "brief_sections": "3",
+    "status": "complete",
+    "assets": [
+      "foundry_concrete_pier_intact",
+      "foundry_concrete_pier_light_damage",
+      "foundry_concrete_pier_heavy_damage",
+      "foundry_concrete_pier_failure",
+      "foundry_concrete_pier_destroyed",
+      "pier_debris_00",
+      "pier_debris_01",
+      "pier_debris_02",
+      "pier_debris_10",
+      "pier_debris_11",
+      "pier_debris_12",
+      "pier_debris_20",
+      "pier_debris_21",
+      "pier_debris_22",
+      "steel_column_intact",
+      "steel_column_light_damage",
+      "steel_column_heavy_damage",
+      "steel_column_failure",
+      "steel_column_destroyed",
+      "reactor_support_intact",
+      "reactor_support_light_damage",
+      "reactor_support_heavy_damage",
+      "reactor_support_failure",
+      "reactor_support_destroyed",
+      "cylindrical_support_intact",
+      "cylindrical_support_light_damage",
+      "cylindrical_support_heavy_damage",
+      "cylindrical_support_failure",
+      "cylindrical_support_destroyed",
+      "reinforced_beam_intact",
+      "reinforced_beam_light_damage",
+      "reinforced_beam_heavy_damage",
+      "reinforced_beam_failure",
+      "reinforced_beam_destroyed",
+      "platform_brace_intact",
+      "platform_brace_light_damage",
+      "platform_brace_heavy_damage",
+      "platform_brace_failure",
+      "platform_brace_destroyed",
+      "steel_column_shear_fragment",
+      "reactor_support_shear_fragment",
+      "cylindrical_support_shear_fragment",
+      "reinforced_beam_shear_fragment",
+      "platform_brace_shear_fragment"
+    ],
+    "reuse": "Milestone material and traversal conventions; vertical concrete pier, ribbed pillar, reactor support and I-beam silhouettes",
+    "clips": "State swaps; linked catwalk collapse previews",
+    "materials": "Concrete, aggregate, oxide, exposed steel",
+    "collision": "Intact shell/rungs, fractured remnant boxes, independent debris proxy files",
+    "sockets": "support_top, damage_core",
+    "metadata": "Damage region, lost sections, fracture slots, debris origins/mass, invalidation",
+    "dependencies": "Required navigation and traversal invalidation",
+    "validation": "Verify world bearing coincidence and breakable state transitions",
+    "remaining": "",
+    "exported_clip_count": 0
+  },
+  {
+    "id": "collapsible_platforms",
+    "brief_sections": "4",
+    "status": "complete",
+    "assets": [
+      "roadmap_casting_bay",
+      "foundry_hinged_catwalk_intact",
+      "foundry_hinged_catwalk_damaged",
+      "foundry_hinged_catwalk_detached_section",
+      "foundry_hinged_catwalk_broken_rail",
+      "foundry_hinged_catwalk_inboard",
+      "roadmap_bridge_collapse",
+      "foundry_bridge_release_body",
+      "roadmap_machinery_collapse",
+      "foundry_machinery_release_body"
+    ],
+    "reuse": "Vertical catwalk, maintenance landing and suspended service deck",
+    "clips": "hinged_collapse_reference, partial_collapse_reference",
+    "materials": "Tread, rust, steel and hazard trim",
+    "collision": "Separate hinge and outboard deck colliders; detached section and broken rail boxes",
+    "sockets": "hinge_axis, support_bearing, grapple_end",
+    "metadata": "Retained hinge, support dependencies, mass and nav/grip invalidation",
+    "dependencies": "Pier and permanent landing",
+    "validation": "Blender assembly and bearing validation, GLB reimport, and headless Bevy/Avian checks of both alternate releases, early support invalidation, interrupted grapples, retained pivots and open grade bypasses.",
+    "remaining": "",
+    "exported_clip_count": 2,
+    "evidence": [
+      "source/reviews/bridge_support_collapse.blend",
+      "source/reviews/machinery_support_collapse.blend",
+      "runtime_validation.txt"
+    ]
+  },
+  {
+    "id": "industrial_fans",
+    "brief_sections": "5",
+    "status": "partial",
+    "assets": [
+      "foundry_axial_fan_guarded",
+      "foundry_axial_fan_exposed",
+      "foundry_axial_fan_failed",
+      "foundry_axial_fan_blade"
+    ],
+    "reuse": "Existing rig/NLA tooling; vertical wall impact and ragdoll poses",
+    "clips": "startup, normal_rotation, high_speed_rotation, deceleration, mechanical_failure, shutdown",
+    "materials": "Painted impeller, emissive warning bars, detached steel blade",
+    "collision": "Static ring boxes, removable guarding, hazard descriptor",
+    "sockets": "drive_axis, rotor_contact, motor_sparks, service_control",
+    "metadata": "Sweep radius, active states, detached blade ID",
+    "dependencies": "Hazard sampling and runtime angular continuity",
+    "validation": "Inspect guard clearance; compare rotor axes and phase boundaries on export",
+    "remaining": "Wire exposed-rotor damage eligibility to the live blade volume, keep the guard solid and phase continuous through transitions, and verify a launched enemy and ragdoll against the animated rotor. The rotor takes and Blade proxy remain available.",
+    "exported_clip_count": 18
+  },
+  {
+    "id": "explosive_containers",
+    "brief_sections": "6",
+    "status": "complete",
+    "assets": [
+      "reactive_barrel_normal",
+      "reactive_barrel_damaged",
+      "reactive_barrel_ruptured",
+      "reactive_pressure_tank_normal",
+      "reactive_pressure_tank_damaged",
+      "reactive_pressure_tank_ruptured",
+      "reactive_chemical_cask_normal",
+      "reactive_chemical_cask_damaged",
+      "reactive_chemical_cask_ruptured",
+      "rupture_fragment_red",
+      "rupture_fragment_yellow",
+      "rupture_fragment_oxide",
+      "pressure_burst_ground_flash",
+      "reactive_warning_beacon"
+    ],
+    "reuse": "Legacy explosive_barrel and debris",
+    "clips": "Leakage and imminent rupture indicators",
+    "materials": "Marked normal, leak, critical, imminent, fractured interior",
+    "collision": "Body and individual fragment proxies",
+    "sockets": "Ignition, primary FX, leak and fragment pivots",
+    "metadata": "Event clock, fragments, mass",
+    "dependencies": "Runtime explosion and chain attribution",
+    "validation": "Blender reimport and in-engine verification of three fitted vessels, warning visibility, Avian impact cascade, unchanged explosion parameters, one detonation per actor, scheduled respawn and debris expiry.",
+    "remaining": "",
+    "exported_clip_count": 0,
+    "evidence": [
+      "models/reactive_warning_beacon.glb",
+      "source/reactive_warning_beacon.blend",
+      "runtime_validation.txt"
+    ]
+  },
+  {
+    "id": "suspended_machinery",
+    "brief_sections": "7",
+    "status": "complete",
+    "assets": [
+      "suspended_cargo_rig",
+      "suspended_cargo_wreck",
+      "suspended_reactor_rig",
+      "suspended_reactor_wreck",
+      "suspended_counterweight_rig",
+      "suspended_counterweight_wreck",
+      "suspension_severed_cable"
+    ],
+    "reuse": "Vertical suspended_service_deck and reactor support",
+    "clips": "Sway, support damage, cable failure and release",
+    "materials": "Worn cable, warning and terminal failure",
+    "collision": "Main mass, cable support and wreck proxies",
+    "sockets": "Ceiling mount, release pivot, collision impact",
+    "metadata": "Mass, connector relationships, state and physics handoff",
+    "dependencies": "Independent runtime payloads",
+    "validation": "Handoff continuity and clearance",
+    "remaining": "",
+    "exported_clip_count": 9
+  },
+  {
+    "id": "electrical_conduits",
+    "brief_sections": "8",
+    "status": "complete",
+    "assets": [
+      "power_conduit_switchable",
+      "power_conduit_broken",
+      "electrical_arc_strip",
+      "conduit_floor_inactive",
+      "conduit_floor_powered"
+    ],
+    "reuse": "Milestone pipe racks, control and hazard materials",
+    "clips": "Inactive/powered, charge, discharge and overload",
+    "materials": "Inactive, active, overload, fractured",
+    "collision": "Contact regions and cable/floor/panel proxies",
+    "sockets": "Arc poles, contact sources",
+    "metadata": "Live hazard state, chain-effect origins",
+    "dependencies": "Runtime electrical collision and damage termination",
+    "validation": "Telegraph and inactive-state distinction",
+    "remaining": "",
+    "exported_clip_count": 5
+  },
+  {
+    "id": "breakable_walls",
+    "brief_sections": "9",
+    "status": "complete",
+    "assets": [
+      "maintenance_partition_sealed",
+      "maintenance_partition_cracked",
+      "maintenance_partition_fractured",
+      "maintenance_partition_open",
+      "maintenance_partition_panel_fragment",
+      "breakable_concrete_bulkhead_closed",
+      "breakable_concrete_bulkhead_cracked",
+      "breakable_concrete_bulkhead_fractured",
+      "breakable_concrete_bulkhead_open",
+      "bulkhead_concrete_shard"
+    ],
+    "reuse": "Milestone walls, cracked wall forms and containment doors",
+    "clips": "Selective fracture and door reveal",
+    "materials": "Face, fracture interior, distressed paint",
+    "collision": "Permanent frame and removable partition proxies",
+    "sockets": "Route ports, hinges",
+    "metadata": "Revealed connection, chunk IDs and affected nav",
+    "dependencies": "Optional room connections",
+    "validation": "Path clearance after destruction",
+    "remaining": "",
+    "exported_clip_count": 0
+  },
+  {
+    "id": "industrial_presses",
+    "brief_sections": "10",
+    "status": "complete",
+    "assets": [
+      "forge_press_operable",
+      "forge_press_failed"
+    ],
+    "reuse": "Milestone static press mesh",
+    "clips": "Idle/activation/telegraph, downstroke, impact, hold/retract/failure",
+    "materials": "Warning, active and failure",
+    "collision": "Static cage, moving ram, contact volume",
+    "sockets": "Ram, controls, impact spots",
+    "metadata": "Stroke bounds and hazard timing",
+    "dependencies": "Runtime sweeps and stable contact surface",
+    "validation": "Verify impact sample and telegraph dwell",
+    "remaining": "",
+    "exported_clip_count": 4
+  },
+  {
+    "id": "gravity_generators",
+    "brief_sections": "11",
+    "status": "complete",
+    "assets": [
+      "gravity_inverter_operable",
+      "gravity_inverter_failed"
+    ],
+    "reuse": "Milestone static reactor materials and architecture",
+    "clips": "Charge, activation, stable, overload, shutdown and fail",
+    "materials": "Inactive, active, deformed",
+    "collision": "Housing, ring bounds and field volumes",
+    "sockets": "Ring axes, emitter, terminal",
+    "metadata": "Field direction, mode and attachment IDs",
+    "dependencies": "Runtime gravity fields",
+    "validation": "Low, high and directional presentation scenes",
+    "remaining": "",
+    "exported_clip_count": 7
+  },
+  {
+    "id": "predator",
+    "brief_sections": "13",
+    "status": "partial",
+    "assets": [
+      "evolution_predator"
+    ],
+    "reuse": "Stalker and vertical climbing rig",
+    "clips": "Wall runs, wall jumps, climb/mantle, pursuit/lunge/recovery",
+    "materials": "Climbing limb and distinct crest",
+    "collision": "Body and limb references",
+    "sockets": "Hand, foot and stack sockets",
+    "metadata": "Wall-side, contact windows and recoveries",
+    "dependencies": "Traversal and IK",
+    "validation": "Check palms, feet, release and air transitions",
+    "remaining": "Bind wall and ledge targets to real scene geometry. Continuous rake and foot placement, latch rejection and release to airborne recovery still need live controller checks.",
+    "exported_clip_count": 8
+  },
+  {
+    "id": "berserker",
+    "brief_sections": "14",
+    "status": "partial",
+    "assets": [
+      "evolution_berserker"
+    ],
+    "reuse": "Brute skeleton, mesh, 86 named legacy/parkour clips, original execution and distant rig",
+    "clips": "Rage entry, idle, sprint, hammer, chain, recovery, stagger, death",
+    "materials": "Clay-red armor, exposed core and removable pauldron",
+    "collision": "Actor reference proxy",
+    "sockets": "Pressure effect, core and armor mounts; inherited support/grip",
+    "metadata": "Frames, seconds, ordered inherited clips and visual states",
+    "dependencies": "Existing brute state graph and execution dispatch",
+    "validation": "Clip duration, inheritance, silhouette, foot contact and handoff",
+    "remaining": "Verify the armored Brute variant against the paired legacy execution camera and hand clearance, then exercise the interrupted rage transitions and defeat in-game. The baseline staged execution verifier also reports staged_gk=false.",
+    "exported_clip_count": 8
+  },
+  {
+    "id": "symbiote",
+    "brief_sections": "15",
+    "status": "complete",
+    "assets": [
+      "evolution_symbiote"
+    ],
+    "reuse": "Hover and host support conventions",
+    "clips": "Brute and Stalker attachment, strengthen and hold. Shared approach, forced release and fall.",
+    "materials": "Host-ready independently controlled lifter",
+    "collision": "Authored body proxy, swept mount clearance and dynamic release",
+    "sockets": "Host connector, dorsal host mount",
+    "metadata": "Paired frame and host eligibility",
+    "dependencies": "Independent host and Symbiote states",
+    "validation": "Windowed Bevy and Avian checks passed stock Brute and Stalker mounting, live movement, cue-controlled boost, exposed side hits, an obstructed latch, pre-grip stagger and host loss.",
+    "remaining": "",
+    "exported_clip_count": 15,
+    "evidence": [
+      "records/evolution_review.json",
+      "source/reviews/paired_evolution_mounts.blend",
+      "records/creatures.json",
+      "runtime_symbiote.txt"
+    ]
+  },
+  {
+    "id": "colossus",
+    "brief_sections": "16",
+    "status": "partial",
+    "assets": [
+      "evolution_colossus_support",
+      "boss_collective_command"
+    ],
+    "reuse": "Vertical formation poses and stacking sockets",
+    "clips": "Interlock, load bear, locomote, strike, disassemble, collapse",
+    "materials": "Modular load-bearing components",
+    "collision": "Per-member proxies",
+    "sockets": "Independent support interfaces",
+    "metadata": "Member IDs, load paths, ragdoll",
+    "dependencies": "Formation runtime",
+    "validation": "Validate independent components and collapse continuity",
+    "remaining": "The staged upper members now fit the saddle feet at the sampled frames. Runtime load-bearing stride and attack clearance, independent poses, support loss and the ragdoll transition require a moving formation scenario.",
+    "exported_clip_count": 10,
+    "evidence": [
+      "records/collective.json",
+      "source/reviews/collective_locked_contacts.blend"
+    ]
+  },
+  {
+    "id": "mimic",
+    "brief_sections": "17",
+    "status": "partial",
+    "assets": [
+      "evolution_mimic"
+    ],
+    "reuse": "Existing parkour motion and first-person device timing",
+    "clips": "Grapple, dash, wall traversal, parry, counter and Meteor Slam",
+    "materials": "Hostile asymmetric mobility rig",
+    "collision": "Actor proxy",
+    "sockets": "Grapple emitter and contacts",
+    "metadata": "Ability compatibility and phase",
+    "dependencies": "Existing actor rigs and player timing",
+    "validation": "Distinct attack anticipation and alignment",
+    "remaining": "Bilateral sustained wall-run loops and leg-relative foot targets ship. Hostile AI selection, continuous wall contact and a blocked or interrupted release still need validation in Bevy and Avian.",
+    "exported_clip_count": 11,
+    "evidence": [
+      "records/evolutions.json"
+    ]
+  },
+  {
+    "id": "guardian",
+    "brief_sections": "18",
+    "status": "complete",
+    "assets": [
+      "evolution_guardian"
+    ],
+    "reuse": "Shieldbearer rig and material family",
+    "clips": "Defend, deploy/hold field, reposition, impact, break/recover",
+    "materials": "Armor and modular emitter",
+    "collision": "Actor proxy and field bounds",
+    "sockets": "Field origin and alignment",
+    "metadata": "Protected volume, state and telegraph",
+    "dependencies": "Runtime field",
+    "validation": "Support and ally clearance",
+    "remaining": "",
+    "exported_clip_count": 6
+  },
+  {
+    "id": "parasite",
+    "brief_sections": "19",
+    "status": "complete",
+    "assets": [
+      "evolution_parasite",
+      "parasite_host_marker"
+    ],
+    "reuse": "Vertical host/defeated skeleton conventions",
+    "clips": "Approach corpse, attach/reanimate, forced detach, death",
+    "materials": "Independent Parasite and reanimated visual markers",
+    "collision": "Per-host and Parasite contact references",
+    "sockets": "Host corpse mounts",
+    "metadata": "Reanimation timings and eligible rigs",
+    "dependencies": "Corpse pose ownership",
+    "validation": "Paired alignment and interruption",
+    "remaining": "",
+    "exported_clip_count": 19,
+    "evidence": [
+      "records/creatures.json",
+      "source/evolution_parasite.blend",
+      "runtime_parasite.txt",
+      "source/reviews/parasite_corpse_host_contacts.blend"
+    ]
+  },
+  {
+    "id": "adaptive",
+    "brief_sections": "20",
+    "status": "complete",
+    "assets": [
+      "evolution_adaptive"
+    ],
+    "reuse": "Existing torso bones and general armor damage system",
+    "clips": "Plate deploy, retract, damage, activation/expiration",
+    "materials": "Modular armor categories",
+    "collision": "Actor reference proxy",
+    "sockets": "Armor and category effects",
+    "metadata": "Temporary adaptation and vulnerability timings",
+    "dependencies": "Runtime resistance windows",
+    "validation": "Readable material and silhouette categories",
+    "remaining": "",
+    "exported_clip_count": 4
+  },
+  {
+    "id": "contract_blood",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_blood",
+      "contract_fixture_blood",
+      "contract_reward_case"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "Oxide red, cut diamond glyph",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Health warning and reward presentation",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 8
+  },
+  {
+    "id": "contract_overload",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_overload",
+      "contract_fixture_overload",
+      "contract_reward_case"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "High energy amber, lightning glyph",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Machinery switching and pulses",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 8
+  },
+  {
+    "id": "contract_containment_breach",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_containment_breach",
+      "contract_fixture_containment_breach",
+      "contract_reward_case",
+      "challenge_gate_containment_breach"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "Red lockdown, interrupted panel glyph",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Breach doors and chamber",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 10
+  },
+  {
+    "id": "contract_last_stand",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_last_stand",
+      "contract_fixture_last_stand",
+      "contract_reward_case"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "Sealed house glyph",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Disabled recovery station",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 8
+  },
+  {
+    "id": "contract_unstable_gravity",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_unstable_gravity",
+      "contract_fixture_unstable_gravity",
+      "contract_reward_case",
+      "gravity_inverter_operable"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "Violet arrows",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Generator and field references",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 14
+  },
+  {
+    "id": "contract_no_escape",
+    "brief_sections": "21–22",
+    "status": "complete",
+    "assets": [
+      "foundry_contract_terminal_no_escape",
+      "contract_fixture_no_escape",
+      "contract_reward_case",
+      "challenge_gate_no_escape"
+    ],
+    "reuse": "Milestone terminal and legacy loot box",
+    "clips": "Activate, present, accept/reject, start, complete and shut down",
+    "materials": "Crossed boundary glyph",
+    "collision": "Console/interactive lever and machinery regions",
+    "sockets": "Display, control, indicator",
+    "metadata": "Contract variant and cue clock",
+    "dependencies": "Deploying barriers and valid restricted routes",
+    "validation": "Read silhouette/glyph without relying on color; check interaction node",
+    "remaining": "",
+    "exported_clip_count": 10
+  },
+  {
+    "id": "pursuer",
+    "brief_sections": "23–25",
+    "status": "partial",
+    "assets": [
+      "rival_pursuer",
+      "pursuer_armor_fragment",
+      "rival_pursuer_lod"
+    ],
+    "reuse": "Vertical humanoid enemy rig and execution conventions",
+    "clips": "Stalk, sprint, traverse, grapple, counter, hurt, enter, retreat, defeat",
+    "materials": "Detachable armor, damage progression and exposed equipment",
+    "collision": "Actor body proxy and LOD",
+    "sockets": "Gear, evolution, grapple and damage points",
+    "metadata": "Persistent run-local visual state IDs",
+    "dependencies": "Traversal and enemy behavior runtime",
+    "validation": "Verify modular damage changes and parkour contacts",
+    "remaining": "A packed alpha scar-mask and state mappings ship. The run-local rival encounter, traversal contact QA, interrupted retreat and damage restoration on re-entry remain open.",
+    "exported_clip_count": 26,
+    "evidence": [
+      "models/rival_pursuer.glb",
+      "previews/pursuer_persistent_damage_017.png"
+    ]
+  },
+  {
+    "id": "wall_jump_meteor",
+    "brief_sections": "27",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets"
+    ],
+    "reuse": "pk_wall_jump_directional, pk_climb_to_meteor",
+    "clips": "Push-off, drive, impact, heavy landing",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Foot/hand, impact",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "Drive the bilateral transition through the live controller and verify push-off, loss of wall contact and one authoritative Meteor impact after valid takeoff. Exercise a cancelled slam and an obstructed landing.",
+    "exported_clip_count": 22
+  },
+  {
+    "id": "grapple_stack",
+    "brief_sections": "28",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets",
+      "enemy_combination_swarmer"
+    ],
+    "reuse": "pk_grapple_air, parkour support loss and collapse",
+    "clips": "Aim, cast, pull, detach, collapse",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Grapple and support socket",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "The production grapple follows a visible live formation socket and cancels on occlusion or a stale reservation. A tensioned pull launches the supporting enemy through the existing combat path. The Avian contact scenario exercised socket tracking, occlusion and generation rejection. The gameplay camera takes and a full pull through member separation and ragdoll still need verification.",
+    "exported_clip_count": 32,
+    "evidence": [
+      "runtime_continuation.txt"
+    ]
+  },
+  {
+    "id": "parry_dash",
+    "brief_sections": "29",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets"
+    ],
+    "reuse": "pk_air_parry, pk_climb_to_dash",
+    "clips": "Contact, redirect, dash, counter",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Parry and strike references",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "Bind the combo only after an accepted parry and measure the redirect and counter from the gameplay camera. Verify normal dash, missed parry and interrupted action paths.",
+    "exported_clip_count": 22
+  },
+  {
+    "id": "glory_grapple",
+    "brief_sections": "30",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets",
+      "enemy_combination_swarmer"
+    ],
+    "reuse": "Existing 14 paired executions and stock grapple",
+    "clips": "Completion, attach, deploy, launch and release",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Hand, victim and grapple",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "Follow-through clips now start at the sampled exit poses of all 14 staged execution pairs. The additional legacy execution variants, live corpse socket binding, interruption and single physics release remain open.",
+    "exported_clip_count": 32,
+    "evidence": [
+      "records/combinations.json"
+    ]
+  },
+  {
+    "id": "wall_run_melee",
+    "brief_sections": "31",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets"
+    ],
+    "reuse": "pk_wall_run_left/right and pk_air_melee_left/right",
+    "clips": "L/R wall contact, strike, release and land",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Palm, foot and strike",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "Bind both viewmodel takes to moving wall contact and verify palm and foot IK, strike continuity and clean release under an interrupted wall run.",
+    "exported_clip_count": 22
+  },
+  {
+    "id": "meteor_debris",
+    "brief_sections": "32",
+    "status": "partial",
+    "assets": [
+      "player_combination_gauntlets",
+      "enemy_combination_swarmer",
+      "pressure_burst_ground_flash",
+      "pier_debris_11"
+    ],
+    "reuse": "Existing Meteor Slam and environment debris",
+    "clips": "Impact, secondary reaction and launching poses",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Slam origin and debris contacts",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "Connect the primary impact and secondary fragment cues to the actual physics contacts. Verify separated attribution, contact deduplication, an interrupted slam and debris limits.",
+    "exported_clip_count": 32
+  },
+  {
+    "id": "collision_electrical",
+    "brief_sections": "33",
+    "status": "complete",
+    "assets": [
+      "enemy_combination_swarmer",
+      "power_conduit_switchable",
+      "electrical_arc_strip"
+    ],
+    "reuse": "Existing ragdoll entry and hazard material",
+    "clips": "Shock-stagger, knockback, death",
+    "materials": "Applicable impact and state variants",
+    "collision": "Use existing proxies",
+    "sockets": "Electrical association and ragdoll",
+    "metadata": "Direction, entry/exit pose, event frames, actor pairing and interruptibility",
+    "dependencies": "Physics-owned trajectories and existing contact rules",
+    "validation": "Inspect contacts in first-person and check frame continuity",
+    "remaining": "",
+    "exported_clip_count": 15
+  },
+  {
+    "id": "collective",
+    "brief_sections": "35",
+    "status": "partial",
+    "assets": [
+      "boss_collective_command",
+      "evolution_colossus_support"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Assembly, maintenance, heavy attack, disruption, rebuild, defeat",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Load and member sockets",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Vertical formation and independent support actors",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "The editable locked-contact study reduces sampled foot and jaw gaps to 0.001 mm or less. Live attack clearance, command vulnerability, support loss, ragdoll and rebuild decisions need encounter integration.",
+    "exported_clip_count": 10,
+    "evidence": [
+      "source/reviews/collective_locked_contacts.blend",
+      "records/collective.json"
+    ]
+  },
+  {
+    "id": "leviathan",
+    "brief_sections": "36",
+    "status": "partial",
+    "assets": [
+      "boss_leviathan",
+      "replay_player_body",
+      "boss_leviathan_breached_l",
+      "boss_leviathan_breached_r",
+      "boss_leviathan_shell_fragment",
+      "boss_leviathan_wreck"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Heavy gait, turn, sweep, shake, expose, stagger and collapse",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Bone-local ledge, hand, foot, vulnerable and root",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Moving-target IK and body colliders",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "Bilateral breach states, a centered shell fragment and animated wreck ship. The moving carapace collider, live body clearance and grip IK, shake release and defeat-state handoff still need gameplay integration.",
+    "exported_clip_count": 72,
+    "evidence": [
+      "records/leviathan.json"
+    ]
+  },
+  {
+    "id": "hunter",
+    "brief_sections": "37",
+    "status": "partial",
+    "assets": [
+      "boss_hunter",
+      "arena_hunter_vertical"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Vertical pursuit, mantle, grapple, airborne strike and evade",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Grapple gear and wall contacts",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Dedicated vertical encounter",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "Bind the dedicated room and boss decisions to live capsule sweeps. Verify support contact, grapple approach, clearance rejection and recovery from an interrupted airborne attack.",
+    "exported_clip_count": 11
+  },
+  {
+    "id": "reactor",
+    "brief_sections": "38",
+    "status": "partial",
+    "assets": [
+      "boss_reactor",
+      "gravity_inverter_operable",
+      "power_conduit_switchable",
+      "forge_press_operable",
+      "reactor_interlock_fragment",
+      "boss_reactor_wreck"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Startup, gravity manipulation, charge, overload, expose and fail",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Energy axes, attachment points",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Gravity generator and arena hazards",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "A wreck and staged arena shutdown now cover the inverter, conduit, press and Reactor cues. Connect those cues to live hazard state and verify interruption, vulnerability timing and the wreck swap in gameplay.",
+    "exported_clip_count": 23,
+    "evidence": [
+      "source/reviews/reactor_arena_shutdown.blend",
+      "records/bosses_roadmap.json"
+    ]
+  },
+  {
+    "id": "reflection",
+    "brief_sections": "39",
+    "status": "partial",
+    "assets": [
+      "boss_reflection"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Dash, parkour, grapple, parry, counter, slam and defeat",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Hostile melee and grapple",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Player timing references",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "The bilateral wall-run and parry-dash and wall-to-Meteor transition libraries ship. Hostile state selection, telegraph timing, route checks and failed contact behavior still need the actual encounter.",
+    "exported_clip_count": 17,
+    "evidence": [
+      "records/bosses_roadmap.json"
+    ]
+  },
+  {
+    "id": "architect",
+    "brief_sections": "40",
+    "status": "partial",
+    "assets": [
+      "boss_architect",
+      "architect_arena_wall",
+      "architect_arena_platform",
+      "architect_arena_bridge",
+      "architect_arena_pillar",
+      "architect_arena_barrier",
+      "architect_arena_wall_damaged",
+      "architect_arena_platform_damaged",
+      "architect_arena_bridge_damaged",
+      "architect_arena_pillar_damaged",
+      "architect_arena_barrier_damaged"
+    ],
+    "reuse": "Vertical boss, arena and support conventions",
+    "clips": "Structural gesture, wall move, rise, rotate and bridge deployment",
+    "materials": "Boss-specific states",
+    "collision": "Segment and arena proxies",
+    "sockets": "Arena articulation axes",
+    "metadata": "Phases, motion bounds, events and vulnerability",
+    "dependencies": "Runtime geometry, clearance and navigation",
+    "validation": "Review boss mechanic and attack phases in context",
+    "remaining": "All five devices have authored damaged meshes and remnant proxies. Compound placement and route sweeps, occupant handling, interrupted device changes and navigation updates still need a live encounter.",
+    "exported_clip_count": 19,
+    "evidence": [
+      "records/bosses_roadmap.json"
+    ]
+  },
+  {
+    "id": "procedural_variation",
+    "brief_sections": "41–43",
+    "status": "partial",
+    "assets": [
+      "run_corridor_straight",
+      "run_corridor_cross",
+      "run_maintenance_room",
+      "run_challenge_chamber",
+      "run_secret_vault",
+      "run_reward_chamber",
+      "run_traversal_gallery",
+      "run_rare_encounter_bay",
+      "roadmap_casting_bay"
+    ],
+    "reuse": "Four authored maps, 25 milestone modules and 20 vertical modules",
+    "clips": "Optional route state changes",
+    "materials": "Casting bay, nine planned conditions",
+    "collision": "Room grade, permanent landing and collapsible route proxy",
+    "sockets": "Approach, egress and spawn references",
+    "metadata": "Instances, route graph, support relationships, placement",
+    "dependencies": "Room compatibility and seeded runtime",
+    "validation": "Check ports and route accessibility under destruction",
+    "remaining": "All four optional branches install through seeded Bevy placement. Live Avian route and spawn checks passed on every handcrafted map, including clearance for three corrected spawn sockets. Optional gates, condition devices and encounters still need live integration, followed by route validation through their state changes.",
+    "exported_clip_count": 0,
+    "evidence": [
+      "map_variants.json",
+      "records/modules.json",
+      "runtime_continuation.txt"
+    ]
+  },
+  {
+    "id": "replay_player",
+    "brief_sections": "44–45, 47",
+    "status": "partial",
+    "assets": [
+      "replay_player_body",
+      "player_combination_gauntlets",
+      "replay_gear_char_reaper_claws",
+      "replay_gear_char_volt_tethers",
+      "replay_gear_char_colossus_hammers",
+      "replay_gear_char_bastion_shield",
+      "replay_gear_char_vulcan_pilebunker",
+      "replay_gear_mod_pilebunker_lances",
+      "replay_gear_mod_gravity_palms",
+      "replay_gear_mod_arc_knuckles"
+    ],
+    "reuse": "Existing first-person contact rig and legacy devices",
+    "clips": "Full-body locomotion, traversal, combat, execution and ragdoll",
+    "materials": "Matched hands, devices, full-body armor",
+    "collision": "Body references",
+    "sockets": "Weapon and phase-aligned contact points",
+    "metadata": "Clip clock, attachments, damage and visibility",
+    "dependencies": "Third-person representation and replay snapshot runtime",
+    "validation": "Review near/far, first-person timing and concealment",
+    "remaining": "Eight fitted equipment modules and full-body retargets for the 14 staged execution pairs ship. Replay state recording and reconstruction, live First Person/Third Person contact, the wider legacy set and in-replay LOD checks remain open.",
+    "exported_clip_count": 63,
+    "evidence": [
+      "records/player_body.json",
+      "source/reviews/replay_alternate_equipment.blend"
+    ]
+  },
+  {
+    "id": "cinematic_scenes",
+    "brief_sections": "46",
+    "status": "complete",
+    "assets": [
+      "boss_collective_command",
+      "boss_leviathan",
+      "replay_player_body",
+      "rival_pursuer",
+      "rival_pursuer_lod",
+      "roadmap_casting_bay",
+      "enemy_combination_swarmer"
+    ],
+    "reuse": "Existing key art, vertical formation and meteor scenes",
+    "clips": "Collapse reference, Berserker activation, fan startup",
+    "materials": "Casting bay and standalone geometry",
+    "collision": "Use scene assets",
+    "sockets": "Camera configs",
+    "metadata": "Saved reference cameras and animation frames",
+    "dependencies": "Future boss and player art",
+    "validation": "Frames 14, 22, 27 and 52 reviewed. The two execution tracks share contact, impact and release timing. Two additional enemies react on the staged beats. The H.264 preview contains 27 sampled frames.",
+    "remaining": "",
+    "exported_clip_count": 94,
+    "evidence": [
+      "source/reviews/synchronized_glory_kill.blend",
+      "previews/synchronized_glory_kill.mp4",
+      "records/cinematics.json"
+    ]
+  }
+]

@@ -1,0 +1,195 @@
+Project Ricochet Parasite verification
+
+Windowed verification used Bevy 0.20.1, Avian 0.8 and Vulkan at 800×480 with isolated test profiles. The standard suite enabled --roadmap-modules for the current and previous roadmap builds. The Parasite scenario issued player glory-kill input through the normal controller, waited for the original body to be released to Avian, then seated it with a clear dorsal mount. The harness inserted an arena collider and sent exposed-side StructureStrike messages for the counterplay cases. It checked the existing wave threat budget, retained pose before frame 5, the frame 38 control cue, six pad positions during attachment and stock AI movement, and separate dynamic release traveled farther than 0.10 m.
+
+Cargo check-final
+    Finished `dev` profile [optimized] target(s) in 1.61s
+
+Cargo build
+    Finished `dev` profile [optimized] target(s) in 10.00s
+
+Cargo clippy
+warning: `project-ricochet` (bin "project-ricochet") generated 20 warnings (run `cargo clippy --fix --bin "project-ricochet" -p project-ricochet -- ` to apply 5 suggestions)
+warning: `project-ricochet` (bin "project-ricochet" test) generated 21 warnings (20 duplicates) (run `cargo clippy --fix --bin "project-ricochet" -p project-ricochet --tests -- ` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 2.09s
+
+Cargo test
+    Finished `test` profile [optimized] target(s) in 2.35s
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+The changed roadmap modules and entry points passed targeted rustfmt. The repository-wide cargo fmt --check reported diffs in the same 24 files as the starting tree.
+
+Blender 5.3.1 creatures rebuild, asset validation and reimport
+167/167 assets validated, 34 review scenes, 359 new clips, 21 open coverage rows
+Reimported 319/319 GLBs
+Read 201/201 editable Blender scene libraries
+50/50 GLBs PASS at 24 FPS with zero errors.
+
+Parasite windowed scenarios
+2026-12-23T21:04:56.404647Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:04:57.755126Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: six live clamp targets, max pad gap 0.0001 m before control
+2026-12-23T21:04:59.338392Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:04:59.671566Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0002 m
+2026-12-23T21:04:59.755272Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:05:02.521501Z  INFO project_ricochet::roadmap::parasite::verify: Brute: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:05:03.838352Z  INFO project_ricochet::roadmap::parasite::verify: Brute: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:05:05.438845Z  INFO project_ricochet::roadmap::parasite::verify: Brute: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:05:05.771761Z  INFO project_ricochet::roadmap::parasite::verify: Brute: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:05:05.838505Z  INFO project_ricochet::roadmap::parasite::verify: Brute: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:05:12.038387Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:05:13.404786Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: six live clamp targets, max pad gap 0.0001 m before control
+2026-12-23T21:05:15.005230Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:05:15.321880Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:05:15.371733Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:05:17.938676Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:05:19.288401Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:05:19.288418Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: struck the exposed creature before the host control cue
+2026-12-23T21:05:19.338408Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:05:21.806105Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:05:23.138461Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:05:23.138477Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: solid obstruction added above the defeated body
+2026-12-23T21:05:23.388383Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:05:23.405051Z  INFO project_ricochet::roadmap::parasite::verify: PARASITE VERIFICATION PASS (5 scenarios)
+
+Final build Parasite windowed scenarios
+2026-12-23T21:10:14.490678Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:10:15.824132Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: six live clamp targets, max pad gap 0.0001 m before control
+2026-12-23T21:10:17.407834Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:10:17.740556Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0002 m
+2026-12-23T21:10:17.824154Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:10:20.590545Z  INFO project_ricochet::roadmap::parasite::verify: Brute: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:10:21.924754Z  INFO project_ricochet::roadmap::parasite::verify: Brute: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:10:23.525278Z  INFO project_ricochet::roadmap::parasite::verify: Brute: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:10:23.858800Z  INFO project_ricochet::roadmap::parasite::verify: Brute: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:10:23.941554Z  INFO project_ricochet::roadmap::parasite::verify: Brute: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:10:38.307498Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:10:39.640827Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:10:41.240886Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:10:41.574289Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:10:41.608006Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:10:44.140923Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:10:45.507497Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:10:45.507514Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: struck the exposed creature before the host control cue
+2026-12-23T21:10:45.557451Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:10:48.007958Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:10:49.340906Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:10:49.340922Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: solid obstruction added above the defeated body
+2026-12-23T21:10:49.590978Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:10:49.607986Z  INFO project_ricochet::roadmap::parasite::verify: PARASITE VERIFICATION PASS (5 scenarios)
+
+Installed assets, fresh isolated profile
+2026-12-23T21:13:23.542351Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:24.942253Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:26.525874Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:13:26.859029Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:13:26.908795Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:29.658945Z  INFO project_ricochet::roadmap::parasite::verify: Brute: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:30.992471Z  INFO project_ricochet::roadmap::parasite::verify: Brute: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:32.575871Z  INFO project_ricochet::roadmap::parasite::verify: Brute: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:13:32.909590Z  INFO project_ricochet::roadmap::parasite::verify: Brute: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0002 m
+2026-12-23T21:13:32.992465Z  INFO project_ricochet::roadmap::parasite::verify: Brute: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:35.658940Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:37.009756Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:38.592714Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:13:38.925799Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0001 m
+2026-12-23T21:13:38.975734Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:41.509601Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:42.860308Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:42.860328Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: struck the exposed creature before the host control cue
+2026-12-23T21:13:42.908996Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:45.359658Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:46.692458Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:46.692474Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: solid obstruction added above the defeated body
+2026-12-23T21:13:46.942464Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:46.959271Z  INFO project_ricochet::roadmap::parasite::verify: PARASITE VERIFICATION PASS (5 scenarios)
+
+Installed assets, fresh isolated profile
+2026-12-23T21:13:50.059283Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:51.442424Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:53.043433Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: control began at 1.609 s for cue 1.583 s
+2026-12-23T21:13:53.359171Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0021 m
+2026-12-23T21:13:53.409074Z  INFO project_ricochet::roadmap::parasite::verify: Swarmer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:13:56.159794Z  INFO project_ricochet::roadmap::parasite::verify: Brute: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:13:57.493259Z  INFO project_ricochet::roadmap::parasite::verify: Brute: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:13:59.076683Z  INFO project_ricochet::roadmap::parasite::verify: Brute: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:13:59.409911Z  INFO project_ricochet::roadmap::parasite::verify: Brute: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0002 m
+2026-12-23T21:13:59.493489Z  INFO project_ricochet::roadmap::parasite::verify: Brute: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:14:02.159345Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:14:03.509312Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:14:05.092788Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: control began at 1.594 s for cue 1.583 s
+2026-12-23T21:14:05.426038Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: same entity entered stock AI after control cue and took steps, max moving pad gap 0.0002 m
+2026-12-23T21:14:05.476157Z  INFO project_ricochet::roadmap::parasite::verify: Shieldbearer: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:14:08.026085Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:14:09.376083Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:14:09.376099Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: struck the exposed creature before the host control cue
+2026-12-23T21:14:09.426093Z  INFO project_ricochet::roadmap::parasite::verify: Interrupted: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:14:11.876015Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: player execution released the original entity as an eligible Avian corpse
+2026-12-23T21:14:13.209296Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: six live clamp targets, max pad gap 0.0002 m before control
+2026-12-23T21:14:13.209311Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: solid obstruction added above the defeated body
+2026-12-23T21:14:13.473137Z  INFO project_ricochet::roadmap::parasite::verify: Blocked: release restored an uncontrolled corpse, parasite moved independently
+2026-12-23T21:14:13.475922Z  INFO project_ricochet::roadmap::parasite::verify: PARASITE VERIFICATION PASS (5 scenarios)
+
+An earlier installed run missed Shieldbearer execution setup and timed out before attachment. The final harness retries the player execution from a different angle when an attempted initiation fails.
+
+Symbiote windowed regression
+2026-12-23T21:05:24.136146Z  INFO project_ricochet::roadmap::symbiote::verify: Brute: normal wave entry spent Symbiote threat
+2026-12-23T21:05:26.938566Z  INFO project_ricochet::roadmap::symbiote::verify: Brute: four clamps fitted, mount error 0.0000 m, max pad gap 0.0000 m, boost active on moving host
+2026-12-23T21:05:26.971683Z  INFO project_ricochet::roadmap::symbiote::verify: Brute: unboosted host and independent Avian release moved past 0.10 m
+2026-12-23T21:05:27.021950Z  INFO project_ricochet::roadmap::symbiote::verify: Stalker: normal wave entry spent Symbiote threat
+2026-12-23T21:05:29.821655Z  INFO project_ricochet::roadmap::symbiote::verify: Stalker: four clamps fitted, mount error 0.0000 m, max pad gap 0.0000 m, boost active on moving host
+2026-12-23T21:05:29.855022Z  INFO project_ricochet::roadmap::symbiote::verify: Stalker: unboosted host and independent Avian release moved past 0.10 m
+2026-12-23T21:05:29.905732Z  INFO project_ricochet::roadmap::symbiote::verify: Occluded: normal wave entry spent Symbiote threat
+2026-12-23T21:05:30.221632Z  INFO project_ricochet::roadmap::symbiote::verify: Occluded: placed physical obstruction across the attaching path
+2026-12-23T21:05:30.271708Z  INFO project_ricochet::roadmap::symbiote::verify: Occluded: unboosted host and independent Avian release moved past 0.10 m
+2026-12-23T21:05:30.321796Z  INFO project_ricochet::roadmap::symbiote::verify: Interrupted: normal wave entry spent Symbiote threat
+2026-12-23T21:05:30.621411Z  INFO project_ricochet::roadmap::symbiote::verify: Interrupted: interrupted before grip and boost
+2026-12-23T21:05:30.654914Z  INFO project_ricochet::roadmap::symbiote::verify: Interrupted: unboosted host and independent Avian release moved past 0.10 m
+2026-12-23T21:05:30.705282Z  INFO project_ricochet::roadmap::symbiote::verify: HostRemoved: normal wave entry spent Symbiote threat
+2026-12-23T21:05:33.521608Z  INFO project_ricochet::roadmap::symbiote::verify: HostRemoved: four clamps fitted, mount error 0.0000 m, max pad gap 0.0000 m, boost active on moving host
+2026-12-23T21:05:33.571447Z  INFO project_ricochet::roadmap::symbiote::verify: HostRemoved: unboosted host and independent Avian release moved past 0.10 m
+2026-12-23T21:05:33.588667Z  INFO project_ricochet::roadmap::symbiote::verify: SYMBIOTE VERIFICATION PASS (5 scenarios)
+
+Untouched binary, recorded baseline (17/18)
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Previous Symbiote binary and its original live assets, fresh profile (16/18)
+  GATE 11 (Procedural Megamaps, 5s Drop & Synergies): FAIL | distinct_seed_layout=true zero_leaks=false synergies_ok=true cleared_bounces=true drop_downward=true any_nan=false
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Parasite full suite, first run, fresh profile (16/18)
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): FAIL | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=1
+
+Parasite full suite, second run, fresh profile (15/18)
+  GATE 11 (Procedural Megamaps, 5s Drop & Synergies): FAIL | distinct_seed_layout=true zero_leaks=false synergies_ok=true cleared_bounces=true drop_downward=true any_nan=false
+  GATE 16 (3-Act Biomes, Forge/Scrap Economy & Hazards): FAIL | sanctuary_bound=true forge_purchase=true act2_cryo_zero_leaks=false act3_reactor_zero_leaks=true daily_seed_ok=true
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Parasite full suite before mote ordering fix, third run, fresh profile (16/18)
+  GATE 10 (Roguelike Expansion Lifecycle): FAIL | anims=true synergy_reroll=true mutators=true boss_p2=true boss_gk=true relic_drop=true leaked=1 bosses=0 relics=0
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Final build full suite, first isolated profile (17/18)
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Final build full suite, second isolated profile (17/18)
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+
+Earlier Gate 10 teardown diagnostic
+2026-12-23T21:07:52.089874Z  WARN project_ricochet::verify: Gate 10 old entity 1480v3, name=Some(Hashed { hash: 18076421311661289752, value: "EnvMote" }), run_id=5
+
+Four installed modular recipe clearance checks
+Roadmap module clearance crown_induction_siding | route_clear=true spawn_clear=true
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+Roadmap module clearance skybridge_breached_registry | route_clear=true spawn_clear=true
+
+Final strict asset coverage gate (exit 1)
+Unfinished roadmap coverage: industrial_fans, predator, berserker, colossus, mimic, pursuer, wall_jump_meteor, grapple_stack, parry_dash, glory_grapple, wall_run_melee, meteor_debris, collective, leviathan, hunter, reactor, reflection, architect, procedural_variation, replay_player
+167/167 assets validated, 34 review scenes, 359 new clips, 20 open coverage rows

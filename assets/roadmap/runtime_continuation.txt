@@ -1,0 +1,97 @@
+Project Ricochet roadmap continuation verification
+
+Rust checks used the locked offline dependencies and CARGO_PROFILE_DEV_DEBUG=0.
+
+build-final.log
+    Finished `dev` profile [optimized] target(s) in 5.08s
+
+check-final.log
+    Finished `dev` profile [optimized] target(s) in 1.47s
+
+test-final.log
+    Finished `test` profile [optimized] target(s) in 3.33s
+test combat::support_grapple_tests::moving_grapple_socket_rejects_occlusion_and_stale_support ... ok
+test roadmap::modules::tests::optional_modules_reject_a_blocked_approach_and_keep_required_lanes ... ok
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+clippy-final.log
+warning: `project-ricochet` (bin "project-ricochet") generated 20 warnings (run `cargo clippy --fix --bin "project-ricochet" -p project-ricochet -- ` to apply 5 suggestions)
+warning: `project-ricochet` (bin "project-ricochet" test) generated 21 warnings (20 duplicates) (run `cargo clippy --fix --bin "project-ricochet" -p project-ricochet --tests -- ` to apply 1 suggestion)
+    Finished `dev` profile [optimized] target(s) in 1.90s
+
+167/167 assets validated, 34 review scenes, 344 new clips, 22 open coverage rows
+Reimported 319/319 GLBs
+Read 201/201 editable Blender scene libraries
+50/50 GLBs PASS at 24 FPS with zero errors.
+
+Untouched binary, isolated profile, windowed Bevy verification
+  GATE 1 (Asset & Audio Integrity): PASS | GLBs=99/99 failed=0 fallbacks=0 pk_clips=1333 vmaps=4 lods=4 | BoundAnimPlayers=16 unbound_err=0 | SFXPack=67/67 ValidWAVs=72/72 | MusicTracks=7/7
+  GATE 2 (Anti-Tunneling): PASS | shattered=true max_|x|=10.16 max_|z|=78.65 any_nan=false
+  GATE 3 (Domino Chain Propagation): PASS | chain_kills_gained=5 RunStats.max_chain=8
+  GATE 4 (Memory & Debris Cap): PASS | bursts=40 peak_debris=150 final_debris=150 cap=150
+  GATE 5 (Upgrade Simulation Effect): PASS | bounces: 0->2 | max_dash: 2->3 | dash_cd: 1.15s->0.99s
+  GATE 6 (Pause/Hit-Stop Non-Deadlock & Teardown): PASS | resume_unpaused=true restart_unpaused=true run_id=1->2 leaked_prev_entities=0
+  GATE 7 (150-Enemy 3s Stress Test): PASS | active_enemies=150 frames=177 mean=16.58ms p99=18.35ms any_nan=false
+  GATE 8 (Lootbox & Quest Lifecycle): PASS | anim_bound=true opened_on_punch=true quest_reward_drop=true leaked_entities=0 leftover_lootboxes=0
+  GATE 9 (Glory Kill & Gore Gib Lifecycle): PASS | vm_clip=true swarmer_clip=true brute_clip=true gibs=14 peak_debris=16/150 rewards=true despawned=true leaked=0
+  GATE 10 (Roguelike Expansion Lifecycle): PASS | anims=true synergy_reroll=true mutators=true boss_p2=true boss_gk=true relic_drop=true leaked=0 bosses=0 relics=0
+  GATE 11 (Procedural Megamaps, 5s Drop & Synergies): PASS | distinct_seed_layout=true zero_leaks=true synergies_ok=true cleared_bounces=true drop_downward=true any_nan=false
+  GATE 12 (Pin-Down Struggle & Counter Lifecycle): PASS | clips_150_zero_fallback=true rigs_7_bound=true loop_sync=true gore_sync=true gore_exec=true smash_sync=true smash_break=true leaked=0
+  GATE 13 (Smooth Player Traversal — Deck Seams & Ramps): PASS | flat_ok=true (seam=true min=21.00 mean=21.00 snaps=0) | ramp_ok=true (top_y=1.23/0.80 min=21.12 snaps=0) any_nan=false
+  GATE 14 (Roster, 3 Mods, 48 Upgrades, 14 Meta, Codex Persistence): PASS | rigs_5_bound=true finishers_9_ok=true counts_ok=true codex_unlocked=9 serde_roundtrip=true
+  GATE 15 (Splitter/Phaser GK & CryoArchon/ApexColossus Bosses): PASS | splitter_gk=true phaser_gk=true bosses_bound=true bosses_p2_relics=true leaked=0
+  GATE 16 (3-Act Biomes, Forge/Scrap Economy & Hazards): PASS | sanctuary_bound=true forge_purchase=true act2_cryo_zero_leaks=true act3_reactor_zero_leaks=true daily_seed_ok=true
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+  OVERALL RESULT: FAILED (18/18 Gates)
+
+Updated game, isolated profile, --verify --resolution=800x480 --roadmap-modules
+Roadmap module recipe foundry_service_detour installed at [56, 0.025, -64]
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+Roadmap module recipe foundry_service_detour installed at [-64, 0.025, 0]
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [64, 0.025, -56]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [-24, 0.025, -64]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [-56, 0.025, -56]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [24, 0.025, 64]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [-16, 0.025, -24]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe dual_sump_lockdown installed at [-8, 0.025, 64]
+Roadmap module clearance dual_sump_lockdown | route_clear=true spawn_clear=true
+Roadmap module recipe foundry_service_detour installed at [56, 0.025, 64]
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+Roadmap module recipe skybridge_breached_registry installed at [-8, 0.025, -64]
+Roadmap module clearance skybridge_breached_registry | route_clear=true spawn_clear=true
+Roadmap module recipe crown_induction_siding installed at [56, 0.025, 32]
+Roadmap module clearance crown_induction_siding | route_clear=true spawn_clear=true
+Roadmap module recipe foundry_service_detour installed at [-56, 0.025, 8]
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+Roadmap module recipe foundry_service_detour installed at [64, 0.025, -32]
+Roadmap module clearance foundry_service_detour | route_clear=true spawn_clear=true
+  GATE 1 (Asset & Audio Integrity): PASS | GLBs=99/99 failed=0 fallbacks=0 pk_clips=1333 vmaps=4 lods=4 | BoundAnimPlayers=17 unbound_err=0 | SFXPack=67/67 ValidWAVs=72/72 | MusicTracks=7/7
+  GATE 2 (Anti-Tunneling): PASS | shattered=true max_|x|=9.89 max_|z|=78.65 any_nan=false
+  GATE 3 (Domino Chain Propagation): PASS | chain_kills_gained=6 RunStats.max_chain=10
+  GATE 4 (Memory & Debris Cap): PASS | bursts=40 peak_debris=150 final_debris=150 cap=150
+  GATE 5 (Upgrade Simulation Effect): PASS | bounces: 0->2 | max_dash: 2->3 | dash_cd: 1.15s->0.99s
+  GATE 6 (Pause/Hit-Stop Non-Deadlock & Teardown): PASS | resume_unpaused=true restart_unpaused=true run_id=1->2 leaked_prev_entities=0
+  GATE 7 (150-Enemy 3s Stress Test): PASS | active_enemies=150 frames=178 mean=16.58ms p99=17.92ms any_nan=false
+  GATE 8 (Lootbox & Quest Lifecycle): PASS | anim_bound=true opened_on_punch=true quest_reward_drop=true leaked_entities=0 leftover_lootboxes=0
+  GATE 9 (Glory Kill & Gore Gib Lifecycle): PASS | vm_clip=true swarmer_clip=true brute_clip=true gibs=18 peak_debris=20/150 rewards=true despawned=true leaked=0
+  GATE 10 (Roguelike Expansion Lifecycle): PASS | anims=true synergy_reroll=true mutators=true boss_p2=true boss_gk=true relic_drop=true leaked=0 bosses=0 relics=0
+  GATE 11 (Procedural Megamaps, 5s Drop & Synergies): PASS | distinct_seed_layout=true zero_leaks=true synergies_ok=true cleared_bounces=true drop_downward=true any_nan=false
+  GATE 12 (Pin-Down Struggle & Counter Lifecycle): PASS | clips_150_zero_fallback=true rigs_7_bound=true loop_sync=true gore_sync=true gore_exec=true smash_sync=true smash_break=true leaked=0
+  GATE 13 (Smooth Player Traversal — Deck Seams & Ramps): PASS | flat_ok=true (seam=true min=21.00 mean=21.00 snaps=0) | ramp_ok=true (top_y=1.28/0.80 min=21.27 snaps=0) any_nan=false
+  GATE 14 (Roster, 3 Mods, 48 Upgrades, 14 Meta, Codex Persistence): PASS | rigs_5_bound=true finishers_9_ok=true counts_ok=true codex_unlocked=9 serde_roundtrip=true
+  GATE 15 (Splitter/Phaser GK & CryoArchon/ApexColossus Bosses): PASS | splitter_gk=true phaser_gk=true bosses_bound=true bosses_p2_relics=true leaked=0
+  GATE 16 (3-Act Biomes, Forge/Scrap Economy & Hazards): PASS | sanctuary_bound=true forge_purchase=true act2_cryo_zero_leaks=true act3_reactor_zero_leaks=true daily_seed_ok=true
+  GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): FAIL | maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=false vfx_decals=true cleared=true leaked=0
+  GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): PASS | maps4=true contact_glove=true pk_events=true support_sock=true formation=true collapse=true lod_swap=true graph_clean=true leaked=0
+  OVERALL RESULT: FAILED (18/18 Gates)
+
+Strict asset coverage gate, exit code 1
+Unfinished roadmap coverage: industrial_fans, predator, berserker, symbiote, colossus, mimic, parasite, pursuer, wall_jump_meteor, grapple_stack, parry_dash, glory_grapple, wall_run_melee, meteor_debris, collective, leviathan, hunter, reactor, reflection, architect, procedural_variation, replay_player
+167/167 assets validated, 34 review scenes, 344 new clips, 22 open coverage rows

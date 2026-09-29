@@ -1,0 +1,622 @@
+{
+  "assets": [
+    {
+      "id": "boss_collective_command",
+      "family": "boss_collective",
+      "state": "free",
+      "file": "models/boss_collective_command.glb",
+      "source": "source/boss_collective_command.blend",
+      "collision_file": "collision/boss_collective_command.glb",
+      "collision": [
+        {
+          "id": "COL_core",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.91,
+            -0.0
+          ],
+          "size_m": [
+            1.19,
+            1.15,
+            1.36
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "root",
+          "space": "asset_rest"
+        },
+        {
+          "id": "COL_crown",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.65,
+            -0.21
+          ],
+          "size_m": [
+            0.42,
+            0.68,
+            0.21
+          ],
+          "role": "solid",
+          "proxy_mesh": true,
+          "follows": "crown",
+          "space": "asset_rest"
+        }
+      ],
+      "sockets": [
+        {
+          "id": "jaw_grip_L",
+          "position": [
+            0.6,
+            0.071,
+            0.222
+          ],
+          "kind": "formation_lock",
+          "space": "node_transform",
+          "bone": "claw_L"
+        },
+        {
+          "id": "jaw_grip_R",
+          "position": [
+            -0.6,
+            0.071,
+            0.222
+          ],
+          "kind": "formation_lock",
+          "space": "node_transform",
+          "bone": "claw_R"
+        },
+        {
+          "id": "member_saddle_contact",
+          "position": [
+            0.0,
+            0.416,
+            -0.0
+          ],
+          "kind": "support_bearing",
+          "space": "node_transform",
+          "bone": "root",
+          "normal": [
+            0.0,
+            -1.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "vulnerable_iris",
+          "position": [
+            0.0,
+            0.96,
+            0.869
+          ],
+          "kind": "damage_region",
+          "space": "node_transform",
+          "bone": "gimbal",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "formation_pulse_origin",
+          "position": [
+            0.0,
+            1.97,
+            -0.24
+          ],
+          "kind": "effect",
+          "space": "node_transform",
+          "bone": "crown"
+        }
+      ],
+      "clips": [
+        {
+          "id": "assemble",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 38,
+          "duration_s": 1.583333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "free",
+          "exit_pose": "assembled",
+          "event_frames": {
+            "telegraph": 7,
+            "members_lock": 24
+          },
+          "events": {
+            "telegraph": 0.291667,
+            "members_lock": 1.0
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "formation_scan",
+            "formation_attack",
+            "support_disrupted"
+          ]
+        },
+        {
+          "id": "formation_scan",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 48,
+          "duration_s": 2.0,
+          "loop": true,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "assembled",
+          "exit_pose": "assembled",
+          "event_frames": {},
+          "events": {},
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "formation_scan",
+            "formation_attack",
+            "support_disrupted"
+          ]
+        },
+        {
+          "id": "formation_attack",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 42,
+          "duration_s": 1.75,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "assembled",
+          "exit_pose": "assembled",
+          "event_frames": {
+            "attack_warning": 9,
+            "impact": 23
+          },
+          "events": {
+            "attack_warning": 0.375,
+            "impact": 0.958333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "formation_scan",
+            "formation_attack",
+            "support_disrupted"
+          ]
+        },
+        {
+          "id": "support_disrupted",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 22,
+          "duration_s": 0.916667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "assembled",
+          "exit_pose": "unbalanced",
+          "event_frames": {
+            "unlatched": 8,
+            "vulnerable": 11
+          },
+          "events": {
+            "unlatched": 0.333333,
+            "vulnerable": 0.458333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "partial_collapse",
+            "final_defeat"
+          ]
+        },
+        {
+          "id": "partial_collapse",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 31,
+          "duration_s": 1.291667,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "unbalanced",
+          "exit_pose": "free",
+          "event_frames": {
+            "support_loss": 6,
+            "formation_separated": 19
+          },
+          "events": {
+            "support_loss": 0.25,
+            "formation_separated": 0.791667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "assemble",
+            "rebuild"
+          ]
+        },
+        {
+          "id": "rebuild",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 42,
+          "duration_s": 1.75,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "free",
+          "exit_pose": "assembled",
+          "event_frames": {
+            "rebuild_cue": 10,
+            "members_lock": 34
+          },
+          "events": {
+            "rebuild_cue": 0.416667,
+            "members_lock": 1.416667
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": [
+            "formation_scan",
+            "formation_attack",
+            "support_disrupted"
+          ]
+        },
+        {
+          "id": "final_defeat",
+          "source": "source/boss_collective_command.blend",
+          "file": "models/boss_collective_command.glb",
+          "skeleton": "collective_command_rig",
+          "fps": 24,
+          "frames": 50,
+          "duration_s": 2.083333,
+          "loop": false,
+          "root_motion": "fixed_asset_origin_runtime_formation",
+          "entry_pose": "unbalanced",
+          "exit_pose": "ragdoll",
+          "event_frames": {
+            "core_cut": 18,
+            "ragdoll": 35
+          },
+          "events": {
+            "core_cut": 0.75,
+            "ragdoll": 1.458333
+          },
+          "interruptible_frames": [],
+          "runtime_ik": [],
+          "compatible_transitions": []
+        }
+      ],
+      "core_only": true,
+      "member_archetype": "evolution_colossus_support",
+      "vulnerability_node": "formation_iris",
+      "rigid_members": true,
+      "skeleton": "collective_command_rig",
+      "joints": {
+        "root": null,
+        "gimbal": "root",
+        "claw_L": "root",
+        "claw_R": "root",
+        "crown": "root"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": "collective_formation",
+      "source": "source/reviews/collective_formation.blend",
+      "previews": [
+        "previews/collective_formation_000.png",
+        "previews/collective_formation_023.png",
+        "previews/collective_formation_040.png",
+        "previews/collective_formation_058.png",
+        "previews/collective_formation_084.png",
+        "previews/collective_formation_107.png"
+      ],
+      "formation": {
+        "slots": [
+          {
+            "id": "left_anchor",
+            "asset": "evolution_colossus_support",
+            "origin": [
+              -0.95,
+              0.0,
+              0.3
+            ],
+            "independent": true
+          },
+          {
+            "id": "center_anchor",
+            "asset": "evolution_colossus_support",
+            "origin": [
+              0.0,
+              0.0,
+              -0.2
+            ],
+            "independent": true
+          },
+          {
+            "id": "right_anchor",
+            "asset": "evolution_colossus_support",
+            "origin": [
+              0.95,
+              0.0,
+              0.3
+            ],
+            "independent": true
+          },
+          {
+            "id": "upper_left",
+            "asset": "evolution_colossus_support",
+            "origin": [
+              -0.46,
+              1.05,
+              -0.38
+            ],
+            "independent": true
+          },
+          {
+            "id": "upper_right",
+            "asset": "evolution_colossus_support",
+            "origin": [
+              0.52,
+              1.05,
+              -0.32
+            ],
+            "independent": true
+          },
+          {
+            "id": "command_core",
+            "asset": "boss_collective_command",
+            "origin": [
+              0.0,
+              2.19,
+              -0.41
+            ],
+            "independent": true
+          }
+        ],
+        "support_edges": [
+          {
+            "supporter": "left_anchor",
+            "supported": "upper_left",
+            "socket": "formation_saddle"
+          },
+          {
+            "supporter": "right_anchor",
+            "supported": "upper_right",
+            "socket": "formation_saddle"
+          },
+          {
+            "supporter": "upper_left",
+            "supported": "command_core",
+            "socket": "formation_saddle"
+          },
+          {
+            "supporter": "upper_right",
+            "supported": "command_core",
+            "socket": "formation_saddle"
+          }
+        ],
+        "reference_frames": {
+          "assembly": 0,
+          "assembled": 23,
+          "attack": 40,
+          "partial_collapse": 58,
+          "rebuild": 84,
+          "defeat": 107
+        },
+        "socket_solver_required": true
+      }
+    },
+    {
+      "id": "collective_locked_contacts",
+      "source": "source/reviews/collective_locked_contacts.blend",
+      "previews": [
+        "previews/collective_locked_contacts_006.png",
+        "previews/collective_locked_contacts_017.png",
+        "previews/collective_locked_contacts_024.png",
+        "previews/collective_locked_contacts_038.png"
+      ],
+      "contact_measurements": [
+        {
+          "frame": 0,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            1e-06
+          ]
+        },
+        {
+          "frame": 6,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 12,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 17,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            1e-06,
+            0.0
+          ]
+        },
+        {
+          "frame": 24,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 31,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 38,
+          "foot_socket_gaps_m": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "jaw_socket_gaps_m": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "before_fit": [
+        {
+          "frame": 0,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.06588,
+            0.06588
+          ]
+        },
+        {
+          "frame": 6,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.08151,
+            0.08151
+          ]
+        },
+        {
+          "frame": 12,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.230496,
+            0.230496
+          ]
+        },
+        {
+          "frame": 17,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.351267,
+            0.351267
+          ]
+        },
+        {
+          "frame": 24,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.460599,
+            0.460599
+          ]
+        },
+        {
+          "frame": 31,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.26275,
+            0.26275
+          ]
+        },
+        {
+          "frame": 38,
+          "foot_socket_gaps_m": [
+            0.078355,
+            0.078355,
+            0.078355,
+            0.078355
+          ],
+          "jaw_socket_gaps_m": [
+            0.052747,
+            0.052747
+          ]
+        }
+      ],
+      "independent_cast": true,
+      "root_track_reference_only": true
+    }
+  ]
+}

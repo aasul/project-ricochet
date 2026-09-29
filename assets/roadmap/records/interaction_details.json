@@ -1,0 +1,815 @@
+{
+  "assets": [
+    {
+      "id": "conduit_floor_inactive",
+      "family": "electrical_conduit",
+      "state": "inactive",
+      "file": "models/conduit_floor_inactive.glb",
+      "source": "source/conduit_floor_inactive.blend",
+      "collision_file": "collision/conduit_floor_inactive.glb",
+      "collision": [
+        {
+          "id": "COL_grade",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.08,
+            -0.0
+          ],
+          "size_m": [
+            2.8,
+            0.28,
+            2.4
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_energized_conductor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.17,
+            -0.0
+          ],
+          "size_m": [
+            2.4,
+            0.23,
+            1.87
+          ],
+          "role": "hazard",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "floor_bus_L",
+          "position": [
+            1.1,
+            0.067,
+            0.61
+          ],
+          "kind": "electrical_contact",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "floor_bus_R",
+          "position": [
+            -1.1,
+            0.067,
+            0.61
+          ],
+          "kind": "electrical_contact",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        }
+      ],
+      "clips": [],
+      "hazard_states": [],
+      "effects": [
+        "electrical_arc_strip"
+      ],
+      "coupling": "power_conduit_switchable.floor_conductor"
+    },
+    {
+      "id": "conduit_floor_powered",
+      "family": "electrical_conduit",
+      "state": "powered",
+      "file": "models/conduit_floor_powered.glb",
+      "source": "source/conduit_floor_powered.blend",
+      "collision_file": "collision/conduit_floor_powered.glb",
+      "collision": [
+        {
+          "id": "COL_grade",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            -0.08,
+            -0.0
+          ],
+          "size_m": [
+            2.8,
+            0.28,
+            2.4
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_energized_conductor",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.17,
+            -0.0
+          ],
+          "size_m": [
+            2.4,
+            0.23,
+            1.87
+          ],
+          "role": "hazard",
+          "proxy_mesh": false
+        }
+      ],
+      "sockets": [
+        {
+          "id": "floor_bus_L",
+          "position": [
+            1.1,
+            0.067,
+            0.61
+          ],
+          "kind": "electrical_contact",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "floor_bus_R",
+          "position": [
+            -1.1,
+            0.067,
+            0.61
+          ],
+          "kind": "electrical_contact",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        }
+      ],
+      "clips": [],
+      "hazard_states": [
+        "powered"
+      ],
+      "effects": [
+        "electrical_arc_strip"
+      ],
+      "coupling": "power_conduit_switchable.floor_conductor"
+    },
+    {
+      "id": "suspension_severed_cable",
+      "family": "suspended_machinery",
+      "state": "cable_failure",
+      "file": "models/suspension_severed_cable.glb",
+      "source": "source/suspension_severed_cable.blend",
+      "collision_file": null,
+      "collision": [],
+      "sockets": [
+        {
+          "id": "cable_hang",
+          "position": [
+            0.0,
+            0.4,
+            -0.0
+          ],
+          "kind": "structural_mount",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            1.0,
+            -0.0
+          ]
+        },
+        {
+          "id": "severance",
+          "position": [
+            0.0,
+            -1.02,
+            0.1
+          ],
+          "kind": "effect",
+          "space": "asset_rest"
+        }
+      ],
+      "clips": [],
+      "gameplay_collision": false,
+      "mass_kg": 4.7,
+      "center_of_mass": [
+        0.0,
+        -0.33,
+        -0.0
+      ]
+    },
+    {
+      "id": "breakable_concrete_bulkhead_closed",
+      "family": "breakable_wall",
+      "state": "closed",
+      "file": "models/breakable_concrete_bulkhead_closed.glb",
+      "source": "source/breakable_concrete_bulkhead_closed.blend",
+      "collision_file": "collision/breakable_concrete_bulkhead_closed.glb",
+      "collision": [
+        {
+          "id": "COL_abutment_-1.82",
+          "shape": "cuboid",
+          "position": [
+            -1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_abutment_+1.82",
+          "shape": "cuboid",
+          "position": [
+            1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_lintel",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.03,
+            -0.01
+          ],
+          "size_m": [
+            3.95,
+            0.179,
+            0.76
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_cast_infill",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.54,
+            -0.0
+          ],
+          "size_m": [
+            3.28,
+            2.8,
+            0.47
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "bulkhead_in",
+          "position": [
+            0.0,
+            0.16,
+            0.55
+          ],
+          "kind": "route_entry",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "bulkhead_out",
+          "position": [
+            0.0,
+            0.16,
+            -0.55
+          ],
+          "kind": "route_exit",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "partition_damage",
+          "position": [
+            0.0,
+            1.46,
+            0.22
+          ],
+          "kind": "damage_region",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "clips": [],
+      "clearance_m": [
+        2.77,
+        2.75,
+        0.8
+      ],
+      "revealed_connection": "optional_maintenance_bypass",
+      "route_enabled": false,
+      "detached": [
+        "bulkhead_concrete_shard"
+      ]
+    },
+    {
+      "id": "breakable_concrete_bulkhead_cracked",
+      "family": "breakable_wall",
+      "state": "cracked",
+      "file": "models/breakable_concrete_bulkhead_cracked.glb",
+      "source": "source/breakable_concrete_bulkhead_cracked.blend",
+      "collision_file": "collision/breakable_concrete_bulkhead_cracked.glb",
+      "collision": [
+        {
+          "id": "COL_abutment_-1.82",
+          "shape": "cuboid",
+          "position": [
+            -1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_abutment_+1.82",
+          "shape": "cuboid",
+          "position": [
+            1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_lintel",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.03,
+            -0.01
+          ],
+          "size_m": [
+            3.95,
+            0.179,
+            0.76
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_cast_infill",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            1.54,
+            -0.0
+          ],
+          "size_m": [
+            3.28,
+            2.8,
+            0.47
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "bulkhead_in",
+          "position": [
+            0.0,
+            0.16,
+            0.55
+          ],
+          "kind": "route_entry",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "bulkhead_out",
+          "position": [
+            0.0,
+            0.16,
+            -0.55
+          ],
+          "kind": "route_exit",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "partition_damage",
+          "position": [
+            0.0,
+            1.46,
+            0.22
+          ],
+          "kind": "damage_region",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "clips": [],
+      "clearance_m": [
+        2.77,
+        2.75,
+        0.8
+      ],
+      "revealed_connection": "optional_maintenance_bypass",
+      "route_enabled": false,
+      "detached": [
+        "bulkhead_concrete_shard"
+      ]
+    },
+    {
+      "id": "breakable_concrete_bulkhead_fractured",
+      "family": "breakable_wall",
+      "state": "fractured",
+      "file": "models/breakable_concrete_bulkhead_fractured.glb",
+      "source": "source/breakable_concrete_bulkhead_fractured.blend",
+      "collision_file": "collision/breakable_concrete_bulkhead_fractured.glb",
+      "collision": [
+        {
+          "id": "COL_abutment_-1.82",
+          "shape": "cuboid",
+          "position": [
+            -1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_abutment_+1.82",
+          "shape": "cuboid",
+          "position": [
+            1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_lintel",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.03,
+            -0.01
+          ],
+          "size_m": [
+            3.95,
+            0.179,
+            0.76
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_wall_remnant_-1",
+          "shape": "cuboid",
+          "position": [
+            -1.12,
+            1.54,
+            -0.0
+          ],
+          "size_m": [
+            1.04,
+            2.79,
+            0.47
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_wall_remnant_1",
+          "shape": "cuboid",
+          "position": [
+            1.12,
+            1.54,
+            -0.0
+          ],
+          "size_m": [
+            1.04,
+            2.79,
+            0.47
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "bulkhead_in",
+          "position": [
+            0.0,
+            0.16,
+            0.55
+          ],
+          "kind": "route_entry",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "bulkhead_out",
+          "position": [
+            0.0,
+            0.16,
+            -0.55
+          ],
+          "kind": "route_exit",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "partition_damage",
+          "position": [
+            0.0,
+            1.46,
+            0.22
+          ],
+          "kind": "damage_region",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "clips": [],
+      "clearance_m": [
+        2.77,
+        2.75,
+        0.8
+      ],
+      "revealed_connection": "optional_maintenance_bypass",
+      "route_enabled": false,
+      "detached": [
+        "bulkhead_concrete_shard"
+      ]
+    },
+    {
+      "id": "breakable_concrete_bulkhead_open",
+      "family": "breakable_wall",
+      "state": "open",
+      "file": "models/breakable_concrete_bulkhead_open.glb",
+      "source": "source/breakable_concrete_bulkhead_open.blend",
+      "collision_file": "collision/breakable_concrete_bulkhead_open.glb",
+      "collision": [
+        {
+          "id": "COL_abutment_-1.82",
+          "shape": "cuboid",
+          "position": [
+            -1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_abutment_+1.82",
+          "shape": "cuboid",
+          "position": [
+            1.82,
+            1.49,
+            -0.01
+          ],
+          "size_m": [
+            0.33,
+            2.98,
+            0.8
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        },
+        {
+          "id": "COL_lintel",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            3.03,
+            -0.01
+          ],
+          "size_m": [
+            3.95,
+            0.179,
+            0.76
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [
+        {
+          "id": "bulkhead_in",
+          "position": [
+            0.0,
+            0.16,
+            0.55
+          ],
+          "kind": "route_entry",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "bulkhead_out",
+          "position": [
+            0.0,
+            0.16,
+            -0.55
+          ],
+          "kind": "route_exit",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "partition_damage",
+          "position": [
+            0.0,
+            1.46,
+            0.22
+          ],
+          "kind": "damage_region",
+          "space": "asset_rest",
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        }
+      ],
+      "clips": [],
+      "clearance_m": [
+        2.77,
+        2.75,
+        0.8
+      ],
+      "revealed_connection": "optional_maintenance_bypass",
+      "route_enabled": true,
+      "detached": [
+        "bulkhead_concrete_shard"
+      ]
+    },
+    {
+      "id": "bulkhead_concrete_shard",
+      "family": "breakable_wall",
+      "state": "detached",
+      "file": "models/bulkhead_concrete_shard.glb",
+      "source": "source/bulkhead_concrete_shard.blend",
+      "collision_file": "collision/bulkhead_concrete_shard.glb",
+      "collision": [
+        {
+          "id": "COL_fragment",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "size_m": [
+            0.89,
+            0.82,
+            0.49
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [],
+      "clips": [],
+      "mass_kg": 130,
+      "center_of_mass": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "reactor_interlock_fragment",
+      "family": "boss_reactor",
+      "state": "detached",
+      "file": "models/reactor_interlock_fragment.glb",
+      "source": "source/reactor_interlock_fragment.blend",
+      "collision_file": "collision/reactor_interlock_fragment.glb",
+      "collision": [
+        {
+          "id": "COL_fragment",
+          "shape": "cuboid",
+          "position": [
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "size_m": [
+            0.89,
+            0.97,
+            0.31
+          ],
+          "role": "solid",
+          "proxy_mesh": true
+        }
+      ],
+      "sockets": [],
+      "clips": [],
+      "mass_kg": 88,
+      "center_of_mass": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "interactions_contact_and_fracture",
+      "source": "source/reviews/interactions_contact_and_fracture.blend",
+      "previews": [
+        "previews/interactions_contact_and_fracture_000.png"
+      ]
+    }
+  ]
+}
