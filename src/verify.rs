@@ -1674,3 +1674,946 @@ fn drive_verification_suite(
             let sonic_offered = r.draft.choices.contains(&UpgradeId::SonicBoom);
             runner.gate11_synergies_ok = avalanche_offered && sonic_offered;
 
+            // 3. Spawn airborne launched enemy with airborne_launch_timer >= 5.0 and bounces_remaining = 3
+            if let Some(assets) = r.assets.as_deref() {
+                let spawn_xy = r.layout.pick_clear_north_lane(6.0);
+                let e = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Swarmer,
+                    false,
+                    Vec3::new(spawn_xy.x, spawn_xy.y + 12.0, spawn_xy.z),
+                    r.stats.run_id,
+                );
+                runner.gate11_airborne_target = Some(e);
+                runner.gate11_drop_cleared_bounces = false;
+                runner.gate11_drop_downward_ok = false;
+                runner.gate11_any_nan = false;
+            }
+            advance(&mut runner, VerifyStage::Gate11MonitorAirborneDrop);
+        }
+
+        VerifyStage::Gate11MonitorAirborneDrop => {
+            if runner.frames_in_stage == 2
+                && let Some(target) = runner.gate11_airborne_target
+                    && let Ok((_, _, mut vel, mut enemy, mut fric, mut grav, _)) =
+                        enemy_q.get_mut(target)
+                    {
+                        vel.0 = Vec3::new(28.0, 9.0, 0.0);
+                        launch_enemy_state(
+                            &mut enemy,
+                            &mut fric,
+                            &mut grav,
+                            vel.0,
+                            &r.upgrades,
+                            1,
+                            false,
+                        );
+                        enemy.bounces_remaining = 3;
+                        enemy.airborne_launch_timer = 5.05;
+                        enemy.launch_grace = 0.0;
+                    }
+
+            if let Some(target) = runner.gate11_airborne_target
+                && let Ok((_, tf, vel, enemy, _, _, _)) = enemy_q.get(target) {
+                    if !tf.translation.is_finite() || !vel.0.is_finite() {
+                        runner.gate11_any_nan = true;
+                    }
+                    if runner.frames_in_stage >= 4 {
+                        if enemy.bounces_remaining == 0 {
+                            runner.gate11_drop_cleared_bounces = true;
+                        }
+                        if vel.0.y <= -10.0 {
+                            runner.gate11_drop_downward_ok = true;
+                        }
+                    }
+                }
+
+            if runner.frames_in_stage >= 10 {
+                let pass = runner.gate11_seed_layout_ok
+                    && runner.gate11_teardown_ok
+                    && runner.gate11_synergies_ok
+                    && runner.gate11_drop_cleared_bounces
+                    && runner.gate11_drop_downward_ok
+                    && !runner.gate11_any_nan;
+                report.gate11_megamaps_drop_synergies = Some(pass);
+                let msg = format!(
+                    "GATE 11 (Procedural Megamaps, 5s Drop & Synergies): {} | distinct_seed_layout={} zero_leaks={} synergies_ok={} cleared_bounces={} drop_downward={} any_nan={}",
+                    if pass { "PASS" } else { "FAIL" },
+                    runner.gate11_seed_layout_ok,
+                    runner.gate11_teardown_ok,
+                    runner.gate11_synergies_ok,
+                    runner.gate11_drop_cleared_bounces,
+                    runner.gate11_drop_downward_ok,
+                    runner.gate11_any_nan
+                );
+                info!("{msg}");
+                report.summary_lines.push(msg);
+                advance(&mut runner, VerifyStage::Gate12Setup);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 12: PIN-DOWN / STRUGGLE-ESCAPE ("SPAM E") & COUNTER LIFECYCLE
+        // -------------------------------------------------------------------
+        VerifyStage::Gate12Setup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            for (e, _, _, _, _, _, _) in &enemy_q {
+                commands.entity(e).try_despawn();
+            }
+            r.combat.punch_cooldown = 0.0;
+            r.combat.overdrive_ready = false;
+            r.combat.overdrive_kills = 0;
+            r.stats.style_points = 0.0;
+            r.stats.xp = 0;
+            r.stats.xp_to_next = 10_000;
+            r.active_pin.cooldown = 0.0;
+
+            let Some(assets) = r.assets.as_deref() else {
+                return;
+            };
+
+            // 1. Verify all 15 PIN_CLIPS bound with zero fallback warnings across all 6 characters + 3 mods & 7 enemies
+            let mut all_char_pins_ok = true;
+            for ch in CharacterId::ALL {
+                let clips = assets.character_clips(ch);
+                let mut seen = std::collections::HashSet::new();
+                for pin in PinClipKind::ALL {
+                    let node = pin.gauntlet_clip(clips);
+                    if node == clips.idle || !seen.insert(node) {
+                        all_char_pins_ok = false;
+                    }
+                }
+                if seen.len() != 15 {
+                    all_char_pins_ok = false;
+                }
+            }
+            for mod_id in [
+                GauntletModId::PilebunkerLances,
+                GauntletModId::GravityPalms,
+                GauntletModId::ArcKnuckles,
+            ] {
+                let clips = assets.viewmodel_clips(CharacterId::Vanguard, mod_id);
+                let mut seen = std::collections::HashSet::new();
+                for pin in PinClipKind::ALL {
+                    let node = pin.gauntlet_clip(clips);
+                    if node == clips.idle || !seen.insert(node) {
+                        all_char_pins_ok = false;
+                    }
+                }
+                if seen.len() != 15 {
+                    all_char_pins_ok = false;
+                }
+            }
+            let all_enemy_pins_ok = PinClipKind::ALL.iter().all(|pin| {
+                pin.enemy_clip(assets).is_some()
+                    && pin.duration_secs() > 0.0
+                    && pin.impact_time_secs() > 0.0
+                    && pin.impact_time_secs() < pin.duration_secs()
+            });
+            runner.gate12_clips_bound_ok = all_char_pins_ok
+                && all_enemy_pins_ok
+                && r.audit.clip_fallback_warnings == 0
+                && r.audit.pin_clips_bound == 150;
+
+            let lane = r.layout.pick_clear_north_lane(12.0);
+            runner.gate_lane_origin = lane;
+            if let Ok((mut p_pos, mut p_tf, mut player, mut hp, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+                hp.max = 100.0;
+                hp.current = 70.0;
+                hp.invuln_timer = 0.0;
+            }
+
+            // Spawn all 7 pin-capable enemy rigs to confirm live BoundAnimationPlayer coverage
+            let rid = r.stats.run_id;
+            let gpos = |dx: f32, dz: f32| {
+                let x = (lane.x + dx).clamp(-(ARENA_HALF_SIZE - 8.0), ARENA_HALF_SIZE - 8.0);
+                let z = (lane.z + dz).clamp(-(ARENA_HALF_SIZE - 8.0), ARENA_HALF_SIZE - 8.0);
+                Vec3::new(x, r.layout.ground_y_at(x, z), z)
+            };
+            let swarmer = spawn_enemy(&mut commands, assets, EnemyKind::Swarmer, false, gpos(0.0, -2.5), rid);
+            let brute = spawn_enemy(&mut commands, assets, EnemyKind::Brute, false, gpos(0.0, -6.5), rid);
+            let stalker = spawn_enemy(&mut commands, assets, EnemyKind::Stalker, false, gpos(-18.0, -20.0), rid);
+            let orb = spawn_enemy(&mut commands, assets, EnemyKind::VolatileOrb, false, gpos(-12.0, -20.0), rid);
+            let siphon = spawn_enemy(&mut commands, assets, EnemyKind::SiphonWeaver, false, gpos(12.0, -20.0), rid);
+            let shield = spawn_enemy(&mut commands, assets, EnemyKind::Shieldbearer, false, gpos(18.0, -20.0), rid);
+            let mortar = spawn_enemy(&mut commands, assets, EnemyKind::Bombardier, false, gpos(0.0, -24.0), rid);
+
+            runner.gate12_swarmer = Some(swarmer);
+            runner.gate12_brute = Some(brute);
+            runner.gate12_enemy_rigs = vec![swarmer, brute, stalker, orb, siphon, shield, mortar];
+            advance(&mut runner, VerifyStage::Gate12TriggerGore);
+        }
+
+        VerifyStage::Gate12TriggerGore => {
+            // Keep non-active actors from drifting while GLTF rigs finish binding
+            for (_, _, mut vel, mut enemy, _, _, _) in &mut enemy_q {
+                vel.0 = Vec3::ZERO;
+                enemy.attack_cooldown = 10.0;
+            }
+            if runner.frames_in_stage < 14 {
+                return;
+            }
+            runner.gate12_rigs_bound_ok = runner
+                .gate12_enemy_rigs
+                .iter()
+                .all(|&e| bound_q.contains(e))
+                && vm_q.single().is_ok()
+                && r.audit.unbound_animation_errors == 0;
+
+            runner.gate12_start_kills = r.stats.kills;
+            runner.gate12_start_style = r.stats.style_points;
+            if let Some(swarmer) = runner.gate12_swarmer {
+                r.active_pin.cooldown = 0.0;
+                r.pin_writer.write(StartPinDownRequest {
+                    attacker: swarmer,
+                    attacker_kind: EnemyKind::Swarmer,
+                });
+            }
+            advance(&mut runner, VerifyStage::Gate12MonitorGore);
+        }
+
+        VerifyStage::Gate12MonitorGore => {
+            if let Some(assets) = r.assets.as_deref()
+                && let Ok(vm_bound) = vm_q.single()
+                    && let Some(sw) = runner.gate12_swarmer
+                        && let Ok((_, _, _, _, _, _, Some(a_bound))) = enemy_q.get(sw) {
+                            if vm_bound.current_clip
+                                == Some(PinClipKind::SwarmerLoop.gauntlet_clip(&assets.gauntlets_clips))
+                                && a_bound.current_clip == PinClipKind::SwarmerLoop.enemy_clip(assets)
+                            {
+                                runner.gate12_loop_clip_ok = true;
+                            }
+                            if vm_bound.current_clip
+                                == Some(PinClipKind::SwarmerGore.gauntlet_clip(&assets.gauntlets_clips))
+                                && a_bound.current_clip == PinClipKind::SwarmerGore.enemy_clip(assets)
+                            {
+                                runner.gate12_gore_clip_ok = true;
+                            }
+                        }
+
+            // Simulate rapid [E] mashes to fill struggle bar to 100% fast -> CounterGore!
+            if r.active_pin.active
+                && r.active_pin.phase == PinPhase::Struggling
+                && runner.frames_in_stage >= 4
+                && runner.frames_in_stage.is_multiple_of(2)
+            {
+                r.input_buf.interact_pressed = true;
+                r.input_buf.glory_kill_pressed = true;
+            }
+
+            let swarmer_gone = runner
+                .gate12_swarmer
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            let player_unlocked = player_q
+                .single()
+                .map(|(_, _, p, _, _)| !p.pin_active)
+                .unwrap_or(false);
+
+            if (runner.frames_in_stage > 10 && !r.active_pin.active && swarmer_gone)
+                || runner.elapsed_in_stage >= 3.5
+            {
+                runner.gate12_gore_ok = !r.active_pin.active
+                    && player_unlocked
+                    && swarmer_gone
+                    && r.active_pin.total_pin_executions >= 1
+                    && r.stats.kills > runner.gate12_start_kills
+                    && r.stats.style_points > runner.gate12_start_style;
+                advance(&mut runner, VerifyStage::Gate12TriggerSmash);
+            }
+        }
+
+        VerifyStage::Gate12TriggerSmash => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.combat.overdrive_ready = false;
+            r.combat.overdrive_kills = 0;
+            r.active_pin.cooldown = 0.0;
+            if let Some(brute) = runner.gate12_brute {
+                if let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(brute) {
+                    vel.0 = Vec3::ZERO;
+                    enemy.stagger_timer = 0.0;
+                }
+                r.pin_writer.write(StartPinDownRequest {
+                    attacker: brute,
+                    attacker_kind: EnemyKind::Brute,
+                });
+            }
+            advance(&mut runner, VerifyStage::Gate12MonitorSmash);
+        }
+
+        VerifyStage::Gate12MonitorSmash => {
+            if let Some(assets) = r.assets.as_deref()
+                && let Ok(vm_bound) = vm_q.single()
+                    && vm_bound.current_clip
+                        == Some(PinClipKind::BruteSmash.gauntlet_clip(&assets.gauntlets_clips))
+                    {
+                        runner.gate12_smash_clip_ok = true;
+                    }
+
+            // Wait past the 1.35s fast-gore window, then mash [E] to trigger CounterSmash!
+            if r.active_pin.active
+                && r.active_pin.phase == PinPhase::Struggling
+                && r.active_pin.struggle_timer >= 1.40
+                && runner.frames_in_stage.is_multiple_of(2)
+            {
+                r.input_buf.interact_pressed = true;
+                r.input_buf.glory_kill_pressed = true;
+            }
+
+            let player_unlocked = player_q
+                .single()
+                .map(|(_, _, p, _, _)| !p.pin_active)
+                .unwrap_or(false);
+
+            if (runner.frames_in_stage > 12
+                && !r.active_pin.active
+                && r.active_pin.total_pin_breaks >= 1)
+                || runner.elapsed_in_stage >= 4.5
+            {
+                runner.gate12_smash_ok = !r.active_pin.active
+                    && player_unlocked
+                    && r.active_pin.total_pin_breaks >= 1;
+                runner.gate12_prev_run_id = r.stats.run_id;
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                advance(&mut runner, VerifyStage::Gate12VerifyTeardown);
+            }
+        }
+
+        VerifyStage::Gate12VerifyTeardown => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 6 {
+                return;
+            }
+            let leaked_count = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate12_prev_run_id)
+                .count();
+            let player_unlocked = player_q
+                .single()
+                .map(|(_, _, p, _, _)| !p.pin_active)
+                .unwrap_or(false);
+            let pass = runner.gate12_clips_bound_ok
+                && runner.gate12_rigs_bound_ok
+                && runner.gate12_loop_clip_ok
+                && runner.gate12_gore_clip_ok
+                && runner.gate12_gore_ok
+                && runner.gate12_smash_clip_ok
+                && runner.gate12_smash_ok
+                && !r.active_pin.active
+                && player_unlocked
+                && leaked_count == 0;
+            report.gate12_pin_down_struggle = Some(pass);
+            let msg = format!(
+                "GATE 12 (Pin-Down Struggle & Counter Lifecycle): {} | clips_150_zero_fallback={} rigs_7_bound={} loop_sync={} gore_sync={} gore_exec={} smash_sync={} smash_break={} leaked={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate12_clips_bound_ok,
+                runner.gate12_rigs_bound_ok,
+                runner.gate12_loop_clip_ok,
+                runner.gate12_gore_clip_ok,
+                runner.gate12_gore_ok,
+                runner.gate12_smash_clip_ok,
+                runner.gate12_smash_ok,
+                leaked_count
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            r.director.paused_spawning = true;
+            advance(&mut runner, VerifyStage::Gate13FlatWalkSetup);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 13: SMOOTH PLAYER TRAVERSAL (DECK SEAMS & RAMP CLIMB)
+        // -------------------------------------------------------------------
+        VerifyStage::Gate13FlatWalkSetup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            for (e, _, _, _, _, _, _) in &enemy_q {
+                commands.entity(e).try_despawn();
+            }
+
+            // Pick a clear 20m flat North (-Z) lane on the main deck, preferring one that crosses
+            // a deck-slab boundary seam (for multi-slab layouts) and is completely free of barrels/pillars.
+            let mut seam_zs: Vec<f32> = Vec::new();
+            for &(pos, size) in &r.layout.deck_slabs {
+                for ez in [pos.z - size.z * 0.5, pos.z + size.z * 0.5] {
+                    if ez.abs() < ARENA_HALF_SIZE - 10.0 {
+                        seam_zs.push(ez);
+                    }
+                }
+            }
+
+            let is_lane_clear = |x: f32, z_start: f32, len: f32| -> bool {
+                let base_y = r.layout.ground_y_at(x, z_start);
+                if base_y.abs() > 0.05 {
+                    return false;
+                }
+                let steps = (len / 1.0).ceil() as usize;
+                for s in 0..=steps {
+                    let z = z_start - s as f32;
+                    if !r.layout.is_tactical_clear(x, z, 2.0)
+                        || (r.layout.ground_y_at(x, z) - base_y).abs() > 0.05
+                    {
+                        return false;
+                    }
+                    let p2 = Vec2::new(x, z);
+                    if r.layout
+                        .barrel_spawns
+                        .iter()
+                        .any(|b| Vec2::new(b.x, b.z).distance(p2) < 2.4)
+                    {
+                        return false;
+                    }
+                }
+                true
+            };
+
+            let mut chosen_lane: Option<(Vec3, bool)> = None;
+            // First pass: prefer a lane that crosses a deck-slab seam line
+            'seam_search: for &seam_z in &seam_zs {
+                let z_start = seam_z + 10.0;
+                for x_step in -30..=30 {
+                    let x = x_step as f32 * 2.0;
+                    if is_lane_clear(x, z_start, 20.0) {
+                        chosen_lane = Some((Vec3::new(x, 0.0, z_start), true));
+                        break 'seam_search;
+                    }
+                }
+            }
+            // Fallback: any clear 20m flat North lane
+            if chosen_lane.is_none() {
+                let lane = r.layout.pick_clear_north_lane(20.0);
+                chosen_lane = Some((lane, false));
+            }
+
+            let (lane_origin, crosses_seam) = chosen_lane.unwrap();
+            runner.gate13_flat_start = Vec3::new(lane_origin.x, lane_origin.y + 1.05, lane_origin.z);
+            runner.gate13_flat_crossed_seam = crosses_seam;
+            runner.gate13_flat_min_speed = f32::MAX;
+            runner.gate13_flat_speed_sum = 0.0;
+            runner.gate13_flat_speed_samples = 0;
+            runner.gate13_flat_backward_snaps = 0;
+            runner.gate13_flat_prev_tf = None;
+            runner.gate13_flat_ok = false;
+            runner.gate13_any_nan = false;
+
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                p_pos.0 = runner.gate13_flat_start;
+                p_tf.translation = runner.gate13_flat_start;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                player.dash_active_timer = 0.0;
+                player.slam_active = false;
+                player.grapple_active = false;
+                p_vel.0 = Vec3::ZERO;
+            }
+            r.keys.release(KeyCode::KeyW);
+            advance(&mut runner, VerifyStage::Gate13FlatWalkMonitor);
+        }
+
+        VerifyStage::Gate13FlatWalkMonitor => {
+            if runner.frames_in_stage == 2 {
+                r.keys.press(KeyCode::KeyW);
+            }
+            let mut dist_covered = 0.0f32;
+            if let Ok((p_pos, p_tf, _, _, p_vel)) = player_q.single() {
+                if !p_pos.0.is_finite() || !p_tf.translation.is_finite() || !p_vel.0.is_finite() {
+                    runner.gate13_any_nan = true;
+                }
+                dist_covered = (runner.gate13_flat_start.z - p_pos.0.z).max(0.0);
+                if runner.elapsed_in_stage >= 0.20 {
+                    let horiz_speed = Vec2::new(p_vel.0.x, p_vel.0.z).length();
+                    runner.gate13_flat_min_speed = runner.gate13_flat_min_speed.min(horiz_speed);
+                    runner.gate13_flat_speed_sum += horiz_speed;
+                    runner.gate13_flat_speed_samples += 1;
+                    if let Some(prev_tf) = runner.gate13_flat_prev_tf {
+                        // Walking along -Z: rendered Transform must never rubber-band backward (+Z)
+                        let forward_step = prev_tf.z - p_tf.translation.z;
+                        if forward_step < -0.015 {
+                            runner.gate13_flat_backward_snaps += 1;
+                        }
+                    }
+                    runner.gate13_flat_prev_tf = Some(p_tf.translation);
+                }
+            }
+
+            if dist_covered >= 16.5 || runner.elapsed_in_stage >= 1.15 {
+                r.keys.release(KeyCode::KeyW);
+                let mean_speed = if runner.gate13_flat_speed_samples > 0 {
+                    runner.gate13_flat_speed_sum / runner.gate13_flat_speed_samples as f32
+                } else {
+                    0.0
+                };
+                runner.gate13_flat_ok = runner.gate13_flat_speed_samples >= 5
+                    && dist_covered >= 12.0
+                    && runner.gate13_flat_min_speed >= 17.5
+                    && mean_speed >= 19.5
+                    && runner.gate13_flat_backward_snaps == 0
+                    && !runner.gate13_any_nan;
+                advance(&mut runner, VerifyStage::Gate13RampWalkSetup);
+            }
+        }
+
+        VerifyStage::Gate13RampWalkSetup => {
+            if runner.frames_in_stage < 2 {
+                return;
+            }
+            // Select a ramp with a clean flat approach at low_pt and real vertical rise
+            let selected_ramp = r
+                .layout
+                .ramps
+                .iter()
+                .find(|ramp| {
+                    let rise = ramp.high_pt.y - ramp.low_pt.y;
+                    if rise < 1.5 {
+                        return false;
+                    }
+                    let horiz = Vec3::new(
+                        ramp.high_pt.x - ramp.low_pt.x,
+                        0.0,
+                        ramp.high_pt.z - ramp.low_pt.z,
+                    );
+                    let run = horiz.length();
+                    if run < 3.0 {
+                        return false;
+                    }
+                    let dir = horiz / run;
+                    let start = ramp.low_pt - dir * 2.2;
+                    if start.x.abs() > ARENA_HALF_SIZE - 5.0 || start.z.abs() > ARENA_HALF_SIZE - 5.0 {
+                        return false;
+                    }
+                    if (r.layout.ground_y_at(start.x, start.z) - ramp.low_pt.y).abs() > 0.3 {
+                        return false;
+                    }
+                    let p2 = Vec2::new(start.x, start.z);
+                    let clear_of_pillars = r
+                        .layout
+                        .pillars
+                        .iter()
+                        .all(|p| Vec2::new(p.base_pos.x, p.base_pos.z).distance(p2) > p.width * 0.5 + 1.5);
+                    let clear_of_barrels = r
+                        .layout
+                        .barrel_spawns
+                        .iter()
+                        .all(|b| Vec2::new(b.x, b.z).distance(p2) > 2.2);
+                    clear_of_pillars && clear_of_barrels
+                })
+                .or_else(|| r.layout.ramps.first())
+                .cloned();
+
+            let Some(ramp) = selected_ramp else {
+                // Should never happen (all 4 archetypes have ramps)
+                report.gate13_smooth_traversal = Some(false);
+                advance(&mut runner, VerifyStage::Done);
+                return;
+            };
+
+            let horiz = Vec3::new(
+                ramp.high_pt.x - ramp.low_pt.x,
+                0.0,
+                ramp.high_pt.z - ramp.low_pt.z,
+            );
+            let run = horiz.length().max(0.1);
+            let dir = horiz / run;
+            let start = Vec3::new(
+                ramp.low_pt.x - dir.x * 2.0,
+                ramp.low_pt.y + 1.05,
+                ramp.low_pt.z - dir.z * 2.0,
+            );
+
+            runner.gate13_ramp_start = start;
+            runner.gate13_ramp_dir = dir;
+            runner.gate13_ramp_run = run;
+            runner.gate13_ramp_top_y = ramp.high_pt.y;
+            runner.gate13_ramp_max_y = start.y;
+            runner.gate13_ramp_min_speed = f32::MAX;
+            runner.gate13_ramp_backward_snaps = 0;
+            runner.gate13_ramp_prev_tf = None;
+
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                p_pos.0 = start;
+                p_tf.translation = start;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = (-dir.x).atan2(-dir.z);
+                player.pitch = 0.0;
+                player.dash_active_timer = 0.0;
+                player.slam_active = false;
+                player.grapple_active = false;
+                p_vel.0 = Vec3::ZERO;
+            }
+            r.keys.release(KeyCode::KeyW);
+            advance(&mut runner, VerifyStage::Gate13RampWalkMonitor);
+        }
+
+        VerifyStage::Gate13RampWalkMonitor => {
+            if runner.frames_in_stage == 2 {
+                r.keys.press(KeyCode::KeyW);
+            }
+            let mut along = 0.0f32;
+            if let Ok((p_pos, p_tf, _, _, p_vel)) = player_q.single() {
+                if !p_pos.0.is_finite() || !p_tf.translation.is_finite() || !p_vel.0.is_finite() {
+                    runner.gate13_any_nan = true;
+                }
+                runner.gate13_ramp_max_y = runner.gate13_ramp_max_y.max(p_pos.0.y);
+                let delta = Vec3::new(
+                    p_pos.0.x - runner.gate13_ramp_start.x,
+                    0.0,
+                    p_pos.0.z - runner.gate13_ramp_start.z,
+                );
+                along = delta.dot(runner.gate13_ramp_dir);
+
+                if runner.elapsed_in_stage >= 0.20 {
+                    let speed_3d = p_vel.0.length();
+                    runner.gate13_ramp_min_speed = runner.gate13_ramp_min_speed.min(speed_3d);
+                    if let Some(prev_tf) = runner.gate13_ramp_prev_tf {
+                        let step = Vec3::new(
+                            p_tf.translation.x - prev_tf.x,
+                            0.0,
+                            p_tf.translation.z - prev_tf.z,
+                        )
+                        .dot(runner.gate13_ramp_dir);
+                        if step < -0.02 {
+                            runner.gate13_ramp_backward_snaps += 1;
+                        }
+                    }
+                    runner.gate13_ramp_prev_tf = Some(p_tf.translation);
+                }
+            }
+
+            let target_along = runner.gate13_ramp_run + 3.5;
+            if along >= target_along || runner.elapsed_in_stage >= 1.6 {
+                r.keys.release(KeyCode::KeyW);
+                let reached_top = runner.gate13_ramp_max_y >= runner.gate13_ramp_top_y + 0.80;
+                let ramp_ok = reached_top
+                    && runner.gate13_ramp_min_speed >= 13.5
+                    && runner.gate13_ramp_backward_snaps == 0
+                    && !runner.gate13_any_nan;
+                let pass = runner.gate13_flat_ok && ramp_ok;
+                let flat_mean = if runner.gate13_flat_speed_samples > 0 {
+                    runner.gate13_flat_speed_sum / runner.gate13_flat_speed_samples as f32
+                } else {
+                    0.0
+                };
+                report.gate13_smooth_traversal = Some(pass);
+                let msg = format!(
+                    "GATE 13 (Smooth Player Traversal — Deck Seams & Ramps): {} | flat_ok={} (seam={} min={:.2} mean={:.2} snaps={}) | ramp_ok={} (top_y={:.2}/{:.2} min={:.2} snaps={}) any_nan={}",
+                    if pass { "PASS" } else { "FAIL" },
+                    runner.gate13_flat_ok,
+                    runner.gate13_flat_crossed_seam,
+                    runner.gate13_flat_min_speed,
+                    flat_mean,
+                    runner.gate13_flat_backward_snaps,
+                    ramp_ok,
+                    runner.gate13_ramp_max_y,
+                    runner.gate13_ramp_top_y + 0.80,
+                    runner.gate13_ramp_min_speed,
+                    runner.gate13_ramp_backward_snaps,
+                    runner.gate13_any_nan
+                );
+                info!("{msg}");
+                report.summary_lines.push(msg);
+                advance(&mut runner, VerifyStage::Gate14Setup);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 14: EXPANSION ROSTER (BASTION/VULCAN), 3 GAUNTLET MODS, 48 UPGRADES,
+        //          14 META-NODES, OVERCLOCK 0..=10 & CODEX PERSISTENCE
+        // -------------------------------------------------------------------
+        VerifyStage::Gate14Setup => {
+            if runner.frames_in_stage < 2 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            runner.gate14_vm_entities.clear();
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                for ch in [CharacterId::Bastion, CharacterId::Vulcan] {
+                    let clips = assets.character_clips(ch);
+                    let e = commands
+                        .spawn((
+                            Name::new("VerifyNewCharRig"),
+                            ArenaEntity { run_id: rid },
+                            WorldAssetRoot(assets.character_scene(ch)),
+                            Transform::from_xyz(0.0, -25.0, 0.0),
+                            RigAnimationBinding {
+                                graph: Some(assets.character_graph(ch)),
+                                initial_clip: Some(clips.idle),
+                                loop_initial: true,
+                                render_layer: None,
+                                disable_shadows: true,
+                                owner_entity: None,
+                            },
+                        ))
+                        .id();
+                    runner.gate14_vm_entities.push(e);
+                }
+                for mod_id in [
+                    GauntletModId::PilebunkerLances,
+                    GauntletModId::GravityPalms,
+                    GauntletModId::ArcKnuckles,
+                ] {
+                    let clips = assets.viewmodel_clips(CharacterId::Vanguard, mod_id);
+                    let e = commands
+                        .spawn((
+                            Name::new("VerifyGauntletModRig"),
+                            ArenaEntity { run_id: rid },
+                            WorldAssetRoot(assets.viewmodel_scene(CharacterId::Vanguard, mod_id)),
+                            Transform::from_xyz(0.0, -25.0, 0.0),
+                            RigAnimationBinding {
+                                graph: Some(assets.viewmodel_graph(CharacterId::Vanguard, mod_id)),
+                                initial_clip: Some(clips.idle),
+                                loop_initial: true,
+                                render_layer: None,
+                                disable_shadows: true,
+                                owner_entity: None,
+                            },
+                        ))
+                        .id();
+                    runner.gate14_vm_entities.push(e);
+                }
+            }
+            advance(&mut runner, VerifyStage::Gate14Verify);
+        }
+
+        VerifyStage::Gate14Verify => {
+            if runner.frames_in_stage < 14 {
+                return;
+            }
+            let rigs_bound = runner.gate14_vm_entities.len() == 5
+                && runner
+                    .gate14_vm_entities
+                    .iter()
+                    .all(|&e| bound_q.contains(e));
+
+            // Verify all 9 viewmodels have valid gk_splitter_finisher & gk_phaser_finisher clips
+            let mut finishers_ok = true;
+            if let Some(assets) = r.assets.as_deref() {
+                for ch in CharacterId::ALL {
+                    let c = assets.character_clips(ch);
+                    if c.gk_splitter_finisher == c.idle || c.gk_phaser_finisher == c.idle {
+                        finishers_ok = false;
+                    }
+                }
+                for mod_id in [
+                    GauntletModId::PilebunkerLances,
+                    GauntletModId::GravityPalms,
+                    GauntletModId::ArcKnuckles,
+                ] {
+                    let c = assets.viewmodel_clips(CharacterId::Vanguard, mod_id);
+                    if c.gk_splitter_finisher == c.idle || c.gk_phaser_finisher == c.idle {
+                        finishers_ok = false;
+                    }
+                }
+            } else {
+                finishers_ok = false;
+            }
+
+            // Verify catalog counts & Codex Milestone unlock + JSON persistence round-trip
+            let counts_ok = UPGRADE_COUNT == 48
+                && MetaUpgradeId::ALL.len() == 14
+                && CodexMilestoneId::COUNT == 40
+                && ChallengeId::ALL.len() == 8
+                && CharacterId::ALL.len() == 6;
+
+            let mut sim_records = PlayerRecords {
+                total_kills: 120,
+                max_chain: 12,
+                total_parries: 20,
+                bosses_defeated: 5,
+                highest_overclock_unlocked: 3,
+                ..Default::default()
+            };
+            sim_records.character_record_mut(CharacterId::Bastion).highest_overclock_cleared = 2;
+            sim_records.mark_challenge_completed(ChallengeId::BossRush);
+            let sim_stats = RunStats {
+                score: 60_000,
+                splitters_slain: 5,
+                phasers_slain: 5,
+                ..Default::default()
+            };
+            let unlocked_now = sim_records.evaluate_milestones(Some(&sim_stats));
+            let serde_ok = serde_json::to_string(&sim_records)
+                .ok()
+                .and_then(|s| serde_json::from_str::<PlayerRecords>(&s).ok())
+                .map(|mut loaded| {
+                    loaded.normalize();
+                    loaded.unlocked_milestone_count() == sim_records.unlocked_milestone_count()
+                        && loaded.is_challenge_completed(ChallengeId::BossRush)
+                        && loaded.highest_overclock_unlocked == 3
+                        && loaded.character_record(CharacterId::Bastion).highest_overclock_cleared
+                            == 2
+                        && loaded.meta_ranks.len() == 14
+                })
+                .unwrap_or(false);
+            let codex_ok = !unlocked_now.is_empty() && serde_ok;
+
+            let pass = rigs_bound
+                && finishers_ok
+                && counts_ok
+                && codex_ok
+                && r.audit.clip_fallback_warnings == 0;
+            report.gate14_expansion_roster_codex = Some(pass);
+            let msg = format!(
+                "GATE 14 (Roster, 3 Mods, 48 Upgrades, 14 Meta, Codex Persistence): {} | rigs_5_bound={} finishers_9_ok={} counts_ok={} codex_unlocked={} serde_roundtrip={}",
+                if pass { "PASS" } else { "FAIL" },
+                rigs_bound,
+                finishers_ok,
+                counts_ok,
+                unlocked_now.len(),
+                serde_ok
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            for &e in &runner.gate14_vm_entities {
+                commands.entity(e).try_despawn();
+            }
+            runner.gate14_vm_entities.clear();
+            advance(&mut runner, VerifyStage::Gate15Setup);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 15: SPLITTER & PHASER GLORY KILLS + CRYO ARCHON & APEX COLOSSUS
+        // -------------------------------------------------------------------
+        VerifyStage::Gate15Setup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            for (e, _, _, _, _, _, _) in &enemy_q {
+                commands.entity(e).try_despawn();
+            }
+            let lane = r.layout.pick_clear_north_lane(14.0);
+            runner.gate_lane_origin = lane;
+            if let Ok((mut p_pos, mut p_tf, mut player, mut hp, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+                hp.max = 500.0;
+                hp.current = 500.0;
+            }
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                let sp = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Splitter,
+                    false,
+                    Vec3::new(lane.x, lane.y, lane.z - 3.0),
+                    rid,
+                );
+                let ph = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Phaser,
+                    false,
+                    Vec3::new(lane.x, lane.y, lane.z - 6.5),
+                    rid,
+                );
+                let archon = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::CryoArchon,
+                    false,
+                    Vec3::new(lane.x - 12.0, lane.y, lane.z - 22.0),
+                    rid,
+                );
+                let apex = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::ApexColossus,
+                    false,
+                    Vec3::new(lane.x + 12.0, lane.y, lane.z - 22.0),
+                    rid,
+                );
+                runner.gate15_splitter = Some(sp);
+                runner.gate15_phaser = Some(ph);
+                runner.gate15_cryo_archon = Some(archon);
+                runner.gate15_apex_colossus = Some(apex);
+                runner.gate15_splitter_clip_ok = false;
+                runner.gate15_phaser_clip_ok = false;
+                runner.gate15_bosses_p2_ok = false;
+                runner.gate15_bosses_bound_ok = false;
+                runner.gate15_relics_before = relic_q.iter().count();
+            }
+            advance(&mut runner, VerifyStage::Gate15TriggerSplitterGk);
+        }
+
+        VerifyStage::Gate15TriggerSplitterGk => {
+            let lane = runner.gate_lane_origin;
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+            }
+            for target in [runner.gate15_splitter, runner.gate15_phaser]
+                .into_iter()
+                .flatten()
+            {
+                if let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(target) {
+                    enemy.glory_ready_timer = 14.0;
+                    vel.0 = Vec3::ZERO;
+                }
+            }
+            if runner.frames_in_stage >= 14 {
+                let archon_bound = runner
+                    .gate15_cryo_archon
+                    .map(|e| bound_q.contains(e))
+                    .unwrap_or(false);
+                let apex_bound = runner
+                    .gate15_apex_colossus
+                    .map(|e| bound_q.contains(e))
+                    .unwrap_or(false);
+                runner.gate15_bosses_bound_ok = archon_bound && apex_bound;
+                r.input_buf.glory_kill_pressed = true;
+                advance(&mut runner, VerifyStage::Gate15MonitorSplitterGk);
+            }
+        }
+
+        VerifyStage::Gate15MonitorSplitterGk => {
+            if let (Some(assets), Some(gk)) = (r.assets.as_deref(), r.active_gk.kind)
+                && gk == GloryKillKind::SplitterFinisher
+                && let Some(sp) = runner.gate15_splitter
+                && let Ok((_, _, _, enemy, _, _, Some(v_bound))) = enemy_q.get(sp)
+                && v_bound.current_clip == r.active_gk.expected_victim_clip(assets, enemy.kind)
+            {
+                runner.gate15_splitter_clip_ok = true;
+            }
+            if let Some(ph) = runner.gate15_phaser
+                && let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(ph)
+            {
+                enemy.glory_ready_timer = 14.0;
+                vel.0 = Vec3::ZERO;
+            }
+            let gone = runner
+                .gate15_splitter
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            if (gone && !r.active_gk.active) || runner.elapsed_in_stage >= 2.6 {
+                advance(&mut runner, VerifyStage::Gate15TriggerPhaserGk);
+            }
+        }
+
