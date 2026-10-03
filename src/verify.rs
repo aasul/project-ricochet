@@ -842,3 +842,835 @@ fn drive_verification_suite(
                 info!("{msg}");
                 report.summary_lines.push(msg);
 
+                for (e, _, _, _, _, _, _) in &enemy_q {
+                    commands.entity(e).try_despawn();
+                }
+                runner.gate4_bursts_done = 0;
+                runner.gate4_peak_debris = 0;
+                advance(&mut runner, VerifyStage::Gate4Run);
+            }
+        }
+
+        VerifyStage::Gate4Run => {
+            let live_debris = debris_q.iter().count();
+            runner.gate4_peak_debris = runner.gate4_peak_debris.max(live_debris);
+
+            if runner.gate4_bursts_done < 40 {
+                if let Some(assets) = r.assets.as_deref() {
+                    for _ in 0..4 {
+                        if runner.gate4_bursts_done >= 40 {
+                            break;
+                        }
+                        let pos = Vec3::new(
+                            (fastrand::f32() - 0.5) * 20.0,
+                            2.5,
+                            (fastrand::f32() - 0.5) * 20.0,
+                        );
+                        spawn_debris_burst(
+                            &mut commands,
+                            assets,
+                            &mut r.debris_pool,
+                            pos,
+                            Vec3::new(20.0, 4.0, -15.0),
+                            r.stats.run_id,
+                        );
+                        runner.gate4_bursts_done += 1;
+                    }
+                }
+            } else if runner.frames_in_stage >= 16 {
+                let final_debris = debris_q.iter().count();
+                runner.gate4_peak_debris = runner.gate4_peak_debris.max(final_debris);
+                let pass = runner.gate4_peak_debris <= MAX_DEBRIS && final_debris <= MAX_DEBRIS;
+                report.gate4_debris_cap = Some(pass);
+                let msg = format!(
+                    "GATE 4 (Memory & Debris Cap): {} | bursts=40 peak_debris={} final_debris={} cap={}",
+                    if pass { "PASS" } else { "FAIL" },
+                    runner.gate4_peak_debris,
+                    final_debris,
+                    MAX_DEBRIS
+                );
+                info!("{msg}");
+                report.summary_lines.push(msg);
+                advance(&mut runner, VerifyStage::Gate5Run);
+            }
+        }
+
+        VerifyStage::Gate5Run => {
+            let Ok((_, _, mut player, mut health, _)) = player_q.single_mut() else {
+                return;
+            };
+            let base_dashes = player.max_dash_charges;
+            let base_cd = player.dash_cooldown;
+            let base_bounces = r.upgrades.max_wall_bounces();
+
+            r.upgrades
+                .apply(UpgradeId::SuperElasticity, Some(&mut player), Some(&mut health));
+            r.upgrades
+                .apply(UpgradeId::SuperElasticity, Some(&mut player), Some(&mut health));
+            r.upgrades
+                .apply(UpgradeId::OverclockedThrusters, Some(&mut player), Some(&mut health));
+
+            let new_bounces = r.upgrades.max_wall_bounces();
+            let new_dashes = player.max_dash_charges;
+            let new_cd = player.dash_cooldown;
+
+            let pass = new_bounces == base_bounces + 2
+                && new_dashes == base_dashes + 1
+                && new_cd < base_cd;
+            report.gate5_upgrade_effects = Some(pass);
+            let msg = format!(
+                "GATE 5 (Upgrade Simulation Effect): {} | bounces: {}->{} | max_dash: {}->{} | dash_cd: {:.2}s->{:.2}s",
+                if pass { "PASS" } else { "FAIL" },
+                base_bounces,
+                new_bounces,
+                base_dashes,
+                new_dashes,
+                base_cd,
+                new_cd
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            advance(&mut runner, VerifyStage::Gate6TriggerHitStopPause);
+        }
+
+        VerifyStage::Gate6TriggerHitStopPause => {
+            r.hit_stop.trigger(0.06, &mut r.physics_time);
+            r.next_state.set(GameState::Paused);
+            advance(&mut runner, VerifyStage::Gate6WaitPaused);
+        }
+
+        VerifyStage::Gate6WaitPaused => {
+            if *r.state.get() == GameState::Paused && runner.frames_in_stage >= 4 {
+                r.next_state.set(GameState::Playing);
+                advance(&mut runner, VerifyStage::Gate6Resume);
+            }
+        }
+
+        VerifyStage::Gate6Resume => {
+            if *r.state.get() == GameState::Playing && runner.frames_in_stage >= 4 {
+                runner.gate6_resume_ok = !r.physics_time.is_paused() && r.hit_stop.remaining == 0.0;
+                runner.gate6_prev_run_id = r.stats.run_id;
+                r.next_state.set(GameState::GameOver);
+                advance(&mut runner, VerifyStage::Gate6CheckUnpausedAndGameOver);
+            }
+        }
+
+        VerifyStage::Gate6CheckUnpausedAndGameOver => {
+            if *r.state.get() == GameState::GameOver && runner.frames_in_stage >= 3 {
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                advance(&mut runner, VerifyStage::Gate6RestartRun);
+            }
+        }
+
+        VerifyStage::Gate6RestartRun => {
+            if *r.state.get() == GameState::Playing && runner.frames_in_stage >= 6 {
+                advance(&mut runner, VerifyStage::Gate6VerifyTeardown);
+            }
+        }
+
+        VerifyStage::Gate6VerifyTeardown => {
+            let unpaused_after_restart = !r.physics_time.is_paused();
+            let new_run_id = r.stats.run_id;
+            let leaked_count = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate6_prev_run_id)
+                .count();
+            let pass = runner.gate6_resume_ok
+                && unpaused_after_restart
+                && new_run_id > runner.gate6_prev_run_id
+                && leaked_count == 0;
+            report.gate6_pause_teardown = Some(pass);
+            let msg = format!(
+                "GATE 6 (Pause/Hit-Stop Non-Deadlock & Teardown): {} | resume_unpaused={} restart_unpaused={} run_id={}->{} leaked_prev_entities={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate6_resume_ok,
+                unpaused_after_restart,
+                runner.gate6_prev_run_id,
+                new_run_id,
+                leaked_count
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+
+            r.director.paused_spawning = true;
+            advance(&mut runner, VerifyStage::Gate7Setup);
+        }
+
+        VerifyStage::Gate7Setup => {
+            if runner.frames_in_stage < 2 {
+                return;
+            }
+            if let Some(assets) = r.assets.as_deref() {
+                if let Ok((mut p_pos, mut p_tf, _, mut hp, mut p_vel)) = player_q.single_mut() {
+                    let target = Vec3::new(0.0, 14.0, 0.0);
+                    p_pos.0 = target;
+                    p_tf.translation = target;
+                    p_vel.0 = Vec3::ZERO;
+                    hp.max = 10_000.0;
+                    hp.current = 10_000.0;
+                }
+                let rid = r.stats.run_id;
+                let mut spawned = 0usize;
+                for ring in 0..5 {
+                    let radius = 21.5 + (ring as f32) * 3.0;
+                    let count = 30usize;
+                    for j in 0..count {
+                        if spawned >= 150 {
+                            break;
+                        }
+                        let angle = (j as f32 / count as f32) * std::f32::consts::TAU
+                            + (ring as f32) * 0.17;
+                        let gx = angle.cos() * radius;
+                        let gz = angle.sin() * radius;
+                        let gy = r.layout.ground_y_at(gx, gz);
+                        let (kind, elite) = match spawned % 15 {
+                            0 => (EnemyKind::Brute, spawned.is_multiple_of(30)),
+                            1 | 2 => (EnemyKind::VolatileOrb, false),
+                            _ => (EnemyKind::Swarmer, false),
+                        };
+                        spawn_enemy(&mut commands, assets, kind, elite, Vec3::new(gx, gy, gz), rid);
+                        spawned += 1;
+                    }
+                }
+                runner.gate7_frame_ms.clear();
+                runner.gate7_any_nan = false;
+                advance(&mut runner, VerifyStage::Gate7Monitor);
+            }
+        }
+
+        VerifyStage::Gate7Monitor => {
+            if let Ok((mut p_pos, mut p_tf, _, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(0.0, 14.0, 0.0);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_vel.0 = Vec3::ZERO;
+            }
+            if runner.frames_in_stage > 3 {
+                runner.gate7_frame_ms.push(dt * 1000.0);
+            }
+            for tf in &all_tf_q {
+                if !tf.translation.is_finite() || !tf.rotation.is_finite() {
+                    runner.gate7_any_nan = true;
+                }
+            }
+            for (pos, tf, _, _, _) in &player_q {
+                if !pos.0.is_finite() || !tf.translation.is_finite() || !tf.rotation.is_finite() {
+                    runner.gate7_any_nan = true;
+                }
+            }
+            if runner.elapsed_in_stage >= 3.0 {
+                let mut sorted = runner.gate7_frame_ms.clone();
+                sorted.sort_by(|a, b| a.total_cmp(b));
+                let mean_ms = if sorted.is_empty() {
+                    0.0
+                } else {
+                    sorted.iter().sum::<f32>() / sorted.len() as f32
+                };
+                let p99_idx = ((sorted.len() as f32 * 0.99) as usize)
+                    .min(sorted.len().saturating_sub(1));
+                let p99_ms = sorted.get(p99_idx).copied().unwrap_or(0.0);
+                let active_enemies = enemy_q.iter().count();
+
+                let pass = !runner.gate7_any_nan && !sorted.is_empty() && active_enemies >= 120;
+                report.gate7_stress_150 = Some(pass);
+                report.stress_mean_ms = mean_ms;
+                report.stress_p99_ms = p99_ms;
+                let msg = format!(
+                    "GATE 7 (150-Enemy 3s Stress Test): {} | active_enemies={} frames={} mean={:.2}ms p99={:.2}ms any_nan={}",
+                    if pass { "PASS" } else { "FAIL" },
+                    active_enemies,
+                    sorted.len(),
+                    mean_ms,
+                    p99_ms,
+                    runner.gate7_any_nan
+                );
+                info!("{msg}");
+                report.summary_lines.push(msg);
+
+                for (e, _, _, _, _, _, _) in &enemy_q {
+                    commands.entity(e).try_despawn();
+                }
+                advance(&mut runner, VerifyStage::Gate8SetupLootbox);
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 8: LOOTBOX & KINETIC QUEST LIFECYCLE + ZERO LEAKED TEARDOWN
+        // -------------------------------------------------------------------
+        VerifyStage::Gate8SetupLootbox => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.combat.punch_cooldown = 0.0;
+            r.combat.overdrive_ready = false;
+            r.combat.overdrive_kills = 0;
+            r.stats.xp = 0;
+            r.stats.xp_to_next = 10_000;
+
+            let lane = r.layout.pick_clear_north_lane(10.0);
+            runner.gate_lane_origin = lane;
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+            }
+            if let Some(assets) = r.assets.as_deref() {
+                let lb = spawn_lootbox(
+                    &mut commands,
+                    assets,
+                    Vec3::new(lane.x, lane.y, lane.z - 3.2),
+                    LootboxReward::OverdriveFountain,
+                    r.stats.run_id,
+                );
+                runner.gate8_lootbox = Some(lb);
+                advance(&mut runner, VerifyStage::Gate8PunchLootbox);
+            }
+        }
+
+        VerifyStage::Gate8PunchLootbox => {
+            let lane = runner.gate_lane_origin;
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+            }
+            if runner.frames_in_stage < 12 {
+                return;
+            }
+            if let Some(lb_ent) = runner.gate8_lootbox
+                && let Ok((_, _, bound)) = lootbox_q.get(lb_ent) {
+                    runner.gate8_anim_bound_ok =
+                        bound.is_some() && r.audit.unbound_animation_errors == 0;
+                }
+            r.input_buf.primary_fire_pressed = true;
+            advance(&mut runner, VerifyStage::Gate8VerifyLootboxAndQuest);
+        }
+
+        VerifyStage::Gate8VerifyLootboxAndQuest => {
+            if runner.frames_in_stage < 6 {
+                return;
+            }
+            if let Some(lb_ent) = runner.gate8_lootbox
+                && let Ok((_, lb, _)) = lootbox_q.get(lb_ent) {
+                    runner.gate8_opened_on_punch = lb.opened && r.combat.overdrive_ready;
+                }
+
+            // Now complete the active Kinetic Quest (IMPALER: 4 Spike Impales)
+            r.quests.active = QuestKind::Impaler;
+            r.quests.progress = 0;
+            r.quests.next_index = 1;
+            runner.gate8_score_before_quest = r.stats.score;
+            runner.gate8_lootboxes_before_quest = r.quests.lootboxes_spawned;
+            for _ in 0..4 {
+                r.quest_writer.write(QuestEvent::SpikeImpale);
+            }
+            advance(&mut runner, VerifyStage::Gate8VerifyQuestAndRestart);
+        }
+
+        VerifyStage::Gate8VerifyQuestAndRestart => {
+            if runner.frames_in_stage < 6 {
+                return;
+            }
+            let cycled = r.quests.active != QuestKind::Impaler;
+            let score_awarded = r.stats.score > runner.gate8_score_before_quest;
+            let lootbox_dropped = r.quests.lootboxes_spawned > runner.gate8_lootboxes_before_quest;
+            runner.gate8_quest_reward_ok =
+                cycled && score_awarded && lootbox_dropped && r.quests.completed_count >= 1;
+
+            // Restart run and verify zero leaked ArenaEntitys (including Lootboxes & beacons)
+            runner.gate8_prev_run_id = r.stats.run_id;
+            r.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+            advance(&mut runner, VerifyStage::Gate8VerifyTeardown);
+        }
+
+        VerifyStage::Gate8VerifyTeardown => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 6 {
+                return;
+            }
+            let leaked_count = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate8_prev_run_id)
+                .count();
+            let leftover_lootboxes = lootbox_q.iter().count();
+            let pass = runner.gate8_anim_bound_ok
+                && runner.gate8_opened_on_punch
+                && runner.gate8_quest_reward_ok
+                && leaked_count == 0
+                && leftover_lootboxes == 0;
+            report.gate8_lootbox_quest = Some(pass);
+            let msg = format!(
+                "GATE 8 (Lootbox & Quest Lifecycle): {} | anim_bound={} opened_on_punch={} quest_reward_drop={} leaked_entities={} leftover_lootboxes={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate8_anim_bound_ok,
+                runner.gate8_opened_on_punch,
+                runner.gate8_quest_reward_ok,
+                leaked_count,
+                leftover_lootboxes
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            r.director.paused_spawning = true;
+            advance(&mut runner, VerifyStage::Gate9Setup);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 9: GLORY KILL & GORE GIB LIFECYCLE + ZERO LEAKED TEARDOWN
+        // -------------------------------------------------------------------
+        VerifyStage::Gate9Setup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            r.combat.punch_cooldown = 0.0;
+            r.combat.overdrive_ready = false;
+            r.combat.overdrive_kills = 0;
+            r.stats.style_points = 0.0;
+            r.stats.xp = 0;
+            r.stats.xp_to_next = 10_000;
+            for (e, _) in &debris_q {
+                commands.entity(e).try_despawn();
+            }
+            r.debris_pool.entities.clear();
+
+            let lane = r.layout.pick_clear_north_lane(10.0);
+            runner.gate_lane_origin = lane;
+            if let Ok((mut p_pos, mut p_tf, mut player, mut hp, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+                hp.max = 100.0;
+                hp.current = 55.0;
+            }
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                let swarmer = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Swarmer,
+                    false,
+                    Vec3::new(lane.x, lane.y, lane.z - 3.2),
+                    rid,
+                );
+                let brute = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Brute,
+                    false,
+                    Vec3::new(lane.x, lane.y, lane.z - 6.0),
+                    rid,
+                );
+                runner.gate9_swarmer = Some(swarmer);
+                runner.gate9_brute = Some(brute);
+                advance(&mut runner, VerifyStage::Gate9TriggerSwarmer);
+            }
+        }
+
+        VerifyStage::Gate9TriggerSwarmer => {
+            let lane = runner.gate_lane_origin;
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+            }
+            for target in [runner.gate9_swarmer, runner.gate9_brute].into_iter().flatten() {
+                if let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(target) {
+                    enemy.glory_ready_timer = 12.0;
+                    vel.0 = Vec3::ZERO;
+                }
+            }
+            if runner.frames_in_stage >= 12 {
+                r.input_buf.glory_kill_pressed = true;
+                advance(&mut runner, VerifyStage::Gate9MonitorSwarmer);
+            }
+        }
+
+        VerifyStage::Gate9MonitorSwarmer => {
+            let live_debris = debris_q.iter().count();
+            runner.gate9_peak_debris = runner.gate9_peak_debris.max(live_debris);
+            let live_gibs = debris_q
+                .iter()
+                .filter(|(_, name)| name.as_str() == "GoreGib")
+                .count();
+            runner.gate9_gibs_spawned = runner.gate9_gibs_spawned.max(live_gibs);
+
+            if let Some(assets) = r.assets.as_deref()
+                && r.active_gk.kind.is_some()
+            {
+                if let Ok(vm_bound) = vm_q.single()
+                    && vm_bound.current_clip
+                        == r.active_gk.expected_gauntlet_clip(&assets.gauntlets_clips)
+                {
+                    runner.gate9_vm_clip_ok = true;
+                }
+                if let Some(sw) = runner.gate9_swarmer
+                    && let Ok((_, _, _, enemy, _, _, Some(v_bound))) = enemy_q.get(sw)
+                    && v_bound.current_clip == r.active_gk.expected_victim_clip(assets, enemy.kind)
+                {
+                    runner.gate9_victim_clip_ok = true;
+                }
+            }
+
+            // Keep Brute Glory-Ready while Swarmer is executed
+            if let Some(br) = runner.gate9_brute
+                && let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(br) {
+                    enemy.glory_ready_timer = 12.0;
+                    vel.0 = Vec3::ZERO;
+                }
+
+            let swarmer_gone = runner
+                .gate9_swarmer
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            let hp_now = player_q
+                .single()
+                .map(|(_, _, _, hp, _)| hp.current)
+                .unwrap_or(0.0);
+            let rewards_now = hp_now > 55.0
+                && r.stats.style_points >= 120.0
+                && (r.combat.overdrive_kills >= 2 || r.combat.overdrive_ready);
+            if rewards_now {
+                runner.gate9_rewards_ok = true;
+            }
+
+            if (swarmer_gone && !r.active_gk.active && runner.gate9_rewards_ok && runner.elapsed_in_stage >= 0.8)
+                || runner.elapsed_in_stage >= 2.8
+            {
+                advance(&mut runner, VerifyStage::Gate9TriggerBrute);
+            }
+        }
+
+        VerifyStage::Gate9TriggerBrute => {
+            if let Some(br) = runner.gate9_brute
+                && let Ok((_, b_tf, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(br) {
+                    enemy.glory_ready_timer = 12.0;
+                    vel.0 = Vec3::ZERO;
+                    let b_pos = b_tf.translation;
+                    if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                        let py = r.layout.ground_y_at(b_pos.x, b_pos.z + 3.2) + 1.1;
+                        let target = Vec3::new(b_pos.x, py, b_pos.z + 3.2);
+                        p_pos.0 = target;
+                        p_tf.translation = target;
+                        p_tf.rotation = Quat::IDENTITY;
+                        player.yaw = 0.0;
+                        player.pitch = 0.0;
+                        p_vel.0 = Vec3::ZERO;
+                    }
+                }
+            if runner.frames_in_stage >= 4 {
+                r.input_buf.glory_kill_pressed = true;
+                advance(&mut runner, VerifyStage::Gate9MonitorBrute);
+            }
+        }
+
+        VerifyStage::Gate9MonitorBrute => {
+            let live_debris = debris_q.iter().count();
+            runner.gate9_peak_debris = runner.gate9_peak_debris.max(live_debris);
+            let live_gibs = debris_q
+                .iter()
+                .filter(|(_, name)| name.as_str() == "GoreGib")
+                .count();
+            runner.gate9_gibs_spawned = runner.gate9_gibs_spawned.max(live_gibs);
+
+            if let Some(assets) = r.assets.as_deref()
+                && r.active_gk.kind.is_some()
+                && let Some(br) = runner.gate9_brute
+                && let Ok((_, _, _, enemy, _, _, Some(v_bound))) = enemy_q.get(br)
+                && v_bound.current_clip == r.active_gk.expected_victim_clip(assets, enemy.kind)
+            {
+                runner.gate9_brute_clip_ok = true;
+            }
+
+            let swarmer_gone = runner
+                .gate9_swarmer
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            let brute_gone = runner
+                .gate9_brute
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+
+            if (brute_gone && !r.active_gk.active) || runner.elapsed_in_stage >= 2.8 {
+                runner.gate9_victims_despawned = swarmer_gone && brute_gone;
+                runner.gate9_prev_run_id = r.stats.run_id;
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                advance(&mut runner, VerifyStage::Gate9VerifyTeardown);
+            }
+        }
+
+        VerifyStage::Gate9VerifyTeardown => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 6 {
+                return;
+            }
+            let leaked_count = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate9_prev_run_id)
+                .count();
+            let pass = runner.gate9_vm_clip_ok
+                && runner.gate9_victim_clip_ok
+                && runner.gate9_brute_clip_ok
+                && runner.gate9_gibs_spawned >= 6
+                && runner.gate9_peak_debris <= MAX_DEBRIS
+                && runner.gate9_rewards_ok
+                && runner.gate9_victims_despawned
+                && !r.active_gk.active
+                && leaked_count == 0;
+            report.gate9_glory_kill_gibs = Some(pass);
+            let msg = format!(
+                "GATE 9 (Glory Kill & Gore Gib Lifecycle): {} | vm_clip={} swarmer_clip={} brute_clip={} gibs={} peak_debris={}/{} rewards={} despawned={} leaked={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate9_vm_clip_ok,
+                runner.gate9_victim_clip_ok,
+                runner.gate9_brute_clip_ok,
+                runner.gate9_gibs_spawned,
+                runner.gate9_peak_debris,
+                MAX_DEBRIS,
+                runner.gate9_rewards_ok,
+                runner.gate9_victims_despawned,
+                leaked_count
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            advance(&mut runner, VerifyStage::Gate10StartAsReaper);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 10: ROGUELIKE EXPANSION LIFECYCLE + ZERO LEAKED TEARDOWN
+        // -------------------------------------------------------------------
+        VerifyStage::Gate10StartAsReaper => {
+            // Toggle mutators to verify multiplier stacking, and deploy as Reaper
+            r.selected_char.0 = CharacterId::Reaper;
+            r.mutators.toggle(MutatorKind::PermanentLowG);
+            r.mutators.toggle(MutatorKind::DoubleBosses);
+            runner.gate10_mutator_ok = r.mutators.score_multiplier() > 1.5
+                && r.mutators.core_multiplier() > 1.5
+                && r.mutators.active_count() == 2;
+            r.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+            advance(&mut runner, VerifyStage::Gate10SpawnExpansionActors);
+        }
+
+        VerifyStage::Gate10SpawnExpansionActors => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 4 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            runner.gate10_spawned_actors.clear();
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                let gpos = |x: f32, z: f32| Vec3::new(x, r.layout.ground_y_at(x, z), z);
+                let e1 = spawn_enemy(&mut commands, assets, EnemyKind::Stalker, false, gpos(-10.0, -24.0), rid);
+                let e2 = spawn_enemy(&mut commands, assets, EnemyKind::Shieldbearer, false, gpos(-5.0, -24.0), rid);
+                let e3 = spawn_enemy(&mut commands, assets, EnemyKind::Bombardier, false, gpos(0.0, -24.0), rid);
+                let e4 = spawn_enemy(&mut commands, assets, EnemyKind::SiphonWeaver, false, gpos(5.0, -24.0), rid);
+                let warden = spawn_enemy(&mut commands, assets, EnemyKind::IronWarden, false, gpos(10.0, -26.0), rid);
+                let overlord = spawn_enemy(&mut commands, assets, EnemyKind::RicochetOverlord, false, gpos(16.0, -26.0), rid);
+                let shrine = spawn_blood_shrine(&mut commands, assets, gpos(-16.0, -24.0), rid);
+                let pedestal = spawn_relic_pedestal(&mut commands, assets, gpos(-20.0, -24.0), rid);
+
+                // Also verify Volt and Colossus expansion viewmodel rigs bind cleanly
+                let mut test_vm_entities = Vec::new();
+                for ch in [CharacterId::Volt, CharacterId::Colossus] {
+                    let clips = assets.character_clips(ch);
+                    let e = commands
+                        .spawn((
+                            Name::new("VerifyExpansionCharRig"),
+                            ArenaEntity { run_id: rid },
+                            WorldAssetRoot(assets.character_scene(ch)),
+                            Transform::from_xyz(0.0, -20.0, 0.0),
+                            RigAnimationBinding {
+                                graph: Some(assets.character_graph(ch)),
+                                initial_clip: Some(clips.idle),
+                                loop_initial: true,
+                                render_layer: None,
+                                disable_shadows: true,
+                                owner_entity: None,
+                            },
+                        ))
+                        .id();
+                    test_vm_entities.push(e);
+                }
+
+                runner.gate10_warden = Some(warden);
+                runner.gate10_spawned_actors.extend([
+                    e1, e2, e3, e4, warden, overlord, shrine, pedestal,
+                ]);
+                runner.gate10_spawned_actors.extend(test_vm_entities);
+            }
+            advance(&mut runner, VerifyStage::Gate10VerifySystemsAndBoss);
+        }
+
+        VerifyStage::Gate10VerifySystemsAndBoss => {
+            if runner.frames_in_stage < 18 {
+                return;
+            }
+            // 1. Check all 10 expansion GLB actors + active Reaper viewmodel bound cleanly
+            let all_bound = runner
+                .gate10_spawned_actors
+                .iter()
+                .all(|&e| bound_q.contains(e));
+            let reaper_vm_ok = vm_q.single().is_ok();
+            let shrine_ok = shrine_q.iter().any(|(_, _, b)| b.is_some());
+            runner.gate10_anims_ok =
+                all_bound && reaper_vm_ok && shrine_ok && r.audit.unbound_animation_errors == 0;
+
+            // 2. Verify Synergy Evolution unlocking (SuperElasticity + KineticAftershock -> PinballNova) + Reroll + Banish
+            r.upgrades.reset();
+            r.upgrades.apply(UpgradeId::SuperElasticity, None, None);
+            r.upgrades.apply(UpgradeId::KineticAftershock, None, None);
+            r.draft.reset_for_new_run(2);
+            r.draft.roll(&r.upgrades);
+            let synergy_offered = r.draft.choices.contains(&UpgradeId::PinballNova);
+            let reroll_ok = r.draft.reroll(&r.upgrades) && r.draft.rerolls_remaining == 1;
+            let banish_ok = r.draft.banish_choice(0, &r.upgrades) && !r.draft.banished.is_empty();
+            runner.gate10_synergy_reroll_ok = synergy_offered && reroll_ok && banish_ok;
+
+            // 3. Verify Boss Phase 2 transition -> Glory-Ready stagger -> Defeat Relic Pedestal drop
+            if let Some(w_ent) = runner.gate10_warden
+                && let Ok(mut boss) = boss_q.get_mut(w_ent) {
+                    let half = boss.max * 0.55;
+                    let (entered_p2, _) = boss.apply_damage(half);
+                    runner.gate10_boss_phase2_ok = entered_p2 && boss.phase == 2;
+                    let to_glory = boss.current - boss.max * 0.10;
+                    let (_, entered_gk) = boss.apply_damage(to_glory);
+                    runner.gate10_boss_glory_ok = entered_gk;
+                    // Finish off boss to trigger guaranteed Relic Pedestal spawn
+                    let rem = boss.current + 10.0;
+                    boss.apply_damage(rem);
+                }
+            advance(&mut runner, VerifyStage::Gate10WaitBossDrop);
+        }
+
+        VerifyStage::Gate10WaitBossDrop => {
+            if runner.frames_in_stage < 10 {
+                return;
+            }
+            // Originally spawned 1 pedestal manually; boss defeat must drop a 2nd guaranteed RelicPedestal!
+            runner.gate10_relic_drop_ok = relic_q.iter().count() >= 2;
+
+            // Reset character & mutators and restart run to verify 0 leaked ArenaEntitys
+            r.selected_char.0 = CharacterId::Vanguard;
+            *r.mutators = RunMutators::default();
+            runner.gate10_prev_run_id = r.stats.run_id;
+            r.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+            advance(&mut runner, VerifyStage::Gate10VerifyTeardown);
+        }
+
+        VerifyStage::Gate10VerifyTeardown => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 6 {
+                return;
+            }
+            let leaked_count = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate10_prev_run_id)
+                .count();
+            let leftover_bosses = boss_q.iter().count();
+            let leftover_relics = relic_q.iter().count();
+            for (entity, arena) in arena_q.iter().filter(|(_, a)| a.run_id <= runner.gate10_prev_run_id) {
+                warn!("Gate 10 old entity {entity}, name={:?}, run_id={}", wq.names.get(entity).ok(), arena.run_id);
+            }
+            let pass = runner.gate10_anims_ok
+                && runner.gate10_synergy_reroll_ok
+                && runner.gate10_mutator_ok
+                && runner.gate10_boss_phase2_ok
+                && runner.gate10_boss_glory_ok
+                && runner.gate10_relic_drop_ok
+                && leaked_count == 0
+                && leftover_bosses == 0
+                && leftover_relics == 0;
+            report.gate10_roguelike_expansion = Some(pass);
+            let msg = format!(
+                "GATE 10 (Roguelike Expansion Lifecycle): {} | anims={} synergy_reroll={} mutators={} boss_p2={} boss_gk={} relic_drop={} leaked={} bosses={} relics={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate10_anims_ok,
+                runner.gate10_synergy_reroll_ok,
+                runner.gate10_mutator_ok,
+                runner.gate10_boss_phase2_ok,
+                runner.gate10_boss_glory_ok,
+                runner.gate10_relic_drop_ok,
+                leaked_count,
+                leftover_bosses,
+                leftover_relics
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+
+            // Capture current run's MapSeed & ArenaLayout before starting Gate 11's consecutive run!
+            runner.gate11_prev_run_id = r.stats.run_id;
+            runner.gate11_prev_seed = r.map_seed.0;
+            runner.gate11_prev_fp = r.layout.layout_fingerprint();
+            advance(&mut runner, VerifyStage::Gate11StartSecondRun);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 11: PROCEDURAL MEGAMAPS, 5s AIRBORNE DROP & NEW DUO SYNERGIES
+        // -------------------------------------------------------------------
+        VerifyStage::Gate11StartSecondRun => {
+            r.start_writer.write(StartRunRequest {
+                endless_continue: false,
+            });
+            advance(&mut runner, VerifyStage::Gate11SetupAirborneAndSynergies);
+        }
+
+        VerifyStage::Gate11SetupAirborneAndSynergies => {
+            if *r.state.get() != GameState::Playing || runner.frames_in_stage < 6 {
+                return;
+            }
+            r.director.paused_spawning = true;
+
+            // 1. Verify different MapSeed, distinct ArenaLayout, and 0 leaked ArenaEntitys
+            let new_seed = r.map_seed.0;
+            let new_fp = r.layout.layout_fingerprint();
+            let leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate11_prev_run_id)
+                .count();
+            runner.gate11_seed_layout_ok = new_seed != runner.gate11_prev_seed
+                && new_fp != runner.gate11_prev_fp
+                && r.layout.barrel_spawns.len() >= 14
+                && r.layout.pinball_bumpers.len() >= 4;
+            runner.gate11_teardown_ok = leaked == 0;
+
+            // 2. Verify both new Duo Synergies unlock in PendingUpgradeDraft when both parents are owned
+            r.upgrades.reset();
+            r.upgrades.apply(UpgradeId::DominoMultiplier, None, None);
+            r.upgrades.apply(UpgradeId::ZeroFriction, None, None);
+            r.draft.reset_for_new_run(2);
+            r.draft.roll(&r.upgrades);
+            let avalanche_offered = r
+                .draft
+                .choices
+                .contains(&UpgradeId::FrictionlessAvalanche);
+
+            r.upgrades.reset();
+            r.upgrades.apply(UpgradeId::OverclockedThrusters, None, None);
+            r.upgrades.apply(UpgradeId::KineticAftershock, None, None);
+            r.draft.reset_for_new_run(2);
+            r.draft.roll(&r.upgrades);
+            let sonic_offered = r.draft.choices.contains(&UpgradeId::SonicBoom);
+            runner.gate11_synergies_ok = avalanche_offered && sonic_offered;
+
