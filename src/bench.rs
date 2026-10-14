@@ -591,3 +591,773 @@ fn timer_post_update_end(mut t: ResMut<ScheduleTimers>) {
     }
 }
 
+fn timer_sim_input_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_input_start = Some(Instant::now());
+    t.fixed_ticks_this_frame += 1;
+}
+fn timer_sim_input_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_input_start.take() {
+        t.acc_sim_input_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+fn timer_sim_move_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_move_start = Some(Instant::now());
+}
+fn timer_sim_move_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_move_start.take() {
+        t.acc_sim_move_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+fn timer_sim_combat_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_combat_start = Some(Instant::now());
+}
+fn timer_sim_combat_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_combat_start.take() {
+        t.acc_sim_combat_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+fn timer_sim_ai_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_ai_start = Some(Instant::now());
+}
+fn timer_sim_ai_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_ai_start.take() {
+        t.acc_sim_ai_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+fn timer_sim_kinetic_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_kinetic_start = Some(Instant::now());
+}
+fn timer_sim_kinetic_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_kinetic_start.take() {
+        t.acc_sim_kinetic_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+fn timer_sim_cleanup_start(mut t: ResMut<ScheduleTimers>) {
+    t.sim_cleanup_start = Some(Instant::now());
+}
+fn timer_sim_cleanup_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.sim_cleanup_start.take() {
+        t.acc_sim_cleanup_ms += s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+
+fn timer_frame_end(mut t: ResMut<ScheduleTimers>) {
+    if let Some(s) = t.frame_start.take() {
+        t.last_cpu_main_ms = s.elapsed().as_secs_f64() * 1000.0;
+    }
+}
+
+// ============================================================================
+// OS / Hardware Telemetry Readers (Linux)
+// ============================================================================
+
+fn read_proc_rss_mb() -> f64 {
+    read_proc_status_kb("VmRSS:") / 1024.0
+}
+
+fn read_proc_hwm_mb() -> f64 {
+    read_proc_status_kb("VmHWM:") / 1024.0
+}
+
+fn read_proc_status_kb(key: &str) -> f64 {
+    let Ok(text) = std::fs::read_to_string("/proc/self/status") else {
+        return 0.0;
+    };
+    for line in text.lines() {
+        if let Some(rest) = line.strip_prefix(key)
+            && let Some(num) = rest.split_whitespace().next()
+            && let Ok(kb) = num.parse::<f64>()
+        {
+            return kb;
+        }
+    }
+    0.0
+}
+
+fn read_drm_vram_used_mb() -> f64 {
+    for card in 0..4 {
+        let path = format!("/sys/class/drm/card{card}/device/mem_info_vram_used");
+        if let Ok(text) = std::fs::read_to_string(&path)
+            && let Ok(bytes) = text.trim().parse::<u64>()
+        {
+            return bytes as f64 / (1024.0 * 1024.0);
+        }
+    }
+    0.0
+}
+
+/// Returns `(main_thread_cpu_ticks, total_process_cpu_ticks)` in Linux clock ticks (typically 100 Hz).
+fn read_cpu_ticks() -> (u64, u64) {
+    let proc_ticks = parse_stat_ticks("/proc/self/stat");
+    let pid = std::process::id();
+    let main_tid_path = format!("/proc/self/task/{pid}/stat");
+    let main_ticks = parse_stat_ticks(&main_tid_path);
+    (main_ticks, proc_ticks)
+}
+
+fn parse_stat_ticks(path: &str) -> u64 {
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return 0;
+    };
+    let Some(rparen) = raw.rfind(')') else {
+        return 0;
+    };
+    let fields: Vec<&str> = raw[rparen + 2..].split_whitespace().collect();
+    // After `comm`, index 11 = utime, 12 = stime
+    let utime = fields.get(11).and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+    let stime = fields.get(12).and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+    utime + stime
+}
+
+fn find_seed_for_act1(base: u64, want_sunken_foundry: bool) -> u64 {
+    let mut s = base;
+    loop {
+        if fastrand::Rng::with_seed(s).bool() == want_sunken_foundry {
+            return s;
+        }
+        s = s.wrapping_add(1);
+    }
+}
+
+// ============================================================================
+// SystemParam Bundles
+// ============================================================================
+
+#[derive(SystemParam)]
+struct BenchResources<'w> {
+    time: Res<'w, Time<Real>>,
+    game_state: Res<'w, State<GameState>>,
+    assets: Option<Res<'w, GameAssets>>,
+    audit: Res<'w, AssetAuditStats>,
+    meshes: Res<'w, Assets<Mesh>>,
+    layout: Res<'w, ArenaLayout>,
+    stats: Res<'w, RunStats>,
+    director: ResMut<'w, WaveDirector>,
+    settings: ResMut<'w, UserSettings>,
+    seed_override: ResMut<'w, BenchSeedOverride>,
+    action_input: ResMut<'w, ActionInput>,
+    input_buf: ResMut<'w, PlayerInputBuffer>,
+    debris_pool: ResMut<'w, DebrisPool>,
+    decal_pool: Res<'w, DecalPool>,
+    vfx_pool: Res<'w, VfxParticlePool>,
+    active_gk: Res<'w, ActiveGloryKill>,
+    upgrades: Res<'w, ActiveUpgrades>,
+    timers: Res<'w, ScheduleTimers>,
+    tri_cache: ResMut<'w, MeshTriCache>,
+    diagnostics: Res<'w, DiagnosticsStore>,
+    coll_diag: Option<Res<'w, CollisionDiagnostics>>,
+    solver_diag: Option<Res<'w, SolverDiagnostics>>,
+    _spatial_diag: Option<Res<'w, SpatialQueryDiagnostics>>,
+}
+
+#[derive(SystemParam)]
+struct BenchWriters<'w> {
+    start_run: MessageWriter<'w, StartRunRequest>,
+    advance_act: MessageWriter<'w, AdvanceActRequest>,
+    sparks: MessageWriter<'w, SpawnSparks>,
+    decals: MessageWriter<'w, SpawnDecal>,
+    shockwaves: MessageWriter<'w, SpawnShockwave>,
+    combat_lights: MessageWriter<'w, SpawnCombatLight>,
+    blasts: MessageWriter<'w, RadialBlastMessage>,
+    exit: MessageWriter<'w, AppExit>,
+}
+
+#[allow(clippy::type_complexity)]
+#[derive(SystemParam)]
+struct BenchQueries<'w, 's> {
+    window_q: Query<'w, 's, &'static mut Window, With<PrimaryWindow>>,
+    player_q: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static mut Player,
+            &'static mut Position,
+            &'static mut LinearVelocity,
+            &'static mut PlayerHealth,
+        ),
+        Without<Enemy>,
+    >,
+    enemy_q: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static mut Enemy,
+            &'static mut Position,
+            &'static mut LinearVelocity,
+            &'static mut Friction,
+            &'static mut GravityScale,
+        ),
+    >,
+    all_entities_q: Query<'w, 's, Entity>,
+    arena_entities_q: Query<'w, 's, &'static ArenaEntity>,
+    mesh_q: Query<
+        'w,
+        's,
+        (
+            &'static Mesh3d,
+            Option<&'static ViewVisibility>,
+            Option<&'static NotShadowCaster>,
+            Option<&'static StaticMeshTriCount>,
+        ),
+    >,
+    point_light_q: Query<'w, 's, (), With<PointLight>>,
+    debris_q: Query<'w, 's, (), With<Debris>>,
+    decal_q: Query<'w, 's, &'static EnvironmentalDecal>,
+    vfx_q: Query<'w, 's, &'static VfxParticle>,
+    ragdoll_q: Query<'w, 's, (), With<GloryKillRagdoll>>,
+    tf_nan_q: Query<'w, 's, &'static GlobalTransform>,
+}
+
+// ============================================================================
+// Main Benchmark State Machine
+// ============================================================================
+
+fn drive_benchmark_suite(
+    mut commands: Commands,
+    mut runner: ResMut<BenchRunner>,
+    mut r: BenchResources,
+    mut w: BenchWriters,
+    mut q: BenchQueries,
+) {
+    if runner.exited {
+        return;
+    }
+
+    let dt_real = r.time.delta_secs();
+    let frame_ms = (dt_real as f64) * 1000.0;
+    let (alloc_count, alloc_bytes) = crate::perf_alloc::take_delta();
+
+    // Enforce benchmark window & quality overrides without mutating user save
+    if r.settings.vsync || r.settings.graphics_quality != runner.cfg.quality {
+        r.settings.vsync = false;
+        r.settings.apply_quality_preset(runner.cfg.quality);
+    }
+    if let Ok(mut win) = q.window_q.single_mut()
+        && win.present_mode != PresentMode::AutoNoVsync
+    {
+        win.present_mode = PresentMode::AutoNoVsync;
+    }
+
+    match runner.phase {
+        BenchPhase::WaitMenu => {
+            if *r.game_state.get() == GameState::MainMenu && r.assets.is_some() {
+                runner.startup_to_main_menu_ms =
+                    runner.cfg.startup_instant.elapsed().as_secs_f64() * 1000.0;
+                runner.initial_rss_mb = read_proc_rss_mb();
+                runner.initial_vram_mb = read_drm_vram_used_mb();
+                info!(
+                    "[BENCH] Assets ready in {:.1} ms (GLBs={}/{}, RSS={:.1} MB, VRAM={:.1} MB). Running {} scenarios...",
+                    runner.startup_to_main_menu_ms,
+                    r.audit.glbs_loaded,
+                    r.audit.glbs_expected,
+                    runner.initial_rss_mb,
+                    runner.initial_vram_mb,
+                    runner.queue.len()
+                );
+                if runner.queue.is_empty() {
+                    runner.phase = BenchPhase::Done;
+                } else {
+                    runner.phase = BenchPhase::StartScenario;
+                }
+            }
+        }
+
+        BenchPhase::StartScenario => {
+            if runner.current_idx >= runner.queue.len() {
+                runner.phase = BenchPhase::Done;
+                return;
+            }
+            let scenario = runner.queue[runner.current_idx];
+            info!("[BENCH] === Starting {} ({}) ===", scenario.key(), scenario.label());
+            runner.acc = ScenarioAccumulator::default();
+            runner.phase_frames = 0;
+            runner.phase_elapsed = 0.0;
+            runner.action_accum = 0.0;
+            runner.gk_count_done = 0;
+            runner.gk_shot_taken = false;
+            runner.screenshot_taken_this_scenario = false;
+            runner.restart_cycle = 0;
+            runner.restart_transition_times_ms.clear();
+            runner.restart_leaked_entities = 0;
+            runner.prev_run_id = r.stats.run_id;
+
+            // Choose deterministic seed per scenario
+            let seed = match scenario {
+                ScenarioId::MapTwinCraterYard => find_seed_for_act1(0xB34C_0902, false),
+                ScenarioId::MapSkybridgeCitadel | ScenarioId::HighSpeedGrapple => 0xB34C_0701,
+                ScenarioId::MapPillarColosseum => 0xB34C_0904,
+                _ => find_seed_for_act1(0xB34C_0001 + runner.current_idx as u64 * 17, true),
+            };
+            r.seed_override.0 = Some(seed);
+            r.action_input.reset_all();
+            r.action_input.external_control = true;
+
+            runner.transition_start = Some(Instant::now());
+            w.start_run.write(StartRunRequest {
+                endless_continue: false,
+            });
+            runner.phase = BenchPhase::WaitMapReady;
+        }
+
+        BenchPhase::WaitMapReady => {
+            runner.phase_frames += 1;
+            let scenario = runner.queue[runner.current_idx];
+            let needs_act = match scenario {
+                ScenarioId::HighSpeedGrapple | ScenarioId::MapSkybridgeCitadel => {
+                    Some(BiomeAct::Act2CryoVault)
+                }
+                ScenarioId::MapPillarColosseum => Some(BiomeAct::Act3ReactorCore),
+                _ => None,
+            };
+
+            // Once Act 1 is active, transition to Act 2 or Act 3 if scenario targets it
+            if *r.game_state.get() == GameState::Playing
+                && r.stats.run_id != runner.prev_run_id
+                && runner.phase_frames >= 3
+            {
+                if let Some(target_act) = needs_act
+                    && r.layout.act != target_act
+                {
+                    runner.prev_run_id = r.stats.run_id;
+                    runner.phase_frames = 0;
+                    runner.transition_start = Some(Instant::now());
+                    w.advance_act.write(AdvanceActRequest { target_act });
+                    return;
+                }
+                if let Some(ts) = runner.transition_start.take() {
+                    runner.acc.map_transition_ms = ts.elapsed().as_secs_f64() * 1000.0;
+                }
+                runner.phase = BenchPhase::SetupScenario;
+                runner.phase_frames = 0;
+            }
+        }
+
+        BenchPhase::SetupScenario => {
+            let scenario = runner.queue[runner.current_idx];
+            let Some(assets) = r.assets.as_deref() else {
+                return;
+            };
+            let run_id = r.stats.run_id;
+
+            // Suppress random WaveDirector spawns during controlled scenarios
+            r.director.spawn_timer = 9999.0;
+            r.director.remaining_to_spawn = 0;
+
+            // Keep player invulnerable during benchmarks so runs never abort to GameOver
+            if let Ok((_, mut player, mut ppos, mut pvel, mut hp)) = q.player_q.single_mut() {
+                hp.max = 10_000.0;
+                hp.current = 10_000.0;
+                pvel.0 = Vec3::ZERO;
+                let (spawn_p, yaw, pitch) = scenario_camera_pose(scenario, &r.layout);
+                ppos.0 = spawn_p;
+                player.yaw = yaw;
+                player.pitch = pitch;
+                r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, pitch));
+            }
+
+            // Deterministic scenario entity setup
+            let mut rng = fastrand::Rng::with_seed(0x5EED_0000 + runner.current_idx as u64);
+            match scenario {
+                ScenarioId::EmptyTraversal => {}
+                ScenarioId::NormalCombat => {
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 18, 16.0, &mut rng);
+                }
+                ScenarioId::LargeEncounter => {
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 150, 38.0, &mut rng);
+                }
+                ScenarioId::MaxGore => {
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 12, 18.0, &mut rng);
+                    // Fill debris pool to MAX_DEBRIS with gore gibs + debris
+                    let mut spawned = 0usize;
+                    while spawned < MAX_DEBRIS {
+                        let angle = rng.f32() * std::f32::consts::TAU;
+                        let dist = 4.0 + rng.f32() * 20.0;
+                        let x = angle.cos() * dist;
+                        let z = angle.sin() * dist;
+                        let y = r.layout.ground_y_at(x, z) + 1.2;
+                        spawn_gore_gib_burst(
+                            &mut commands,
+                            assets,
+                            &mut r.debris_pool,
+                            Vec3::new(x, y, z),
+                            Vec3::new(0.0, 2.0, -4.0),
+                            &[0, 1, 2, 3, 4, 5],
+                            run_id,
+                        );
+                        spawned += 8;
+                    }
+                    // Fill decals to cap
+                    let max_decals = runner.cfg.quality.max_decals();
+                    for i in 0..max_decals {
+                        let angle = (i as f32 / max_decals.max(1) as f32) * std::f32::consts::TAU;
+                        let dist = 3.0 + (i % 7) as f32 * 3.0;
+                        let x = angle.cos() * dist;
+                        let z = angle.sin() * dist;
+                        let y = r.layout.ground_y_at(x, z) + 0.5;
+                        w.decals.write(SpawnDecal {
+                            origin: Vec3::new(x, y, z),
+                            radius: 1.4,
+                            kind: if i % 3 == 0 {
+                                DecalKind::Scorch
+                            } else {
+                                DecalKind::Blood
+                            },
+                        });
+                    }
+                }
+                ScenarioId::MultiRagdolls => {
+                    // 24 simultaneous active ragdoll corpses + 16 launched tumbling enemies
+                    let kinds = [
+                        EnemyKind::Swarmer,
+                        EnemyKind::Brute,
+                        EnemyKind::Stalker,
+                        EnemyKind::Shieldbearer,
+                        EnemyKind::Splitter,
+                        EnemyKind::Phaser,
+                    ];
+                    for i in 0..24 {
+                        let angle = (i as f32 / 24.0) * std::f32::consts::TAU;
+                        let dist = 8.0 + (i % 4) as f32 * 4.5;
+                        let x = angle.cos() * dist;
+                        let z = angle.sin() * dist - 6.0;
+                        let y = r.layout.ground_y_at(x, z);
+                        let kind = kinds[i % kinds.len()];
+                        let ent = spawn_enemy(&mut commands, assets, kind, false, Vec3::new(x, y, z), run_id);
+                        let vel = Vec3::new(angle.cos() * 18.0, 11.0 + (i % 3) as f32 * 4.0, angle.sin() * 18.0);
+                        let ang = Vec3::new(8.0, -6.0, 10.0);
+                        commands
+                            .entity(ent)
+                            .remove::<Enemy>()
+                            .insert((
+                                GloryKillRagdoll {
+                                    kind,
+                                    splat_played: false,
+                                    prev_speed: vel.length(),
+                                    age: 0.0,
+                                },
+                                Debris { lifetime: 12.0 },
+                                LockedAxes::new(),
+                                LinearVelocity(vel),
+                                AngularVelocity(ang),
+                                GravityScale(2.7),
+                                Friction::new(0.62),
+                                Restitution::new(0.32),
+                                LinearDamping(0.30),
+                                AngularDamping(0.42),
+                                CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+                            ));
+                        r.debris_pool.entities.push_back(ent);
+                    }
+                    // Plus 16 live enemies we will launch on warmup frame 2
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 16, 16.0, &mut rng);
+                }
+                ScenarioId::RepeatedGloryKills => {
+                    // Place 4 glory-ready enemies in a clean row directly in front of player
+                    let kinds = [
+                        EnemyKind::Swarmer,
+                        EnemyKind::Brute,
+                        EnemyKind::Stalker,
+                        EnemyKind::Splitter,
+                    ];
+                    for (idx, kind) in kinds.iter().enumerate() {
+                        let x = (idx as f32 - 1.5) * 2.8;
+                        let z = 14.0 - (idx as f32) * 0.8;
+                        let y = r.layout.ground_y_at(x, z);
+                        spawn_enemy(&mut commands, assets, *kind, false, Vec3::new(x, y, z), run_id);
+                    }
+                }
+                ScenarioId::HighSpeedGrapple => {
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 16, 26.0, &mut rng);
+                }
+                ScenarioId::PhysicsChainReaction => {
+                    // Dense cluster of 48 enemies + 12 explosive barrels centered at (0, y, -4)
+                    for i in 0..48 {
+                        let ring = (i / 12) as f32;
+                        let a = ((i % 12) as f32 / 12.0) * std::f32::consts::TAU + ring * 0.25;
+                        let rad = 3.2 + ring * 2.6;
+                        let x = a.cos() * rad;
+                        let z = -4.0 + a.sin() * rad;
+                        let y = r.layout.ground_y_at(x, z);
+                        let kind = match i % 6 {
+                            0 => EnemyKind::VolatileOrb,
+                            1 => EnemyKind::Brute,
+                            2 => EnemyKind::Stalker,
+                            3 => EnemyKind::Splitter,
+                            _ => EnemyKind::Swarmer,
+                        };
+                        spawn_enemy(&mut commands, assets, kind, i % 9 == 0, Vec3::new(x, y, z), run_id);
+                    }
+                    for i in 0..12 {
+                        let a = (i as f32 / 12.0) * std::f32::consts::TAU;
+                        let x = a.cos() * 5.0;
+                        let z = -4.0 + a.sin() * 5.0;
+                        let y = r.layout.ground_y_at(x, z);
+                        spawn_single_barrel(
+                            &mut commands,
+                            assets,
+                            None,
+                            Vec3::new(x, y, z),
+                            run_id,
+                            false,
+                        );
+                    }
+                }
+                ScenarioId::MapSunkenFoundry
+                | ScenarioId::MapTwinCraterYard
+                | ScenarioId::MapSkybridgeCitadel
+                | ScenarioId::MapPillarColosseum => {
+                    // Deterministic 36-enemy battlefield visible from the overlook vantage
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 36, 30.0, &mut rng);
+                }
+                ScenarioId::ExtendedRestarts => {
+                    runner.restart_rss_start = read_proc_rss_mb();
+                    runner.restart_vram_start = read_drm_vram_used_mb();
+                    spawn_ring_enemies(&mut commands, assets, &r.layout, run_id, 24, 24.0, &mut rng);
+                }
+            }
+
+            runner.phase = BenchPhase::Warmup;
+            runner.phase_frames = 0;
+            runner.phase_elapsed = 0.0;
+        }
+
+        BenchPhase::Warmup => {
+            runner.phase_frames += 1;
+            runner.phase_elapsed += dt_real;
+            if frame_ms > runner.acc.warmup_max_ms {
+                runner.acc.warmup_max_ms = frame_ms;
+            }
+            let scenario = runner.queue[runner.current_idx];
+
+            // Keep static overlook scenes locked at exact pose for clean screenshot capture
+            if is_map_overlook(scenario)
+                && let Ok((_, mut player, mut ppos, mut pvel, _)) = q.player_q.single_mut()
+            {
+                let (spawn_p, yaw, pitch) = scenario_camera_pose(scenario, &r.layout);
+                ppos.0 = spawn_p;
+                pvel.0 = Vec3::ZERO;
+                player.yaw = yaw;
+                player.pitch = pitch;
+                r.action_input.move_axis = Vec2::ZERO;
+                r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, pitch));
+            }
+
+            // Launch live enemies in MultiRagdolls once scene instances are bound
+            if scenario == ScenarioId::MultiRagdolls && runner.phase_frames == 8 {
+                for (idx, (_, mut enemy, pos, mut vel, mut fric, mut grav)) in
+                    q.enemy_q.iter_mut().enumerate()
+                {
+                    let a = (idx as f32 / 16.0) * std::f32::consts::TAU;
+                    let launch_v = Vec3::new(a.cos() * 32.0, 12.0, a.sin() * 32.0);
+                    vel.0 = launch_v;
+                    launch_enemy_state(
+                        &mut enemy,
+                        &mut fric,
+                        &mut grav,
+                        launch_v,
+                        &r.upgrades,
+                        3,
+                        true,
+                    );
+                    let _ = pos;
+                }
+            }
+
+            // Mark enemies glory-ready in RepeatedGloryKills
+            if scenario == ScenarioId::RepeatedGloryKills && runner.phase_frames == 8 {
+                for (_, mut enemy, _, _, _, _) in &mut q.enemy_q {
+                    enemy.enter_glory_ready(20.0);
+                }
+            }
+
+            // Trigger chain reaction blast on frame 12 of warmup so we capture both spike & sustained chaos
+            if scenario == ScenarioId::PhysicsChainReaction && runner.phase_frames == 12 {
+                w.blasts.write(RadialBlastMessage {
+                    origin: Vec3::new(0.0, r.layout.ground_y_at(0.0, -4.0) + 1.0, -4.0),
+                    radius: 14.0,
+                    speed: 58.0,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Overdrive,
+                    play_explosion_sfx: false,
+                    chain_depth: 1,
+                    source: BlastSource::MeteorSlam,
+                    is_overdrive: true,
+                });
+            }
+
+            // Capture deterministic reference screenshot at end of warmup for overlook maps
+            if is_map_overlook(scenario)
+                && runner.phase_frames == 18
+                && !runner.screenshot_taken_this_scenario
+            {
+                runner.screenshot_taken_this_scenario = true;
+                if let Some(dir) = &runner.cfg.shots_dir {
+                    let _ = std::fs::create_dir_all(dir);
+                    let path = dir.join(format!("{}.png", scenario.key()));
+                    commands
+                        .spawn(Screenshot::primary_window())
+                        .observe(save_to_disk(path));
+                }
+            }
+
+            if runner.phase_frames >= 25 {
+                let (m_ticks, p_ticks) = read_cpu_ticks();
+                runner.acc.start_proc_cpu_ticks = Some((m_ticks, p_ticks, Instant::now()));
+                runner.phase = BenchPhase::Measure;
+                runner.phase_frames = 0;
+                runner.phase_elapsed = 0.0;
+            }
+        }
+
+        BenchPhase::Measure => {
+            runner.phase_frames += 1;
+            runner.phase_elapsed += dt_real;
+            runner.action_accum += dt_real;
+            let scenario = runner.queue[runner.current_idx];
+
+            // Prevent wave director from spawning unexpected waves
+            r.director.spawn_timer = 9999.0;
+            r.director.remaining_to_spawn = 0;
+
+            // Keep player alive
+            if let Ok((_, _, _, _, mut hp)) = q.player_q.single_mut() {
+                hp.current = hp.max;
+            }
+
+            // Drive deterministic scripted inputs per scenario
+            drive_scenario_workload(
+                scenario,
+                &mut runner,
+                &mut commands,
+                &mut r,
+                &mut w,
+                &mut q,
+                dt_real,
+            );
+
+            // Record full per-frame telemetry sample
+            record_frame_sample(
+                &mut runner.acc,
+                frame_ms,
+                alloc_count,
+                alloc_bytes,
+                &mut r,
+                &q,
+            );
+
+            let done = match scenario {
+                ScenarioId::ExtendedRestarts => runner.restart_cycle >= 6 && runner.phase_frames >= 45,
+                _ => runner.phase_elapsed >= scenario.target_duration_secs() && runner.phase_frames >= 60,
+            };
+
+            if done {
+                if scenario == ScenarioId::ExtendedRestarts {
+                    let rss_end = read_proc_rss_mb();
+                    let vram_end = read_drm_vram_used_mb();
+                    let mean_trans = mean(&runner.restart_transition_times_ms);
+                    let rss_start = runner.restart_rss_start;
+                    let vram_start = runner.restart_vram_start;
+                    let leaked = runner.restart_leaked_entities;
+                    runner.acc.map_transition_ms = mean_trans;
+                    runner.acc.extra_notes.push(format!(
+                        "6 restarts + 3 acts: rss {:.1}->{:.1} MB (delta {:+.1} MB), vram {:.1}->{:.1} MB (delta {:+.1} MB), mean_transition={:.1}ms, leaked_entities={}",
+                        rss_start,
+                        rss_end,
+                        rss_end - rss_start,
+                        vram_start,
+                        vram_end,
+                        vram_end - vram_start,
+                        mean_trans,
+                        leaked,
+                    ));
+                }
+
+                let rep = finalize_scenario_report(
+                    scenario,
+                    &runner.acc,
+                    runner.initial_vram_mb,
+                );
+                info!(
+                    "[BENCH] DONE {:26} | {:6.1} FPS | med {:5.2}ms p95 {:5.2}ms p99 {:5.2}ms max {:6.2}ms | 1% {:5.1} FPS | CPU {:5.2}ms GPU {:5.2}ms | visMesh {:4.0} tris {:7.0} | allocs {:6.0}/f | RSS {:5.0}MB VRAM {:5.0}MB",
+                    rep.id,
+                    rep.avg_fps,
+                    rep.median_frame_ms,
+                    rep.p95_frame_ms,
+                    rep.p99_frame_ms,
+                    rep.max_frame_ms,
+                    rep.low_1pct_fps,
+                    rep.mean_cpu_main_ms,
+                    rep.mean_gpu_ms,
+                    rep.render_stats.mean_visible_meshes,
+                    rep.render_stats.mean_visible_triangles,
+                    rep.memory.mean_allocs_per_frame,
+                    rep.memory.mean_rss_mb,
+                    rep.memory.mean_vram_mb,
+                );
+                runner.reports.push(rep);
+                runner.current_idx += 1;
+                if runner.current_idx >= runner.queue.len() {
+                    runner.phase = BenchPhase::Done;
+                } else {
+                    runner.phase = BenchPhase::StartScenario;
+                }
+            }
+        }
+
+        BenchPhase::Done => {
+            runner.exited = true;
+            r.action_input.reset_all();
+            r.seed_override.0 = None;
+
+            let profile_name = if cfg!(debug_assertions) {
+                "debug"
+            } else {
+                "release"
+            };
+            let unix_now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+
+            let suite = BenchmarkSuiteReport {
+                timestamp_unix: unix_now,
+                profile: profile_name.to_string(),
+                quality: runner.cfg.quality.label().to_string(),
+                resolution: [runner.cfg.resolution.0, runner.cfg.resolution.1],
+                alloc_tracking: crate::perf_alloc::ENABLED,
+                startup_to_main_menu_ms: runner.startup_to_main_menu_ms,
+                initial_rss_mb: runner.initial_rss_mb,
+                initial_vram_mb: runner.initial_vram_mb,
+                final_rss_mb: read_proc_rss_mb(),
+                peak_hwm_mb: read_proc_hwm_mb(),
+                final_vram_mb: read_drm_vram_used_mb(),
+                assets_loaded_glbs: r.audit.glbs_loaded,
+                scenarios: runner.reports.clone(),
+            };
+
+            if let Some(parent) = runner.cfg.out_path.parent()
+                && !parent.as_os_str().is_empty()
+            {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            match serde_json::to_string_pretty(&suite) {
+                Ok(json) => {
+                    if let Err(err) = std::fs::write(&runner.cfg.out_path, json) {
+                        error!("[BENCH] Failed to write {}: {err}", runner.cfg.out_path.display());
+                    } else {
+                        info!(
+                            "[BENCH] Saved complete benchmark report to {}",
+                            runner.cfg.out_path.display()
+                        );
+                    }
+                }
+                Err(err) => error!("[BENCH] JSON serialization failed: {err}"),
+            }
+
+            w.exit.write(AppExit::Success);
+        }
+    }
+}
+
