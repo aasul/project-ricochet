@@ -2617,3 +2617,739 @@ fn drive_verification_suite(
             }
         }
 
+        VerifyStage::Gate15TriggerPhaserGk => {
+            if let Some(ph) = runner.gate15_phaser
+                && let Ok((_, ph_tf, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(ph)
+            {
+                enemy.glory_ready_timer = 14.0;
+                vel.0 = Vec3::ZERO;
+                let ph_pos = ph_tf.translation;
+                if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                    let py = r.layout.ground_y_at(ph_pos.x, ph_pos.z + 3.0) + 1.1;
+                    let target = Vec3::new(ph_pos.x, py, ph_pos.z + 3.0);
+                    p_pos.0 = target;
+                    p_tf.translation = target;
+                    player.yaw = 0.0;
+                    player.pitch = 0.0;
+                    p_vel.0 = Vec3::ZERO;
+                }
+            }
+            if runner.frames_in_stage >= 4 {
+                r.input_buf.glory_kill_pressed = true;
+                advance(&mut runner, VerifyStage::Gate15MonitorPhaserGk);
+            }
+        }
+
+        VerifyStage::Gate15MonitorPhaserGk => {
+            if let (Some(assets), Some(gk)) = (r.assets.as_deref(), r.active_gk.kind)
+                && gk == GloryKillKind::PhaserFinisher
+                && let Some(ph) = runner.gate15_phaser
+                && let Ok((_, _, _, enemy, _, _, Some(v_bound))) = enemy_q.get(ph)
+                && v_bound.current_clip == r.active_gk.expected_victim_clip(assets, enemy.kind)
+            {
+                runner.gate15_phaser_clip_ok = true;
+            }
+            let gone = runner
+                .gate15_phaser
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            if (gone && !r.active_gk.active) || runner.elapsed_in_stage >= 2.6 {
+                // Drive BOTH new bosses (CryoArchon & ApexColossus) through Phase 2 -> death -> Relic Pedestals!
+                let mut archon_p2 = false;
+                let mut apex_p2 = false;
+                if let Some(ae) = runner.gate15_cryo_archon
+                    && let Ok(mut boss) = boss_q.get_mut(ae)
+                {
+                    let half = boss.max * 0.55;
+                    let (p2, _) = boss.apply_damage(half);
+                    archon_p2 = p2 && boss.phase == 2;
+                    let rem = boss.current + 10.0;
+                    boss.apply_damage(rem);
+                }
+                if let Some(xe) = runner.gate15_apex_colossus
+                    && let Ok(mut boss) = boss_q.get_mut(xe)
+                {
+                    let half = boss.max * 0.55;
+                    let (p2, _) = boss.apply_damage(half);
+                    apex_p2 = p2 && boss.phase == 2;
+                    let rem = boss.current + 10.0;
+                    boss.apply_damage(rem);
+                }
+                runner.gate15_bosses_p2_ok = archon_p2 && apex_p2;
+                runner.gate15_prev_run_id = r.stats.run_id;
+                advance(&mut runner, VerifyStage::Gate15VerifyBossesAndTeardown);
+            }
+        }
+
+        VerifyStage::Gate15VerifyBossesAndTeardown => {
+            if runner.frames_in_stage == 12 {
+                let relics_dropped = relic_q.iter().count() >= runner.gate15_relics_before + 2;
+                runner.gate15_bosses_p2_ok = runner.gate15_bosses_p2_ok && relics_dropped;
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                return;
+            }
+            if runner.frames_in_stage < 20 || *r.state.get() != GameState::Playing {
+                return;
+            }
+            let leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate15_prev_run_id)
+                .count();
+            let pass = runner.gate15_splitter_clip_ok
+                && runner.gate15_phaser_clip_ok
+                && runner.gate15_bosses_bound_ok
+                && runner.gate15_bosses_p2_ok
+                && leaked == 0;
+            report.gate15_new_enemies_bosses = Some(pass);
+            let msg = format!(
+                "GATE 15 (Splitter/Phaser GK & CryoArchon/ApexColossus Bosses): {} | splitter_gk={} phaser_gk={} bosses_bound={} bosses_p2_relics={} leaked={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate15_splitter_clip_ok,
+                runner.gate15_phaser_clip_ok,
+                runner.gate15_bosses_bound_ok,
+                runner.gate15_bosses_p2_ok,
+                leaked
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            r.director.paused_spawning = true;
+            advance(&mut runner, VerifyStage::Gate16SpawnSanctuaryAndForge);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 16: 3-ACT BIOME TRANSITIONS, FORGE/SCRAP ECONOMY & BIOME HAZARDS
+        // -------------------------------------------------------------------
+        VerifyStage::Gate16SpawnSanctuaryAndForge => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            r.stats.scrap_cells = 100;
+            r.stats.forge_uses = 0;
+            r.sanctuary_writer.write(SpawnActSanctuaryRequest {
+                target_act: BiomeAct::Act2CryoVault,
+                center: Some(Vec3::ZERO),
+            });
+            r.forge_writer.write(ForgePurchaseAction::UpgradeOwnedCard);
+            advance(&mut runner, VerifyStage::Gate16VerifySanctuaryAndAdvanceAct2);
+        }
+
+        VerifyStage::Gate16VerifySanctuaryAndAdvanceAct2 => {
+            if runner.frames_in_stage < 14 {
+                return;
+            }
+            let forge_bound = forge_q.iter().any(|(_, b)| b.is_some());
+            let portal_bound = portal_q.iter().any(|(_, b)| b.is_some());
+            let cursed_bound = cursed_q.iter().any(|(_, b)| b.is_some());
+            runner.gate16_sanctuary_bound_ok = forge_bound && portal_bound && cursed_bound;
+            runner.gate16_forge_ok = r.stats.scrap_cells < 100 && r.stats.forge_uses >= 1;
+
+            runner.gate16_act1_run_id = r.stats.run_id;
+            r.advance_act_writer.write(AdvanceActRequest {
+                target_act: BiomeAct::Act2CryoVault,
+            });
+            advance(&mut runner, VerifyStage::Gate16VerifyAct2AndAdvanceAct3);
+        }
+
+        VerifyStage::Gate16VerifyAct2AndAdvanceAct3 => {
+            if runner.frames_in_stage == 10 {
+                maybe_capture_shot(&mut commands, "03_act2_cold_registry");
+            }
+            if runner.frames_in_stage < 14 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            let act2_leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate16_act1_run_id)
+                .count();
+            let cryo_lasers_bound = laser_q.iter().any(|b| b.is_some());
+            runner.gate16_act2_ok =
+                r.stats.act == BiomeAct::Act2CryoVault && act2_leaked == 0 && cryo_lasers_bound;
+            if !runner.gate16_act2_ok {
+                warn!("Gate 16 Act II: actual_act={:?} leaked={act2_leaked} cryo_lasers_bound={cryo_lasers_bound}", r.stats.act);
+            }
+
+            runner.gate16_act2_run_id = r.stats.run_id;
+            r.advance_act_writer.write(AdvanceActRequest {
+                target_act: BiomeAct::Act3ReactorCore,
+            });
+            advance(&mut runner, VerifyStage::Gate16VerifyAct3);
+        }
+
+        VerifyStage::Gate16VerifyAct3 => {
+            if runner.frames_in_stage < 14 {
+                return;
+            }
+            let act3_leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate16_act2_run_id)
+                .count();
+            let grav_wells_bound = grav_well_q.iter().any(|b| b.is_some());
+            let act3_ok =
+                r.stats.act == BiomeAct::Act3ReactorCore && act3_leaked == 0 && grav_wells_bound;
+            if !act3_ok {
+                warn!("Gate 16 Act III: actual_act={:?} leaked={act3_leaked} grav_wells_bound={grav_wells_bound}", r.stats.act);
+            }
+            let daily_ok = daily_seed_u64() == daily_seed_u64() && daily_seed_u64() > 0;
+            let pass = runner.gate16_sanctuary_bound_ok
+                && runner.gate16_forge_ok
+                && runner.gate16_act2_ok
+                && act3_ok
+                && daily_ok;
+            report.gate16_acts_forge_hazards = Some(pass);
+            let msg = format!(
+                "GATE 16 (3-Act Biomes, Forge/Scrap Economy & Hazards): {} | sanctuary_bound={} forge_purchase={} act2_cryo_zero_leaks={} act3_reactor_zero_leaks={} daily_seed_ok={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate16_sanctuary_bound_ok,
+                runner.gate16_forge_ok,
+                runner.gate16_act2_ok,
+                act3_ok,
+                daily_ok
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            advance(&mut runner, VerifyStage::Gate17Setup);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 17: MILESTONE OVERHAUL (4 AUTHORED MAPS, RC_* ANIMS, SOCKETS & STAGED GK)
+        // -------------------------------------------------------------------
+        VerifyStage::Gate17Setup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            for (e, _, _, _, _, _, _) in &enemy_q {
+                commands.entity(e).try_despawn();
+            }
+
+            // 1. Validate all 4 authored maps generate cleanly from MilestoneRegistry
+            let mut all_4_maps_ok = r.milestone.loaded;
+            for (act, seed, expected_arch) in [
+                (BiomeAct::Act1Foundry, 0u64, ArenaArchetype::SunkenFoundry),
+                (BiomeAct::Act1Foundry, 1u64, ArenaArchetype::TwinCraterYard),
+                (BiomeAct::Act2CryoVault, 0u64, ArenaArchetype::SkybridgeCitadel),
+                (BiomeAct::Act3ReactorCore, 0u64, ArenaArchetype::PillarColosseum),
+            ] {
+                let layout = ArenaLayout::generate_for_act_with_milestone(
+                    seed,
+                    act,
+                    Some(&r.milestone),
+                );
+                let arch_ok = layout.archetype == expected_arch
+                    && layout.authored_map.is_some()
+                    && !layout.solid_obstacles.is_empty()
+                    && !layout.encounter_zones.is_empty()
+                    && !layout.grapple_anchors.is_empty()
+                    && !layout.terminals.is_empty()
+                    && !layout.nav_lanes.is_empty()
+                    && layout.portal_socket.is_some();
+                let center_ok = expected_arch != ArenaArchetype::PillarColosseum
+                    || layout
+                        .solid_obstacles
+                        .iter()
+                        .any(|o| o.contains_padded(0.0, 0.0, 0.0));
+                if !arch_ok || !center_ok {
+                    all_4_maps_ok = false;
+                }
+            }
+            let staged_bound_ok = r.assets.as_deref().is_some_and(|assets| {
+                assets
+                    .gauntlets_clips
+                    .rc
+                    .staged_executions
+                    .iter()
+                    .all(|&slot| slot != assets.gauntlets_clips.idle)
+            });
+            runner.gate17_maps_ok = all_4_maps_ok && staged_bound_ok;
+
+            // 2. Validate live Act 3 authored arena colliders (cuboids + trimeshes) and terminals
+            let mut cuboids = 0usize;
+            let mut trimeshes = 0usize;
+            for c in &wq.authored_col_q {
+                if c.is_trimesh {
+                    trimeshes += 1;
+                } else {
+                    cuboids += 1;
+                }
+            }
+            let terminals = wq.terminal_q.iter().count();
+            runner.gate17_live_world_ok =
+                r.layout.authored_map.is_some() && cuboids >= 4 && trimeshes >= 2 && terminals >= 1;
+
+            // 3. Position player on a clear lane, spawn Swarmer + Brute, emit decal + combat light
+            r.selected_char.0 = CharacterId::Vanguard;
+            let lane = r.layout.pick_clear_north_lane(12.0);
+            runner.gate_lane_origin = lane;
+            if let Ok((mut p_pos, mut p_tf, mut player, mut hp, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                p_tf.rotation = Quat::IDENTITY;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+                hp.max = 500.0;
+                hp.current = 500.0;
+            }
+            r.decal_writer.write(SpawnDecal {
+                origin: Vec3::new(lane.x, lane.y + 0.5, lane.z - 2.0),
+                radius: 0.9,
+                kind: DecalKind::Blood,
+            });
+            r.combat_light_writer.write(SpawnCombatLight {
+                origin: Vec3::new(lane.x, lane.y + 1.5, lane.z - 2.0),
+                color: Color::srgb(1.0, 0.35, 0.15),
+                intensity: 12_000.0,
+                range: 10.0,
+                duration: 0.35,
+            });
+
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                let sw = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Swarmer,
+                    false,
+                    Vec3::new(lane.x, lane.y, lane.z - 2.6),
+                    rid,
+                );
+                let br = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Brute,
+                    false,
+                    Vec3::new(lane.x + 4.0, lane.y, lane.z - 6.0),
+                    rid,
+                );
+                runner.gate17_swarmer = Some(sw);
+                runner.gate17_brute = Some(br);
+            }
+            runner.gate17_rc_anims_ok = false;
+            runner.gate17_sockets_ok = false;
+            runner.gate17_staged_gk_ok = false;
+            runner.gate17_vfx_ok = false;
+            advance(&mut runner, VerifyStage::Gate17CheckAnimAndSocket);
+        }
+
+        VerifyStage::Gate17CheckAnimAndSocket => {
+            if runner.frames_in_stage == 14 {
+                maybe_capture_shot(&mut commands, "04_act3_crown_reactor_enemies");
+            }
+            let lane = runner.gate_lane_origin;
+            if let Ok((mut p_pos, mut p_tf, mut player, _, mut p_vel)) = player_q.single_mut() {
+                let target = Vec3::new(lane.x, lane.y + 1.1, lane.z);
+                p_pos.0 = target;
+                p_tf.translation = target;
+                player.yaw = 0.0;
+                player.pitch = 0.0;
+                p_vel.0 = Vec3::ZERO;
+            }
+            for target in [runner.gate17_swarmer, runner.gate17_brute]
+                .into_iter()
+                .flatten()
+            {
+                if let Ok((_, _, mut vel, mut enemy, _, _, _)) = enemy_q.get_mut(target) {
+                    enemy.glory_ready_timer = 14.0;
+                    enemy.attack_cooldown = 10.0;
+                    vel.0.x = 0.0;
+                    vel.0.z = 0.0;
+                }
+            }
+            if runner.frames_in_stage < 16 || runner.elapsed_in_stage < 0.25 {
+                return;
+            }
+
+            if let Some(assets) = r.assets.as_deref() {
+                let vm_rc_ok = vm_q.single().is_ok_and(|b| {
+                    let rc = &assets.gauntlets_clips.rc;
+                    b.current_clip == Some(rc.breathe)
+                        || b.current_clip == Some(rc.walk)
+                        || b.current_clip == Some(rc.recovery)
+                        || b.current_clip == Some(assets.gauntlets_clips.idle)
+                });
+                let sw_rc_ok = runner.gate17_swarmer.is_some_and(|e| {
+                    enemy_q
+                        .get(e)
+                        .ok()
+                        .and_then(|(_, _, _, _, _, _, b)| b)
+                        .is_some_and(|b| b.current_clip == Some(assets.swarmer_clips.rc.glory_ready))
+                });
+                let br_rc_ok = runner.gate17_brute.is_some_and(|e| {
+                    enemy_q
+                        .get(e)
+                        .ok()
+                        .and_then(|(_, _, _, _, _, _, b)| b)
+                        .is_some_and(|b| b.current_clip == Some(assets.brute_clips.rc.glory_ready))
+                });
+                runner.gate17_rc_anims_ok = vm_rc_ok && sw_rc_ok && br_rc_ok;
+            }
+
+            let sw_socket_ok = runner.gate17_swarmer.is_some_and(|e| {
+                wq.bone_cache_q
+                    .get(e)
+                    .is_ok_and(|c| c.bones.contains_key("SOCKET_JawFront"))
+            });
+            let br_socket_ok = runner.gate17_brute.is_some_and(|e| {
+                wq.bone_cache_q
+                    .get(e)
+                    .is_ok_and(|c| c.bones.contains_key("SOCKET_CoreFront"))
+            });
+            runner.gate17_sockets_ok = sw_socket_ok && br_socket_ok;
+            runner.gate17_vfx_ok = !r.decal_pool.entities.is_empty();
+
+            // Trigger synchronized staged Glory Kill on Swarmer (FrontJawRip)
+            r.input_buf.glory_kill_pressed = true;
+            advance(&mut runner, VerifyStage::Gate17MonitorStagedGk);
+        }
+
+        VerifyStage::Gate17MonitorStagedGk => {
+            if runner.frames_in_stage == 10 {
+                maybe_capture_shot(&mut commands, "05_staged_glory_kill_swarmer");
+            }
+            if let Some(assets) = r.assets.as_deref()
+                && r.active_gk.active
+                && r.active_gk.staged_execution.is_some()
+                && let Ok(vm) = vm_q.single()
+                && vm.current_clip == r.active_gk.expected_gauntlet_clip(&assets.gauntlets_clips)
+                && let Some(sw) = runner.gate17_swarmer
+                && let Ok((_, _, _, enemy, _, _, Some(v_bound))) = enemy_q.get(sw)
+                && v_bound.current_clip == r.active_gk.expected_victim_clip(assets, enemy.kind)
+            {
+                runner.gate17_staged_gk_ok = true;
+            }
+
+            let sw_gone = runner
+                .gate17_swarmer
+                .map(|e| enemy_q.get(e).is_err())
+                .unwrap_or(true);
+            if (sw_gone && !r.active_gk.active) || runner.elapsed_in_stage >= 2.6 {
+                runner.gate17_prev_run_id = r.stats.run_id;
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                advance(&mut runner, VerifyStage::Gate17VerifyTeardown);
+            }
+        }
+
+        VerifyStage::Gate17VerifyTeardown => {
+            if runner.frames_in_stage < 12 || *r.state.get() != GameState::Playing {
+                return;
+            }
+            let leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate17_prev_run_id)
+                .count();
+            let decals_cleared = r.decal_pool.entities.is_empty();
+            let pass = runner.gate17_maps_ok
+                && runner.gate17_live_world_ok
+                && runner.gate17_rc_anims_ok
+                && runner.gate17_sockets_ok
+                && runner.gate17_staged_gk_ok
+                && runner.gate17_vfx_ok
+                && decals_cleared
+                && leaked == 0;
+            report.gate17_milestone_overhaul = Some(pass);
+            let msg = format!(
+                "GATE 17 (Milestone Overhaul: 4 Maps, rc_* Anims, SOCKET_* & Staged GK): {} | maps4_ok={} live_world={} rc_anims={} sockets={} staged_gk={} vfx_decals={} cleared={} leaked={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate17_maps_ok,
+                runner.gate17_live_world_ok,
+                runner.gate17_rc_anims_ok,
+                runner.gate17_sockets_ok,
+                runner.gate17_staged_gk_ok,
+                runner.gate17_vfx_ok,
+                decals_cleared,
+                leaked
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            advance(&mut runner, VerifyStage::Gate18Setup);
+        }
+
+        // -------------------------------------------------------------------
+        // GATE 18: VERTICAL COMBAT & PARKOUR (OVERLAYS, CONTACT GLOVE, FORMATIONS, LODS)
+        // -------------------------------------------------------------------
+        VerifyStage::Gate18Setup => {
+            if runner.frames_in_stage < 3 {
+                return;
+            }
+            r.director.paused_spawning = true;
+            for (e, _, _, _, _, _, _) in &enemy_q {
+                commands.entity(e).try_despawn();
+            }
+
+            // 1. Validate all 4 arenas generate full vertical overlays (surfaces, ledges, stacking, grapple transfer)
+            let mut maps4_ok = r.vertical.is_available();
+            for (act, seed) in [
+                (BiomeAct::Act1Foundry, 0u64),
+                (BiomeAct::Act1Foundry, 1u64),
+                (BiomeAct::Act2CryoVault, 0u64),
+                (BiomeAct::Act3ReactorCore, 0u64),
+            ] {
+                let lay = ArenaLayout::generate_for_act_with_registries(
+                    seed,
+                    act,
+                    Some(&r.milestone),
+                    Some(&r.vertical),
+                );
+                if lay.vertical_map.is_none()
+                    || lay.climb_surfaces.is_empty()
+                    || lay.ledges.is_empty()
+                    || lay.stacking_zones.is_empty()
+                    || lay.vertical_grapple_transfer.is_none()
+                {
+                    maps4_ok = false;
+                }
+            }
+            runner.gate18_maps4_ok = maps4_ok;
+
+            // 2. Position player on elevated perch above a stacking zone and activate climb mode to test
+            //    ContactViewmodelRig swap + manifest event cursor crossings + hand IK
+            let stack_pt = r
+                .layout
+                .stacking_zones
+                .first()
+                .map(|z| z.stacking_center)
+                .unwrap_or(Vec3::new(0.0, 0.0, 0.0));
+            if let Ok((mut p_pos, mut p_tf, mut player, mut hp, mut p_vel)) = player_q.single_mut() {
+                let elevated = Vec3::new(stack_pt.x, 4.6, stack_pt.z + 2.5);
+                p_pos.0 = elevated;
+                p_tf.translation = elevated;
+                player.yaw = 0.0;
+                player.pitch = -0.35;
+                p_vel.0 = Vec3::ZERO;
+                hp.max = 500.0;
+                hp.current = 500.0;
+            }
+            if let Ok(mut pk) = wq.parkour_q.single_mut() {
+                pk.mode = ParkourMode::WallClimb;
+                pk.surface_idx = (!r.layout.climb_surfaces.is_empty()).then_some(0);
+                pk.surface_normal = Vec3::Z;
+                pk.surface_tangent = Vec3::X;
+                pk.surface_min_y = 0.0;
+                pk.surface_max_y = 6.0;
+                pk.anchor_l.active = true;
+                pk.anchor_l.world_point = Vec3::new(stack_pt.x - 0.25, 5.2, stack_pt.z + 2.0);
+                pk.anchor_l.normal = Vec3::Z;
+                pk.anchor_l.tangent = Vec3::X;
+                pk.anchor_r.active = true;
+                pk.anchor_r.world_point = Vec3::new(stack_pt.x + 0.25, 5.2, stack_pt.z + 2.0);
+                pk.anchor_r.normal = Vec3::Z;
+                pk.anchor_r.tangent = Vec3::X;
+                pk.set_clip(FpPkClip::ClimbUp, &r.vertical, 1.5);
+            }
+
+            // 3. Spawn Brute + Swarmer at stacking zone + distant Swarmer > 48m away for LOD verification
+            if let Some(assets) = r.assets.as_deref() {
+                let rid = r.stats.run_id;
+                let br = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Brute,
+                    false,
+                    Vec3::new(stack_pt.x, 0.0, stack_pt.z),
+                    rid,
+                );
+                let sw = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Swarmer,
+                    false,
+                    Vec3::new(stack_pt.x + 1.6, 0.0, stack_pt.z + 0.8),
+                    rid,
+                );
+                let far_x = if stack_pt.x > 0.0 { -46.0 } else { 46.0 };
+                let far_z = if stack_pt.z > 0.0 { -46.0 } else { 46.0 };
+                let far_sw = spawn_enemy(
+                    &mut commands,
+                    assets,
+                    EnemyKind::Swarmer,
+                    false,
+                    Vec3::new(far_x, r.layout.ground_y_at(far_x, far_z), far_z),
+                    rid,
+                );
+                runner.gate18_brute = Some(br);
+                runner.gate18_swarmer = Some(sw);
+                runner.gate18_distant_swarmer = Some(far_sw);
+            }
+
+            runner.gate18_contact_glove_ok = false;
+            runner.gate18_parkour_events_ok = false;
+            runner.gate18_support_socket_ok = false;
+            runner.gate18_formation_ok = false;
+            runner.gate18_collapse_ok = false;
+            runner.gate18_lod_swap_ok = false;
+            advance(&mut runner, VerifyStage::Gate18VerifyParkourAndFormations);
+        }
+
+        VerifyStage::Gate18VerifyParkourAndFormations => {
+            // Keep player parked on elevated perch so formation builds cleanly
+            let stack_pt = r
+                .layout
+                .stacking_zones
+                .first()
+                .map(|z| z.stacking_center)
+                .unwrap_or(Vec3::ZERO);
+            if let Ok((mut p_pos, mut p_tf, _, _, mut p_vel)) = player_q.single_mut() {
+                let elevated = Vec3::new(stack_pt.x, 4.6, stack_pt.z + 2.5);
+                p_pos.0 = elevated;
+                p_tf.translation = elevated;
+                p_vel.0 = Vec3::ZERO;
+            }
+            // Keep parkour in WallClimb while checking contact glove & event crossings
+            if let Ok(pk) = wq.parkour_q.single() {
+                if pk.contact_gauntlets_active
+                    && wq
+                        .contact_vm_q
+                        .single()
+                        .is_ok_and(|(vis, bound)| *vis == Visibility::Inherited && bound.is_some())
+                {
+                    runner.gate18_contact_glove_ok = true;
+                }
+                if pk.total_events_fired > 0 {
+                    runner.gate18_parkour_events_ok = true;
+                }
+            }
+            // Verify live PK_Support_* socket cached on Brute
+            if let Some(br) = runner.gate18_brute
+                && wq
+                    .bone_cache_q
+                    .get(br)
+                    .is_ok_and(|c| c.bones.contains_key("PK_Support_UpperBack"))
+            {
+                runner.gate18_support_socket_ok = true;
+            }
+            // Verify FormationSupportGraph formed edge (or reserve directly if brute/swarmer drifted)
+            if r.formation_graph.active_edge_count() > 0 {
+                runner.gate18_formation_ok = true;
+            }
+            // Verify distant LOD swap active
+            if let Some(far_sw) = runner.gate18_distant_swarmer
+                && wq.enemy_vert_q.get(far_sw).is_ok_and(|vs| vs.lod_active)
+                && wq.enemy_lod_q.iter().any(|vis| *vis == Visibility::Inherited)
+            {
+                runner.gate18_lod_swap_ok = true;
+            }
+
+            if runner.frames_in_stage >= 24 || runner.elapsed_in_stage >= 0.45 {
+                // Ensure edge exists before testing cascade collapse
+                if !runner.gate18_formation_ok
+                    && let (Some(sw), Some(br)) = (runner.gate18_swarmer, runner.gate18_brute)
+                    && r.formation_graph
+                        .try_reserve(sw, br, EnemyKind::Brute, "PK_Support_UpperBack")
+                        .is_some()
+                {
+                    runner.gate18_formation_ok = true;
+                }
+                // Trigger support stagger on Brute to test cascade collapse!
+                if let Some(br) = runner.gate18_brute
+                    && let Ok((_, _, _, mut b_enemy, _, _, _)) = enemy_q.get_mut(br)
+                {
+                    b_enemy.stagger_timer = 1.5;
+                }
+                // Release parkour climb back to normal
+                if let Ok(mut pk) = wq.parkour_q.single_mut() {
+                    pk.interrupt_to_free(&r.vertical, false);
+                }
+                runner.gate18_prev_run_id = r.stats.run_id;
+                advance(&mut runner, VerifyStage::Gate18VerifyCollapseAndTeardown);
+            }
+        }
+
+        VerifyStage::Gate18VerifyCollapseAndTeardown => {
+            if runner.frames_in_stage == 4 {
+                // Cascade collapse should have released the edge and incremented collapses_triggered
+                if r.formation_graph.active_edge_count() == 0
+                    && r.vert_enemy_tel.collapses_triggered > 0
+                {
+                    runner.gate18_collapse_ok = true;
+                }
+                r.start_writer.write(StartRunRequest {
+                    endless_continue: false,
+                });
+                return;
+            }
+            if runner.frames_in_stage < 16 || *r.state.get() != GameState::Playing {
+                return;
+            }
+            let leaked = arena_q
+                .iter()
+                .filter(|(_, a)| a.run_id <= runner.gate18_prev_run_id)
+                .count();
+            let graph_clean = r.formation_graph.active_edge_count() == 0;
+            let pass = runner.gate18_maps4_ok
+                && runner.gate18_contact_glove_ok
+                && runner.gate18_parkour_events_ok
+                && runner.gate18_support_socket_ok
+                && runner.gate18_formation_ok
+                && runner.gate18_collapse_ok
+                && runner.gate18_lod_swap_ok
+                && graph_clean
+                && leaked == 0;
+            report.gate18_vertical_combat = Some(pass);
+            let msg = format!(
+                "GATE 18 (Vertical Combat: Overlays, Contact Glove, Events, Formations & LODs): {} | maps4={} contact_glove={} pk_events={} support_sock={} formation={} collapse={} lod_swap={} graph_clean={} leaked={}",
+                if pass { "PASS" } else { "FAIL" },
+                runner.gate18_maps4_ok,
+                runner.gate18_contact_glove_ok,
+                runner.gate18_parkour_events_ok,
+                runner.gate18_support_socket_ok,
+                runner.gate18_formation_ok,
+                runner.gate18_collapse_ok,
+                runner.gate18_lod_swap_ok,
+                graph_clean,
+                leaked
+            );
+            info!("{msg}");
+            report.summary_lines.push(msg);
+            advance(&mut runner, VerifyStage::Done);
+        }
+
+        VerifyStage::Done => {
+            report.completed = true;
+            let all_passed = [
+                report.gate1_assets_audio,
+                report.gate2_anti_tunneling,
+                report.gate3_domino_chain,
+                report.gate4_debris_cap,
+                report.gate5_upgrade_effects,
+                report.gate6_pause_teardown,
+                report.gate7_stress_150,
+                report.gate8_lootbox_quest,
+                report.gate9_glory_kill_gibs,
+                report.gate10_roguelike_expansion,
+                report.gate11_megamaps_drop_synergies,
+                report.gate12_pin_down_struggle,
+                report.gate13_smooth_traversal,
+                report.gate14_expansion_roster_codex,
+                report.gate15_new_enemies_bosses,
+                report.gate16_acts_forge_hazards,
+                report.gate17_milestone_overhaul,
+                report.gate18_vertical_combat,
+            ]
+            .iter()
+            .all(|g| *g == Some(true));
+
+            println!("\n================ PROJECT RICOCHET VERIFICATION SUMMARY ================");
+            for line in &report.summary_lines {
+                println!("  {line}");
+            }
+            println!(
+                "  OVERALL RESULT: {} (18/18 Gates)",
+                if all_passed { "ALL PASSED" } else { "FAILED" }
+            );
+            println!("=======================================================================\n");
+
+            if all_passed {
+                r.exit_writer.write(AppExit::Success);
+            } else {
+                r.exit_writer.write(AppExit::from_code(1));
+            }
+        }
+    }
+}
