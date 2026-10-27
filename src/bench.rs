@@ -1361,3 +1361,694 @@ fn drive_benchmark_suite(
     }
 }
 
+fn is_map_overlook(s: ScenarioId) -> bool {
+    matches!(
+        s,
+        ScenarioId::MapSunkenFoundry
+            | ScenarioId::MapTwinCraterYard
+            | ScenarioId::MapSkybridgeCitadel
+            | ScenarioId::MapPillarColosseum
+    )
+}
+
+fn scenario_camera_pose(scenario: ScenarioId, layout: &ArenaLayout) -> (Vec3, f32, f32) {
+    match scenario {
+        ScenarioId::MapSunkenFoundry => {
+            let p = Vec3::new(-32.0, 9.5, 34.0);
+            let dir = (Vec3::new(4.0, 0.5, -14.0) - p).normalize();
+            let yaw = (-dir.x).atan2(-dir.z);
+            let pitch = dir.y.asin();
+            (p, yaw, pitch)
+        }
+        ScenarioId::MapTwinCraterYard => {
+            let p = Vec3::new(-34.0, 9.0, 32.0);
+            let dir = (Vec3::new(6.0, 0.5, -12.0) - p).normalize();
+            (p, (-dir.x).atan2(-dir.z), dir.y.asin())
+        }
+        ScenarioId::MapSkybridgeCitadel => {
+            let p = Vec3::new(-30.0, 10.5, 32.0);
+            let dir = (Vec3::new(4.0, 1.5, -10.0) - p).normalize();
+            (p, (-dir.x).atan2(-dir.z), dir.y.asin())
+        }
+        ScenarioId::MapPillarColosseum => {
+            let p = Vec3::new(-34.0, 10.0, 34.0);
+            let dir = (Vec3::new(0.0, 1.5, -8.0) - p).normalize();
+            (p, (-dir.x).atan2(-dir.z), dir.y.asin())
+        }
+        ScenarioId::RepeatedGloryKills => {
+            let y = layout.ground_y_at(0.0, 18.0) + 1.4;
+            (Vec3::new(0.0, y, 18.0), 0.0, -0.05)
+        }
+        ScenarioId::PhysicsChainReaction => {
+            let y = layout.ground_y_at(0.0, 14.0) + 1.4;
+            (Vec3::new(0.0, y, 14.0), 0.0, -0.08)
+        }
+        _ => {
+            let sp = layout.player_spawn + Vec3::Y * 1.4;
+            let yaw = layout.player_spawn_yaw.unwrap_or(0.0);
+            (sp, yaw, -0.06)
+        }
+    }
+}
+
+fn spawn_ring_enemies(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    layout: &ArenaLayout,
+    run_id: u32,
+    count: usize,
+    max_radius: f32,
+    rng: &mut fastrand::Rng,
+) {
+    let roster = [
+        EnemyKind::Swarmer,
+        EnemyKind::Swarmer,
+        EnemyKind::Stalker,
+        EnemyKind::Brute,
+        EnemyKind::Shieldbearer,
+        EnemyKind::Bombardier,
+        EnemyKind::VolatileOrb,
+        EnemyKind::SiphonWeaver,
+        EnemyKind::Splitter,
+        EnemyKind::Phaser,
+    ];
+    for i in 0..count {
+        let angle = (i as f32 / count.max(1) as f32) * std::f32::consts::TAU * 3.0;
+        let frac = ((i as f32 + 0.5) / count.max(1) as f32).sqrt();
+        let rad = 7.0 + frac * (max_radius - 7.0).max(6.0);
+        let x = (angle.cos() * rad).clamp(-62.0, 62.0);
+        let z = (angle.sin() * rad - 4.0).clamp(-62.0, 62.0);
+        let y = layout.ground_y_at(x, z);
+        let kind = roster[i % roster.len()];
+        let elite = i % 11 == 0;
+        let _ = rng;
+        spawn_enemy(commands, assets, kind, elite, Vec3::new(x, y, z), run_id);
+    }
+}
+
+fn drive_scenario_workload(
+    scenario: ScenarioId,
+    runner: &mut BenchRunner,
+    commands: &mut Commands,
+    r: &mut BenchResources,
+    w: &mut BenchWriters,
+    q: &mut BenchQueries,
+    _dt: f32,
+) {
+    let t = runner.phase_elapsed;
+    match scenario {
+        ScenarioId::EmptyTraversal => {
+            // Smooth scripted sprint/strafe/turn sweep across the full arena
+            let yaw = (t * 0.95).sin() * 1.4;
+            let pitch = (t * 0.6).sin() * 0.14 - 0.04;
+            r.action_input.move_axis = Vec2::new((t * 0.8).cos() * 0.4, 1.0);
+            r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, pitch));
+            if runner.action_accum >= 0.85 {
+                runner.action_accum = 0.0;
+                r.action_input.jump = true;
+            }
+        }
+        ScenarioId::NormalCombat | ScenarioId::LargeEncounter => {
+            let yaw = (t * 0.65).sin() * 1.8;
+            r.action_input.move_axis = Vec2::new((t * 1.1).sin(), 0.85);
+            r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, -0.05));
+            if runner.action_accum >= 0.45 {
+                runner.action_accum = 0.0;
+                r.action_input.strike = true;
+                if runner.phase_frames % 90 < 45 {
+                    r.action_input.dash = true;
+                }
+            }
+        }
+        ScenarioId::MaxGore => {
+            let yaw = t * 0.55;
+            r.action_input.move_axis = Vec2::new(0.4, 0.3);
+            r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, -0.22));
+            if runner.action_accum >= 0.14 {
+                runner.action_accum = 0.0;
+                let a = t * 3.7;
+                let origin = Vec3::new(a.cos() * 9.0, 1.6, a.sin() * 9.0);
+                w.sparks.write(SpawnSparks::blood(origin, Vec3::Y, 18));
+                w.shockwaves.write(SpawnShockwave {
+                    origin,
+                    max_radius: 4.5,
+                    duration: 0.35,
+                    style: ShockwaveStyle::BloodMist,
+                });
+                w.combat_lights.write(SpawnCombatLight {
+                    origin,
+                    color: Color::srgb(1.0, 0.18, 0.08),
+                    intensity: 450_000.0,
+                    range: 16.0,
+                    duration: 0.25,
+                });
+                if let Some(assets) = r.assets.as_deref() {
+                    spawn_debris_burst(
+                        commands,
+                        assets,
+                        &mut r.debris_pool,
+                        origin,
+                        Vec3::new(4.0, 2.0, -3.0),
+                        r.stats.run_id,
+                    );
+                }
+            }
+        }
+        ScenarioId::MultiRagdolls => {
+            let yaw = (t * 0.7).sin() * 1.1;
+            r.action_input.move_axis = Vec2::new((t * 0.9).cos() * 0.5, 0.3);
+            r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, -0.12));
+            if runner.action_accum >= 1.1 {
+                runner.action_accum = 0.0;
+                // Re-impulse settled ragdolls and launched enemies to sustain high-energy ragdoll simulation
+                w.blasts.write(RadialBlastMessage {
+                    origin: Vec3::new(0.0, 0.6, -6.0),
+                    radius: 22.0,
+                    speed: 36.0,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Normal,
+                    play_explosion_sfx: false,
+                    chain_depth: 1,
+                    source: BlastSource::MeteorSlam,
+                    is_overdrive: false,
+                });
+            }
+        }
+        ScenarioId::RepeatedGloryKills => {
+            // Capture a mid-execution screenshot during the first active Glory Kill
+            if r.active_gk.active && !runner.gk_shot_taken && r.active_gk.normalized_exec_time() > 0.35 {
+                runner.gk_shot_taken = true;
+                if let Some(dir) = &runner.cfg.shots_dir {
+                    let _ = std::fs::create_dir_all(dir);
+                    let path = dir.join("06_glory_kill_mid.png");
+                    commands
+                        .spawn(Screenshot::primary_window())
+                        .observe(save_to_disk(path));
+                }
+            }
+
+            if !r.active_gk.active && runner.action_accum >= 0.12 {
+                runner.action_accum = 0.0;
+                // Ensure a glory-ready victim sits directly 2.8m in front of the player
+                let mut found_ready = None;
+                for (e, mut enemy, pos, _, _, _) in &mut q.enemy_q {
+                    if !enemy.being_glory_killed {
+                        enemy.enter_glory_ready(15.0);
+                        found_ready = Some((e, pos.0));
+                        break;
+                    }
+                }
+                if let Some((_, epos)) = found_ready {
+                    if let Ok((_, mut player, mut ppos, mut pvel, _)) = q.player_q.single_mut() {
+                        ppos.0 = Vec3::new(epos.x, epos.y + 0.3, epos.z + 2.8);
+                        pvel.0 = Vec3::ZERO;
+                        player.yaw = 0.0;
+                        player.pitch = -0.05;
+                        r.action_input.target_yaw_pitch = Some(Vec2::new(0.0, -0.05));
+                        r.input_buf.glory_kill_pressed = true;
+                        runner.gk_count_done += 1;
+                    }
+                } else if let Some(assets) = r.assets.as_deref() {
+                    // Respawn another victim to keep repeated executions going
+                    let kind = match runner.gk_count_done % 4 {
+                        0 => EnemyKind::Swarmer,
+                        1 => EnemyKind::Brute,
+                        2 => EnemyKind::Stalker,
+                        _ => EnemyKind::Splitter,
+                    };
+                    let y = r.layout.ground_y_at(0.0, 12.0);
+                    spawn_enemy(commands, assets, kind, false, Vec3::new(0.0, y, 12.0), r.stats.run_id);
+                }
+            }
+        }
+        ScenarioId::HighSpeedGrapple => {
+            // Aim cyclically toward authored grapple anchors, grapple, dash, and Meteor Slam
+            let anchors = &r.layout.grapple_anchors;
+            if !anchors.is_empty()
+                && let Ok((_, _, ppos, _, _)) = q.player_q.single_mut()
+            {
+                let target = anchors[(t as usize) % anchors.len()];
+                let dir = (target - ppos.0).normalize_or_zero();
+                let yaw = (-dir.x).atan2(-dir.z);
+                let pitch = dir.y.clamp(-0.6, 0.6).asin();
+                r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, pitch));
+                r.action_input.move_axis = Vec2::new(0.0, 1.0);
+                if runner.action_accum >= 0.55 {
+                    runner.action_accum = 0.0;
+                    let step = ((t * 2.0) as u32) % 4;
+                    match step {
+                        0 => r.action_input.grapple = true,
+                        1 => r.action_input.dash = true,
+                        2 => r.action_input.jump = true,
+                        _ => r.action_input.slam = true,
+                    }
+                }
+            }
+        }
+        ScenarioId::PhysicsChainReaction => {
+            let yaw = (t * 0.45).sin() * 0.5;
+            r.action_input.move_axis = Vec2::ZERO;
+            r.action_input.target_yaw_pitch = Some(Vec2::new(yaw, -0.10));
+            if runner.action_accum >= 1.25 {
+                runner.action_accum = 0.0;
+                w.blasts.write(RadialBlastMessage {
+                    origin: Vec3::new((t.sin()) * 5.0, 0.8, -4.0),
+                    radius: 14.0,
+                    speed: 55.0,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Explosion,
+                    play_explosion_sfx: false,
+                    chain_depth: 2,
+                    source: BlastSource::VolatileOrb,
+                    is_overdrive: true,
+                });
+            }
+        }
+        ScenarioId::MapSunkenFoundry
+        | ScenarioId::MapTwinCraterYard
+        | ScenarioId::MapSkybridgeCitadel
+        | ScenarioId::MapPillarColosseum => {
+            // Keep camera locked at the expensive overlook vantage with subtle deterministic pan
+            if let Ok((_, mut player, mut ppos, mut pvel, _)) = q.player_q.single_mut() {
+                let (base_p, base_yaw, base_pitch) = scenario_camera_pose(scenario, &r.layout);
+                let pan = (t * 0.55).sin() * 0.22;
+                ppos.0 = base_p;
+                pvel.0 = Vec3::ZERO;
+                player.yaw = base_yaw + pan;
+                player.pitch = base_pitch;
+                r.action_input.move_axis = Vec2::ZERO;
+                r.action_input.target_yaw_pitch = Some(Vec2::new(base_yaw + pan, base_pitch));
+            }
+        }
+        ScenarioId::ExtendedRestarts => {
+            // Every 0.9s trigger a full run restart or Act transition, checking for leaked entities & memory growth
+            if let Some(ts) = runner.transition_start {
+                if r.stats.run_id != runner.prev_run_id {
+                    let ms = ts.elapsed().as_secs_f64() * 1000.0;
+                    runner.restart_transition_times_ms.push(ms);
+                    runner.transition_start = None;
+                    let cur_rid = r.stats.run_id;
+                    let leaked = q.arena_entities_q.iter().filter(|a| a.run_id != cur_rid).count();
+                    runner.restart_leaked_entities += leaked;
+                    // Spawn 20 enemies into each fresh map to stress teardown
+                    if let Some(assets) = r.assets.as_deref() {
+                        let mut rng = fastrand::Rng::with_seed(0x9999 + runner.restart_cycle as u64);
+                        spawn_ring_enemies(commands, assets, &r.layout, cur_rid, 20, 22.0, &mut rng);
+                    }
+                }
+            } else if runner.action_accum >= 0.85 && runner.restart_cycle < 6 {
+                runner.action_accum = 0.0;
+                runner.restart_cycle += 1;
+                runner.prev_run_id = r.stats.run_id;
+                runner.transition_start = Some(Instant::now());
+                match runner.restart_cycle {
+                    1 => {
+                        r.seed_override.0 = Some(find_seed_for_act1(0xC001, false));
+                        w.start_run.write(StartRunRequest { endless_continue: false });
+                    }
+                    2 => {
+                        w.advance_act.write(AdvanceActRequest {
+                            target_act: BiomeAct::Act2CryoVault,
+                        });
+                    }
+                    3 => {
+                        w.advance_act.write(AdvanceActRequest {
+                            target_act: BiomeAct::Act3ReactorCore,
+                        });
+                    }
+                    4 => {
+                        r.seed_override.0 = Some(find_seed_for_act1(0xC004, true));
+                        w.start_run.write(StartRunRequest { endless_continue: false });
+                    }
+                    5 => {
+                        w.advance_act.write(AdvanceActRequest {
+                            target_act: BiomeAct::Act2CryoVault,
+                        });
+                    }
+                    _ => {
+                        r.seed_override.0 = Some(find_seed_for_act1(0xC006, true));
+                        w.start_run.write(StartRunRequest { endless_continue: false });
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn record_frame_sample(
+    acc: &mut ScenarioAccumulator,
+    frame_ms: f64,
+    alloc_count: u64,
+    alloc_bytes: u64,
+    r: &mut BenchResources,
+    q: &BenchQueries,
+) {
+    acc.frame_ms.push(frame_ms);
+    if frame_ms > 20.0 {
+        acc.stutter_gt_20ms += 1;
+    }
+    if frame_ms > 50.0 {
+        acc.stutter_gt_50ms += 1;
+    }
+
+    acc.cpu_main_ms.push(r.timers.last_cpu_main_ms);
+    acc.update_ms.push(r.timers.last_update_ms);
+    acc.post_update_ms.push(r.timers.last_post_update_ms);
+    acc.anim_ms.push(r.timers.last_anim_ms);
+    acc.transform_ms.push(r.timers.last_transform_ms);
+    acc.sim_input_ms.push(r.timers.acc_sim_input_ms);
+    acc.sim_move_ms.push(r.timers.acc_sim_move_ms);
+    acc.sim_combat_ms.push(r.timers.acc_sim_combat_ms);
+    acc.sim_ai_ms.push(r.timers.acc_sim_ai_ms);
+    acc.sim_kinetic_ms.push(r.timers.acc_sim_kinetic_ms);
+    acc.sim_cleanup_ms.push(r.timers.acc_sim_cleanup_ms);
+
+    // Avian 3D physics diagnostics
+    if let Some(cd) = &r.coll_diag {
+        acc.phys_broad_ms.push(cd.broad_phase.as_secs_f64() * 1000.0);
+        acc.phys_narrow_ms.push(cd.narrow_phase.as_secs_f64() * 1000.0);
+        acc.phys_contacts.push(cd.contact_count as f64);
+    }
+    if let Some(sd) = &r.solver_diag {
+        let solver_total = sd.prepare_constraints
+            + sd.update_velocity_increments
+            + sd.integrate_velocities
+            + sd.warm_start
+            + sd.solve_constraints
+            + sd.integrate_positions
+            + sd.relax_velocities
+            + sd.apply_restitution
+            + sd.finalize
+            + sd.store_impulses
+            + sd.swept_ccd;
+        acc.phys_solver_ms.push(solver_total.as_secs_f64() * 1000.0);
+        acc.phys_ccd_ms.push(sd.swept_ccd.as_secs_f64() * 1000.0);
+        acc.phys_constraints.push(sd.contact_constraint_count as f64);
+    }
+
+    // Bevy RenderDiagnosticsPlugin GPU timestamps & pipeline stats
+    let mut gpu_sum = 0.0;
+    let mut rcpu_sum = 0.0;
+    let mut prim_sum = 0.0;
+    let mut vert_sum = 0.0;
+    let mut frag_sum = 0.0;
+    for diag in r.diagnostics.iter() {
+        let path = diag.path().as_str();
+        if !path.starts_with("render/") {
+            continue;
+        }
+        let Some(val) = diag.value() else {
+            continue;
+        };
+        if let Some(pass) = path
+            .strip_prefix("render/")
+            .and_then(|s| s.strip_suffix("/elapsed_gpu"))
+        {
+            gpu_sum += val;
+            acc.render_pass_gpu_ms
+                .entry(pass.to_string())
+                .or_default()
+                .push(val);
+        } else if let Some(pass) = path
+            .strip_prefix("render/")
+            .and_then(|s| s.strip_suffix("/elapsed_cpu"))
+        {
+            rcpu_sum += val;
+            acc.render_pass_cpu_ms
+                .entry(pass.to_string())
+                .or_default()
+                .push(val);
+        } else if path.ends_with("/primitives") {
+            prim_sum += val;
+        } else if path.ends_with("/vertex_shader_invocations") {
+            vert_sum += val;
+        } else if path.ends_with("/fragment_shader_invocations") {
+            frag_sum += val;
+        }
+    }
+    if gpu_sum > 0.0 {
+        acc.gpu_total_ms.push(gpu_sum);
+    }
+    if rcpu_sum > 0.0 {
+        acc.render_cpu_total_ms.push(rcpu_sum);
+    }
+    if prim_sum > 0.0 {
+        acc.gpu_primitives.push(prim_sum);
+    }
+    if vert_sum > 0.0 {
+        acc.gpu_vert_invocations.push(vert_sum);
+    }
+    if frag_sum > 0.0 {
+        acc.gpu_frag_invocations.push(frag_sum);
+    }
+
+    // Sample scene entity/mesh/triangle/memory counts every 4 frames to avoid distorting CPU timing
+    if acc.frame_ms.len() % 4 == 1 {
+        let total_ents = q.all_entities_q.iter().count() as f64;
+        let mut total_m = 0usize;
+        let mut vis_m = 0usize;
+        let mut shadow_m = 0usize;
+        let mut vis_tris = 0u64;
+        for (mesh3d, vis, no_shadow, static_tris) in &q.mesh_q {
+            total_m += 1;
+            let is_vis = vis.map(|v| v.get()).unwrap_or(false);
+            if is_vis {
+                vis_m += 1;
+                vis_tris += static_tris
+                    .map(|t| t.0)
+                    .unwrap_or_else(|| r.tri_cache.tris_for(&mesh3d.0, &r.meshes));
+            }
+            if no_shadow.is_none() {
+                shadow_m += 1;
+            }
+        }
+        acc.total_entities.push(total_ents);
+        acc.total_meshes.push(total_m as f64);
+        acc.visible_meshes.push(vis_m as f64);
+        acc.shadow_caster_meshes.push(shadow_m as f64);
+        acc.visible_triangles.push(vis_tris as f64);
+        acc.point_lights.push(q.point_light_q.iter().count() as f64);
+        acc.enemies.push(q.enemy_q.iter().count() as f64);
+        acc.debris.push(q.debris_q.iter().count().max(r.debris_pool.entities.len()) as f64);
+        acc.decals.push(
+            q.decal_q
+                .iter()
+                .filter(|d| d.active)
+                .count()
+                .max(r.decal_pool.entities.len()) as f64,
+        );
+        acc.vfx_particles.push(
+            q.vfx_q
+                .iter()
+                .filter(|p| p.active)
+                .count()
+                .max(r.vfx_pool.entities.len()) as f64,
+        );
+        acc.ragdolls.push(q.ragdoll_q.iter().count() as f64);
+        acc.rss_mb_samples.push(read_proc_rss_mb());
+        acc.vram_mb_samples.push(read_drm_vram_used_mb());
+
+        // Check for NaN transforms
+        for gtf in &q.tf_nan_q {
+            if !gtf.translation().is_finite() {
+                acc.nan_count += 1;
+                break;
+            }
+        }
+    }
+
+    acc.allocs_per_frame.push(alloc_count as f64);
+    acc.alloc_bytes_per_frame.push(alloc_bytes as f64);
+}
+
+fn mean(v: &[f64]) -> f64 {
+    if v.is_empty() {
+        0.0
+    } else {
+        v.iter().sum::<f64>() / v.len() as f64
+    }
+}
+
+fn percentile_sorted(sorted: &[f64], p: f64) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let idx = ((sorted.len() - 1) as f64 * p).round() as usize;
+    sorted[idx.min(sorted.len() - 1)]
+}
+
+fn finalize_scenario_report(
+    scenario: ScenarioId,
+    acc: &ScenarioAccumulator,
+    initial_vram_mb: f64,
+) -> ScenarioReport {
+    let mut sorted_ms = acc.frame_ms.clone();
+    sorted_ms.sort_by(|a, b| a.total_cmp(b));
+
+    let frames = sorted_ms.len();
+    let total_ms: f64 = sorted_ms.iter().sum();
+    let duration_secs = total_ms / 1000.0;
+    let mean_ms = mean(&sorted_ms);
+    let med_ms = percentile_sorted(&sorted_ms, 0.50);
+    let p95_ms = percentile_sorted(&sorted_ms, 0.95);
+    let p99_ms = percentile_sorted(&sorted_ms, 0.99);
+    let p999_ms = percentile_sorted(&sorted_ms, 0.999);
+    let max_ms = sorted_ms.last().copied().unwrap_or(0.0);
+
+    // 1% low & 0.1% low FPS = 1000 / mean of worst 1% / 0.1% frame times
+    let worst_1pct_n = ((frames as f64 * 0.01).ceil() as usize).max(1).min(frames.max(1));
+    let worst_01pct_n = ((frames as f64 * 0.001).ceil() as usize).max(1).min(frames.max(1));
+    let mean_worst_1pct = if frames > 0 {
+        mean(&sorted_ms[frames - worst_1pct_n..])
+    } else {
+        0.0
+    };
+    let mean_worst_01pct = if frames > 0 {
+        mean(&sorted_ms[frames - worst_01pct_n..])
+    } else {
+        0.0
+    };
+
+    let avg_fps = if mean_ms > 0.001 { 1000.0 / mean_ms } else { 0.0 };
+    let low_1pct_fps = if mean_worst_1pct > 0.001 {
+        1000.0 / mean_worst_1pct
+    } else {
+        0.0
+    };
+    let low_0_1pct_fps = if mean_worst_01pct > 0.001 {
+        1000.0 / mean_worst_01pct
+    } else {
+        0.0
+    };
+
+    let mut cpu_sorted = acc.cpu_main_ms.clone();
+    cpu_sorted.sort_by(|a, b| a.total_cmp(b));
+    let mut gpu_sorted = acc.gpu_total_ms.clone();
+    gpu_sorted.sort_by(|a, b| a.total_cmp(b));
+
+    let (main_util, proc_util) = if let Some((m0, p0, t0)) = acc.start_proc_cpu_ticks {
+        let (m1, p1) = read_cpu_ticks();
+        let wall = t0.elapsed().as_secs_f64().max(0.001);
+        // Linux USER_HZ is 100 ticks/sec
+        let m_pct = ((m1.saturating_sub(m0)) as f64 / (wall * 100.0)) * 100.0;
+        let p_pct = ((p1.saturating_sub(p0)) as f64 / (wall * 100.0)) * 100.0;
+        (m_pct, p_pct)
+    } else {
+        (0.0, 0.0)
+    };
+
+    let mut ecs_breakdown_ms = BTreeMap::new();
+    ecs_breakdown_ms.insert("update_total".into(), mean(&acc.update_ms));
+    ecs_breakdown_ms.insert("post_update_total".into(), mean(&acc.post_update_ms));
+    ecs_breakdown_ms.insert("animation_systems".into(), mean(&acc.anim_ms));
+    ecs_breakdown_ms.insert("transform_propagate".into(), mean(&acc.transform_ms));
+    ecs_breakdown_ms.insert("sim_input".into(), mean(&acc.sim_input_ms));
+    ecs_breakdown_ms.insert("sim_movement".into(), mean(&acc.sim_move_ms));
+    ecs_breakdown_ms.insert("sim_combat".into(), mean(&acc.sim_combat_ms));
+    ecs_breakdown_ms.insert("sim_ai".into(), mean(&acc.sim_ai_ms));
+    ecs_breakdown_ms.insert("sim_kinetic_damage".into(), mean(&acc.sim_kinetic_ms));
+    ecs_breakdown_ms.insert("sim_cleanup".into(), mean(&acc.sim_cleanup_ms));
+
+    let broad = mean(&acc.phys_broad_ms);
+    let narrow = mean(&acc.phys_narrow_ms);
+    let solver = mean(&acc.phys_solver_ms);
+    let ccd = mean(&acc.phys_ccd_ms);
+
+    let mut render_passes = BTreeMap::new();
+    for (pass, gvals) in &acc.render_pass_gpu_ms {
+        let mut gs = gvals.clone();
+        gs.sort_by(|a, b| a.total_cmp(b));
+        let cmean = acc
+            .render_pass_cpu_ms
+            .get(pass)
+            .map(|v| mean(v))
+            .unwrap_or(0.0);
+        render_passes.insert(
+            pass.clone(),
+            RenderPassReport {
+                mean_gpu_ms: mean(&gs),
+                p95_gpu_ms: percentile_sorted(&gs, 0.95),
+                mean_cpu_ms: cmean,
+            },
+        );
+    }
+
+    let mean_rss = mean(&acc.rss_mb_samples);
+    let peak_rss = acc
+        .rss_mb_samples
+        .iter()
+        .copied()
+        .fold(0.0_f64, f64::max);
+    let mean_vram = mean(&acc.vram_mb_samples);
+    let peak_vram = acc
+        .vram_mb_samples
+        .iter()
+        .copied()
+        .fold(0.0_f64, f64::max);
+
+    ScenarioReport {
+        id: scenario.key().to_string(),
+        label: scenario.label().to_string(),
+        frames,
+        duration_secs,
+        avg_fps,
+        low_1pct_fps,
+        low_0_1pct_fps,
+        mean_frame_ms: mean_ms,
+        median_frame_ms: med_ms,
+        p95_frame_ms: p95_ms,
+        p99_frame_ms: p99_ms,
+        p99_9_frame_ms: p999_ms,
+        max_frame_ms: max_ms,
+        warmup_max_ms: acc.warmup_max_ms,
+        stutter_frames_gt_20ms: acc.stutter_gt_20ms,
+        stutter_frames_gt_50ms: acc.stutter_gt_50ms,
+        map_transition_ms: acc.map_transition_ms,
+        mean_cpu_main_ms: mean(&cpu_sorted),
+        p95_cpu_main_ms: percentile_sorted(&cpu_sorted, 0.95),
+        mean_gpu_ms: mean(&gpu_sorted),
+        p95_gpu_ms: percentile_sorted(&gpu_sorted, 0.95),
+        mean_render_cpu_ms: mean(&acc.render_cpu_total_ms),
+        main_thread_util_pct: main_util,
+        process_cpu_util_pct: proc_util,
+        ecs_breakdown_ms,
+        physics_breakdown: PhysicsReport {
+            mean_broad_phase_ms: broad,
+            mean_narrow_phase_ms: narrow,
+            mean_solver_ms: solver,
+            mean_swept_ccd_ms: ccd,
+            mean_total_physics_ms: broad + narrow + solver,
+            mean_contacts: mean(&acc.phys_contacts),
+            mean_contact_constraints: mean(&acc.phys_constraints),
+        },
+        render_stats: RenderStatsReport {
+            mean_total_entities: mean(&acc.total_entities),
+            mean_total_meshes: mean(&acc.total_meshes),
+            mean_visible_meshes: mean(&acc.visible_meshes),
+            mean_shadow_caster_meshes: mean(&acc.shadow_caster_meshes),
+            mean_visible_triangles: mean(&acc.visible_triangles),
+            mean_gpu_primitives: mean(&acc.gpu_primitives),
+            mean_gpu_vert_invocations: mean(&acc.gpu_vert_invocations),
+            mean_gpu_frag_invocations: mean(&acc.gpu_frag_invocations),
+            mean_point_lights: mean(&acc.point_lights),
+            mean_enemies: mean(&acc.enemies),
+            mean_debris: mean(&acc.debris),
+            mean_decals: mean(&acc.decals),
+            mean_vfx_particles: mean(&acc.vfx_particles),
+            mean_ragdolls: mean(&acc.ragdolls),
+        },
+        render_passes,
+        memory: MemoryReport {
+            alloc_tracking_enabled: crate::perf_alloc::ENABLED,
+            mean_allocs_per_frame: mean(&acc.allocs_per_frame),
+            mean_alloc_kb_per_frame: mean(&acc.alloc_bytes_per_frame) / 1024.0,
+            mean_rss_mb: mean_rss,
+            peak_rss_mb: peak_rss,
+            mean_vram_mb: mean_vram,
+            peak_vram_mb: peak_vram,
+            vram_delta_mb: peak_vram - initial_vram_mb,
+        },
+        nan_count: acc.nan_count,
+        notes: acc.extra_notes.clone(),
+    }
+}
