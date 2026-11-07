@@ -1,0 +1,1867 @@
+{
+  "timestamp_unix": 1797880978,
+  "profile": "release",
+  "quality": "HIGH",
+  "resolution": [
+    1600,
+    900
+  ],
+  "alloc_tracking": true,
+  "startup_to_main_menu_ms": 308.08102199999996,
+  "initial_rss_mb": 702.14453125,
+  "initial_vram_mb": 1817.6484375,
+  "final_rss_mb": 875.8046875,
+  "peak_hwm_mb": 890.125,
+  "final_vram_mb": 2210.5,
+  "assets_loaded_glbs": 86,
+  "scenarios": [
+    {
+      "id": "01_empty_traversal",
+      "label": "Empty Environment Traversal (Act I Sunken Foundry)",
+      "frames": 1781,
+      "duration_secs": 4.201236275606789,
+      "avg_fps": 423.92283679469284,
+      "low_1pct_fps": 283.32391733029624,
+      "low_0_1pct_fps": 257.9792661175801,
+      "mean_frame_ms": 2.3589198627775345,
+      "median_frame_ms": 2.3107039742171764,
+      "p95_frame_ms": 2.7052240911871195,
+      "p99_frame_ms": 3.3717609476298094,
+      "p99_9_frame_ms": 3.6102249287068844,
+      "max_frame_ms": 4.012329038232565,
+      "warmup_max_ms": 44.22379285097122,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 228.403548,
+      "mean_cpu_main_ms": 1.1629247855137541,
+      "p95_cpu_main_ms": 1.726502,
+      "mean_gpu_ms": 0.5022621897810221,
+      "p95_gpu_ms": 0.6040000000000001,
+      "mean_render_cpu_ms": 0.056095296462661495,
+      "main_thread_util_pct": 25.94971107310768,
+      "process_cpu_util_pct": 294.9696515557836,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.09267620213363263,
+        "post_update_total": 0.19898243795620396,
+        "sim_ai": 0.02147887029758562,
+        "sim_cleanup": 0.04173935878719821,
+        "sim_combat": 0.012144111173498036,
+        "sim_input": 0.0011265418304323414,
+        "sim_kinetic_damage": 0.025805350364963498,
+        "sim_movement": 0.004991844469399212,
+        "transform_propagate": 0.2037722105558674,
+        "update_total": 0.3767631549691183
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.020231400898371717,
+        "mean_narrow_phase_ms": 0.004847288601909027,
+        "mean_solver_ms": 0.014625734980348127,
+        "mean_swept_ccd_ms": 0.003042053902302071,
+        "mean_total_physics_ms": 0.03970442448062887,
+        "mean_contacts": 18.33464345873105,
+        "mean_contact_constraints": 1.5738349241998877
+      },
+      "render_stats": {
+        "mean_total_entities": 1283.9843049327353,
+        "mean_total_meshes": 243.98430493273543,
+        "mean_visible_meshes": 197.20627802690584,
+        "mean_shadow_caster_meshes": 168.35874439461884,
+        "mean_visible_triangles": 220184.13004484304,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 5209.032004491858,
+        "mean_gpu_frag_invocations": 2994738.487366648,
+        "mean_point_lights": 8.506726457399104,
+        "mean_enemies": 0.0,
+        "mean_debris": 0.0,
+        "mean_decals": 0.21524663677130046,
+        "mean_vfx_particles": 1.1681614349775784,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.001061224031443001,
+          "p95_gpu_ms": 0.00136,
+          "mean_cpu_ms": 0.0012905395845030907
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.002845390230207773,
+          "p95_gpu_ms": 0.00352,
+          "mean_cpu_ms": 0.0010654654688377313
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13818654688377321,
+          "p95_gpu_ms": 0.18352,
+          "mean_cpu_ms": 0.027135402582818643
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.034522290847838345,
+          "p95_gpu_ms": 0.04556,
+          "mean_cpu_ms": 0.006085662549129703
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004157125210555881,
+          "p95_gpu_ms": 0.00508,
+          "mean_cpu_ms": 0.0010688702975856271
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.2012605502526669,
+          "p95_gpu_ms": 0.24292,
+          "mean_cpu_ms": 0.004112192026951147
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.00554320044918586,
+          "p95_gpu_ms": 0.01088,
+          "mean_cpu_ms": 0.0038325171252105647
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0008975182481751804,
+          "p95_gpu_ms": 0.00116,
+          "mean_cpu_ms": 0.00041122683885457423
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0019781695676585774,
+          "p95_gpu_ms": 0.00244,
+          "mean_cpu_ms": 0.001100794497473335
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05781962942167325,
+          "p95_gpu_ms": 0.065,
+          "mean_cpu_ms": 0.0013468130263896633
+        },
+        "ui": {
+          "mean_gpu_ms": 0.03311261089275691,
+          "p95_gpu_ms": 0.03756,
+          "mean_cpu_ms": 0.0063837450870297486
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0029768220101067154,
+          "p95_gpu_ms": 0.00372,
+          "mean_cpu_ms": 0.0011925249859629442
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01790111173498037,
+          "p95_gpu_ms": 0.0194,
+          "mean_cpu_ms": 0.0010695423919146573
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6518.018528916339,
+        "mean_alloc_kb_per_frame": 3238.045866634791,
+        "mean_rss_mb": 802.3458870515695,
+        "peak_rss_mb": 814.73046875,
+        "mean_vram_mb": 2043.053724075112,
+        "peak_vram_mb": 2089.2734375,
+        "vram_delta_mb": 271.625
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "02_normal_combat",
+      "label": "Normal Combat (18 Mixed Enemies)",
+      "frames": 1727,
+      "duration_secs": 4.202077972237021,
+      "avg_fps": 410.9871381279042,
+      "low_1pct_fps": 324.645033701107,
+      "low_0_1pct_fps": 265.7698097243841,
+      "mean_frame_ms": 2.433166168058495,
+      "median_frame_ms": 2.416945993900299,
+      "p95_frame_ms": 2.601857064291835,
+      "p99_frame_ms": 2.782901981845498,
+      "p99_9_frame_ms": 3.365729935467243,
+      "max_frame_ms": 3.9586671628057957,
+      "warmup_max_ms": 7.362608797848225,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 9.535181,
+      "mean_cpu_main_ms": 1.3673960382165589,
+      "p95_cpu_main_ms": 2.069004,
+      "mean_gpu_ms": 0.48900187608569823,
+      "p95_gpu_ms": 0.58492,
+      "mean_render_cpu_ms": 0.05816451360741171,
+      "main_thread_util_pct": 24.98184462880582,
+      "process_cpu_util_pct": 324.5260578446775,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.17949674638100782,
+        "post_update_total": 0.33094400926462086,
+        "sim_ai": 0.025024472495657233,
+        "sim_cleanup": 0.04723907064273304,
+        "sim_combat": 0.012295614360162126,
+        "sim_input": 0.0010395796178343949,
+        "sim_kinetic_damage": 0.03050140532715691,
+        "sim_movement": 0.00523565720903301,
+        "transform_propagate": 0.3353575697741745,
+        "update_total": 0.41822502663578476
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.02053945396641573,
+        "mean_narrow_phase_ms": 0.04483712796757385,
+        "mean_solver_ms": 0.06988805558772461,
+        "mean_swept_ccd_ms": 0.01262853966415753,
+        "mean_total_physics_ms": 0.1352646375217142,
+        "mean_contacts": 44.092646207295886,
+        "mean_contact_constraints": 16.554140127388536
+      },
+      "render_stats": {
+        "mean_total_entities": 2091.5625,
+        "mean_total_meshes": 499.87268518518516,
+        "mean_visible_meshes": 428.59722222222223,
+        "mean_shadow_caster_meshes": 389.1921296296296,
+        "mean_visible_triangles": 245531.36574074073,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 7203.484655471917,
+        "mean_gpu_frag_invocations": 2562163.2345107123,
+        "mean_point_lights": 7.113425925925926,
+        "mean_enemies": 17.59259259259259,
+        "mean_debris": 3.9421296296296298,
+        "mean_decals": 0.46064814814814814,
+        "mean_vfx_particles": 6.108796296296297,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0010744643891140739,
+          "p95_gpu_ms": 0.00116,
+          "mean_cpu_ms": 0.0014080289519397791
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.0030916734221192945,
+          "p95_gpu_ms": 0.00332,
+          "mean_cpu_ms": 0.00112436942675159
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13922378691372314,
+          "p95_gpu_ms": 0.148,
+          "mean_cpu_ms": 0.02800269368847706
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.03616722640416912,
+          "p95_gpu_ms": 0.03932,
+          "mean_cpu_ms": 0.006268654313839006
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004042292993630583,
+          "p95_gpu_ms": 0.00428,
+          "mean_cpu_ms": 0.0010916942675159224
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.18466316155182402,
+          "p95_gpu_ms": 0.26268,
+          "mean_cpu_ms": 0.004271134337000576
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.007275321366531563,
+          "p95_gpu_ms": 0.01852,
+          "mean_cpu_ms": 0.003932678633468441
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0009239837869137316,
+          "p95_gpu_ms": 0.001,
+          "mean_cpu_ms": 0.00043997220613781126
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.001879999999999985,
+          "p95_gpu_ms": 0.00188,
+          "mean_cpu_ms": 0.0010120000000000118
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05898033584250151,
+          "p95_gpu_ms": 0.06228,
+          "mean_cpu_ms": 0.0014391100173711685
+        },
+        "ui": {
+          "mean_gpu_ms": 0.030580845396641528,
+          "p95_gpu_ms": 0.0346,
+          "mean_cpu_ms": 0.006744504342790965
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.003047921250723796,
+          "p95_gpu_ms": 0.00324,
+          "mean_cpu_ms": 0.001241297625940938
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01805086276780559,
+          "p95_gpu_ms": 0.01848,
+          "mean_cpu_ms": 0.0011883757961783444
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6570.868558193399,
+        "mean_alloc_kb_per_frame": 3391.265151138173,
+        "mean_rss_mb": 819.6937934027778,
+        "peak_rss_mb": 821.03515625,
+        "mean_vram_mb": 2089.2734375,
+        "peak_vram_mb": 2089.2734375,
+        "vram_delta_mb": 271.625
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "03_large_encounter",
+      "label": "Large Enemy Encounter (150 Active Enemies)",
+      "frames": 1338,
+      "duration_secs": 4.202653373358771,
+      "avg_fps": 318.37029636604717,
+      "low_1pct_fps": 180.66939823970597,
+      "low_0_1pct_fps": 113.593326131012,
+      "mean_frame_ms": 3.140996542121653,
+      "median_frame_ms": 3.0251520220190287,
+      "p95_frame_ms": 3.9461632259190083,
+      "p99_frame_ms": 4.58243303000927,
+      "p99_9_frame_ms": 5.4832762107253075,
+      "max_frame_ms": 12.123391963541508,
+      "warmup_max_ms": 33.938802778720856,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 11.332828,
+      "mean_cpu_main_ms": 2.223396639013455,
+      "p95_cpu_main_ms": 3.5272569999999996,
+      "mean_gpu_ms": 0.643096023916293,
+      "p95_gpu_ms": 0.7469599999999998,
+      "mean_render_cpu_ms": 0.06052560164424513,
+      "main_thread_util_pct": 19.511610442209495,
+      "process_cpu_util_pct": 412.3612304432812,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.554007717488789,
+        "post_update_total": 0.8943396875934227,
+        "sim_ai": 0.025499317638266076,
+        "sim_cleanup": 0.04474768385650225,
+        "sim_combat": 0.008346100896860982,
+        "sim_input": 0.001077766068759343,
+        "sim_kinetic_damage": 0.032064305680119545,
+        "sim_movement": 0.0041921337817638306,
+        "transform_propagate": 0.8994531786248118,
+        "update_total": 0.5189719372197307
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.031029367713005063,
+        "mean_narrow_phase_ms": 0.15979136472346755,
+        "mean_solver_ms": 0.340021568759353,
+        "mean_swept_ccd_ms": 0.058418038863975744,
+        "mean_total_physics_ms": 0.5308423011958256,
+        "mean_contacts": 174.17414050822123,
+        "mean_contact_constraints": 96.85799701046338
+      },
+      "render_stats": {
+        "mean_total_entities": 8209.322388059702,
+        "mean_total_meshes": 2512.110447761194,
+        "mean_visible_meshes": 2141.8805970149256,
+        "mean_shadow_caster_meshes": 2053.820895522388,
+        "mean_visible_triangles": 446578.83880597015,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 26726.52765321375,
+        "mean_gpu_frag_invocations": 4071637.7055306425,
+        "mean_point_lights": 8.805970149253731,
+        "mean_enemies": 147.02388059701494,
+        "mean_debris": 43.919402985074626,
+        "mean_decals": 5.2477611940298505,
+        "mean_vfx_particles": 121.39701492537313,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0012303139013452671,
+          "p95_gpu_ms": 0.00132,
+          "mean_cpu_ms": 0.0016201502242152448
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.0034820926756352812,
+          "p95_gpu_ms": 0.00368,
+          "mean_cpu_ms": 0.0010906449925261572
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.16528956651718987,
+          "p95_gpu_ms": 0.18056,
+          "mean_cpu_ms": 0.026880810164424465
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.041756143497757824,
+          "p95_gpu_ms": 0.04432,
+          "mean_cpu_ms": 0.006200217488789245
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004546307922272039,
+          "p95_gpu_ms": 0.00488,
+          "mean_cpu_ms": 0.0010859618834080736
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.2585447832585951,
+          "p95_gpu_ms": 0.34204,
+          "mean_cpu_ms": 0.004185648729446928
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.02314047832585948,
+          "p95_gpu_ms": 0.02864,
+          "mean_cpu_ms": 0.0038555336322869897
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.001055934230194325,
+          "p95_gpu_ms": 0.00112,
+          "mean_cpu_ms": 0.0004383176382660691
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.001880000000000015,
+          "p95_gpu_ms": 0.00188,
+          "mean_cpu_ms": 0.0010120000000000116
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.06110869955156954,
+          "p95_gpu_ms": 0.06384,
+          "mean_cpu_ms": 0.001410343049327354
+        },
+        "ui": {
+          "mean_gpu_ms": 0.05966914798206274,
+          "p95_gpu_ms": 0.0858,
+          "mean_cpu_ms": 0.010335575485799725
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0034577578475336514,
+          "p95_gpu_ms": 0.00368,
+          "mean_cpu_ms": 0.0012240082212257087
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.017934798206278003,
+          "p95_gpu_ms": 0.01956,
+          "mean_cpu_ms": 0.001186390134529146
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6722.153213751869,
+        "mean_alloc_kb_per_frame": 3980.1171823909285,
+        "mean_rss_mb": 837.6505830223881,
+        "peak_rss_mb": 841.92578125,
+        "mean_vram_mb": 2113.694053171642,
+        "peak_vram_mb": 2123.765625,
+        "vram_delta_mb": 306.1171875
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "04_max_gore",
+      "label": "Maximum Realistic Gore (150 Gibs + 64 Decals + 160 Sparks)",
+      "frames": 1614,
+      "duration_secs": 4.201914960984141,
+      "avg_fps": 384.11058171962173,
+      "low_1pct_fps": 280.57951615441516,
+      "low_0_1pct_fps": 234.5669114173023,
+      "mean_frame_ms": 2.603416952282615,
+      "median_frame_ms": 2.565006958320737,
+      "p95_frame_ms": 2.90643610060215,
+      "p99_frame_ms": 3.1941530760377645,
+      "p99_9_frame_ms": 4.044740926474333,
+      "max_frame_ms": 4.305686801671982,
+      "warmup_max_ms": 6.27543218433857,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 15.645928999999999,
+      "mean_cpu_main_ms": 1.4712546375464681,
+      "p95_cpu_main_ms": 2.309251,
+      "mean_gpu_ms": 0.5823975712515491,
+      "p95_gpu_ms": 0.81208,
+      "mean_render_cpu_ms": 0.05798662205700117,
+      "main_thread_util_pct": 25.463503273558945,
+      "process_cpu_util_pct": 328.64577589518603,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.1471470309789342,
+        "post_update_total": 0.30459484758364247,
+        "sim_ai": 0.02514495291201983,
+        "sim_cleanup": 0.04836101982651798,
+        "sim_combat": 0.01227170755885998,
+        "sim_input": 0.0010865229244113998,
+        "sim_kinetic_damage": 0.030202370508054535,
+        "sim_movement": 0.00514088661710037,
+        "transform_propagate": 0.30983368773234155,
+        "update_total": 0.4824704838909539
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.033193991325898224,
+        "mean_narrow_phase_ms": 0.0568891753407679,
+        "mean_solver_ms": 0.21363128128872286,
+        "mean_swept_ccd_ms": 0.07523571313506798,
+        "mean_total_physics_ms": 0.303714447955389,
+        "mean_contacts": 95.38785625774473,
+        "mean_contact_constraints": 24.657372986369268
+      },
+      "render_stats": {
+        "mean_total_entities": 2089.7995049504952,
+        "mean_total_meshes": 675.0767326732673,
+        "mean_visible_meshes": 564.0767326732673,
+        "mean_shadow_caster_meshes": 318.0,
+        "mean_visible_triangles": 259942.3316831683,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 10400.260223048328,
+        "mean_gpu_frag_invocations": 3045813.4194547706,
+        "mean_point_lights": 8.75,
+        "mean_enemies": 12.0,
+        "mean_debris": 150.0,
+        "mean_decals": 64.0,
+        "mean_vfx_particles": 51.22029702970297,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0011022552664188357,
+          "p95_gpu_ms": 0.00124,
+          "mean_cpu_ms": 0.0014018203221809178
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003029070631970272,
+          "p95_gpu_ms": 0.00336,
+          "mean_cpu_ms": 0.0010506802973977679
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.14058299876084276,
+          "p95_gpu_ms": 0.158,
+          "mean_cpu_ms": 0.028086040272614573
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.03656547707558852,
+          "p95_gpu_ms": 0.03848,
+          "mean_cpu_ms": 0.006133669764560097
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.003985551425030955,
+          "p95_gpu_ms": 0.0044,
+          "mean_cpu_ms": 0.0010932261462205683
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.2320477819083022,
+          "p95_gpu_ms": 0.431,
+          "mean_cpu_ms": 0.003989488228004947
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.053467261462205665,
+          "p95_gpu_ms": 0.1592,
+          "mean_cpu_ms": 0.003946236679058234
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0009177199504337005,
+          "p95_gpu_ms": 0.001,
+          "mean_cpu_ms": 0.00042774411400247844
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.002254745972738489,
+          "p95_gpu_ms": 0.00236,
+          "mean_cpu_ms": 0.0011177967781908372
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05660582403965286,
+          "p95_gpu_ms": 0.06004,
+          "mean_cpu_ms": 0.0013816183395291232
+        },
+        "ui": {
+          "mean_gpu_ms": 0.030896555142503092,
+          "p95_gpu_ms": 0.03452,
+          "mean_cpu_ms": 0.0070175669144981355
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0029693184634448644,
+          "p95_gpu_ms": 0.00328,
+          "mean_cpu_ms": 0.001154475836431226
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01797301115241642,
+          "p95_gpu_ms": 0.01868,
+          "mean_cpu_ms": 0.0011862583643122684
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6829.434324659232,
+        "mean_alloc_kb_per_frame": 3575.3409340632743,
+        "mean_rss_mb": 845.6737024288366,
+        "peak_rss_mb": 847.171875,
+        "mean_vram_mb": 2123.7697923112623,
+        "peak_vram_mb": 2133.02734375,
+        "vram_delta_mb": 315.37890625
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "05_multi_ragdolls",
+      "label": "Multiple Simultaneous Ragdolls (24 Ragdolls + 16 Launched)",
+      "frames": 1594,
+      "duration_secs": 4.20197637937963,
+      "avg_fps": 379.3453023254106,
+      "low_1pct_fps": 240.14931843482958,
+      "low_0_1pct_fps": 176.70012719214736,
+      "mean_frame_ms": 2.6361206896986387,
+      "median_frame_ms": 2.600124105811119,
+      "p95_frame_ms": 2.969356020912528,
+      "p99_frame_ms": 3.5822310019284487,
+      "p99_9_frame_ms": 4.575289785861969,
+      "max_frame_ms": 5.905047990381718,
+      "warmup_max_ms": 11.070850305259228,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 12.079479000000001,
+      "mean_cpu_main_ms": 1.5385499905897124,
+      "p95_cpu_main_ms": 2.517487,
+      "mean_gpu_ms": 0.5209725972396482,
+      "p95_gpu_ms": 0.6018399999999999,
+      "mean_render_cpu_ms": 0.059139787327478086,
+      "main_thread_util_pct": 24.752583981921784,
+      "process_cpu_util_pct": 334.39788937115486,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.17066106085319932,
+        "post_update_total": 0.34424480050188216,
+        "sim_ai": 0.02167475533249685,
+        "sim_cleanup": 0.047323526976160615,
+        "sim_combat": 0.011468080928481807,
+        "sim_input": 0.001139992471769134,
+        "sim_kinetic_damage": 0.030090046424090345,
+        "sim_movement": 0.00546072772898369,
+        "transform_propagate": 0.3495909203262232,
+        "update_total": 0.4705131568381435
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.03216459598494333,
+        "mean_narrow_phase_ms": 0.0557246380175653,
+        "mean_solver_ms": 0.22765007653701244,
+        "mean_swept_ccd_ms": 0.07423838644918421,
+        "mean_total_physics_ms": 0.3155393105395211,
+        "mean_contacts": 84.04015056461732,
+        "mean_contact_constraints": 31.517565872020075
+      },
+      "render_stats": {
+        "mean_total_entities": 2405.9849624060153,
+        "mean_total_meshes": 769.2330827067669,
+        "mean_visible_meshes": 622.0751879699249,
+        "mean_shadow_caster_meshes": 411.0075187969925,
+        "mean_visible_triangles": 268365.5062656642,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 14017.392722710163,
+        "mean_gpu_frag_invocations": 3287546.286072773,
+        "mean_point_lights": 8.12781954887218,
+        "mean_enemies": 5.882205513784461,
+        "mean_debris": 127.40100250626567,
+        "mean_decals": 20.899749373433583,
+        "mean_vfx_particles": 89.84962406015038,
+        "mean_ragdolls": 11.654135338345865
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0011048933500627438,
+          "p95_gpu_ms": 0.0012,
+          "mean_cpu_ms": 0.0013424196988707673
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003171894604767892,
+          "p95_gpu_ms": 0.0034,
+          "mean_cpu_ms": 0.0010688814303638629
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.1436777164366375,
+          "p95_gpu_ms": 0.1616,
+          "mean_cpu_ms": 0.027853969259723926
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.03652265997490596,
+          "p95_gpu_ms": 0.03984,
+          "mean_cpu_ms": 0.006239929736511942
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004223563362609786,
+          "p95_gpu_ms": 0.00448,
+          "mean_cpu_ms": 0.0011101474278544553
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.19309056461731497,
+          "p95_gpu_ms": 0.2648,
+          "mean_cpu_ms": 0.004174554579673768
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.019766072772898362,
+          "p95_gpu_ms": 0.04996,
+          "mean_cpu_ms": 0.003910319322459226
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0009440150564617084,
+          "p95_gpu_ms": 0.00104,
+          "mean_cpu_ms": 0.0004219799247176902
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.002054680050188208,
+          "p95_gpu_ms": 0.00228,
+          "mean_cpu_ms": 0.0011750828105395223
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.058135483061480746,
+          "p95_gpu_ms": 0.06112,
+          "mean_cpu_ms": 0.0013903513174404033
+        },
+        "ui": {
+          "mean_gpu_ms": 0.037295809284818064,
+          "p95_gpu_ms": 0.06936,
+          "mean_cpu_ms": 0.008081100376411552
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0031062484316185736,
+          "p95_gpu_ms": 0.00336,
+          "mean_cpu_ms": 0.0011806555834378923
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.017878996235884504,
+          "p95_gpu_ms": 0.01876,
+          "mean_cpu_ms": 0.0011903958594730263
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6878.520075282308,
+        "mean_alloc_kb_per_frame": 3659.2676589946677,
+        "mean_rss_mb": 848.6036967418546,
+        "peak_rss_mb": 848.7890625,
+        "mean_vram_mb": 2145.7291568765663,
+        "peak_vram_mb": 2150.40625,
+        "vram_delta_mb": 332.7578125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "06_repeated_glory_kills",
+      "label": "Repeated Synchronized Glory Kills",
+      "frames": 2175,
+      "duration_secs": 5.501105837291107,
+      "avg_fps": 395.3750508226958,
+      "low_1pct_fps": 257.05998706289313,
+      "low_0_1pct_fps": 117.8057521681635,
+      "mean_frame_ms": 2.529244063122348,
+      "median_frame_ms": 2.5009149685502052,
+      "p95_frame_ms": 2.7654990553855896,
+      "p99_frame_ms": 3.017408074811101,
+      "p99_9_frame_ms": 3.520874073728919,
+      "max_frame_ms": 18.41701753437519,
+      "warmup_max_ms": 2.7382969856262207,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 12.268077,
+      "mean_cpu_main_ms": 1.3185494096551738,
+      "p95_cpu_main_ms": 2.00921,
+      "mean_gpu_ms": 0.43030902068965593,
+      "p95_gpu_ms": 0.60408,
+      "mean_render_cpu_ms": 0.05917287954022985,
+      "main_thread_util_pct": 25.450977259925768,
+      "process_cpu_util_pct": 311.2290933499494,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.12343593563218401,
+        "post_update_total": 0.27018502114942594,
+        "sim_ai": 0.02079869839080461,
+        "sim_cleanup": 0.0424791356321839,
+        "sim_combat": 0.010759998160919541,
+        "sim_input": 0.0011075811494252877,
+        "sim_kinetic_damage": 0.02556632597701148,
+        "sim_movement": 0.0037568206896551708,
+        "transform_propagate": 0.27506552367816095,
+        "update_total": 0.416113597701148
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.02203580689655195,
+        "mean_narrow_phase_ms": 0.029032689195402583,
+        "mean_solver_ms": 0.0670297613793111,
+        "mean_swept_ccd_ms": 0.014284283218390795,
+        "mean_total_physics_ms": 0.11809825747126564,
+        "mean_contacts": 38.586666666666666,
+        "mean_contact_constraints": 8.471264367816092
+      },
+      "render_stats": {
+        "mean_total_entities": 1516.4577205882354,
+        "mean_total_meshes": 335.95036764705884,
+        "mean_visible_meshes": 283.21691176470586,
+        "mean_shadow_caster_meshes": 223.0,
+        "mean_visible_triangles": 231691.83088235295,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 7892.570114942529,
+        "mean_gpu_frag_invocations": 1783279.6864367817,
+        "mean_point_lights": 7.325367647058823,
+        "mean_enemies": 2.301470588235294,
+        "mean_debris": 17.998161764705884,
+        "mean_decals": 4.884191176470588,
+        "mean_vfx_particles": 15.887867647058824,
+        "mean_ragdolls": 1.6985294117647058
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.001032864367816063,
+          "p95_gpu_ms": 0.00108,
+          "mean_cpu_ms": 0.0012554170114942545
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.0029999448275862717,
+          "p95_gpu_ms": 0.00312,
+          "mean_cpu_ms": 0.0011081172413793111
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13403891494252881,
+          "p95_gpu_ms": 0.1402,
+          "mean_cpu_ms": 0.028246683678160862
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.034210243678161036,
+          "p95_gpu_ms": 0.03656,
+          "mean_cpu_ms": 0.006220207356321841
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.003980799999999982,
+          "p95_gpu_ms": 0.00416,
+          "mean_cpu_ms": 0.0011357282758620668
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.0814217747126437,
+          "p95_gpu_ms": 0.19672,
+          "mean_cpu_ms": 0.004277993103448267
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.07450839540229894,
+          "p95_gpu_ms": 0.16084,
+          "mean_cpu_ms": 0.003921013333333337
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.000873673563218392,
+          "p95_gpu_ms": 0.00092,
+          "mean_cpu_ms": 0.00042271816091953983
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0019701701149424716,
+          "p95_gpu_ms": 0.00204,
+          "mean_cpu_ms": 0.0011269213793103465
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05582370574712662,
+          "p95_gpu_ms": 0.05864,
+          "mean_cpu_ms": 0.001383726436781609
+        },
+        "ui": {
+          "mean_gpu_ms": 0.01868461609195405,
+          "p95_gpu_ms": 0.07032,
+          "mean_cpu_ms": 0.007671639080459764
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.002901774712643653,
+          "p95_gpu_ms": 0.003,
+          "mean_cpu_ms": 0.0012581825287356308
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.017862142528735643,
+          "p95_gpu_ms": 0.01864,
+          "mean_cpu_ms": 0.0011445319540229922
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6774.622988505747,
+        "mean_alloc_kb_per_frame": 3542.517820132902,
+        "mean_rss_mb": 867.7709099264706,
+        "peak_rss_mb": 871.46875,
+        "mean_vram_mb": 2155.618968290441,
+        "peak_vram_mb": 2159.26171875,
+        "vram_delta_mb": 341.61328125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "07_high_speed_grapple",
+      "label": "High-Speed Grappling & Traversal (Act II Skybridge)",
+      "frames": 1637,
+      "duration_secs": 4.202262594830245,
+      "avg_fps": 389.5520479881216,
+      "low_1pct_fps": 302.619896870714,
+      "low_0_1pct_fps": 266.29173265755685,
+      "mean_frame_ms": 2.5670510658706442,
+      "median_frame_ms": 2.551441080868244,
+      "p95_frame_ms": 2.7584650088101625,
+      "p99_frame_ms": 2.984314924106002,
+      "p99_9_frame_ms": 3.610756015405059,
+      "max_frame_ms": 3.7905769422650337,
+      "warmup_max_ms": 5.3634378127753735,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 11.688815,
+      "mean_cpu_main_ms": 1.44587016188149,
+      "p95_cpu_main_ms": 2.157442,
+      "mean_gpu_ms": 0.5324486499694568,
+      "p95_gpu_ms": 0.7056,
+      "mean_render_cpu_ms": 0.059324548564447126,
+      "main_thread_util_pct": 24.269720072127868,
+      "process_cpu_util_pct": 324.78595978876996,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.17688801160659726,
+        "post_update_total": 0.3403387483200977,
+        "sim_ai": 0.025028622480146583,
+        "sim_cleanup": 0.050494540012217475,
+        "sim_combat": 0.01190330116065975,
+        "sim_input": 0.0010432364080635312,
+        "sim_kinetic_damage": 0.03185657177764203,
+        "sim_movement": 0.004870644471594378,
+        "transform_propagate": 0.34512903848503335,
+        "update_total": 0.43414545143555305
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.01928385216860105,
+        "mean_narrow_phase_ms": 0.04210766646304211,
+        "mean_solver_ms": 0.07356132437385479,
+        "mean_swept_ccd_ms": 0.016236062309101986,
+        "mean_total_physics_ms": 0.13495284300549795,
+        "mean_contacts": 28.98961514966402,
+        "mean_contact_constraints": 15.020158827122785
+      },
+      "render_stats": {
+        "mean_total_entities": 2084.79756097561,
+        "mean_total_meshes": 525.4975609756098,
+        "mean_visible_meshes": 425.0,
+        "mean_shadow_caster_meshes": 364.0487804878049,
+        "mean_visible_triangles": 238600.50731707318,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 9511.539401343922,
+        "mean_gpu_frag_invocations": 2874897.631032376,
+        "mean_point_lights": 13.182926829268293,
+        "mean_enemies": 15.002439024390243,
+        "mean_debris": 18.878048780487806,
+        "mean_decals": 2.2585365853658534,
+        "mean_vfx_particles": 27.182926829268293,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0010486499694563282,
+          "p95_gpu_ms": 0.00116,
+          "mean_cpu_ms": 0.001246398900427614
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.0030523396456933432,
+          "p95_gpu_ms": 0.0034,
+          "mean_cpu_ms": 0.001118658521686012
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13537104459376897,
+          "p95_gpu_ms": 0.1484,
+          "mean_cpu_ms": 0.028759895540623064
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.035602003665241355,
+          "p95_gpu_ms": 0.03848,
+          "mean_cpu_ms": 0.006267912034208922
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.00395328039095906,
+          "p95_gpu_ms": 0.00436,
+          "mean_cpu_ms": 0.0011123274282223569
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.20948593769089843,
+          "p95_gpu_ms": 0.37652,
+          "mean_cpu_ms": 0.004106907758094077
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.03217395235186315,
+          "p95_gpu_ms": 0.08868,
+          "mean_cpu_ms": 0.003930628588882096
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0008860598656078314,
+          "p95_gpu_ms": 0.00096,
+          "mean_cpu_ms": 0.00043883139890042695
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0021346854001221896,
+          "p95_gpu_ms": 0.00248,
+          "mean_cpu_ms": 0.0011209187538179569
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.0574668540012218,
+          "p95_gpu_ms": 0.06128,
+          "mean_cpu_ms": 0.0014131411117898592
+        },
+        "ui": {
+          "mean_gpu_ms": 0.030638387293830144,
+          "p95_gpu_ms": 0.03384,
+          "mean_cpu_ms": 0.007350268173488091
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0028958827122785836,
+          "p95_gpu_ms": 0.00316,
+          "mean_cpu_ms": 0.0012569999999999986
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.017739572388515718,
+          "p95_gpu_ms": 0.01824,
+          "mean_cpu_ms": 0.001201660354306659
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6791.11117898595,
+        "mean_alloc_kb_per_frame": 3682.3935260528024,
+        "mean_rss_mb": 873.0811833079268,
+        "peak_rss_mb": 874.59765625,
+        "mean_vram_mb": 2164.991511051829,
+        "peak_vram_mb": 2176.375,
+        "vram_delta_mb": 358.7265625
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "08_physics_chain_reaction",
+      "label": "Large Physics Chain Reaction (48 Enemies + 12 Barrels)",
+      "frames": 1592,
+      "duration_secs": 4.202096651075408,
+      "avg_fps": 378.8584918894173,
+      "low_1pct_fps": 256.4103877415021,
+      "low_0_1pct_fps": 204.4511032065603,
+      "mean_frame_ms": 2.639507946655407,
+      "median_frame_ms": 2.612668089568615,
+      "p95_frame_ms": 2.873203018680215,
+      "p99_frame_ms": 3.4146220423281193,
+      "p99_9_frame_ms": 4.738841205835342,
+      "max_frame_ms": 4.983826074749231,
+      "warmup_max_ms": 12.352977879345417,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 11.27605,
+      "mean_cpu_main_ms": 1.432612032035178,
+      "p95_cpu_main_ms": 1.839067,
+      "mean_gpu_ms": 0.6932698994974863,
+      "p95_gpu_ms": 0.71892,
+      "mean_render_cpu_ms": 0.062406901381909505,
+      "main_thread_util_pct": 22.371472219252045,
+      "process_cpu_util_pct": 342.4739204628052,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.2243546526381913,
+        "post_update_total": 0.4368438216080401,
+        "sim_ai": 0.006826493090452268,
+        "sim_cleanup": 0.015920956030150757,
+        "sim_combat": 0.0034207342964824115,
+        "sim_input": 0.0007738203517587937,
+        "sim_kinetic_damage": 0.011367817211055285,
+        "sim_movement": 0.0024947223618090463,
+        "transform_propagate": 0.44243822864321647,
+        "update_total": 0.37430820979899476
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.06339214886934728,
+        "mean_narrow_phase_ms": 0.06910124497487653,
+        "mean_solver_ms": 0.22444846356783313,
+        "mean_swept_ccd_ms": 0.12853151444723807,
+        "mean_total_physics_ms": 0.356941857412057,
+        "mean_contacts": 34.36118090452261,
+        "mean_contact_constraints": 7.282035175879397
+      },
+      "render_stats": {
+        "mean_total_entities": 3282.967336683417,
+        "mean_total_meshes": 1074.0577889447236,
+        "mean_visible_meshes": 997.3618090452261,
+        "mean_shadow_caster_meshes": 597.3668341708543,
+        "mean_visible_triangles": 340051.86432160804,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 51413.83668341709,
+        "mean_gpu_frag_invocations": 4314969.479899498,
+        "mean_point_lights": 12.766331658291458,
+        "mean_enemies": 33.97487437185929,
+        "mean_debris": 141.43467336683418,
+        "mean_decals": 23.271356783919597,
+        "mean_vfx_particles": 157.71859296482413,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0010147236180904282,
+          "p95_gpu_ms": 0.00108,
+          "mean_cpu_ms": 0.0014152324120602995
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003010552763819059,
+          "p95_gpu_ms": 0.00308,
+          "mean_cpu_ms": 0.001056934673366833
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13108939698492406,
+          "p95_gpu_ms": 0.13456,
+          "mean_cpu_ms": 0.027720820351758844
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.037401381909547816,
+          "p95_gpu_ms": 0.0386,
+          "mean_cpu_ms": 0.006207212939698499
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.003932663316582892,
+          "p95_gpu_ms": 0.00404,
+          "mean_cpu_ms": 0.0010798737437185937
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.278132914572864,
+          "p95_gpu_ms": 0.2972,
+          "mean_cpu_ms": 0.00414934359296482
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.1175944974874374,
+          "p95_gpu_ms": 0.12808,
+          "mean_cpu_ms": 0.00392935301507538
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0008698994974874374,
+          "p95_gpu_ms": 0.00092,
+          "mean_cpu_ms": 0.0004139378140703512
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0021200000000000225,
+          "p95_gpu_ms": 0.00212,
+          "mean_cpu_ms": 0.0009520000000000081
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05452896984924619,
+          "p95_gpu_ms": 0.05724,
+          "mean_cpu_ms": 0.0013455288944723611
+        },
+        "ui": {
+          "mean_gpu_ms": 0.044404321608040115,
+          "p95_gpu_ms": 0.05036,
+          "mean_cpu_ms": 0.011814903266331686
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.002903391959798994,
+          "p95_gpu_ms": 0.00296,
+          "mean_cpu_ms": 0.0011659139447236192
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.016267185929648254,
+          "p95_gpu_ms": 0.01844,
+          "mean_cpu_ms": 0.001155846733668343
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6750.792713567839,
+        "mean_alloc_kb_per_frame": 3784.984797032035,
+        "mean_rss_mb": 875.4013230213568,
+        "peak_rss_mb": 875.5078125,
+        "mean_vram_mb": 2182.6595477386936,
+        "peak_vram_mb": 2187.8203125,
+        "vram_delta_mb": 370.171875
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "09a_map_sunken_foundry",
+      "label": "Most Expensive Scene: Act I Sunken Foundry (36 Enemies)",
+      "frames": 1351,
+      "duration_secs": 3.5014370374847203,
+      "avg_fps": 385.8415803388255,
+      "low_1pct_fps": 335.0574695304341,
+      "low_0_1pct_fps": 312.1701756884595,
+      "mean_frame_ms": 2.591737259426144,
+      "median_frame_ms": 2.579315099865198,
+      "p95_frame_ms": 2.778522903099656,
+      "p99_frame_ms": 2.8870790265500546,
+      "p99_9_frame_ms": 3.1979510094970465,
+      "max_frame_ms": 3.208810929208994,
+      "warmup_max_ms": 17.315715551376343,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 12.309185,
+      "mean_cpu_main_ms": 1.5496417379718723,
+      "p95_cpu_main_ms": 2.331172,
+      "mean_gpu_ms": 0.4462148630643964,
+      "p95_gpu_ms": 0.46004000000000006,
+      "mean_render_cpu_ms": 0.059273278312361295,
+      "main_thread_util_pct": 23.418907101340107,
+      "process_cpu_util_pct": 341.8589243939525,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.23835877646187997,
+        "post_update_total": 0.43077858327164986,
+        "sim_ai": 0.026418862324204297,
+        "sim_cleanup": 0.05062103478904514,
+        "sim_combat": 0.010329111769059955,
+        "sim_input": 0.0010484241302738712,
+        "sim_kinetic_damage": 0.03211228053293855,
+        "sim_movement": 0.004078293856402666,
+        "transform_propagate": 0.43555826720947394,
+        "update_total": 0.456573554404145
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.022467824574389353,
+        "mean_narrow_phase_ms": 0.07046290525536641,
+        "mean_solver_ms": 0.12379090525536618,
+        "mean_swept_ccd_ms": 0.028636141376758024,
+        "mean_total_physics_ms": 0.21672163508512193,
+        "mean_contacts": 68.85862324204292,
+        "mean_contact_constraints": 35.76980014803849
+      },
+      "render_stats": {
+        "mean_total_entities": 2914.8224852071007,
+        "mean_total_meshes": 754.2218934911242,
+        "mean_visible_meshes": 699.4822485207101,
+        "mean_shadow_caster_meshes": 636.0,
+        "mean_visible_triangles": 286579.02366863907,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 12850.125832716507,
+        "mean_gpu_frag_invocations": 1925869.658031088,
+        "mean_point_lights": 7.035502958579881,
+        "mean_enemies": 36.0,
+        "mean_debris": 0.0,
+        "mean_decals": 0.03550295857988166,
+        "mean_vfx_particles": 0.4970414201183432,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0011010510732790588,
+          "p95_gpu_ms": 0.00116,
+          "mean_cpu_ms": 0.0014183486306439648
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003316743153219838,
+          "p95_gpu_ms": 0.00344,
+          "mean_cpu_ms": 0.0012035706883789807
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.14891061435973355,
+          "p95_gpu_ms": 0.15192,
+          "mean_cpu_ms": 0.028408646928201314
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.035952716506291595,
+          "p95_gpu_ms": 0.0374,
+          "mean_cpu_ms": 0.006399219837157657
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.00422868985936331,
+          "p95_gpu_ms": 0.00432,
+          "mean_cpu_ms": 0.0011473538119911185
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.15770025166543294,
+          "p95_gpu_ms": 0.1674,
+          "mean_cpu_ms": 0.004250000740192456
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.005842575869726134,
+          "p95_gpu_ms": 0.007,
+          "mean_cpu_ms": 0.0038005640266469353
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.000944781643227223,
+          "p95_gpu_ms": 0.001,
+          "mean_cpu_ms": 0.0004495988156920804
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0019200000000000074,
+          "p95_gpu_ms": 0.00192,
+          "mean_cpu_ms": 0.0008709999999999941
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05913803108808292,
+          "p95_gpu_ms": 0.06048,
+          "mean_cpu_ms": 0.0014591495188749077
+        },
+        "ui": {
+          "mean_gpu_ms": 0.00574771280532944,
+          "p95_gpu_ms": 0.00596,
+          "mean_cpu_ms": 0.007266216876387865
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0031165951147297745,
+          "p95_gpu_ms": 0.0032,
+          "mean_cpu_ms": 0.0013506824574389333
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.018295099925980607,
+          "p95_gpu_ms": 0.01868,
+          "mean_cpu_ms": 0.0012489259807549982
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6526.137675795707,
+        "mean_alloc_kb_per_frame": 3753.3846962319576,
+        "mean_rss_mb": 885.8283792529586,
+        "peak_rss_mb": 886.00390625,
+        "mean_vram_mb": 2187.8515625,
+        "peak_vram_mb": 2187.8515625,
+        "vram_delta_mb": 370.203125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "09b_map_twin_crater_yard",
+      "label": "Most Expensive Scene: Act I Twin-Crater Yard (36 Enemies)",
+      "frames": 1347,
+      "duration_secs": 3.502585379173979,
+      "avg_fps": 384.57306651513096,
+      "low_1pct_fps": 327.731497377643,
+      "low_0_1pct_fps": 293.8609078339125,
+      "mean_frame_ms": 2.6002861018366588,
+      "median_frame_ms": 2.5889230892062187,
+      "p95_frame_ms": 2.791547914966941,
+      "p99_frame_ms": 2.9161449056118727,
+      "p99_9_frame_ms": 3.3962370362132788,
+      "max_frame_ms": 3.4097039606422186,
+      "warmup_max_ms": 17.64245517551899,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 10.291058000000001,
+      "mean_cpu_main_ms": 1.5485906429101706,
+      "p95_cpu_main_ms": 2.312748,
+      "mean_gpu_ms": 0.47093054194506256,
+      "p95_gpu_ms": 0.5042399999999999,
+      "mean_render_cpu_ms": 0.058654631031922796,
+      "main_thread_util_pct": 23.981826311646923,
+      "process_cpu_util_pct": 341.74102494096866,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.23890328730512234,
+        "post_update_total": 0.4336837253155154,
+        "sim_ai": 0.026487582034149942,
+        "sim_cleanup": 0.051024090571640694,
+        "sim_combat": 0.010473127691165552,
+        "sim_input": 0.001087066815144766,
+        "sim_kinetic_damage": 0.03229520638455826,
+        "sim_movement": 0.004162116555308093,
+        "transform_propagate": 0.43818444691908,
+        "update_total": 0.4527382442464748
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.021474392724573067,
+        "mean_narrow_phase_ms": 0.08235308760207855,
+        "mean_solver_ms": 0.09765561024498841,
+        "mean_swept_ccd_ms": 0.01577874164810692,
+        "mean_total_physics_ms": 0.20148309057164002,
+        "mean_contacts": 64.12991833704528,
+        "mean_contact_constraints": 31.219747587230884
+      },
+      "render_stats": {
+        "mean_total_entities": 2939.902077151335,
+        "mean_total_meshes": 758.9376854599407,
+        "mean_visible_meshes": 707.4391691394659,
+        "mean_shadow_caster_meshes": 639.0,
+        "mean_visible_triangles": 301099.293768546,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 13203.903489235337,
+        "mean_gpu_frag_invocations": 1922634.8359317002,
+        "mean_point_lights": 17.032640949554896,
+        "mean_enemies": 36.0,
+        "mean_debris": 0.0,
+        "mean_decals": 0.032640949554896145,
+        "mean_vfx_particles": 0.456973293768546,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.001016659242761687,
+          "p95_gpu_ms": 0.00112,
+          "mean_cpu_ms": 0.0014378997772828493
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003051907943578321,
+          "p95_gpu_ms": 0.00324,
+          "mean_cpu_ms": 0.0011090794357832214
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13762607275426864,
+          "p95_gpu_ms": 0.14684,
+          "mean_cpu_ms": 0.027827869339272417
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.033514328136599804,
+          "p95_gpu_ms": 0.036,
+          "mean_cpu_ms": 0.006369500371195242
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.0039140311804009,
+          "p95_gpu_ms": 0.00416,
+          "mean_cpu_ms": 0.0011572694877505579
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.2000892650334077,
+          "p95_gpu_ms": 0.21668,
+          "mean_cpu_ms": 0.004234578322197478
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.005049235337787692,
+          "p95_gpu_ms": 0.00548,
+          "mean_cpu_ms": 0.0037969027468448377
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0008716852264291034,
+          "p95_gpu_ms": 0.00092,
+          "mean_cpu_ms": 0.0004518797327394195
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0021599999999999684,
+          "p95_gpu_ms": 0.00216,
+          "mean_cpu_ms": 0.001061999999999973
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.057455441722345936,
+          "p95_gpu_ms": 0.0594,
+          "mean_cpu_ms": 0.0014490430586488504
+        },
+        "ui": {
+          "mean_gpu_ms": 0.005251551596139571,
+          "p95_gpu_ms": 0.00568,
+          "mean_cpu_ms": 0.007289148478099485
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.00289885671863401,
+          "p95_gpu_ms": 0.00308,
+          "mean_cpu_ms": 0.0012143556050482546
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01803150705270975,
+          "p95_gpu_ms": 0.01848,
+          "mean_cpu_ms": 0.0012551046770601345
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6536.170749814402,
+        "mean_alloc_kb_per_frame": 3793.088143646761,
+        "mean_rss_mb": 886.1927740170623,
+        "peak_rss_mb": 887.015625,
+        "mean_vram_mb": 2187.8515625,
+        "peak_vram_mb": 2187.8515625,
+        "vram_delta_mb": 370.203125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "09c_map_skybridge_citadel",
+      "label": "Most Expensive Scene: Act II Skybridge Citadel (36 Enemies)",
+      "frames": 1304,
+      "duration_secs": 3.501176713500172,
+      "avg_fps": 372.4462107187884,
+      "low_1pct_fps": 299.6274298827234,
+      "low_0_1pct_fps": 265.42352932306534,
+      "mean_frame_ms": 2.684951467408107,
+      "median_frame_ms": 2.6695861015468836,
+      "p95_frame_ms": 2.9073581099510193,
+      "p99_frame_ms": 3.133568912744522,
+      "p99_9_frame_ms": 3.7111560814082623,
+      "max_frame_ms": 3.8239709101617336,
+      "warmup_max_ms": 16.823500394821167,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 11.488704,
+      "mean_cpu_main_ms": 1.660432426380368,
+      "p95_cpu_main_ms": 2.5132589999999997,
+      "mean_gpu_ms": 0.4606761963190182,
+      "p95_gpu_ms": 0.49527999999999994,
+      "mean_render_cpu_ms": 0.05856559662576685,
+      "main_thread_util_pct": 23.41947953829891,
+      "process_cpu_util_pct": 345.0089180764034,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.22780057975460127,
+        "post_update_total": 0.42971196779141185,
+        "sim_ai": 0.025851841257668703,
+        "sim_cleanup": 0.054525730061349684,
+        "sim_combat": 0.010693194018404904,
+        "sim_input": 0.0011484309815950908,
+        "sim_kinetic_damage": 0.034059665644171795,
+        "sim_movement": 0.004410574386503067,
+        "transform_propagate": 0.43491622469325153,
+        "update_total": 0.4771024087423316
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.02609562500000007,
+        "mean_narrow_phase_ms": 0.0683022400306749,
+        "mean_solver_ms": 0.12675841487730097,
+        "mean_swept_ccd_ms": 0.03346696395705518,
+        "mean_total_physics_ms": 0.22115627990797593,
+        "mean_contacts": 47.37193251533742,
+        "mean_contact_constraints": 31.023006134969325
+      },
+      "render_stats": {
+        "mean_total_entities": 2968.3742331288345,
+        "mean_total_meshes": 839.1472392638037,
+        "mean_visible_meshes": 742.1717791411043,
+        "mean_shadow_caster_meshes": 597.1441717791411,
+        "mean_visible_triangles": 279930.44171779143,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 15984.125766871166,
+        "mean_gpu_frag_invocations": 2129361.9409509203,
+        "mean_point_lights": 13.340490797546012,
+        "mean_enemies": 32.88957055214724,
+        "mean_debris": 47.91411042944785,
+        "mean_decals": 4.858895705521473,
+        "mean_vfx_particles": 45.69631901840491,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0010665644171779045,
+          "p95_gpu_ms": 0.00112,
+          "mean_cpu_ms": 0.0014444509202453971
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003136809815950896,
+          "p95_gpu_ms": 0.00324,
+          "mean_cpu_ms": 0.0011105513803680988
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.14173407975460156,
+          "p95_gpu_ms": 0.14584,
+          "mean_cpu_ms": 0.02777341564417177
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.03560506134969327,
+          "p95_gpu_ms": 0.0372,
+          "mean_cpu_ms": 0.006297572852760747
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004089141104294447,
+          "p95_gpu_ms": 0.00424,
+          "mean_cpu_ms": 0.0011124309815950916
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.1594315030674848,
+          "p95_gpu_ms": 0.1982,
+          "mean_cpu_ms": 0.004247906441717787
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.031202975460122642,
+          "p95_gpu_ms": 0.03488,
+          "mean_cpu_ms": 0.003811437883435582
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0009196012269938773,
+          "p95_gpu_ms": 0.00096,
+          "mean_cpu_ms": 0.00047457131901840514
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0018800000000000184,
+          "p95_gpu_ms": 0.00188,
+          "mean_cpu_ms": 0.0010520000000000327
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05485950920245387,
+          "p95_gpu_ms": 0.05668,
+          "mean_cpu_ms": 0.0014452990797545996
+        },
+        "ui": {
+          "mean_gpu_ms": 0.00606042944785272,
+          "p95_gpu_ms": 0.00676,
+          "mean_cpu_ms": 0.0073307354294478485
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0030492331288343934,
+          "p95_gpu_ms": 0.00312,
+          "mean_cpu_ms": 0.001239797546012271
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.017641288343558412,
+          "p95_gpu_ms": 0.018,
+          "mean_cpu_ms": 0.0012254271472392684
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6696.73236196319,
+        "mean_alloc_kb_per_frame": 3919.5482237646183,
+        "mean_rss_mb": 887.015625,
+        "peak_rss_mb": 887.015625,
+        "mean_vram_mb": 2190.47790452454,
+        "peak_vram_mb": 2190.66796875,
+        "vram_delta_mb": 373.01953125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "09d_map_pillar_colosseum",
+      "label": "Most Expensive Scene: Act III Pillar Colosseum (36 Enemies)",
+      "frames": 1294,
+      "duration_secs": 3.5027340627275407,
+      "avg_fps": 369.4257048427982,
+      "low_1pct_fps": 248.6375943136757,
+      "low_0_1pct_fps": 215.11256112160694,
+      "mean_frame_ms": 2.7069042215823345,
+      "median_frame_ms": 2.678954042494297,
+      "p95_frame_ms": 3.177451901137829,
+      "p99_frame_ms": 3.626676043495536,
+      "p99_9_frame_ms": 4.318690858781338,
+      "max_frame_ms": 4.97876713052392,
+      "warmup_max_ms": 18.836306408047676,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 11.632157000000001,
+      "mean_cpu_main_ms": 1.5945227897990735,
+      "p95_cpu_main_ms": 2.3506590000000003,
+      "mean_gpu_ms": 0.6140726120556416,
+      "p95_gpu_ms": 0.6468,
+      "mean_render_cpu_ms": 0.058160748840803814,
+      "main_thread_util_pct": 23.131000694174467,
+      "process_cpu_util_pct": 337.2557014792598,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.23982717542503856,
+        "post_update_total": 0.4389016437403393,
+        "sim_ai": 0.028568051777434295,
+        "sim_cleanup": 0.054536717156105106,
+        "sim_combat": 0.011486476816074192,
+        "sim_input": 0.0011133029366306025,
+        "sim_kinetic_damage": 0.034778663833075735,
+        "sim_movement": 0.0044149064914992256,
+        "transform_propagate": 0.443295675425038,
+        "update_total": 0.47649025656877864
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.02085018933539408,
+        "mean_narrow_phase_ms": 0.08285236398763521,
+        "mean_solver_ms": 0.09823446599690869,
+        "mean_swept_ccd_ms": 0.02113754714064917,
+        "mean_total_physics_ms": 0.20193701931993796,
+        "mean_contacts": 70.37635239567233,
+        "mean_contact_constraints": 25.971406491499227
+      },
+      "render_stats": {
+        "mean_total_entities": 2936.358024691358,
+        "mean_total_meshes": 747.104938271605,
+        "mean_visible_meshes": 692.675925925926,
+        "mean_shadow_caster_meshes": 631.0123456790124,
+        "mean_visible_triangles": 278289.1296296296,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 13369.289026275115,
+        "mean_gpu_frag_invocations": 1793850.3848531684,
+        "mean_point_lights": 12.080246913580247,
+        "mean_enemies": 36.0,
+        "mean_debris": 0.3271604938271605,
+        "mean_decals": 0.033950617283950615,
+        "mean_vfx_particles": 0.8641975308641975,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0011234621329211554,
+          "p95_gpu_ms": 0.00132,
+          "mean_cpu_ms": 0.0014158400309119044
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.003030510046367838,
+          "p95_gpu_ms": 0.00324,
+          "mean_cpu_ms": 0.0011180154559505392
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.13876417310664563,
+          "p95_gpu_ms": 0.14248,
+          "mean_cpu_ms": 0.02759360973724886
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.040313292117465364,
+          "p95_gpu_ms": 0.04212,
+          "mean_cpu_ms": 0.006404194744976807
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004005873261205536,
+          "p95_gpu_ms": 0.00412,
+          "mean_cpu_ms": 0.0011207194744976814
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.3346355795981452,
+          "p95_gpu_ms": 0.35608,
+          "mean_cpu_ms": 0.00434499072642968
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.004952704791344688,
+          "p95_gpu_ms": 0.00592,
+          "mean_cpu_ms": 0.0036699173106646017
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0008999690880989303,
+          "p95_gpu_ms": 0.00092,
+          "mean_cpu_ms": 0.00043936089644513196
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.0021599999999999697,
+          "p95_gpu_ms": 0.00216,
+          "mean_cpu_ms": 0.0008219999999999976
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05761928902627511,
+          "p95_gpu_ms": 0.0592,
+          "mean_cpu_ms": 0.0014642944358578061
+        },
+        "ui": {
+          "mean_gpu_ms": 0.005583678516228785,
+          "p95_gpu_ms": 0.00596,
+          "mean_cpu_ms": 0.0072689907264296754
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0029617001545595052,
+          "p95_gpu_ms": 0.00304,
+          "mean_cpu_ms": 0.0012875741885625988
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01802238021638329,
+          "p95_gpu_ms": 0.01836,
+          "mean_cpu_ms": 0.00121124111282844
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6545.0950540958265,
+        "mean_alloc_kb_per_frame": 3917.9263291513716,
+        "mean_rss_mb": 873.9941285686729,
+        "peak_rss_mb": 874.4453125,
+        "mean_vram_mb": 2198.875446084105,
+        "peak_vram_mb": 2207.6796875,
+        "vram_delta_mb": 390.03125
+      },
+      "nan_count": 0,
+      "notes": []
+    },
+    {
+      "id": "10_extended_restarts",
+      "label": "Extended Gameplay & Repeated Run Restarts (6 Runs + 3 Acts)",
+      "frames": 1948,
+      "duration_secs": 5.107619769172743,
+      "avg_fps": 381.3909586138806,
+      "low_1pct_fps": 204.76946549069964,
+      "low_0_1pct_fps": 139.7179976823877,
+      "mean_frame_ms": 2.6219814010127016,
+      "median_frame_ms": 2.5809078942984343,
+      "p95_frame_ms": 2.845992101356387,
+      "p99_frame_ms": 3.158054081723094,
+      "p99_9_frame_ms": 6.508144084364176,
+      "max_frame_ms": 7.677929010242224,
+      "warmup_max_ms": 7.114065811038017,
+      "stutter_frames_gt_20ms": 0,
+      "stutter_frames_gt_50ms": 0,
+      "map_transition_ms": 5.3997554,
+      "mean_cpu_main_ms": 1.4705524702258719,
+      "p95_cpu_main_ms": 2.229309,
+      "mean_gpu_ms": 0.47936437371663254,
+      "p95_gpu_ms": 0.61324,
+      "mean_render_cpu_ms": 0.05883416889117048,
+      "main_thread_util_pct": 24.860134563320035,
+      "process_cpu_util_pct": 323.96474568735954,
+      "ecs_breakdown_ms": {
+        "animation_systems": 0.19416743069815212,
+        "post_update_total": 0.3586483116016438,
+        "sim_ai": 0.02848643275154005,
+        "sim_cleanup": 0.052694801334702286,
+        "sim_combat": 0.012862719199178642,
+        "sim_input": 0.0010870718685831624,
+        "sim_kinetic_damage": 0.03417063603696099,
+        "sim_movement": 0.0053984532854209465,
+        "transform_propagate": 0.3629527766940454,
+        "update_total": 0.4654065595482536
+      },
+      "physics_breakdown": {
+        "mean_broad_phase_ms": 0.02056375051334707,
+        "mean_narrow_phase_ms": 0.053672904004107014,
+        "mean_solver_ms": 0.09582305800821354,
+        "mean_swept_ccd_ms": 0.0140236719712525,
+        "mean_total_physics_ms": 0.17005971252566762,
+        "mean_contacts": 43.59394250513347,
+        "mean_contact_constraints": 25.42864476386037
+      },
+      "render_stats": {
+        "mean_total_entities": 2208.7802874743325,
+        "mean_total_meshes": 518.8213552361397,
+        "mean_visible_meshes": 490.96509240246405,
+        "mean_shadow_caster_meshes": 423.8829568788501,
+        "mean_visible_triangles": 258726.69609856262,
+        "mean_gpu_primitives": 0.0,
+        "mean_gpu_vert_invocations": 10019.70020533881,
+        "mean_gpu_frag_invocations": 1583118.8690965092,
+        "mean_point_lights": 11.650924024640657,
+        "mean_enemies": 20.523613963039015,
+        "mean_debris": 2.3880903490759753,
+        "mean_decals": 0.17659137577002054,
+        "mean_vfx_particles": 6.546201232032854,
+        "mean_ragdolls": 0.0
+      },
+      "render_passes": {
+        "auxiliary_views": {
+          "mean_gpu_ms": 0.0011551950718686225,
+          "p95_gpu_ms": 0.00124,
+          "mean_cpu_ms": 0.0012911427104722796
+        },
+        "bin_unpacking": {
+          "mean_gpu_ms": 0.0033217043121149784,
+          "p95_gpu_ms": 0.00364,
+          "mean_cpu_ms": 0.0011149579055441477
+        },
+        "bloom": {
+          "mean_gpu_ms": 0.15264675564681732,
+          "p95_gpu_ms": 0.16444,
+          "mean_cpu_ms": 0.028168933778234106
+        },
+        "clustering": {
+          "mean_gpu_ms": 0.03806457905544131,
+          "p95_gpu_ms": 0.04124,
+          "mean_cpu_ms": 0.006309058008213549
+        },
+        "early_mesh_preprocessing": {
+          "mean_gpu_ms": 0.004392217659137596,
+          "p95_gpu_ms": 0.00468,
+          "mean_cpu_ms": 0.0011442412731006142
+        },
+        "main_opaque_pass_3d": {
+          "mean_gpu_ms": 0.1814554620123202,
+          "p95_gpu_ms": 0.32752,
+          "mean_cpu_ms": 0.004255539014373711
+        },
+        "main_transparent_pass_3d": {
+          "mean_gpu_ms": 0.0076424845995893215,
+          "p95_gpu_ms": 0.01436,
+          "mean_cpu_ms": 0.00394755030800821
+        },
+        "per_view_shadow_pass": {
+          "mean_gpu_ms": 0.0009803696098562187,
+          "p95_gpu_ms": 0.00108,
+          "mean_cpu_ms": 0.00044213552361396335
+        },
+        "sparse buffer updates": {
+          "mean_gpu_ms": 0.002424229979466128,
+          "p95_gpu_ms": 0.00268,
+          "mean_cpu_ms": 0.0011158280287474403
+        },
+        "tonemapping": {
+          "mean_gpu_ms": 0.05954016427104728,
+          "p95_gpu_ms": 0.06168,
+          "mean_cpu_ms": 0.0014284245379876808
+        },
+        "ui": {
+          "mean_gpu_ms": 0.0059527720739219895,
+          "p95_gpu_ms": 0.00648,
+          "mean_cpu_ms": 0.007157753593429151
+        },
+        "uniform_allocation": {
+          "mean_gpu_ms": 0.0032207186858316506,
+          "p95_gpu_ms": 0.00344,
+          "mean_cpu_ms": 0.001261073408624229
+        },
+        "upscaling": {
+          "mean_gpu_ms": 0.01856772073921965,
+          "p95_gpu_ms": 0.01908,
+          "mean_cpu_ms": 0.0011975308008213546
+        }
+      },
+      "memory": {
+        "alloc_tracking_enabled": true,
+        "mean_allocs_per_frame": 6748.817761806981,
+        "mean_alloc_kb_per_frame": 4011.2122389149126,
+        "mean_rss_mb": 875.4811585600617,
+        "peak_rss_mb": 875.8046875,
+        "mean_vram_mb": 2208.142983187885,
+        "peak_vram_mb": 2210.5,
+        "vram_delta_mb": 392.8515625
+      },
+      "nan_count": 0,
+      "notes": [
+        "6 restarts + 3 acts: rss 874.4->875.8 MB (delta +1.4 MB), vram 2207.7->2210.5 MB (delta +2.8 MB), mean_transition=5.4ms, leaked_entities=1"
+      ]
+    }
+  ]
+}
