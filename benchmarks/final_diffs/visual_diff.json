@@ -1,0 +1,42 @@
+{
+  "06_glory_kill_mid.png": {
+    "mae": 41.591,
+    "rmse": 54.945,
+    "psnr_db": 13.33,
+    "ssim": 0.3277,
+    "pct_px_gt_8": 92.37,
+    "pct_px_gt_24": 73.038
+  },
+  "09a_map_sunken_foundry.png": {
+    "mae": 11.015,
+    "rmse": 31.332,
+    "psnr_db": 18.21,
+    "ssim": 0.8679,
+    "pct_px_gt_8": 17.422,
+    "pct_px_gt_24": 14.303
+  },
+  "09b_map_twin_crater_yard.png": {
+    "mae": 12.154,
+    "rmse": 34.174,
+    "psnr_db": 17.46,
+    "ssim": 0.8422,
+    "pct_px_gt_8": 18.608,
+    "pct_px_gt_24": 15.024
+  },
+  "09c_map_skybridge_citadel.png": {
+    "mae": 12.992,
+    "rmse": 35.589,
+    "psnr_db": 17.1,
+    "ssim": 0.8561,
+    "pct_px_gt_8": 21.071,
+    "pct_px_gt_24": 16.114
+  },
+  "09d_map_pillar_colosseum.png": {
+    "mae": 12.312,
+    "rmse": 33.906,
+    "psnr_db": 17.53,
+    "ssim": 0.8366,
+    "pct_px_gt_8": 20.072,
+    "pct_px_gt_24": 15.177
+  }
+}
