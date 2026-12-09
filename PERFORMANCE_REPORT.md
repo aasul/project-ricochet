@@ -228,3 +228,78 @@ Identical camera positions at native `1600×900` (`High` preset) were captured f
 
 ---
 
+## 9. Gameplay & Correctness Regression Verification
+
+All automated correctness suites pass with **zero warnings, zero leaks, zero NaNs, and zero clip fallbacks**:
+
+1. **Unit Test Suite (`cargo test --locked --offline`)**: **20/20 PASS** (animation event cursors, two-bone IK, arm-chain alignment, Hermite approaches, socket anchors, all 14 staged execution pairs, zero B0001 ECS conflicts, manifest parsing, UI widgets).
+2. **Clippy Lint Audit (`-D warnings`)**: **0 warnings** across all three feature configurations:
+   - Default `dev` (`cargo clippy --locked --offline -- -D warnings`)
+   - Shipping release (`cargo clippy --no-default-features --locked --offline -- -D warnings`)
+   - Allocation-instrumented (`cargo clippy --no-default-features --features perf_alloc --locked --offline -- -D warnings`)
+3. **17-Gate Live Verification Suite (`--verify`)**: **17/17 PASS**:
+   - Gate 1: Asset & Audio Integrity (`86/86` GLBs, `0` fallbacks, `67/67` SFX, `7/7` music)
+   - Gate 2: Anti-Tunneling (`shattered=true, any_nan=false`)
+   - Gate 3: Domino Chain Propagation (`chain_kills_gained=3, max_chain=7`)
+   - Gate 4: Memory & Debris Cap (`40` bursts, `peak=150/150`)
+   - Gate 5: Upgrade Simulation Effect
+   - Gate 6: Pause/Hit-Stop Non-Deadlock & Teardown (`leaked_prev_entities=0`)
+   - Gate 7: 150-Enemy 3s Stress Test (`dev` build: `mean=3.62–6.13 ms, any_nan=false`)
+   - Gate 8: Lootbox & Quest Lifecycle (`leaked_entities=0`)
+   - Gate 9: Glory Kill & Gore Gib Lifecycle (`vm_clip=true, swarmer_clip=true, brute_clip=true, leaked=0`)
+   - Gate 10: Roguelike Expansion Lifecycle (`boss_p2=true, boss_gk=true, leaked=0`)
+   - Gate 11: Procedural Megamaps, 5s Drop & Synergies (`zero_leaks=true, any_nan=false`)
+   - Gate 12: Pin-Down Struggle & Counter Lifecycle (`150` pin clips, `0` fallbacks, `leaked=0`)
+   - Gate 13: Smooth Player Traversal — Deck Seams & Ramps (`snaps=0, any_nan=false`)
+   - Gate 14: Roster, 3 Mods, 48 Upgrades, 14 Meta, Codex Persistence
+   - Gate 15: Splitter/Phaser GK & CryoArchon/ApexColossus Bosses (`leaked=0`)
+   - Gate 16: 3-Act Biomes, Forge/Scrap Economy & Hazards (`forge_purchase=true, zero_leaks=true`)
+   - Gate 17: Milestone Overhaul (`4` Maps, `rc_*` Anims, `SOCKET_*`, `staged_gk=true, cleared=true, leaked=0`)
+4. **30-Second Live Combat Showcase (`--showcase=director --instant --exit-on-complete`)**: **EXIT 0**, smooth combat, 0 NaNs.
+
+---
+
+## 10. Ranked Remaining Bottlenecks & Diminishing Returns
+
+Based on measured timings in `benchmarks/final_high_alloc.json` (150-enemy worst case `03_large_encounter`, total CPU main 2.08 ms, GPU 0.66 ms):
+
+1. **Bevy Transform Hierarchy Propagation (`TransformSystems::Propagate`: 0.721 ms in 150-enemy horde; 0.329–0.439 ms in normal/map scenes)** — Already reduced **-38.7%** via offscreen `AnimationGraphHandle` detachment. Further reduction would require replacing Bevy's hierarchical skinned-rig entity trees with a custom flat GPU matrix-palette skinning pipeline, carrying high architectural complexity and risk to socket/IK Glory Kill parity.
+2. **Bevy Engine Per-Frame Allocations (~6,470–6,990 allocs/frame, ~3.3–4.1 MB/frame)** — Reduced **-12% to -22%** in byte volume; remaining ~6,400 small allocations/frame occur almost entirely inside Bevy's own `Extract`, `wgpu`/render-graph command encoding, and UI layout internals (present identically in `01_empty_traversal` with 0 enemies at 6,474 allocs/frame).
+3. **Skinned Animation Evaluation (`AnimationSystems`: 0.389 ms in 150-enemy horde; 0.14–0.24 ms in normal scenes)** — Already reduced **-33.6%** via conservative offscreen detachment while keeping nearby/visible enemies and Glory Kills at 100% fidelity.
+4. **Avian 3D Physics Solver (`0.297 ms` solver / `0.419 ms` total in 150-enemy horde; `0.126–0.258 ms` in normal/chain scenes)** — Already reduced **-34% to -55%** on chain reactions/CCD; preserving 60 Hz physics accuracy and zero tunneling prevents further aggressive solver shortcutting.
+5. **GPU `main_opaque_pass_3d` (0.233 ms) + `bloom` (0.192 ms)** — On desktop discrete GPUs this is <0.5 ms total; on low-end integrated GPUs, disabling Bloom (`Low` preset) and using optional `render_scale_pct` (67%–75%) directly targets these two passes.
+
+**Assessment:** Further major optimizations would require invasive custom renderer/skinning rewrites with steep maintenance and regression risk relative to diminishing gains.
+
+---
+
+## 11. Known Limitations & Evidence-Backed Hardware Specifications
+
+### Known Limitations
+- **Untested Low-End Hardware**: Physical testing was performed solely on AMD Ryzen 7 5700X + AMD Radeon RX 9060 XT + 32 GB RAM. Real-world validation on an Intel N150 / 8 GB RAM / integrated GPU system should be executed when that hardware is accessible.
+- **First-Frame Pipeline Compile**: Entering `GameState::Playing` for the very first time in a process incurs a single ~35 ms Vulkan pipeline compilation spike on `01_empty_traversal` warmup despite the `MenuBackdrop` prewarm cluster (subsequent maps and restarts incur **0** shader stutters).
+- **Audio Assets in RAM**: The 7 OGG/Vorbis music tracks + 67 WAV SFX remain decoded/resident in memory (~150–200 MB of the ~814 MB shipping RSS); streaming music tracks from disk would further reduce RAM if sub-600 MB footprint is ever needed.
+- **Uncompressed GLB Textures**: Embedded map PBR normal/roughness/albedo textures remain RGBA8 on GPU (though deduplicated **603 → 24** and CPU copies freed via `RENDER_WORLD`). Converting offline map textures to KTX2/Basis Universal BC7/ASTC would further shrink VRAM on 2 GB shared-memory iGPUs.
+
+### Recommended Hardware Specifications
+
+| Tier | CPU | GPU | RAM | Expected Experience | Basis |
+|---|---|---|---|---|---|
+| **Minimum (Projected — Not Physically Tested)** | 4-core modern low-power x86-64 (e.g., Intel N150 / Ryzen 3 3200U) | Integrated Vulkan 1.2+ GPU (Intel UHD / Vega 3, ≥2 GB shared VRAM) | 8 GB | 1280×720 or 1600×900 @ 60 FPS on `Low` preset (or `Medium` + 75% Render Scale) | *Analytical projection*: `Low` shipping footprint is **820 MB RAM / 1,807 MB VRAM**, **193–698 visible meshes** (-81% to -90% draw calls), **-17% to -73% fragments**, and **1.15–1.94 ms** CPU on Zen 3 (~3.5–6 ms projected on N150, well within 16.6 ms). |
+| **Recommended (60–144 FPS `High`, 1080p)** | 6-core x86-64 (Ryzen 5 3600 / Core i5-10400 or better) | Dedicated Vulkan 1.2+ GPU (GTX 1650 / RX 6400 / Arc A380, ≥4 GB VRAM) | 8–16 GB | 1920×1080 @ 100–144+ FPS on `High` | Grounded in measured `High` peak RSS **814–870 MB**, VRAM **~2.0–2.1 GB**, **400–746 visible meshes**, and **0.53–0.66 ms** GPU on RX 9060 XT. |
+| **Tested Reference Host** | AMD Ryzen 7 5700X (8C/16T) | AMD Radeon RX 9060 XT (16 GB) | 32 GB | **337–439 FPS** (`High`, 1600×900) / **382–483 FPS** (`Low`, 1600×900) | **Directly measured** across all 13 scenarios. |
+
+---
+
+## 12. Raw Machine-Readable Artifacts
+
+All raw JSON benchmark reports, reference screenshots, and visual diff artifacts are preserved locally in [`benchmarks/`](benchmarks/):
+
+- [`benchmarks/baseline_high.json`](benchmarks/baseline_high.json) — Unmodified baseline (`High`, `perf_alloc`, 1600×900)
+- [`benchmarks/wave1_high.json`](benchmarks/wave1_high.json) through [`benchmarks/wave5_high.json`](benchmarks/wave5_high.json) — Per-wave incremental benchmarks
+- [`benchmarks/wave5_low.json`](benchmarks/wave5_low.json) — Wave 5 optional `Low` scalability benchmark
+- [`benchmarks/build_thin_shipping.json`](benchmarks/build_thin_shipping.json) — Unstripped shipping `lto = "thin"` profile comparison
+- [`benchmarks/final_high_alloc.json`](benchmarks/final_high_alloc.json) — Final equivalent-quality (`High`, `perf_alloc`) benchmark
+- [`benchmarks/final_high_shipping.json`](benchmarks/final_high_shipping.json) — Final stripped shipping (`High`, no `perf_alloc`) benchmark
+- [`benchmarks/final_low_shipping.json`](benchmarks/final_low_shipping.json) — Final stripped shipping optional `Low` scalability benchmark
+- [`benchmarks/baseline_shots/`](benchmarks/baseline_shots/), [`benchmarks/final_shots/`](benchmarks/final_shots/), [`benchmarks/final_diffs/`](benchmarks/final_diffs/) — Visual regression reference captures & diff maps
