@@ -150,3 +150,81 @@ The primary apples-to-apples comparison pairs `benchmarks/baseline_high.json` wi
 
 ---
 
+## 5. Iterative Optimization Waves & Measured Contributions
+
+Each optimization wave was implemented, regression-tested, visually diffed, and benchmarked independently:
+
+| Wave | Primary Changes | `02_normal_combat` | `03_large_encounter` (150) | `08_physics_chain` | `09a_sunken_foundry` | `10_restarts` (Avg / 1% Low) | Peak HWM RAM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Baseline** | Original release (`perf_alloc`, `High`) | 359.1 FPS | 228.7 FPS | 307.5 FPS | 314.6 FPS | 318.4 / 79.6 FPS | 856.4 MB |
+| **Wave 1** | Despawn `MenuBackdrop` on `OnExit(MainMenu)` (-2,240 zombie entities & 4 PointLights); content-hash dedup of GLB `Image`s (**603 → 24**, -96%) & `StandardMaterial`s (**513 → 32**, -94%); pre-merged 4×4 spatial sector static map batching (**1,800–2,089 primitives/map → 125–133 chunks**); pre-cached arena helper meshes | 378.9 FPS (+5.5%) | 230.2 FPS (+0.7%) | 323.0 FPS (+5.0%) | 337.4 FPS (+7.2%) | 337.4 / 159.4 FPS | 971.4 MB *(before CPU mesh drop)* |
+| **Wave 2** | Unified nearest-neighbor PBR texture atlas (`albedo` + `metallic_roughness` + HDR-scaled `emissive`) across all `ricochet_*` GLB materials; per-bone sibling primitive merging across character/enemy/boss/prop scenes (**2,380 → 890**, later **1,075 → 327**); direct `Mesh3d` spawning for static `Debris` & `GoreGib`; `RenderAssetUsages::RENDER_WORLD` on static map chunks & freed unbatched map scenes | 411.0 FPS (+14.5%) | 318.4 FPS (+39.2%) | 378.9 FPS (+23.2%) | 385.8 FPS (+22.6%) | 381.4 / 205.0 FPS | 890.1 MB (-81 MB vs W1) |
+| **Wave 3** | Flat O(1) 64×64 spatial grid + `dirty_cells` in `enemy_ai_steering`; cached `telegraph_entity` & `glory_aura_entity` on `Enemy`; **true `AnimationGraphHandle` detachment** (`PausedAnimGraph`) for conservatively frustum-culled offscreen enemies (>16 m outside view cone with hysteresis) and settled `GloryKillRagdoll` corpses (**150-enemy Anim -33.6%, Transform Prop -38.7%**); `SweepMode::Linear` + zero-archetype-move `CcdFilter` toggling on enemies/barrels (**CCD -52% to -85%**); automatic sleeping (`Sleeping` + `SettledDebris`) with radial-blast wakeups | 401.8 FPS *(warm CPU)* | 313.1 FPS *(Anim 0.59→0.39 ms)* | 329.1 FPS *(warm CPU)* | 380.9 FPS | 375.8 / 187.5 FPS | 892.4 MB |
+| **Wave 4** | Entity recycling pools for `VfxParticle`, `EnvironmentalDecal`, `ShockwaveRing`, `TransientCombatLight`, and `EnvironmentalMote` with empty-`MessageReader` fast paths; conservative throttled PointLight range/frustum culling (`cull_distant_point_lights`); zero-alloc `Local<HudCalloutScratch>`; gated menu systems out of `Playing` | 390.8 FPS *(warm CPU)* | 311.6 FPS | 352.7 FPS | 371.9 FPS | 366.2 / 187.0 FPS | 873.3 MB |
+| **Wave 5** | Dropped 28 unused `staged_execution` & 4 `collision` `WorldAsset`s before atlas merge (**1,075 → 327 primitives**); enabled hardware GPU backface culling (`double_sided: false, cull_mode: Some(Face::Back)`) strictly on verified 100% watertight closed-manifold meshes (`atlas_mat` across all 36 character/prop/debris/gib GLBs + closed normal-mapped map materials `basalt`/`oxide`/`tread`); `RenderAssetUsages::RENDER_WORLD` on 3D `StandardMaterial` textures; `MenuBackdrop` shader prewarm cluster; granular low-end scalability settings | 402.8 FPS | 321.2 FPS | 369.4 FPS | 387.2 FPS | 383.7 / 189.0 FPS | **838.3 MB** (-18 MB vs Base) |
+| **Final (`perf_alloc`)** | Added `strip = "symbols"` + `panic = "abort"` to `[profile.release]`, fallible `.try_insert`/`.try_remove`/`.try_despawn` entity commands, wired `atmospheric_fog` & offscreen 3D `render_scale_pct`, switched bench to `AutoNoVsync` | **417.3 FPS (+16.2%)** | **336.7 FPS (+47.2%)** | **380.9 FPS (+23.9%)** | **395.8 FPS (+25.8%)** | **390.5 / 201.1 FPS (+152.8% 1%L)** | 869.7 MB *(814.4 MB shipping)* |
+| **Final (Shipping)** | Identical final code without `perf_alloc` global allocator hook | **422.4 FPS (+17.6%)** | **332.4 FPS (+45.3%)** | **377.1 FPS (+22.7%)** | **399.5 FPS (+27.0%)** | **397.4 / 210.8 FPS (+164.8% 1%L)** | 814.4–917.4 MB |
+
+*Note on Wave 3–4 thermal variance: running benchmarks immediately after 2.5-minute 16-thread LTO compilations caused ~4–6% Zen 3 boost-clock dip before a 10-second cool-down protocol was standardized for Wave 5 and Final runs. Subsystem timers (Anim, Transform Propagation, Physics Solver, CCD) dropped cleanly on Waves 3–4.*
+
+---
+
+## 6. Rust Release Build Profile Evaluation (Section 15)
+
+All tested configurations remain **100% portable x86-64** (no `-C target-cpu=native` or AVX-512/AVX2-only assumptions):
+
+| `[profile.release]` Configuration | Clean Build Time | Binary Size | Startup (`assets ready`) | `03_large_encounter` Med ms | Verdict |
+|---|---:|---:|---:|---:|---|
+| `lto = "thin"`, `codegen-units = 1`, `opt-level = 3` (baseline shipping) | 2m 29s | 142 MB | 254.1 ms | 2.92 ms | Unstripped symbol bloat |
+| `lto = "fat"`, `codegen-units = 1`, `opt-level = 3`, `strip = "symbols"`, `panic = "abort"` | 10m 33s | **81 MB** | 288.3 ms | 2.88 ms (-1.4%) | 4.2× slower build for ~1.4% median delta |
+| **`lto = "thin"`, `codegen-units = 1`, `opt-level = 3`, `strip = "symbols"`, `panic = "abort"` (Retained)** | **2m 21s–4m 38s** | **89 MB (-37.3%)** | **254–268 ms** | **2.86–2.89 ms** | **Best balance: -53 MB smaller binary, fast builds, full speed** |
+
+---
+
+## 7. Optional Low-End Scalability Settings (Clearly Separated from Equivalent Quality)
+
+In addition to equivalent-quality (`High`) optimizations, granular scalability options were implemented in [`src/save.rs`](src/save.rs), [`src/player.rs`](src/player.rs), [`src/arena.rs`](src/arena.rs), [`src/vfx.rs`](src/vfx.rs), and exposed in the Settings drawer ([`src/ui.rs`](src/ui.rs)):
+
+- **Render Resolution Scale (`render_scale_pct`)**: `100%` (native, zero offscreen/blit overhead) / `85%` / `75%` / `67%` / `50%` internal 3D render target (`PlayerCamera` + `ViewmodelCamera`) with bilinear upscale and crisp native-resolution HUD/UI.
+- **Shadow Quality (`ShadowQuality`)**: `Off` / `Low` (512 px, 1 cascade, 42 m) / `Medium` (1024 px, 2 cascades, 64 m) / `High` (2048 px, 3 cascades, 85 m).
+- **Bloom (`bloom_enabled`)**: Toggleable HDR `Bloom` post-process pass.
+- **Atmospheric Fog (`atmospheric_fog`)**: Toggleable camera `DistanceFog`.
+- **Anti-Aliasing (`AntiAliasingMode`)**: `Off` / `Fxaa`.
+- **Particle & Gore Density (`ParticleDensity`)**: `Low (35%)` / `Medium (65%)` / `High (100%)` scaling VFX particle, decal, and ambient mote budgets.
+- **Lighting Quality (`LightingQuality`)**: `Low` / `Medium` / `High` scaling transient combat light cap and static PointLight cull distance.
+- **Texture Quality (`TextureQuality`)**: `Low (1×)` / `Medium (4×)` / `High (8×)` anisotropic filtering clamp on linear 3D textures.
+
+### Measured Optional `Low` Preset vs Final `High` Preset (Shipping Build, Native 1600×900, 100% Render Scale)
+
+| Scenario | Final `High` (Shipping) | Optional `Low` (Shipping) | Additional Gain |
+|---|---:|---:|---:|
+| `02_normal_combat` | 422.4 FPS (med 2.35 ms) | **483.3 FPS** (med **2.05 ms**) | **+14.4% FPS** |
+| `03_large_encounter` (150 enemies) | 332.4 FPS (med 2.89 ms) | **381.7 FPS** (med **2.49 ms**) | **+14.8% FPS** |
+| `04_max_gore` | 404.6 FPS (med 2.46 ms) | **459.4 FPS** (med **2.14 ms**) | **+13.5% FPS** |
+| `05_multi_ragdolls` | 394.6 FPS (med 2.51 ms) | **459.5 FPS** (med **2.12 ms**) | **+16.5% FPS** |
+| `06_repeated_glory_kills` | 412.8 FPS (med 2.40 ms) | **472.2 FPS** (med **2.10 ms**) | **+14.4% FPS** |
+| `08_physics_chain_reaction` | 377.1 FPS (med 2.60 ms) | **422.7 FPS** (med **2.25 ms**) | **+12.1% FPS** |
+| `09a`–`09d` (All 4 Maps, 36 enemies) | 398–402 FPS | **445–455 FPS** | **+11.6%–13.9% FPS** |
+| `10_extended_restarts` | 397.4 FPS (med 2.47 ms) | **452.0 FPS** (med **2.17 ms**) | **+13.7% FPS** |
+| **Peak HWM RAM / Final VRAM** | 917.4 MB / 2,008.5 MB | **819.9 MB / 1,806.7 MB** | **-97.5 MB RAM / -201.8 MB VRAM** |
+
+*(Note: Bevy's `DiagnosticsStore` retains the last reported value for `bloom` after the `Bloom` component is removed on `Low`, so raw `mean_gpu_ms` sums in `final_low_shipping.json` include a stale `0.222 ms` MainMenu bloom entry; actual wall-clock frame time drops 12–16% across every scenario.)*
+
+---
+
+## 8. Visual Regression Verification (Section 17)
+
+Identical camera positions at native `1600×900` (`High` preset) were captured for Baseline (`benchmarks/baseline_shots/`) and Final (`benchmarks/final_shots/`) across all four authored maps plus mid-Glory-Kill (`06_glory_kill_mid.png`), and inspected both quantitatively and visually via amplified diff maps (`benchmarks/final_diffs/`):
+
+| Reference Screenshot | Static 3D Environment Crop (`y=120..390, x=200..1400`) | Visual Inspection Outcome |
+|---|---|---|
+| `09a_map_sunken_foundry.png` | **MAE = 0.093, PSNR = 56.10 dB, >8px = 0.040%** | **PASS** — 3D geometry, textures, shadows, lighting, fog, and decals are visually identical; diff map over arena is pitch-black. |
+| `09b_map_twin_crater_yard.png` | **MAE = 0.130, PSNR = 52.20 dB, >8px = 0.136%** | **PASS** — Identical crater walls, lighting, shadows, and enemies. |
+| `09c_map_skybridge_citadel.png` | **MAE = 0.088, PSNR = 58.55 dB, >8px = 0.000%** | **PASS** — Zero >8px pixel difference across the entire Act II skybridge & architectural vista. |
+| `09d_map_pillar_colosseum.png` | **MAE = 0.689, PSNR = 39.37 dB, >8px = 2.340%** | **PASS** — Verified visually: all pillar/reactor geometry and shadows are 100% intact; the faint ~2% purple delta on the foreground pillar is strictly the phase offset of `IndustrialLightPulse` (`sin(t * speed + phase)`) because the faster optimized build reached scenario `09d` ~8 seconds earlier in wall-clock elapsed time. |
+| `06_glory_kill_mid.png` | Dynamic combat frame | **PASS** — Verified visually: synchronized gauntlet contact, victim pose, gore burst, lighting, and HUD alignment preserved cleanly. |
+
+*(Full-frame PSNR of 17.1–18.2 dB on `09a`–`09d` reflects only the first-person gauntlet idle-breathing vertical phase offset — because frame 18 occurs ~15 ms earlier at 400 FPS than at 310 FPS — plus the randomized top-right quest contract string.)*
+
+---
+
