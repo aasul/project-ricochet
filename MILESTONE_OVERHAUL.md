@@ -94,3 +94,60 @@ Completely stripped from release builds (`--no-default-features`):
 
 ---
 
+## 3. Validation & Regression Testing Report
+
+All tests below were actually executed on the development workstation after the final code changes:
+
+| Suite / Check | Command | Result | Details |
+| --- | --- | --- | --- |
+| Unit Tests | `cargo test --locked --offline` | **PASS (20/20)** | `0.01s`; includes 11 Glory Kill tests, 3 animation tests, 1 manifest test, 3 UI tests, 2 staged/socket tests. |
+| Clippy Lint | `cargo clippy --locked --offline -- -D warnings` | **PASS (0 warnings)** | Zero warnings, zero errors across entire workspace. |
+| Release Build Check | `cargo check --release --no-default-features --locked --offline` | **PASS (0 warnings)** | Confirms `debug_tools.rs` and `verify.rs` strip cleanly in release builds. |
+| 17-Gate Live Verification | `source scripts/game_env.sh && cargo run --locked --offline -- --verify` | **PASS (17/17 Gates)** | Full live GPU/physics/animation/audio/teardown suite on AMD Radeon RX 9060 XT (RADV). |
+| 30s Live Combat Showcase | `source scripts/game_env.sh && cargo run --locked --offline -- --showcase=director --instant --exit-on-complete` | **PASS (exit 0)** | Full 30-second real-time combat run with dashing, grappling, Meteor Slams, parries, Glory Kills, and ragdolls. |
+| Live Visual Inspection | `RICOCHET_CAPTURE_DIR=... --verify` + PNG review | **PASS** | Inspected live rendered frames of all 4 authored maps (`01 / SINK WORKS`, `01 / DUAL SUMP`, `02 / COLD REGISTRY`, `03 / CROWN REACTOR`), gauntlets, enemies, organic blood splatters, and mid-execution staged Glory Kill. |
+| Version Integrity | `grep ^version Cargo.toml` | **PASS** | Remains `version = "0.1.0"`. |
+
+### Live 17-Gate Verification Breakdown
+- **Gate 1 (Asset & Audio Integrity)**: `GLBs=86/86 failed=0 fallbacks=0 | BoundAnimPlayers=14 unbound_err=0 | SFXPack=67/67 ValidWAVs=72/72 | MusicTracks=7/7`
+- **Gate 2 (Anti-Tunneling)**: `shattered=true max_|x|=10.00 max_|z|=78.65 any_nan=false`
+- **Gate 3 (Domino Chain Propagation)**: `chain_kills_gained=3 RunStats.max_chain=6`
+- **Gate 4 (Memory & Debris Cap)**: `bursts=40 peak_debris=150 final_debris=150 cap=150`
+- **Gate 5 (Upgrade Simulation Effect)**: `bounces: 0->2 | max_dash: 2->3 | dash_cd: 1.15s->0.92s`
+- **Gate 6 (Pause/Hit-Stop Non-Deadlock & Teardown)**: `resume_unpaused=true restart_unpaused=true run_id=1->2 leaked_prev_entities=0`
+- **Gate 7 (150-Enemy 3s Stress Test)**: `active_enemies=150 frames=541 mean=5.35ms p99=7.66ms any_nan=false`
+- **Gate 8 (Lootbox & Quest Lifecycle)**: `anim_bound=true opened_on_punch=true quest_reward_drop=true leaked_entities=0 leftover_lootboxes=0`
+- **Gate 9 (Glory Kill & Gore Gib Lifecycle)**: `vm_clip=true swarmer_clip=true brute_clip=true gibs=15 peak_debris=17/150 rewards=true despawned=true leaked=0`
+- **Gate 10 (Roguelike Expansion Lifecycle)**: `anims=true synergy_reroll=true mutators=true boss_p2=true boss_gk=true relic_drop=true leaked=0 bosses=0 relics=0`
+- **Gate 11 (Procedural Megamaps, 5s Drop & Synergies)**: `distinct_seed_layout=true zero_leaks=true synergies_ok=true cleared_bounces=true drop_downward=true any_nan=false`
+- **Gate 12 (Pin-Down Struggle & Counter Lifecycle)**: `clips_150_zero_fallback=true rigs_7_bound=true loop_sync=true gore_sync=true gore_exec=true smash_sync=true smash_break=true leaked=0`
+- **Gate 13 (Smooth Player Traversal — Deck Seams & Ramps)**: `flat_ok=true (seam=true min=21.00 mean=21.00 snaps=0) | ramp_ok=true (top_y=1.28/0.80 min=21.27 snaps=0) any_nan=false`
+- **Gate 14 (Roster, 3 Mods, 48 Upgrades, 14 Meta, Codex Persistence)**: `rigs_5_bound=true finishers_9_ok=true counts_ok=true codex_unlocked=9 serde_roundtrip=true`
+- **Gate 15 (Splitter/Phaser GK & CryoArchon/ApexColossus Bosses)**: `splitter_gk=true phaser_gk=true bosses_bound=true bosses_p2_relics=true leaked=0`
+- **Gate 16 (3-Act Biomes, Forge/Scrap Economy & Hazards)**: `sanctuary_bound=true forge_purchase=true act2_cryo_zero_leaks=true act3_reactor_zero_leaks=true daily_seed_ok=true`
+- **Gate 17 (Milestone Overhaul)**: `maps4_ok=true live_world=true rc_anims=true sockets=true staged_gk=true vfx_decals=true cleared=true leaked=0`
+
+---
+
+## 4. Measured Performance Results
+
+Hardware reference: **AMD Ryzen 7 5700X**, **AMD Radeon RX 9060 XT (RADV GFX1200, Mesa 26.3.2)**, **32 GB RAM** (Linux Vulkan, `dev` profile with `opt-level = 1` + `dynamic_linking`, `GraphicsQuality::High`).
+
+| Benchmark (Gate 7: 150 Active Enemies, 3s Sustained) | Baseline (Pre-Overhaul Primitive Arenas) | Post-Overhaul (Authored ~200k-tri Maps + 2048px Shadows + Industrial Lights + Full `rc_*` Anims + Decals/Motes) | Delta |
+| --- | --- | --- | --- |
+| Mean Frame Time | `4.32 ms` (~231 FPS) | `5.28–5.39 ms` (~185–189 FPS) | `+0.96–1.07 ms` |
+| P99 Frame Time | `6.12 ms` (~163 FPS) | `7.53–7.66 ms` (~131–133 FPS) | `+1.41–1.54 ms` |
+| NaN / Physics Instabilities | `0` | `0` | `0` |
+| Entity Leaks Across Restarts / 3 Acts | `0` | `0` | `0` |
+| Deck Seam / Ramp Snaps at 21 m/s | `0` | `0` | `0` |
+
+Lower-spec machines can step down via Settings → `GRAPHICS QUALITY` (`LOW` / `MEDIUM`), which halves shadow map resolution (`1024px`), lowers bloom and decal/mote/combat-light caps, and tightens distant enemy animation throttling down to `28m`.
+
+---
+
+## 5. Unresolved Asset Defects & Limitations
+
+1. **Legacy `boss_cryo_archon.glb` degenerate triangles (source-preserved)**: As flagged in `assets/milestone/VALIDATION.md`, `boss_cryo_archon.glb` carries 6 degenerate and 1 coincident triangle inherited from the legacy source mesh. It renders and animates cleanly at runtime, and should be cleaned in Blender (`bmesh.ops.dissolve_degenerate`) on the next art pass.
+2. **Staged `rc_gk_*` execution takes authored for baseline `player_gauntlets`**: All 14 synchronized execution player takes in `assets/milestone/executions/` were authored against the `Vanguard + Standard` gauntlet rig (`player_gauntlets`). Alternate characters (`Reaper`, `Volt`, `Valkyrie`, `Bulwark`, `Spectre`) and alternate gauntlet mods (`PilebunkerLances`, `GravityPalms`, `ArcKnuckles`) seamlessly use their existing character-specific Glory Kill clips paired with live `SOCKET_*` two-bone hand IK and ellipsoid anti-clipping until per-rig execution variants are exported from Blender.
+3. **Static map bay doors**: Authored kit doors (`doors` in `manifest.json`) are static closed architectural framing meshes without separate animated door leaf armatures; progression uses the authored `portal_socket` Act Sanctuary portal rather than sliding physical gates. Exporting separate door-leaf nodes/clips in Blender would enable animated bay openings in a future milestone.
+4. **No skeletal mesh LOD chains in map GLBs**: The 4 authored environment GLBs export single-LOD meshes (~170k–210k triangles each). Performance remains well above 180 FPS mean under 150-enemy load on RX 9060 XT, and `GraphicsQuality` scales shadows/VFX/distant anims; adding LOD1/LOD2 architectural exports in Blender would further benefit integrated-GPU hardware.
