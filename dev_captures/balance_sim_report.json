@@ -1,0 +1,207 @@
+{
+  "meta_profiles_after": [
+    {
+      "label": "Fresh Profile",
+      "max_hp_vanguard": 120.0,
+      "second_wind_ehp_bonus": 0.0,
+      "ehp_advantage_pct": 0.0,
+      "overdrive_rate_advantage_pct": 0.0,
+      "relic_attunement_mult": 1.0,
+      "hazard_mastery_mult": 1.0,
+      "rerolls": 1,
+      "banishes": 1,
+      "card_slots": 3,
+      "composite_advantage_pct": 0.0
+    },
+    {
+      "label": "Partial Armory (28 ranks)",
+      "max_hp_vanguard": 131.0,
+      "second_wind_ehp_bonus": 41.2,
+      "ehp_advantage_pct": 26.3,
+      "overdrive_rate_advantage_pct": 11.1,
+      "relic_attunement_mult": 1.09,
+      "hazard_mastery_mult": 1.13,
+      "rerolls": 3,
+      "banishes": 3,
+      "card_slots": 4,
+      "composite_advantage_pct": 18.7
+    },
+    {
+      "label": "Maxed Armory",
+      "max_hp_vanguard": 136.0,
+      "second_wind_ehp_bonus": 42.2,
+      "ehp_advantage_pct": 30.9,
+      "overdrive_rate_advantage_pct": 25.0,
+      "relic_attunement_mult": 1.15,
+      "hazard_mastery_mult": 1.22,
+      "rerolls": 4,
+      "banishes": 4,
+      "card_slots": 4,
+      "composite_advantage_pct": 26.3
+    }
+  ],
+  "legacy_maxed_ehp_advantage_pct": 105.4,
+  "legacy_maxed_composite_advantage_pct": 115.0,
+  "boss_scenarios": [
+    {
+      "scenario": "Fresh Act I (Vanguard, 0 upgrades)",
+      "boss_name": "THE IRON WARDEN",
+      "boss_hp": 1150.0,
+      "legacy_boss_hp": 420.0,
+      "legacy_hits_to_kill": 2,
+      "legacy_ttk_secs": 4.0,
+      "new_hits_to_kill": 17,
+      "new_ttk_secs": 32.6,
+      "new_boss_mult": 1.0,
+      "legacy_boss_mult": 1.0
+    },
+    {
+      "scenario": "Mid-Run Act II (Colossus, 5 upgrades)",
+      "boss_name": "THE CRYO ARCHON",
+      "boss_hp": 1550.0,
+      "legacy_boss_hp": 580.0,
+      "legacy_hits_to_kill": 2,
+      "legacy_ttk_secs": 4.0,
+      "new_hits_to_kill": 17,
+      "new_ttk_secs": 31.7,
+      "new_boss_mult": 1.08,
+      "legacy_boss_mult": 1.35
+    },
+    {
+      "scenario": "Optimized Late-Run Act III (Vanguard + GlassCannon)",
+      "boss_name": "THE APEX DREADNOUGHT",
+      "boss_hp": 2250.0,
+      "legacy_boss_hp": 780.0,
+      "legacy_hits_to_kill": 2,
+      "legacy_ttk_secs": 4.0,
+      "new_hits_to_kill": 17,
+      "new_ttk_secs": 32.6,
+      "new_boss_mult": 1.59,
+      "legacy_boss_mult": 2.44
+    },
+    {
+      "scenario": "Extreme Build (Vulcan + Lances + 3 Offense Relics)",
+      "boss_name": "THE APEX DREADNOUGHT",
+      "boss_hp": 4507.0,
+      "legacy_boss_hp": 975.0,
+      "legacy_hits_to_kill": 1,
+      "legacy_ttk_secs": 2.6,
+      "new_hits_to_kill": 20,
+      "new_ttk_secs": 37.6,
+      "new_boss_mult": 2.22,
+      "legacy_boss_mult": 13.16
+    }
+  ],
+  "endless_curve": [
+    {
+      "wave": 1,
+      "threat_budget": 16.0,
+      "active_cap": 14,
+      "enemy_dmg_mult": 1.0,
+      "enemy_speed_mult": 1.0,
+      "enemy_aggro_mult": 1.0,
+      "elite_chance_pct": 0.0,
+      "boss_hp_scaled": 2250.0,
+      "expected_player_power": 1.0,
+      "threat_to_power_ratio": 1.0
+    },
+    {
+      "wave": 4,
+      "threat_budget": 34.0,
+      "active_cap": 20,
+      "enemy_dmg_mult": 1.08,
+      "enemy_speed_mult": 1.04,
+      "enemy_aggro_mult": 1.07,
+      "elite_chance_pct": 11.0,
+      "boss_hp_scaled": 2250.0,
+      "expected_player_power": 1.26,
+      "threat_to_power_ratio": 1.38
+    },
+    {
+      "wave": 8,
+      "threat_budget": 56.0,
+      "active_cap": 33,
+      "enemy_dmg_mult": 1.2,
+      "enemy_speed_mult": 1.1,
+      "enemy_aggro_mult": 1.15,
+      "elite_chance_pct": 18.2,
+      "boss_hp_scaled": 2250.0,
+      "expected_player_power": 1.6,
+      "threat_to_power_ratio": 1.63
+    },
+    {
+      "wave": 12,
+      "threat_budget": 84.0,
+      "active_cap": 45,
+      "enemy_dmg_mult": 1.31,
+      "enemy_speed_mult": 1.15,
+      "enemy_aggro_mult": 1.24,
+      "elite_chance_pct": 21.2,
+      "boss_hp_scaled": 2250.0,
+      "expected_player_power": 1.93,
+      "threat_to_power_ratio": 1.87
+    },
+    {
+      "wave": 16,
+      "threat_budget": 134.2,
+      "active_cap": 47,
+      "enemy_dmg_mult": 1.49,
+      "enemy_speed_mult": 1.21,
+      "enemy_aggro_mult": 1.33,
+      "elite_chance_pct": 26.4,
+      "boss_hp_scaled": 3464.0,
+      "expected_player_power": 2.13,
+      "threat_to_power_ratio": 2.55
+    },
+    {
+      "wave": 20,
+      "threat_budget": 195.0,
+      "active_cap": 48,
+      "enemy_dmg_mult": 1.67,
+      "enemy_speed_mult": 1.27,
+      "enemy_aggro_mult": 1.42,
+      "elite_chance_pct": 32.8,
+      "boss_hp_scaled": 4507.0,
+      "expected_player_power": 2.24,
+      "threat_to_power_ratio": 3.43
+    },
+    {
+      "wave": 24,
+      "threat_budget": 258.7,
+      "active_cap": 50,
+      "enemy_dmg_mult": 1.85,
+      "enemy_speed_mult": 1.32,
+      "enemy_aggro_mult": 1.51,
+      "elite_chance_pct": 39.2,
+      "boss_hp_scaled": 5611.0,
+      "expected_player_power": 2.31,
+      "threat_to_power_ratio": 4.41
+    },
+    {
+      "wave": 28,
+      "threat_budget": 324.6,
+      "active_cap": 51,
+      "enemy_dmg_mult": 2.03,
+      "enemy_speed_mult": 1.38,
+      "enemy_aggro_mult": 1.59,
+      "elite_chance_pct": 45.6,
+      "boss_hp_scaled": 7033.0,
+      "expected_player_power": 2.36,
+      "threat_to_power_ratio": 5.51
+    },
+    {
+      "wave": 30,
+      "threat_budget": 526.9,
+      "active_cap": 52,
+      "enemy_dmg_mult": 2.12,
+      "enemy_speed_mult": 1.41,
+      "enemy_aggro_mult": 1.64,
+      "elite_chance_pct": 48.8,
+      "boss_hp_scaled": 7625.0,
+      "expected_player_power": 2.38,
+      "threat_to_power_ratio": 7.55
+    }
+  ],
+  "healing_per_wave_legacy": 546.0,
+  "healing_per_wave_after": 130.0
+}
