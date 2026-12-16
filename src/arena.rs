@@ -3784,3 +3784,1211 @@ pub fn spawn_procedural_arena(
             arena_layers,
         ));
 
+        // Pit hazard rim trims: dropped 3cm below deck top (y = -0.03), back embedded 2cm into pit wall,
+        // and E/W lengths trimmed at corners so zero faces are coplanar with deck, pit walls, or each other.
+        let w = sz.max_x - sz.min_x;
+        let d = (sz.max_z - sz.min_z - 0.36).max(0.4);
+        for (pos, size) in [
+            (Vec3::new(c.x, -0.25, sz.min_z + 0.07), Vec3::new(w, 0.44, 0.18)),
+            (Vec3::new(c.x, -0.25, sz.max_z - 0.07), Vec3::new(w, 0.44, 0.18)),
+            (Vec3::new(sz.min_x + 0.07, -0.25, c.y), Vec3::new(0.18, 0.44, d)),
+            (Vec3::new(sz.max_x - 0.07, -0.25, c.y), Vec3::new(0.18, 0.44, d)),
+        ] {
+            commands.spawn((
+                Name::new("PitRimTrim"),
+                ArenaEntity { run_id },
+                Mesh3d(meshes.add(Cuboid::from_size(size))),
+                MeshMaterial3d(assets.trim_hazard_mat.clone()),
+                NotShadowCaster,
+                Transform::from_translation(pos),
+            ));
+        }
+    }
+
+    let unified_deck = if layout.deck_slabs.len() > 1 {
+        build_unified_deck_collider(layout)
+    } else {
+        None
+    };
+
+    if let Some(deck_collider) = unified_deck {
+        // Single seam-free welded collider for the entire multi-slab main deck
+        commands.spawn((
+            Name::new("ArenaDeckCollider"),
+            ArenaEntity { run_id },
+            Transform::IDENTITY,
+            RigidBody::Static,
+            deck_collider,
+            Friction::new(0.55),
+            Restitution::new(0.15),
+            arena_layers,
+        ));
+        // Single seam-free unified visual deck mesh (zero internal slab-to-slab Z-fighting!)
+        if let Some(deck_visual_mesh) = build_unified_deck_visual_mesh(layout) {
+            commands.spawn((
+                Name::new("ArenaDeckSlab"),
+                ArenaEntity { run_id },
+                Mesh3d(meshes.add(deck_visual_mesh)),
+                MeshMaterial3d(deck_floor_mat.clone()),
+                Transform::IDENTITY,
+            ));
+        } else {
+            for (pos, size) in &layout.deck_slabs {
+                commands.spawn((
+                    Name::new("ArenaDeckSlab"),
+                    ArenaEntity { run_id },
+                    Mesh3d(meshes.add(Cuboid::from_size(*size))),
+                    MeshMaterial3d(deck_floor_mat.clone()),
+                    Transform::from_translation(*pos),
+                ));
+            }
+        }
+    } else {
+        for (pos, size) in &layout.deck_slabs {
+            // Keep physics collider exact while trimming visual outer edge inside walls & deepening bottom
+            let vis_span_x = (size.x - 3.0).max(2.0);
+            let vis_span_z = (size.z - 3.0).max(2.0);
+            let vis_h = size.y + 0.16;
+            commands
+                .spawn((
+                    Name::new("ArenaDeckSlab"),
+                    ArenaEntity { run_id },
+                    Transform::from_translation(*pos),
+                    Visibility::default(),
+                    RigidBody::Static,
+                    Collider::cuboid(size.x, size.y, size.z),
+                    Friction::new(0.55),
+                    Restitution::new(0.15),
+                    arena_layers,
+                ))
+                .with_children(|parent| {
+                    parent.spawn((
+                        Mesh3d(meshes.add(Cuboid::new(vis_span_x, vis_h, vis_span_z))),
+                        MeshMaterial3d(deck_floor_mat.clone()),
+                        Transform::from_xyz(0.0, -0.08, 0.0),
+                    ));
+                });
+        }
+    }
+
+    // Visual Ice Zone overlays for Act II Cryo Skybridge Vault (staggered at LAYER_SURFACE_OVERLAY_Y = +0.035m)
+    for iz in &layout.ice_zones {
+        let c = iz.center();
+        let s = iz.size();
+        let ice_thick = 0.02f32;
+        commands.spawn((
+            Name::new("CryoIceZone"),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::new(s.x, ice_thick, s.y))),
+            MeshMaterial3d(assets.cryo_ice_zone_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(
+                c.x,
+                iz.y + LAYER_SURFACE_OVERLAY_Y - ice_thick * 0.5,
+                c.y,
+            ),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. PERIMETER WALLS (inner boundary strictly at ±80.0m, height 18.0m; zero corner overlaps)
+    // -------------------------------------------------------------------------
+    let wall_center = ARENA_HALF_SIZE + WALL_THICKNESS * 0.5;
+    let wall_len = ARENA_HALF_SIZE * 2.0 + WALL_THICKNESS * 2.0;
+    let inner_span = ARENA_HALF_SIZE * 2.0;
+    let wall_h = WALL_HEIGHT + 0.20;
+    let wall_cy = WALL_HEIGHT * 0.5 - 0.10;
+    for (name, pos, size) in [
+        (
+            "ArenaWallNorth",
+            Vec3::new(0.0, wall_cy, -wall_center),
+            Vec3::new(wall_len, wall_h, WALL_THICKNESS),
+        ),
+        (
+            "ArenaWallSouth",
+            Vec3::new(0.0, wall_cy, wall_center),
+            Vec3::new(wall_len, wall_h, WALL_THICKNESS),
+        ),
+        (
+            "ArenaWallWest",
+            Vec3::new(-wall_center, wall_cy, 0.0),
+            Vec3::new(WALL_THICKNESS, wall_h, inner_span),
+        ),
+        (
+            "ArenaWallEast",
+            Vec3::new(wall_center, wall_cy, 0.0),
+            Vec3::new(WALL_THICKNESS, wall_h, inner_span),
+        ),
+    ] {
+        commands.spawn((
+            Name::new(name),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::from_size(size))),
+            MeshMaterial3d(assets.wall_mat.clone()),
+            Transform::from_translation(pos),
+            RigidBody::Static,
+            Collider::cuboid(size.x, size.y, size.z),
+            Friction::new(0.35),
+            Restitution::new(0.35),
+            arena_layers,
+        ));
+    }
+
+    // Perimeter hazard bands (embedded 2cm into wall face, E/W trimmed at corners for zero Z-fighting)
+    let trim_offset = ARENA_HALF_SIZE - 0.05;
+    let trim_ew_len = ARENA_HALF_SIZE * 2.0 - 0.30;
+    for &trim_y in &[0.7f32, 5.2, 11.0] {
+        for (pos, size) in [
+            (
+                Vec3::new(0.0, trim_y, -trim_offset),
+                Vec3::new(ARENA_HALF_SIZE * 2.0, 0.55, 0.14),
+            ),
+            (
+                Vec3::new(0.0, trim_y, trim_offset),
+                Vec3::new(ARENA_HALF_SIZE * 2.0, 0.55, 0.14),
+            ),
+            (
+                Vec3::new(-trim_offset, trim_y, 0.0),
+                Vec3::new(0.14, 0.55, trim_ew_len),
+            ),
+            (
+                Vec3::new(trim_offset, trim_y, 0.0),
+                Vec3::new(0.14, 0.55, trim_ew_len),
+            ),
+        ] {
+            commands.spawn((
+                Name::new("HazardTrim"),
+                ArenaEntity { run_id },
+                Mesh3d(meshes.add(Cuboid::from_size(size))),
+                MeshMaterial3d(assets.trim_hazard_mat.clone()),
+                NotShadowCaster,
+                Transform::from_translation(pos),
+            ));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. RAISED BASTIONS, TERRACES, DAISES & SMOOTH-SLOPE RAMPS
+    // -------------------------------------------------------------------------
+    for rz in &layout.raised_zones {
+        let c = rz.center();
+        let s = rz.size();
+        // Inset visual faces that meet the ±80m perimeter wall by 0.03m and extend bottom -0.04m
+        // below y = 0.0 while keeping the top strictly at rz.y and the physics collider exact.
+        let wall_inset = 0.03f32;
+        let vis_min_x = if rz.min_x <= -ARENA_HALF_SIZE + 0.05 {
+            rz.min_x + wall_inset
+        } else {
+            rz.min_x
+        };
+        let vis_max_x = if rz.max_x >= ARENA_HALF_SIZE - 0.05 {
+            rz.max_x - wall_inset
+        } else {
+            rz.max_x
+        };
+        let vis_min_z = if rz.min_z <= -ARENA_HALF_SIZE + 0.05 {
+            rz.min_z + wall_inset
+        } else {
+            rz.min_z
+        };
+        let vis_max_z = if rz.max_z >= ARENA_HALF_SIZE - 0.05 {
+            rz.max_z - wall_inset
+        } else {
+            rz.max_z
+        };
+        let vis_w = (vis_max_x - vis_min_x).max(0.2);
+        let vis_d = (vis_max_z - vis_min_z).max(0.2);
+        let vis_cx = (vis_min_x + vis_max_x) * 0.5;
+        let vis_cz = (vis_min_z + vis_max_z) * 0.5;
+        let vis_h = rz.y + 0.04;
+
+        commands
+            .spawn((
+                Name::new("RaisedPlatform"),
+                ArenaEntity { run_id },
+                Transform::from_xyz(c.x, rz.y * 0.5, c.y),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cuboid(s.x, rz.y, s.y),
+                Friction::new(0.5),
+                Restitution::new(0.15),
+                arena_layers,
+            ))
+            .with_children(|parent| {
+                parent.spawn((
+                    Mesh3d(meshes.add(Cuboid::new(vis_w, vis_h, vis_d))),
+                    MeshMaterial3d(assets.platform_mat.clone()),
+                    Transform::from_xyz(vis_cx - c.x, -0.02, vis_cz - c.y),
+                ));
+            });
+
+        // Platform trim dropped 3.5cm below platform top (zero coplanar top Z-fighting!) and
+        // clamped cleanly inside the perimeter walls.
+        let trim_min_x = (vis_min_x - 0.08).max(-ARENA_HALF_SIZE + 0.06);
+        let trim_max_x = (vis_max_x + 0.08).min(ARENA_HALF_SIZE - 0.06);
+        let trim_min_z = (vis_min_z - 0.08).max(-ARENA_HALF_SIZE + 0.06);
+        let trim_max_z = (vis_max_z + 0.08).min(ARENA_HALF_SIZE - 0.06);
+        let trim_w = (trim_max_x - trim_min_x).max(0.2);
+        let trim_d = (trim_max_z - trim_min_z).max(0.2);
+        let trim_cx = (trim_min_x + trim_max_x) * 0.5;
+        let trim_cz = (trim_min_z + trim_max_z) * 0.5;
+        commands.spawn((
+            Name::new("PlatformTrim"),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::new(trim_w, 0.34, trim_d))),
+            MeshMaterial3d(assets.trim_hazard_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(trim_cx, rz.y - 0.205, trim_cz),
+        ));
+    }
+
+    for ramp in &layout.ramps {
+        spawn_ramp(
+            commands,
+            meshes,
+            assets.ramp_mat.clone(),
+            assets.platform_mat.clone(),
+            arena_layers,
+            run_id,
+            ramp,
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ELEVATED CATWALK BRIDGES (open center Meteor Slam drop lanes!)
+    // -------------------------------------------------------------------------
+    for cw in &layout.catwalks {
+        let thick = 0.52;
+        let cy = cw.center_top.y - thick * 0.5;
+        let (size, vis_size) = if cw.along_x {
+            (
+                Vec3::new(cw.span, thick, cw.width),
+                Vec3::new((cw.span - 0.04).max(1.0), thick, cw.width),
+            )
+        } else {
+            (
+                Vec3::new(cw.width, thick, cw.span),
+                Vec3::new(cw.width, thick, (cw.span - 0.04).max(1.0)),
+            )
+        };
+        commands
+            .spawn((
+                Name::new(cw.name),
+                ArenaEntity { run_id },
+                Transform::from_xyz(cw.center_top.x, cy, cw.center_top.z),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cuboid(size.x, size.y, size.z),
+                Friction::new(0.5),
+                Restitution::new(0.15),
+                arena_layers,
+            ))
+            .with_children(|parent| {
+                parent.spawn((
+                    Mesh3d(meshes.add(Cuboid::from_size(vis_size))),
+                    MeshMaterial3d(assets.catwalk_mat.clone()),
+                    Transform::IDENTITY,
+                ));
+            });
+
+        if cw.has_railings {
+            let rail_len = (cw.span * 0.22).clamp(12.0, 24.0);
+            let seg_offset = cw.span * 0.34;
+            let rail_y = cw.center_top.y + 0.46;
+            for &sgn in &[-1.0f32, 1.0] {
+                let (r_pos, r_size, t_size) = if cw.along_x {
+                    let inner_z = cw.center_top.z - cw.side_sign * (cw.width * 0.5 - 0.12);
+                    (
+                        Vec3::new(cw.center_top.x + sgn * seg_offset, rail_y, inner_z),
+                        Vec3::new(rail_len, 0.84, 0.20),
+                        Vec3::new(rail_len + 0.04, 0.18, 0.24),
+                    )
+                } else {
+                    let inner_x = cw.center_top.x - cw.side_sign * (cw.width * 0.5 - 0.12);
+                    (
+                        Vec3::new(inner_x, rail_y, cw.center_top.z + sgn * seg_offset),
+                        Vec3::new(0.20, 0.84, rail_len),
+                        Vec3::new(0.24, 0.18, rail_len + 0.04),
+                    )
+                };
+                commands.spawn((
+                    Name::new("CatwalkRailing"),
+                    ArenaEntity { run_id },
+                    Mesh3d(meshes.add(Cuboid::from_size(r_size))),
+                    MeshMaterial3d(assets.railing_mat.clone()),
+                    Transform::from_translation(r_pos),
+                    RigidBody::Static,
+                    Collider::cuboid(r_size.x, r_size.y, r_size.z),
+                    arena_layers,
+                ));
+                commands.spawn((
+                    Name::new("CatwalkRailingTrim"),
+                    ArenaEntity { run_id },
+                    Mesh3d(meshes.add(Cuboid::from_size(t_size))),
+                    MeshMaterial3d(assets.trim_hazard_mat.clone()),
+                    NotShadowCaster,
+                    Transform::from_translation(r_pos + Vec3::Y * 0.43),
+                ));
+            }
+        }
+
+        // Structural support columns (visual ends embedded 3cm into floor & catwalk underside)
+        for &frac in &[-0.28f32, 0.28] {
+            let off = cw.span * frac;
+            let col_x = if cw.along_x { cw.center_top.x + off } else { cw.center_top.x };
+            let col_z = if cw.along_x { cw.center_top.z } else { cw.center_top.z + off };
+            let floor_y = layout.ground_y_at(col_x, col_z);
+            let col_h = (cw.center_top.y - thick - floor_y).max(1.0);
+            commands
+                .spawn((
+                    Name::new("CatwalkColumn"),
+                    ArenaEntity { run_id },
+                    Transform::from_xyz(col_x, floor_y + col_h * 0.5, col_z),
+                    Visibility::default(),
+                    RigidBody::Static,
+                    Collider::cuboid(1.2, col_h, 1.2),
+                    arena_layers,
+                ))
+                .with_children(|parent| {
+                    parent.spawn((
+                        Mesh3d(meshes.add(Cuboid::new(1.2, col_h + 0.06, 1.2))),
+                        MeshMaterial3d(assets.pillar_mat.clone()),
+                        Transform::IDENTITY,
+                    ));
+                });
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. HIGH GRAPPLE PYLONS / STRUCTURAL PILLARS (8–12 per run)
+    // -------------------------------------------------------------------------
+    for p in &layout.pillars {
+        let cy = p.base_pos.y + p.height * 0.5;
+        let mut ecmd = commands.spawn((
+            Name::new("ArenaPillar"),
+            ArenaEntity { run_id },
+            Transform::from_xyz(p.base_pos.x, cy, p.base_pos.z),
+            Visibility::default(),
+            RigidBody::Static,
+            Collider::cuboid(p.width, p.height, p.width),
+            Friction::new(0.35),
+            Restitution::new(0.42),
+            arena_layers,
+        ));
+        if p.grapple_anchor {
+            ecmd.insert(GrappleAnchor);
+        }
+        ecmd.with_children(|parent| {
+            parent.spawn((
+                Mesh3d(meshes.add(Cuboid::new(p.width, p.height + 0.04, p.width))),
+                MeshMaterial3d(assets.pillar_mat.clone()),
+                Transform::from_xyz(0.0, -0.02, 0.0),
+            ));
+        });
+        commands.spawn((
+            Name::new("PillarCollar"),
+            ArenaEntity { run_id },
+            Mesh3d(meshes.add(Cuboid::new(p.width + 0.22, 0.65, p.width + 0.22))),
+            MeshMaterial3d(assets.trim_hazard_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(p.base_pos.x, p.base_pos.y + 4.2, p.base_pos.z),
+        ));
+        if p.grapple_anchor {
+            commands.spawn((
+                Name::new("GrappleBeaconRing"),
+                ArenaEntity { run_id },
+                Mesh3d(meshes.add(Cuboid::new(p.width + 0.3, 0.45, p.width + 0.3))),
+                MeshMaterial3d(assets.pinball_bumper_mat.clone()),
+                NotShadowCaster,
+                Transform::from_xyz(p.base_pos.x, p.base_pos.y + p.height - 1.4, p.base_pos.z),
+            ));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SPIKE PILLAR HAZARDS (6–8 per run)
+    // -------------------------------------------------------------------------
+    for &pos in &layout.spike_pillars {
+        commands
+            .spawn((
+                Name::new("SpikePillar"),
+                ArenaEntity { run_id },
+                SpikePillar,
+                GrappleAnchor,
+                Transform::from_xyz(pos.x, pos.y + 1.5, pos.z),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cuboid(1.25, 3.0, 1.25),
+                CollisionEventsEnabled,
+                hazard_layers,
+            ))
+            .with_children(|parent| {
+                parent.spawn((
+                    WorldAssetRoot(assets.spike_pillar_scene.clone()),
+                    Transform::from_xyz(0.0, -1.5, 0.0),
+                ));
+            });
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. KINETIC JUMP PADS (6–8 per run, shared mesh, bloom emissive — no redundant point lights)
+    // -------------------------------------------------------------------------
+    // Base embedded 2cm into floor (bottom at -0.02, top at +0.24) for zero coplanar floor seam
+    let jump_pad_mesh = meshes.add(Cylinder::new(2.25, 0.26));
+    for &pos in &layout.jump_pads {
+        commands.spawn((
+            Name::new("JumpPad"),
+            ArenaEntity { run_id },
+            JumpPad {
+                launch_velocity: 24.5,
+                radius: 2.35,
+            },
+            Mesh3d(jump_pad_mesh.clone()),
+            MeshMaterial3d(assets.jump_pad_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(pos.x, pos.y + 0.11, pos.z),
+        ));
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. ANIMATED BOUNCE BUMPERS (`hazard_bounce_bumper.glb`, 1.517 x 2.112 x 1.517 m)
+    // -------------------------------------------------------------------------
+    for &pos in &layout.pinball_bumpers {
+        let entity = commands
+            .spawn((
+                Name::new("PinballBumper"),
+                ArenaEntity { run_id },
+                PinballBumper {
+                    radius: 1.95,
+                    boost_mult: 1.35,
+                    pulse_timer: 0.0,
+                },
+                Transform::from_xyz(pos.x, pos.y + 0.95, pos.z),
+                Visibility::default(),
+                RigidBody::Static,
+                Collider::cylinder(1.15, 1.9),
+                Restitution::new(0.85),
+                arena_layers,
+            ))
+            .id();
+        let visual = commands
+            .spawn((
+                WorldAssetRoot(assets.hazard_bounce_bumper_scene.clone()),
+                Transform::from_xyz(0.0, -0.95, 0.0),
+                RigAnimationBinding {
+                    graph: Some(assets.hazard_bounce_bumper_graph.clone()),
+                    initial_clip: Some(assets.hazard_bounce_bumper_clips.idle),
+                    loop_initial: true,
+                    render_layer: None,
+                    disable_shadows: true,
+                    owner_entity: Some(entity),
+                },
+            ))
+            .id();
+        commands.entity(entity).add_child(visual);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. BIOME HAZARDS (ACT I CRUSHER PISTONS, ACT II LASER PYLONS & CRYO MINES, ACT III GRAVITY WELLS)
+    // -------------------------------------------------------------------------
+    for (idx, &pos) in layout.crusher_pistons.iter().enumerate() {
+        spawn_crusher_piston(commands, assets, pos, idx, run_id);
+    }
+    for (idx, &pos) in layout.laser_pylons.iter().enumerate() {
+        spawn_laser_pylon(commands, assets, meshes, pos, idx, run_id);
+    }
+    for &pos in &layout.cryo_mines {
+        spawn_cryo_mine(commands, assets, pos, run_id);
+    }
+    for (idx, &pos) in layout.gravity_wells.iter().enumerate() {
+        spawn_gravity_well(commands, assets, pos, idx, run_id);
+    }
+}
+
+pub fn spawn_crusher_piston(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    ground_pos: Vec3,
+    idx: usize,
+    run_id: u32,
+) -> Entity {
+    let entity = commands
+        .spawn((
+            Name::new("CrusherPistonHazard"),
+            ArenaEntity { run_id },
+            CrusherPistonHazard {
+                phase: CrusherPhase::Raised,
+                timer: 2.2 + (idx as f32) * 1.1,
+                impact_fired: false,
+            },
+            Transform::from_translation(ground_pos),
+            Visibility::default(),
+        ))
+        .id();
+    let visual = commands
+        .spawn((
+            WorldAssetRoot(assets.hazard_crusher_scene.clone()),
+            Transform::IDENTITY,
+            RigAnimationBinding {
+                graph: Some(assets.hazard_crusher_graph.clone()),
+                initial_clip: Some(assets.hazard_crusher_clips.idle_raised),
+                loop_initial: true,
+                render_layer: None,
+                disable_shadows: true,
+                owner_entity: Some(entity),
+            },
+        ))
+        .id();
+    commands.entity(entity).add_child(visual);
+    entity
+}
+
+pub fn spawn_laser_pylon(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    _meshes: &mut Assets<Mesh>,
+    ground_pos: Vec3,
+    idx: usize,
+    run_id: u32,
+) -> Entity {
+    let beam_mesh = assets.laser_beam_mesh.clone();
+    let entity = commands
+        .spawn((
+            Name::new("LaserPylonHazard"),
+            ArenaEntity { run_id },
+            LaserPylonHazard {
+                angle: (idx as f32) * 1.1,
+                spin_speed: if idx.is_multiple_of(2) { 0.85 } else { -0.85 },
+                overcharge_timer: 0.0,
+                hit_cooldown: 0.0,
+            },
+            Transform::from_translation(ground_pos),
+            Visibility::default(),
+            RigidBody::Static,
+            Collider::cylinder(0.60, 3.2),
+            CollisionLayers::new(GameLayer::Arena, [GameLayer::Player, GameLayer::Enemy]),
+        ))
+        .id();
+    let visual = commands
+        .spawn((
+            WorldAssetRoot(assets.hazard_laser_scene.clone()),
+            Transform::IDENTITY,
+            RigAnimationBinding {
+                graph: Some(assets.hazard_laser_graph.clone()),
+                initial_clip: Some(assets.hazard_laser_clips.idle_spin),
+                loop_initial: true,
+                render_layer: None,
+                disable_shadows: true,
+                owner_entity: Some(entity),
+            },
+        ))
+        .id();
+    let beam = commands
+        .spawn((
+            Name::new("LaserSweepBeam"),
+            Mesh3d(beam_mesh),
+            MeshMaterial3d(assets.laser_beam_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(0.0, 1.35, 0.0),
+        ))
+        .id();
+    commands.entity(entity).add_children(&[visual, beam]);
+    entity
+}
+
+pub fn spawn_cryo_mine(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    ground_pos: Vec3,
+    run_id: u32,
+) -> Entity {
+    let entity = commands
+        .spawn((
+            Name::new("CryoMineHazard"),
+            ArenaEntity { run_id },
+            CryoMineHazard {
+                armed: true,
+                rearm_timer: 0.0,
+            },
+            Transform::from_translation(ground_pos),
+            Visibility::default(),
+        ))
+        .id();
+    let visual = commands
+        .spawn((
+            WorldAssetRoot(assets.hazard_cryo_mine_scene.clone()),
+            Transform::IDENTITY,
+            RigAnimationBinding {
+                graph: Some(assets.hazard_cryo_mine_graph.clone()),
+                initial_clip: Some(assets.hazard_cryo_mine_clips.idle_pulse),
+                loop_initial: true,
+                render_layer: None,
+                disable_shadows: true,
+                owner_entity: Some(entity),
+            },
+        ))
+        .id();
+    commands.entity(entity).add_child(visual);
+    entity
+}
+
+pub fn spawn_gravity_well(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    ground_pos: Vec3,
+    idx: usize,
+    run_id: u32,
+) -> Entity {
+    let entity = commands
+        .spawn((
+            Name::new("GravityWellHazard"),
+            ArenaEntity { run_id },
+            GravityWellHazard {
+                eject_timer: 3.5 + (idx as f32) * 0.9,
+                pulsing_eject: false,
+                pulse_anim_timer: 0.0,
+            },
+            Transform::from_translation(ground_pos),
+            Visibility::default(),
+        ))
+        .id();
+    let visual = commands
+        .spawn((
+            WorldAssetRoot(assets.hazard_gravity_well_scene.clone()),
+            Transform::IDENTITY,
+            RigAnimationBinding {
+                graph: Some(assets.hazard_gravity_well_graph.clone()),
+                initial_clip: Some(assets.hazard_gravity_well_clips.idle_pull),
+                loop_initial: true,
+                render_layer: None,
+                disable_shadows: true,
+                owner_entity: Some(entity),
+            },
+        ))
+        .id();
+    commands.entity(entity).add_child(visual);
+    entity
+}
+
+pub fn spawn_all_run_barrels(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    layout: &ArenaLayout,
+    schedule: &mut BarrelRespawnSchedule,
+    run_id: u32,
+) {
+    schedule.timers = vec![None; layout.barrel_spawns.len()];
+    for (idx, &pos) in layout.barrel_spawns.iter().enumerate() {
+        spawn_single_barrel(commands, assets, Some(idx), pos, run_id, false);
+    }
+}
+
+pub fn spawn_barrel_rain(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    layout: &ArenaLayout,
+    run_id: u32,
+) {
+    let count = 8usize;
+    for i in 0..count {
+        let base = if i < layout.barrel_spawns.len() {
+            layout.barrel_spawns[(i * 2) % layout.barrel_spawns.len()]
+        } else {
+            layout.pick_safe_spawn_point(Vec3::ZERO)
+        };
+        let drop_pos = Vec3::new(base.x, base.y + 13.5 + (i as f32) * 0.4, base.z);
+        spawn_single_barrel(commands, assets, None, drop_pos, run_id, true);
+    }
+}
+
+pub fn spawn_single_barrel(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    spawner_index: Option<usize>,
+    ground_pos: Vec3,
+    run_id: u32,
+    with_flash: bool,
+) -> Entity {
+    let barrel = commands
+        .spawn((
+            (
+                Name::new("ExplosiveBarrel"),
+                ArenaEntity { run_id },
+                ExplosiveBarrel {
+                    spawner_index,
+                    prev_velocity: Vec3::ZERO,
+                    armed: false,
+                    detonated: false,
+                },
+                Transform::from_xyz(ground_pos.x, ground_pos.y + 0.62, ground_pos.z),
+                Visibility::default(),
+                TransformInterpolation,
+            ),
+            (
+                RigidBody::Dynamic,
+                Collider::cylinder(0.38, 1.2),
+                Mass(2.4),
+                SweptCcd {
+                    filter: CcdFilter::DEFAULT,
+                    mode: SweepMode::Linear,
+                    threshold: 0.65,
+                },
+                MaxLinearSpeed(55.0),
+                MaxAngularSpeed(14.0),
+                Friction::new(0.45),
+                Restitution::new(0.35),
+                LinearDamping(0.35),
+                AngularDamping(0.6),
+                CollisionEventsEnabled,
+                CollisionLayers::new(
+                    GameLayer::Hazard,
+                    [GameLayer::Arena, GameLayer::Player, GameLayer::Enemy],
+                ),
+            ),
+        ))
+        .with_children(|parent| {
+            parent.spawn((
+                WorldAssetRoot(assets.explosive_barrel_scene.clone()),
+                crate::roadmap::LegacyBarrelVisual,
+                Transform::from_xyz(0.0, -0.60, 0.0),
+            ));
+        })
+        .id();
+
+    if with_flash {
+        commands.spawn((
+            Name::new("BarrelRespawnFlash"),
+            ArenaEntity { run_id },
+            BarrelRespawnFlash {
+                timer: 0.45,
+                max_timer: 0.45,
+            },
+            Mesh3d(assets.shockwave_mesh.clone()),
+            MeshMaterial3d(assets.barrel_respawn_mat.clone()),
+            NotShadowCaster,
+            Transform::from_xyz(ground_pos.x, ground_pos.y + 0.6, ground_pos.z)
+                .with_scale(Vec3::splat(0.4)),
+        ));
+    }
+
+    barrel
+}
+
+fn tick_barrel_respawns(
+    time: Res<Time>,
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    layout: Res<ArenaLayout>,
+    mut schedule: ResMut<BarrelRespawnSchedule>,
+    stats: Res<RunStats>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    let dt = time.delta_secs();
+    for (idx, slot) in schedule.timers.iter_mut().enumerate() {
+        if let Some(remaining) = slot {
+            *remaining -= dt;
+            if *remaining <= 0.0 {
+                *slot = None;
+                if let Some(&spawn_pos) = layout.barrel_spawns.get(idx) {
+                    spawn_single_barrel(
+                        &mut commands,
+                        &assets,
+                        Some(idx),
+                        spawn_pos,
+                        stats.run_id,
+                        true,
+                    );
+                    sfx.write(PlaySfx::pitched(SfxKind::Pickup, 0.72, 0.45));
+                }
+            }
+        }
+    }
+}
+
+fn animate_barrel_respawn_flashes(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut q: Query<(Entity, &mut BarrelRespawnFlash, &mut Transform)>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut flash, mut tf) in &mut q {
+        flash.timer -= dt;
+        if flash.timer <= 0.0 {
+            commands.entity(entity).try_despawn();
+            continue;
+        }
+        let u = 1.0 - (flash.timer / flash.max_timer);
+        let scale = 0.4 + u * 2.2;
+        tf.scale = Vec3::new(scale, 0.25 + (1.0 - u) * 0.9, scale);
+    }
+}
+
+fn animate_pinball_bumpers(
+    time: Res<Time>,
+    assets: Option<Res<GameAssets>>,
+    mut q: Query<(&mut PinballBumper, &mut Transform, Option<&mut BoundAnimationPlayer>)>,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let dt = time.delta_secs();
+    let t = time.elapsed_secs();
+    for (mut bumper, mut tf, bound_opt) in &mut q {
+        if bumper.pulse_timer > 0.0 {
+            bumper.pulse_timer = (bumper.pulse_timer - dt).max(0.0);
+            let k = (bumper.pulse_timer / 0.35).clamp(0.0, 1.0);
+            let s = 1.0 + k * 0.16;
+            tf.scale = Vec3::new(s, 1.0 + k * 0.08, s);
+            if let (Some(assets), Some(mut bound)) = (assets.as_deref(), bound_opt) {
+                let target = assets.hazard_bounce_bumper_clips.rebound_hit;
+                if bound.current_clip != Some(target)
+                    && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+                {
+                    tr.play(&mut ap, target, Duration::from_millis(30));
+                    bound.current_clip = Some(target);
+                }
+            }
+        } else {
+            let idle = 1.0 + (t * 4.0).sin() * 0.015;
+            tf.scale = Vec3::new(idle, 1.0, idle);
+            if let (Some(assets), Some(mut bound)) = (assets.as_deref(), bound_opt) {
+                let target = assets.hazard_bounce_bumper_clips.idle;
+                if bound.current_clip != Some(target)
+                    && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+                {
+                    tr.play(&mut ap, target, Duration::from_millis(80)).repeat();
+                    bound.current_clip = Some(target);
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn tick_biome_hazards(
+    time: Res<Time>,
+    stats: Res<RunStats>,
+    records: Res<PlayerRecords>,
+    mut crusher_q: Query<(&Transform, &mut CrusherPistonHazard)>,
+    mut laser_q: Query<(&mut Transform, &mut LaserPylonHazard), Without<CrusherPistonHazard>>,
+    mut mine_q: Query<
+        (&Transform, &mut CryoMineHazard, &mut Visibility),
+        (Without<CrusherPistonHazard>, Without<LaserPylonHazard>),
+    >,
+    mut grav_q: Query<
+        (&Transform, &mut GravityWellHazard),
+        (
+            Without<CrusherPistonHazard>,
+            Without<LaserPylonHazard>,
+            Without<CryoMineHazard>,
+        ),
+    >,
+    mut enemy_q: Query<(&Position, &mut LinearVelocity, &Enemy), Without<Player>>,
+    mut player_q: Query<(&Position, &Player, &mut PlayerHealth)>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let dt = time.delta_secs();
+    let cfg = crate::balance::BalanceConfig::default();
+    let rate = SelectedOverclock::hazard_rate_mult(stats.overclock_tier)
+        * cfg.wave_hazard_rate_mult(stats.wave);
+    let mastery = records.hazard_mastery_mult();
+    let dmg_mult = stats.difficulty.damage_mult()
+        * SelectedOverclock::damage_mult(stats.overclock_tier)
+        * cfg.wave_damage_mult(stats.wave);
+    let mut p_opt = player_q.single_mut().ok();
+
+    // 1. Act I Crusher Pistons (raised -> windup -> slam_impact)
+    for (tf, mut crusher) in &mut crusher_q {
+        crusher.timer -= dt * rate;
+        match crusher.phase {
+            CrusherPhase::Raised => {
+                if crusher.timer <= 0.0 {
+                    crusher.phase = CrusherPhase::Windup;
+                    crusher.timer = 20.0 / 24.0;
+                    crusher.impact_fired = false;
+                }
+            }
+            CrusherPhase::Windup => {
+                if crusher.timer <= 0.0 {
+                    crusher.phase = CrusherPhase::SlamImpact;
+                    crusher.timer = 1.0;
+                    crusher.impact_fired = false;
+                }
+            }
+            CrusherPhase::SlamImpact => {
+                if !crusher.impact_fired && crusher.timer <= 0.58 {
+                    crusher.impact_fired = true;
+                    let origin = tf.translation;
+                    blasts.write(RadialBlastMessage {
+                        origin,
+                        radius: 6.2 * mastery.sqrt(),
+                        speed: 48.0 * mastery,
+                        launches_brutes: true,
+                        style: ShockwaveStyle::Overdrive,
+                        play_explosion_sfx: false,
+                        chain_depth: 1,
+                        source: BlastSource::Aftershock,
+                        is_overdrive: false,
+                    });
+                    sfx.write(PlaySfx::spatial(SfxKind::OverdriveSlam, origin, 0.78, 0.55));
+                    if let Some((ppos, player, ref mut hp)) = p_opt
+                        && !player.is_dashing()
+                        && !player.pin_active
+                        && !player.glory_kill_active
+                        && Vec2::new(ppos.0.x - origin.x, ppos.0.z - origin.z).length() <= 3.0
+                        && (ppos.0.y - origin.y).abs() <= 2.6
+                    {
+                        let _ = hp.apply_damage(18.0 * dmg_mult, 0.0);
+                    }
+                }
+                if crusher.timer <= 0.0 {
+                    crusher.phase = CrusherPhase::Raised;
+                    crusher.timer = 3.2;
+                }
+            }
+        }
+    }
+
+    // 2. Act II Laser Pylons (rotating beam sweeps)
+    for (mut tf, mut laser) in &mut laser_q {
+        laser.angle += laser.spin_speed * rate * dt;
+        tf.rotation = Quat::from_rotation_y(laser.angle);
+        laser.hit_cooldown = (laser.hit_cooldown - dt).max(0.0);
+        if laser.overcharge_timer > 0.0 {
+            laser.overcharge_timer = (laser.overcharge_timer - dt).max(0.0);
+        }
+        let beam_dir = tf.rotation * Vec3::X;
+        let center = tf.translation;
+        let half_len = 8.5f32;
+
+        // Sweep enemies cleanly via Avian LinearVelocity
+        for (epos, mut evel, enemy) in &mut enemy_q {
+            if enemy.being_glory_killed || enemy.pinning_player || enemy.kind.is_boss() {
+                continue;
+            }
+            let rel = epos.0 - center;
+            if rel.y.abs() > 2.4 {
+                continue;
+            }
+            let along = rel.x * beam_dir.x + rel.z * beam_dir.z;
+            if along.abs() > half_len {
+                continue;
+            }
+            let perp = Vec3::new(rel.x - beam_dir.x * along, 0.0, rel.z - beam_dir.z * along);
+            if perp.length_squared() < 0.75 * 0.75 {
+                let push = Vec3::new(-beam_dir.z, 0.0, beam_dir.x) * laser.spin_speed.signum();
+                evel.0 = push * (32.0 * mastery) + Vec3::Y * 5.0;
+            }
+        }
+
+        if laser.hit_cooldown <= 0.0
+            && let Some((ppos, player, ref mut hp)) = p_opt
+            && !player.is_dashing()
+            && !player.pin_active
+            && !player.glory_kill_active
+        {
+            let rel = ppos.0 - center;
+            if rel.y > 0.2 && rel.y < 2.2 {
+                let along = rel.x * beam_dir.x + rel.z * beam_dir.z;
+                if along.abs() <= half_len {
+                    let perp =
+                        Vec3::new(rel.x - beam_dir.x * along, 0.0, rel.z - beam_dir.z * along);
+                    if perp.length_squared() < 0.65 * 0.65 {
+                        laser.hit_cooldown = 0.7;
+                        laser.overcharge_timer = 1.0;
+                        let _ = hp.apply_damage(12.0 * dmg_mult, 0.0);
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Act II Cryo Mines (proximity detonation on enemies -> cryo radial blast!)
+    for (tf, mut mine, mut vis) in &mut mine_q {
+        if !mine.armed {
+            mine.rearm_timer -= dt * rate;
+            if mine.rearm_timer <= 0.0 {
+                mine.armed = true;
+                *vis = Visibility::Visible;
+            }
+            continue;
+        }
+        let origin = tf.translation;
+        let triggered = enemy_q.iter().any(|(epos, _, enemy)| {
+            !enemy.being_glory_killed && epos.0.distance_squared(origin) <= 3.0 * 3.0
+        });
+        if triggered {
+            mine.armed = false;
+            mine.rearm_timer = 12.0;
+            *vis = Visibility::Hidden;
+            blasts.write(RadialBlastMessage {
+                origin,
+                radius: 8.5 * mastery.sqrt(),
+                speed: 44.0 * mastery,
+                launches_brutes: true,
+                style: ShockwaveStyle::Cryo,
+                play_explosion_sfx: true,
+                chain_depth: 1,
+                source: BlastSource::VolatileOrb,
+                is_overdrive: false,
+            });
+            shockwaves.write(SpawnShockwave {
+                origin: origin + Vec3::Y * 0.3,
+                max_radius: 8.5,
+                duration: 0.40,
+                style: ShockwaveStyle::Cryo,
+            });
+        }
+    }
+
+    // 4. Act III Gravity Wells (pull enemies inward, then eject outward every few seconds!)
+    for (tf, mut well) in &mut grav_q {
+        let origin = tf.translation;
+        well.eject_timer -= dt * rate;
+        if well.pulse_anim_timer > 0.0 {
+            well.pulse_anim_timer = (well.pulse_anim_timer - dt).max(0.0);
+            if well.pulse_anim_timer <= 0.0 {
+                well.pulsing_eject = false;
+            }
+        }
+
+        if well.eject_timer <= 0.0 {
+            well.eject_timer = 4.5;
+            well.pulsing_eject = true;
+            well.pulse_anim_timer = 1.0;
+            blasts.write(RadialBlastMessage {
+                origin,
+                radius: 10.5 * mastery.sqrt(),
+                speed: 50.0 * mastery,
+                launches_brutes: true,
+                style: ShockwaveStyle::VioletSiphon,
+                play_explosion_sfx: false,
+                chain_depth: 1,
+                source: BlastSource::Implosion,
+                is_overdrive: false,
+            });
+            sfx.write(PlaySfx::spatial(SfxKind::AbilitySpecial, origin, 1.32, 0.45));
+        } else {
+            // Gentle gravity pull on nearby non-boss enemies
+            for (epos, mut evel, enemy) in &mut enemy_q {
+                if enemy.being_glory_killed || enemy.pinning_player || enemy.kind.is_boss() {
+                    continue;
+                }
+                let to_well = origin - epos.0;
+                let dist = Vec2::new(to_well.x, to_well.z).length();
+                if dist > 1.2 && dist < 11.5 {
+                    let pull = Vec3::new(to_well.x, 0.0, to_well.z) / dist * (14.0 * dt);
+                    evel.x += pull.x;
+                    evel.z += pull.z;
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn sync_biome_hazard_animations(
+    assets: Option<Res<GameAssets>>,
+    mut crusher_q: Query<(&CrusherPistonHazard, &mut BoundAnimationPlayer)>,
+    mut laser_q: Query<
+        (&LaserPylonHazard, &mut BoundAnimationPlayer),
+        Without<CrusherPistonHazard>,
+    >,
+    mut grav_q: Query<
+        (&GravityWellHazard, &mut BoundAnimationPlayer),
+        (Without<CrusherPistonHazard>, Without<LaserPylonHazard>),
+    >,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    for (crusher, mut bound) in &mut crusher_q {
+        let (clip, looping) = match crusher.phase {
+            CrusherPhase::Raised => (assets.hazard_crusher_clips.idle_raised, true),
+            CrusherPhase::Windup => (assets.hazard_crusher_clips.windup, false),
+            CrusherPhase::SlamImpact => (assets.hazard_crusher_clips.slam_impact, false),
+        };
+        if bound.current_clip != Some(clip)
+            && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+        {
+            let a = tr.play(&mut ap, clip, Duration::from_millis(45));
+            if looping {
+                a.repeat();
+            }
+            bound.current_clip = Some(clip);
+        }
+    }
+    for (laser, mut bound) in &mut laser_q {
+        let (clip, looping) = if laser.overcharge_timer > 0.0 {
+            (assets.hazard_laser_clips.overcharge, false)
+        } else {
+            (assets.hazard_laser_clips.idle_spin, true)
+        };
+        if bound.current_clip != Some(clip)
+            && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+        {
+            let a = tr.play(&mut ap, clip, Duration::from_millis(60));
+            if looping {
+                a.repeat();
+            }
+            bound.current_clip = Some(clip);
+        }
+    }
+    for (grav, mut bound) in &mut grav_q {
+        let (clip, looping) = if grav.pulsing_eject {
+            (assets.hazard_gravity_well_clips.pulse_eject, false)
+        } else {
+            (assets.hazard_gravity_well_clips.idle_pull, true)
+        };
+        if bound.current_clip != Some(clip)
+            && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+        {
+            let a = tr.play(&mut ap, clip, Duration::from_millis(60));
+            if looping {
+                a.repeat();
+            }
+            bound.current_clip = Some(clip);
+        }
+    }
+}
+
+fn activate_menu_camera(
+    mut cam_q: Query<&mut Camera, With<MenuCamera>>,
+    mut bg_q: Query<&mut Visibility, With<MenuBackdrop>>,
+) {
+    for mut cam in &mut cam_q {
+        cam.is_active = true;
+    }
+    for mut vis in &mut bg_q {
+        *vis = Visibility::Visible;
+    }
+}
+
+fn deactivate_menu_camera(
+    mut cam_q: Query<&mut Camera, With<MenuCamera>>,
+    mut bg_q: Query<&mut Visibility, With<MenuBackdrop>>,
+) {
+    for mut cam in &mut cam_q {
+        cam.is_active = false;
+    }
+    for mut vis in &mut bg_q {
+        *vis = Visibility::Hidden;
+    }
+}
+
+fn orbit_menu_camera(time: Res<Time>, mut q: Query<(&mut MenuCamera, &mut Transform)>) {
+    let dt = time.delta_secs();
+    for (mut orbit, mut tf) in &mut q {
+        orbit.angle += dt * 0.12;
+        let radius = 78.0;
+        let x = orbit.angle.cos() * radius;
+        let z = orbit.angle.sin() * radius;
+        let y = 32.0 + (orbit.angle * 0.7).sin() * 5.0;
+        tf.translation = Vec3::new(x, y, z);
+        tf.look_at(Vec3::new(0.0, 2.5, 0.0), Vec3::Y);
+    }
+}
