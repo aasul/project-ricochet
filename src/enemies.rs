@@ -3809,3 +3809,728 @@ fn boss_ai_and_lifecycle(
                 vel.z *= (1.0 - dt * 6.0).max(0.0);
                 enemy.anim_state = EnemyAnimState::BossWindupBarrage;
 
+                if boss.barrage_shots > 0 {
+                    boss.barrage_shot_cd -= dt;
+                    if boss.barrage_shot_cd <= 0.0 {
+                        boss.barrage_shots -= 1;
+                        boss.barrage_shot_cd = if boss.phase >= 3 { 0.20 } else { 0.24 };
+                        if let Some(assets) = assets.as_deref() {
+                            let lead = (player_horiz_vel * 0.45).clamp_length_max(7.0);
+                            let spread = Vec3::new(
+                                (fastrand::f32() - 0.5) * 5.4,
+                                0.0,
+                                (fastrand::f32() - 0.5) * 5.4,
+                            );
+                            let tp = player_pos + lead + spread;
+                            let cx = tp.x.clamp(-ARENA_HALF_SIZE + 4.0, ARENA_HALF_SIZE - 4.0);
+                            let cz = tp.z.clamp(-ARENA_HALF_SIZE + 4.0, ARENA_HALF_SIZE - 4.0);
+                            let target_ground = Vec3::new(cx, layout.ground_y_at(cx, cz), cz);
+                            spawn_mortar_shell(
+                                &mut commands,
+                                assets,
+                                cur_pos + Vec3::Y * 1.4,
+                                target_ground,
+                                1.12,
+                                cfg.bosses.boss_barrage_dmg * dmg_mult,
+                                4.3,
+                                run_id,
+                            );
+                        }
+                        sfx.write(PlaySfx::pitched(SfxKind::Explosion, 1.4, 0.45));
+                    }
+                }
+
+                if boss.attack_timer <= 0.0 {
+                    boss.attack_kind = BossAttackKind::None;
+                    let base_cd = match boss.phase {
+                        3.. => 1.45,
+                        2 => 1.75,
+                        _ => 2.45,
+                    };
+                    enemy.attack_cooldown = base_cd * oc_cd_mult;
+                }
+                continue;
+            }
+            BossAttackKind::None => {}
+        }
+
+        // Pursuit & pattern selection
+        let move_speed = match enemy.kind {
+            EnemyKind::RicochetOverlord => 9.2,
+            EnemyKind::CryoArchon => 9.8,
+            EnemyKind::ApexColossus => 7.2,
+            _ => 7.6,
+        } * phase_speed;
+        let avoid = spike_avoidance_steer(&layout, cur_pos, 4.8);
+        let steer = (seek_dir + avoid).normalize_or_zero();
+        vel.x = steer.x * move_speed;
+        vel.z = steer.z * move_speed;
+        if !enemy.kind.is_hovering() {
+            apply_enemy_ramp_climb_assist(&layout, cur_pos, &mut vel);
+        }
+        enemy.anim_state = if boss.phase >= 2 && horiz_dist > 26.0 {
+            EnemyAnimState::BossIdlePhase2
+        } else {
+            EnemyAnimState::Move
+        };
+
+        if enemy.attack_cooldown <= 0.0 {
+            if horiz_dist < 13.5 {
+                boss.attack_kind = BossAttackKind::Slam;
+                boss.attack_timer = match boss.phase {
+                    3.. => 0.88,
+                    2 => 1.02,
+                    _ => 1.25,
+                };
+                sfx.write(PlaySfx::pitched(SfxKind::BruteTelegraph, 0.72, 0.85));
+            } else {
+                boss.attack_kind = BossAttackKind::Barrage;
+                boss.attack_timer = if boss.phase >= 3 { 1.35 } else { 1.45 };
+                let base_shots: u8 = match enemy.kind {
+                    EnemyKind::ApexColossus => match boss.phase {
+                        3.. => 7,
+                        2 => 6,
+                        _ => 4,
+                    },
+                    EnemyKind::CryoArchon => match boss.phase {
+                        3.. => 6,
+                        2 => 5,
+                        _ => 3,
+                    },
+                    _ => match boss.phase {
+                        3.. => 6,
+                        2 => 5,
+                        _ => 3,
+                    },
+                };
+                boss.barrage_shots = if apex_oc && boss.phase >= 2 {
+                    base_shots + 2
+                } else {
+                    base_shots
+                };
+                boss.barrage_shot_cd = if boss.phase >= 3 { 0.20 } else { 0.24 };
+                sfx.write(PlaySfx::pitched(SfxKind::BossRoar, 1.15, 0.65));
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn update_mortar_shells(
+    time: Res<Time>,
+    mut commands: Commands,
+    layout: Res<ArenaLayout>,
+    upgrades: Res<ActiveUpgrades>,
+    mut stats: ResMut<RunStats>,
+    mut player_q: Query<(&Position, &Player, &mut PlayerHealth)>,
+    mut boss_q: Query<(Entity, &Position, &mut Enemy, &mut BossHealth)>,
+    mut shell_q: Query<(Entity, &mut MortarShell, &mut Transform), (Without<Player>, Without<Enemy>, Without<MortarTelegraphRing>)>,
+    mut ring_q: Query<(Entity, &mut MortarTelegraphRing, &mut Transform), (Without<MortarShell>, Without<Player>, Without<Enemy>)>,
+    mut blasts: MessageWriter<RadialBlastMessage>,
+    mut sfx: MessageWriter<PlaySfx>,
+    mut shockwaves: MessageWriter<SpawnShockwave>,
+    mut cam_impulses: MessageWriter<CameraImpulse>,
+) {
+    let dt = time.delta_secs();
+    let cfg = crate::balance::BalanceConfig::default();
+    let grav = 22.0f32;
+
+    for (ring_e, mut ring, mut tf) in &mut ring_q {
+        if !shell_q.contains(ring.shell) {
+            commands.entity(ring_e).try_despawn();
+            continue;
+        }
+        ring.timer = (ring.timer - dt).max(0.0);
+        let pulse = 0.88 + (time.elapsed_secs() * 14.0).sin() * 0.14;
+        let s = ring.max_radius * pulse * 0.92;
+        tf.scale = Vec3::new(s, 0.22, s);
+        tf.rotate_y(dt * 3.5);
+    }
+
+    let mut p_opt = player_q.single_mut().ok();
+
+    for (entity, mut shell, mut tf) in &mut shell_q {
+        shell.lifetime -= dt;
+        shell.velocity.y -= grav * dt;
+        tf.translation += shell.velocity * dt;
+
+        let floor_y = layout.ground_y_at(tf.translation.x, tf.translation.z);
+        let mut detonated = tf.translation.y <= floor_y + 0.35
+            || shell.lifetime <= 0.0
+            || tf.translation.x.abs() >= ARENA_HALF_SIZE - 0.5
+            || tf.translation.z.abs() >= ARENA_HALF_SIZE - 0.5;
+
+        // Reflected mortar shells deal strong, controlled direct hit damage & stagger to Bosses
+        // without double-dipping both direct hit and radial blast on the same frame!
+        if shell.reflected && !detonated {
+            for (_, b_pos, mut b_enemy, mut b_hp) in &mut boss_q {
+                if b_pos.0.distance(tf.translation) <= 2.8 {
+                    detonated = true;
+                    let deflector_mult = upgrades.deflector_mortar_boss_mult();
+                    let dmg = cfg.bosses.reflected_mortar_dmg
+                        * deflector_mult
+                        * upgrades.boss_damage_mult();
+                    let (p2, gk) = b_hp.apply_damage(dmg);
+                    let staggered = b_hp.add_stagger(cfg.bosses.reflected_mortar_stagger);
+                    // Prevent the detonation radial blast from double-hitting the same boss immediately
+                    b_hp.blast_damage_icd = b_hp.blast_damage_icd.max(cfg.bosses.blast_damage_icd_secs);
+                    if p2 {
+                        sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                    }
+                    if gk && b_enemy.enter_glory_ready(8.0) {
+                        sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    } else if staggered && b_enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs) {
+                        sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+                    break;
+                }
+            }
+        }
+
+        if detonated {
+            let pos = tf.translation;
+            if let Some(te) = shell.telegraph_entity {
+                commands.entity(te).try_despawn();
+            }
+            commands.entity(entity).try_despawn();
+
+            if shell.reflected {
+                let rad_mult = upgrades.deflector_mortar_radius_mult();
+                blasts.write(RadialBlastMessage {
+                    origin: pos,
+                    radius: shell.blast_radius * 1.45 * rad_mult,
+                    speed: 50.0,
+                    launches_brutes: true,
+                    style: ShockwaveStyle::Parry,
+                    play_explosion_sfx: true,
+                    chain_depth: 2,
+                    source: BlastSource::VolatileOrb,
+                    is_overdrive: false,
+                });
+            } else {
+                shockwaves.write(SpawnShockwave {
+                    origin: Vec3::new(pos.x, floor_y + 0.25, pos.z),
+                    max_radius: shell.blast_radius,
+                    duration: 0.35,
+                    style: ShockwaveStyle::Explosion,
+                });
+                sfx.write(PlaySfx::pitched(SfxKind::Explosion, 1.15, 0.72));
+
+                if let Some((ppos, player, ref mut hp)) = p_opt {
+                    let dist = ppos.0.distance(pos);
+                    if dist <= shell.blast_radius && !player.is_dashing() && !player.pin_active {
+                        let rel = compute_damage_angle(
+                            (pos - ppos.0).normalize_or_zero(),
+                            player.horizontal_forward(),
+                            player.horizontal_right(),
+                        );
+                        if hp.apply_damage(shell.damage, rel) {
+                            stats.penalize_style_on_hit();
+                            sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                            cam_impulses.write(CameraImpulse {
+                                recoil_pitch: 0.08,
+                                recoil_roll: 0.06,
+                                landing_dip: -0.14,
+                                trauma: 0.54,
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+struct SiphonTetherScratch {
+    weavers: Vec<(Entity, Vec3)>,
+    allies: Vec<(Entity, Vec3)>,
+    existing_for_weaver: HashMap<Entity, Entity>,
+}
+
+fn update_siphon_tethers(
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    stats: Res<RunStats>,
+    enemy_q: Query<(Entity, &Transform, &Enemy)>,
+    mut beam_q: Query<(Entity, &SiphonTetherBeam, &mut Transform, &mut Visibility), Without<Enemy>>,
+    mut scratch: Local<SiphonTetherScratch>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+
+    let SiphonTetherScratch {
+        weavers,
+        allies,
+        existing_for_weaver,
+    } = &mut *scratch;
+    weavers.clear();
+    allies.clear();
+    existing_for_weaver.clear();
+
+    for (e, tf, enemy) in &enemy_q {
+        if enemy.being_glory_killed || enemy.pinning_player {
+            continue;
+        }
+        if enemy.kind == EnemyKind::SiphonWeaver {
+            if !enemy.launched && enemy.glory_ready_timer <= 0.0 {
+                weavers.push((e, tf.translation));
+            }
+        } else {
+            allies.push((e, tf.translation));
+        }
+    }
+
+    if weavers.is_empty() && beam_q.is_empty() {
+        return;
+    }
+
+    for (beam_e, beam, _, mut vis) in &mut beam_q {
+        if !enemy_q.contains(beam.weaver) {
+            commands.entity(beam_e).try_despawn();
+        } else {
+            if *vis != Visibility::Hidden {
+                *vis = Visibility::Hidden;
+            }
+            existing_for_weaver.insert(beam.weaver, beam_e);
+        }
+    }
+
+    for &(weaver, w_pos) in weavers.iter() {
+        let mut best: Option<(Vec3, f32)> = None;
+        for &(_, a_pos) in allies.iter() {
+            let d = w_pos.distance(a_pos);
+            if d <= 22.0 && best.map(|(_, bd)| d < bd).unwrap_or(true) {
+                best = Some((a_pos, d));
+            }
+        }
+        let Some((target_pos, _)) = best else {
+            continue;
+        };
+
+        let diff = target_pos - w_pos;
+        let len = diff.length().max(0.1);
+        let mid = (w_pos + target_pos) * 0.5;
+        let rot = Quat::from_rotation_arc(Vec3::Y, diff / len);
+
+        if let Some(&beam_e) = existing_for_weaver.get(&weaver) {
+            if let Ok((_, _, mut tf, mut vis)) = beam_q.get_mut(beam_e) {
+                tf.translation = mid;
+                tf.rotation = rot;
+                tf.scale = Vec3::new(1.3, len, 1.3);
+                if *vis != Visibility::Visible {
+                    *vis = Visibility::Visible;
+                }
+            }
+        } else {
+            commands.spawn((
+                Name::new("SiphonTetherBeam"),
+                ArenaEntity {
+                    run_id: stats.run_id,
+                },
+                SiphonTetherBeam { weaver },
+                Mesh3d(assets.tether_mesh.clone()),
+                MeshMaterial3d(assets.siphon_tether_mat.clone()),
+                NotShadowCaster,
+                Transform::from_translation(mid)
+                    .with_rotation(rot)
+                    .with_scale(Vec3::new(1.3, len, 1.3)),
+            ));
+        }
+    }
+}
+
+pub fn compute_damage_angle(from_enemy_dir: Vec3, player_forward: Vec3, player_right: Vec3) -> f32 {
+    let f = Vec3::new(player_forward.x, 0.0, player_forward.z).normalize_or_zero();
+    let r = Vec3::new(player_right.x, 0.0, player_right.z).normalize_or_zero();
+    let d = Vec3::new(from_enemy_dir.x, 0.0, from_enemy_dir.z).normalize_or_zero();
+    d.dot(r).atan2(d.dot(f))
+}
+
+/// Smooths AI-requested yaw rotations with enemy-class inertia (heavy Brutes/Bosses turn with
+/// weight; agile Swarmers/Stalkers/Phasers snap quickly) and records signed angular velocity
+/// so `sync_enemy_animations` can drive `rc_turn_l` / `rc_turn_r` without jerky 180-degree snaps.
+fn smooth_enemy_facing(
+    time: Res<Time>,
+    mut q: Query<(&Enemy, &mut Rotation, &mut EnemyAnimController)>,
+) {
+    let dt = time.delta_secs();
+    for (enemy, mut rot, mut ctrl) in &mut q {
+        if ctrl.hit_react_timer > 0.0 {
+            ctrl.hit_react_timer = (ctrl.hit_react_timer - dt).max(0.0);
+        }
+        if ctrl.attack_recover_timer > 0.0 {
+            ctrl.attack_recover_timer = (ctrl.attack_recover_timer - dt).max(0.0);
+        }
+
+        let desired_yaw = yaw_from_quat(rot.0);
+        if enemy.being_glory_killed || enemy.pinning_player || !ctrl.yaw_initialized {
+            ctrl.current_yaw = desired_yaw;
+            ctrl.yaw_initialized = true;
+            ctrl.angular_vel = 0.0;
+            continue;
+        }
+        if enemy.launched {
+            ctrl.current_yaw = desired_yaw;
+            ctrl.angular_vel = 0.0;
+            continue;
+        }
+
+        let max_turn_rate = match enemy.kind {
+            EnemyKind::Swarmer | EnemyKind::Stalker | EnemyKind::Phaser => 12.5,
+            EnemyKind::VolatileOrb | EnemyKind::SiphonWeaver => 9.5,
+            EnemyKind::Shieldbearer | EnemyKind::Bombardier | EnemyKind::Splitter => 7.2,
+            EnemyKind::Brute => 5.8,
+            EnemyKind::IronWarden
+            | EnemyKind::RicochetOverlord
+            | EnemyKind::CryoArchon
+            | EnemyKind::ApexColossus => 4.8,
+        };
+        let (smoothed_yaw, ang_vel) =
+            smooth_yaw_toward(ctrl.current_yaw, desired_yaw, max_turn_rate, dt);
+        ctrl.current_yaw = smoothed_yaw;
+        ctrl.angular_vel = ang_vel;
+        rot.0 = Quat::from_rotation_y(smoothed_yaw);
+    }
+}
+
+#[derive(Component, Clone)]
+pub struct PausedAnimGraph(pub Handle<AnimationGraph>);
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn sync_enemy_animations(
+    mut commands: Commands,
+    time: Res<Time>,
+    assets: Option<Res<GameAssets>>,
+    settings: Res<UserSettings>,
+    active_pin: Res<ActivePinStruggle>,
+    cam_q: Query<(&GlobalTransform, &Projection), With<crate::player::PlayerCamera>>,
+    player_q: Query<&Position, With<Player>>,
+    mut enemy_q: Query<(
+        &Enemy,
+        Option<&EnemyVerticalState>,
+        &Position,
+        &LinearVelocity,
+        &mut EnemyAnimController,
+        &mut BoundAnimationPlayer,
+    )>,
+    mut anim_q: Query<(
+        &mut AnimationPlayer,
+        &mut AnimationTransitions,
+        Option<&AnimationGraphHandle>,
+        Option<&PausedAnimGraph>,
+    )>,
+    mut any_pin_paused: Local<bool>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    let dt = time.delta_secs();
+    let player_pos = player_q.single().ok().map(|p| p.0);
+    let cam_info = cam_q.single().ok().map(|(gtf, proj)| {
+        let half_fov = match proj {
+            Projection::Perspective(p) => p.fov * 0.5,
+            _ => 0.9,
+        };
+        // Conservative horizontal+margin frustum cone with hysteresis so enemies near screen edges never pop
+        let cos_cull = (half_fov * 1.58)
+            .min(std::f32::consts::FRAC_PI_2 - 0.04)
+            .cos();
+        let cos_wake = (half_fov * 1.48)
+            .min(std::f32::consts::FRAC_PI_2 - 0.06)
+            .cos();
+        (gtf.translation(), gtf.forward().as_vec3(), cos_cull, cos_wake)
+    });
+    let throttle_dist = settings.graphics_quality.distant_anim_throttle_m();
+    let throttle_dist_sq = throttle_dist * throttle_dist;
+    let check_pause_sync = active_pin.active || *any_pin_paused;
+    let mut still_paused = false;
+
+    for (enemy, vstate_opt, pos, vel, mut ctrl, mut bound) in &mut enemy_q {
+        let should_pause = enemy.pinning_player && active_pin.active && active_pin.hold_paused;
+        if should_pause {
+            still_paused = true;
+        }
+
+        // Priority actors (glory kills, pin-downs, bosses, close combat) always keep 100% full-rate anims
+        let is_priority = enemy.being_glory_killed
+            || enemy.pinning_player
+            || enemy.kind.is_boss()
+            || enemy.glory_ready_timer > 0.0
+            || matches!(
+                enemy.anim_state,
+                EnemyAnimState::GloryKillVictim(_)
+                    | EnemyAnimState::StagedGloryKillVictim(_)
+                    | EnemyAnimState::PinAction(_)
+                    | EnemyAnimState::BossDeath
+            );
+
+        let dist_sq = player_pos
+            .map(|pp| pos.0.distance_squared(pp))
+            .unwrap_or(0.0);
+
+        let Ok((mut anim_player, mut transitions, graph_opt, paused_graph_opt)) =
+            anim_q.get_mut(bound.player_entity)
+        else {
+            continue;
+        };
+
+        // 1. TRUE zero-cost offscreen frustum culling: detach AnimationGraphHandle for enemies
+        // strictly outside the camera view cone (> 16m away) so Bevy's `advance_animations`,
+        // `animate_targets`, AND `TransformSystems::Propagate` skip all 18 bone curves & matrices!
+        if !is_priority
+            && let Some((cpos, cfwd, cos_cull, cos_wake)) = cam_info
+        {
+            let to_e = pos.0 - cpos;
+            let dist = to_e.length();
+            let dot = to_e.dot(cfwd);
+            let is_detached = paused_graph_opt.is_some();
+
+            if !is_detached && dist > 16.0 && dot < dist * cos_cull - 3.5 {
+                if let Some(gh) = graph_opt {
+                    commands
+                        .entity(bound.player_entity)
+                        .try_remove::<AnimationGraphHandle>()
+                        .try_insert(PausedAnimGraph(gh.0.clone()));
+                }
+                continue;
+            } else if is_detached {
+                // Keep detached until inside the wider wake cone or within 14m
+                if dist > 14.0 && dot < dist * cos_wake - 2.5 {
+                    continue;
+                }
+                if let Some(pg) = paused_graph_opt {
+                    commands
+                        .entity(bound.player_entity)
+                        .try_remove::<PausedAnimGraph>()
+                        .try_insert(AnimationGraphHandle(pg.0.clone()));
+                }
+            }
+        } else if let Some(pg) = paused_graph_opt {
+            commands
+                .entity(bound.player_entity)
+                .try_remove::<PausedAnimGraph>()
+                .try_insert(AnimationGraphHandle(pg.0.clone()));
+        }
+
+        // Distance-based state-machine clip-switch throttling beyond full radius
+        if !is_priority && dist_sq > throttle_dist_sq {
+            ctrl.throttle_accum += dt;
+            if ctrl.throttle_accum < 0.066 {
+                continue;
+            }
+            ctrl.throttle_accum = 0.0;
+        } else {
+            ctrl.throttle_accum = 0.0;
+        }
+
+        let rc = assets.enemy_rc_clips(enemy.kind);
+        let horiz_speed = Vec2::new(vel.x, vel.z).length();
+        let ref_walk_speed = match enemy.kind {
+            EnemyKind::Brute | EnemyKind::IronWarden | EnemyKind::ApexColossus => 0.50,
+            EnemyKind::Swarmer | EnemyKind::Stalker | EnemyKind::Phaser => 0.42,
+            _ => 0.46,
+        };
+        let ref_run_speed = match enemy.kind {
+            EnemyKind::Brute | EnemyKind::IronWarden | EnemyKind::ApexColossus => 1.35,
+            EnemyKind::Swarmer | EnemyKind::Stalker | EnemyKind::Phaser => 1.16,
+            _ => 1.24,
+        };
+        let walk_run_threshold = match enemy.kind {
+            EnemyKind::Brute
+            | EnemyKind::Shieldbearer
+            | EnemyKind::Bombardier
+            | EnemyKind::IronWarden
+            | EnemyKind::ApexColossus => 6.8,
+            _ => 7.6,
+        };
+
+        let (target_clip, looping, blend_ms, playback_speed) = match enemy.anim_state {
+            // Preserve 100% of Pin-Down & Glory-Kill exact clip bindings for Gates 9, 12, 15
+            EnemyAnimState::PinAction(pin_clip) => {
+                let clip = pin_clip
+                    .enemy_clip(&assets)
+                    .unwrap_or(assets.swarmer_clips.stagger);
+                (clip, pin_clip.is_looping(), 25u64, 1.0f32)
+            }
+            EnemyAnimState::GloryKillVictim(gk) => {
+                (gk.victim_clip(&assets, enemy.kind), false, 30u64, 1.0f32)
+            }
+            EnemyAnimState::StagedGloryKillVictim(slot) => {
+                let clip = if slot == 1 {
+                    rc.staged_gk_secondary.or(rc.staged_gk_primary)
+                } else {
+                    rc.staged_gk_primary
+                }
+                .unwrap_or(rc.glory_ready);
+                (clip, false, 25u64, 1.0f32)
+            }
+            EnemyAnimState::BossDeath => (rc.death, false, 45u64, 1.0f32),
+            EnemyAnimState::RagdollEntry => (rc.ragdoll_entry, false, 35u64, 1.0f32),
+            EnemyAnimState::GloryReady => (rc.glory_ready, true, 75u64, 1.0f32),
+            EnemyAnimState::RagdollTumble => {
+                if !enemy.kind.is_hovering() && vel.y.abs() > 4.2 {
+                    (rc.airborne, true, 55u64, 1.0f32)
+                } else {
+                    (rc.knockback, true, 55u64, 1.0f32)
+                }
+            }
+            EnemyAnimState::RagdollWallSplat => (rc.ragdoll_entry, false, 30u64, 1.0f32),
+            EnemyAnimState::BossPhaseTransition => {
+                let c = match enemy.kind {
+                    EnemyKind::IronWarden => assets.boss_warden_clips.phase_transition,
+                    EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.phase_transition,
+                    EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.phase_transition,
+                    _ => assets.boss_overlord_clips.phase_transition,
+                };
+                (c, false, 60u64, 1.0f32)
+            }
+            EnemyAnimState::BossWindupSlam => {
+                let c = match enemy.kind {
+                    EnemyKind::IronWarden => assets.boss_warden_clips.windup_slam,
+                    EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.windup_slam,
+                    EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.windup_slam,
+                    _ => assets.boss_overlord_clips.windup_slam,
+                };
+                (c, false, 65u64, 1.0f32)
+            }
+            EnemyAnimState::BossWindupBarrage => {
+                let c = match enemy.kind {
+                    EnemyKind::IronWarden => assets.boss_warden_clips.windup_barrage,
+                    EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.windup_barrage,
+                    EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.windup_barrage,
+                    _ => assets.boss_overlord_clips.windup_barrage,
+                };
+                (c, false, 65u64, 1.0f32)
+            }
+            EnemyAnimState::Critical => (assets.orb_clips.pulse_critical, true, 70u64, 1.15f32),
+            EnemyAnimState::Windup | EnemyAnimState::AttackWindup => {
+                (rc.attack_windup, false, 60u64, 1.05f32)
+            }
+            EnemyAnimState::AttackStrike | EnemyAnimState::Flail => {
+                (rc.attack_strike, false, 40u64, 1.15f32)
+            }
+            EnemyAnimState::AttackRecovery => (rc.attack_recover, false, 60u64, 1.0f32),
+            EnemyAnimState::Stagger => (rc.heavy_stagger, false, 55u64, 1.0f32),
+            // Locomotion & Idle states: vertical pursuit/formation pk_* clips take priority over generic walk/idle
+            EnemyAnimState::Idle | EnemyAnimState::Move | EnemyAnimState::BossIdlePhase2 => {
+                if ctrl.hit_react_timer > 0.0 {
+                    let hit_clip = match ctrl.hit_react_dir {
+                        HitReactionDir::Front => rc.hit_front,
+                        HitReactionDir::Back => rc.hit_back,
+                        HitReactionDir::Left => rc.hit_l,
+                        HitReactionDir::Right => rc.hit_r,
+                    };
+                    (hit_clip, false, 35u64, 1.15f32)
+                } else if let Some(vstate) = vstate_opt
+                    && let Some(pk_clip) = vstate.active_clip
+                    && let Some(pk_nodes) = rc.pk
+                    && let Some(node) = pk_nodes.get(pk_clip)
+                {
+                    (node, pk_clip.is_looping(), 55u64, 1.0f32)
+                } else if ctrl.attack_recover_timer > 0.0 {
+                    (rc.attack_recover, false, 60u64, 1.0f32)
+                } else if horiz_speed >= walk_run_threshold {
+                    let spd = locomotion_playback_speed(horiz_speed, ref_run_speed, 0.85, 2.25);
+                    (rc.run, true, 80u64, spd)
+                } else if horiz_speed >= 0.75 {
+                    let spd = locomotion_playback_speed(horiz_speed, ref_walk_speed, 0.75, 1.95);
+                    (rc.walk, true, 90u64, spd)
+                } else if ctrl.angular_vel.abs() > 1.1 {
+                    let turn_clip = if ctrl.angular_vel > 0.0 {
+                        rc.turn_l
+                    } else {
+                        rc.turn_r
+                    };
+                    (turn_clip, true, 75u64, 1.0f32)
+                } else if enemy.anim_state == EnemyAnimState::BossIdlePhase2 && enemy.kind.is_boss()
+                {
+                    let c = match enemy.kind {
+                        EnemyKind::IronWarden => assets.boss_warden_clips.idle_phase_2,
+                        EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.idle_phase_2,
+                        EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.idle_phase_2,
+                        _ => assets.boss_overlord_clips.idle_phase_2,
+                    };
+                    (c, true, 100u64, 1.0f32)
+                } else {
+                    (rc.idle, true, 105u64, 1.0f32)
+                }
+            }
+        };
+
+        let force_replay = !looping && ctrl.replay_gen != ctrl.last_played_gen;
+        let needs_clip = bound.current_clip != Some(target_clip) || force_replay;
+
+        if needs_clip {
+            anim_player.resume_all();
+            if !looping && bound.current_clip == Some(target_clip) {
+                anim_player.stop(target_clip);
+            }
+            let active = transitions.play(
+                &mut anim_player,
+                target_clip,
+                Duration::from_millis(blend_ms),
+            );
+            active.set_speed(playback_speed);
+            if looping {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+            ctrl.last_played_gen = ctrl.replay_gen;
+        } else if looping
+            && let Some(active) = anim_player.animation_mut(target_clip)
+        {
+            active.set_speed(playback_speed);
+        }
+        if check_pause_sync {
+            if should_pause {
+                anim_player.pause_all();
+            } else {
+                anim_player.resume_all();
+            }
+        }
+    }
+    *any_pin_paused = still_paused;
+}
+
+fn pulse_glory_ready_auras(
+    time: Res<Time>,
+    assets: Option<Res<GameAssets>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut q: Query<(&GloryReadyAura, &Visibility, &mut Transform)>,
+) {
+    let mut any_visible = false;
+    let t = time.elapsed_secs();
+    let wave = (t * 9.5).sin() * 0.5 + 0.5;
+    let dt = time.delta_secs();
+    let scale_pulse = 0.92 + wave * 0.22;
+
+    for (aura, vis, mut tf) in &mut q {
+        if *vis == Visibility::Hidden {
+            continue;
+        }
+        any_visible = true;
+        let s = aura.base_scale * scale_pulse;
+        tf.scale = Vec3::new(s, 0.42 + wave * 0.24, s);
+        tf.rotate_y(dt * 4.5);
+    }
+
+    if !any_visible {
+        return;
+    }
+
+    if let Some(assets) = assets
+        && let Some(mut mat) = materials.get_mut(&assets.glory_glow_mat) {
+            let orange = Vec3::new(7.4, 2.3, 0.25);
+            let cyan = Vec3::new(0.45, 5.8, 7.6);
+            let col = orange.lerp(cyan, wave);
+            mat.emissive = LinearRgba::rgb(col.x, col.y, col.z);
+            mat.base_color = Color::srgba(
+                1.0 - wave * 0.72,
+                0.46 + wave * 0.48,
+                0.08 + wave * 0.90,
+                0.88,
+            );
+        }
+}
