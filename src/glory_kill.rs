@@ -5406,3 +5406,885 @@ fn apply_glory_kill_enemy_bone_reactions(
         &mut tf_q,
     );
 
+    if let Some(w_bone) = react.wrench_bone
+        && wrench_strength > 0.01
+    {
+        apply_additive_euler(
+            w_bone,
+            react.wrench_euler * wrench_strength * reaction_scale,
+            &mut tf_q,
+        );
+    }
+}
+
+// ============================================================================
+// PostUpdate Two-Bone Analytical Hand IK (Runs AFTER Bone Reactions, BEFORE Propagate)
+// ============================================================================
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn apply_glory_kill_hand_ik(
+    active_gk: Res<ActiveGloryKill>,
+    mut telemetry: ResMut<GloryKillRuntimeTelemetry>,
+    cam_q: Query<Entity, With<PlayerCamera>>,
+    vm_q: Query<(Entity, &ViewmodelArmCache), With<ViewmodelRig>>,
+    enemy_q: Query<(&Enemy, Option<&EnemyBoneCache>)>,
+    mut tf_q: Query<&mut Transform>,
+    parent_q: Query<&ChildOf>,
+) {
+    if !active_gk.active || active_gk.ik_weight <= 0.005 {
+        return;
+    }
+    let Some(victim_ent) = active_gk.victim else {
+        return;
+    };
+    let Ok((enemy, bone_cache)) = enemy_q.get(victim_ent) else {
+        return;
+    };
+    let Ok(cam_ent) = cam_q.single() else {
+        return;
+    };
+    let Ok((_, arm_cache)) = vm_q.single() else {
+        return;
+    };
+
+    // Read-only lens via temporary queries? We already hold `&mut Transform`, so compute world transforms
+    // directly with a helper closure using `&tf_q`!
+    let world_tf_of = |ent: Entity, tfs: &Query<&mut Transform>| -> Option<GlobalTransform> {
+        let mut chain = [Transform::IDENTITY; 16];
+        let mut len = 0usize;
+        let mut curr = ent;
+        loop {
+            if len >= chain.len() {
+                break;
+            }
+            let Ok(tf) = tfs.get(curr) else {
+                return None;
+            };
+            chain[len] = *tf;
+            len += 1;
+            if let Ok(p) = parent_q.get(curr) {
+                curr = p.parent();
+            } else {
+                break;
+            }
+        }
+        let mut accum = GlobalTransform::IDENTITY;
+        for i in (0..len).rev() {
+            accum = accum * chain[i];
+        }
+        Some(accum)
+    };
+
+    let Some(cam_world) = world_tf_of(cam_ent, &tf_q) else {
+        return;
+    };
+    let Some(view_root_world) = world_tf_of(arm_cache.view_root, &tf_q) else {
+        return;
+    };
+    let Some(victim_world) = world_tf_of(victim_ent, &tf_q) else {
+        return;
+    };
+
+    let (_, victim_rot, victim_world_pos) = victim_world.to_scale_rotation_translation();
+    let cam_inv = cam_world.affine().inverse();
+    let view_root_inv = view_root_world.affine().inverse();
+    let (_, view_root_rot, _) = view_root_world.to_scale_rotation_translation();
+
+    let choreo = choreography_for_context(active_gk.variant, active_gk.approach_sector);
+    let env = enemy_body_envelope(enemy.kind, active_gk.victim_scale.max(0.8));
+    let ellipsoid_center_world = victim_world_pos + victim_rot * Vec3::new(0.0, env.ellipsoid_center_y, 0.0);
+
+    let norm_t = active_gk.normalized_exec_time();
+    let impact_norm = (active_gk.impact_time / active_gk.anim_duration.max(0.01)).clamp(0.25, 0.85);
+
+    // Resolve live world socket position, outward normal, and anatomical surface radius
+    let resolve_socket = |socket: EnemySocketKind, tfs: &Query<&mut Transform>| -> (Vec3, Vec3, f32, bool) {
+        let anchor = enemy_socket_anchor(enemy.kind, socket);
+        if let Some(cache) = bone_cache {
+            // 1. Prefer live exported `SOCKET_*` child node on milestone GLBs
+            if let Some(sock_info) = cache.bones.get(socket.node_name())
+                && let Some(sw) = world_tf_of(sock_info.entity, tfs)
+            {
+                let (_, s_rot, s_pos) = sw.to_scale_rotation_translation();
+                let rot_in_owner = victim_rot.inverse() * s_rot;
+                let live_delta = rot_in_owner * sock_info.rest_rot_in_owner.inverse();
+                let world_delta = victim_rot * live_delta;
+                let wn = (world_delta * anchor.outward_normal).normalize_or_zero();
+                return (
+                    s_pos,
+                    if wn.length_squared() > 0.5 { wn } else { Vec3::NEG_Z },
+                    anchor.surface_radius * cache.visual_scale,
+                    true,
+                );
+            }
+            // 2. Fallback to parent bone + canonical local offset
+            let bone_info = cache.bones.get(anchor.bone_name).or_else(|| {
+                anchor
+                    .fallback_bones
+                    .iter()
+                    .find_map(|name| cache.bones.get(*name))
+            });
+            if let Some(info) = bone_info
+                && let Some(bw) = world_tf_of(info.entity, tfs)
+            {
+                let (_, b_rot, b_pos) = bw.to_scale_rotation_translation();
+                let rot_in_owner = victim_rot.inverse() * b_rot;
+                let live_delta = rot_in_owner * info.rest_rot_in_owner.inverse();
+                let world_delta = victim_rot * live_delta;
+                let wp = b_pos + world_delta * (anchor.local_offset * cache.visual_scale);
+                let wn = (world_delta * anchor.outward_normal).normalize_or_zero();
+                return (
+                    wp,
+                    if wn.length_squared() > 0.5 { wn } else { Vec3::NEG_Z },
+                    anchor.surface_radius * cache.visual_scale,
+                    false,
+                );
+            }
+        }
+        (
+            victim_world_pos + Vec3::Y * env.aim_y_offset,
+            (victim_rot * anchor.outward_normal).normalize_or_zero(),
+            anchor.surface_radius,
+            false,
+        )
+    };
+
+    // Solve both left (`side_sign = -1.0`) and right (`side_sign = +1.0`) arms!
+    let sides: [(bool, f32, ArmChainCache, HandChoreography); 2] = [
+        (true, -1.0, arm_cache.left, choreo.left_hand),
+        (false, 1.0, arm_cache.right, choreo.right_hand),
+    ];
+
+    // Keep runtime IK active as contact/anti-clip refinement even during staged `rc_gk_*` pairs
+    let staged_ik_scale = if active_gk.staged_execution.is_some() {
+        0.65
+    } else {
+        1.0
+    };
+
+    for (is_left, side_sign, chain, hand_choreo) in sides {
+        let blend = (active_gk.ik_weight * hand_choreo.ik_strength * staged_ik_scale).clamp(0.0, 1.0);
+        if blend <= 0.005 {
+            continue;
+        }
+
+        let (socket_world, socket_normal, socket_radius, _used_node) =
+            resolve_socket(hand_choreo.socket, &tf_q);
+
+        // Compute phase-appropriate hand trajectory offset in shared execution frame
+        let (phase_offset_local, allow_penetration) = match active_gk.phase {
+            GloryKillPhase::Approach | GloryKillPhase::Alignment => {
+                // Start slightly pulled back and outside body so hands sweep in cleanly onto the enemy
+                (
+                    hand_choreo.grab_offset + Vec3::new(side_sign * 0.14, -0.06, -0.18),
+                    false,
+                )
+            }
+            GloryKillPhase::Contact => {
+                let u = (active_gk.phase_timer / (CONTACT_MAX_SECS * 0.72)).clamp(0.0, 1.0);
+                let s = u * u * (3.0 - 2.0 * u);
+                let start = hand_choreo.grab_offset + Vec3::new(side_sign * 0.12, -0.04, -0.14);
+                (start.lerp(hand_choreo.grab_offset, s), false)
+            }
+            GloryKillPhase::Execution => {
+                if norm_t < impact_norm {
+                    let s = (norm_t / impact_norm).clamp(0.0, 1.0);
+                    let ease = s * s * (3.0 - 2.0 * s);
+                    (
+                        hand_choreo.grab_offset.lerp(hand_choreo.strain_offset, ease),
+                        false,
+                    )
+                } else {
+                    let post =
+                        ((norm_t - impact_norm) / (1.0 - impact_norm).max(0.05)).clamp(0.0, 1.0);
+                    let snap = (post * 4.5).min(1.0);
+                    let at_impact = hand_choreo
+                        .strain_offset
+                        .lerp(hand_choreo.impact_offset, snap);
+                    let toward_release = at_impact.lerp(hand_choreo.release_offset, post * post);
+                    (toward_release, hand_choreo.allow_impact_penetration)
+                }
+            }
+            GloryKillPhase::Release => (hand_choreo.release_offset, false),
+            _ => (Vec3::ZERO, false),
+        };
+
+        // Target palm/fist contact point in world space (outside surface normal scaled to socket anatomy!)
+        let base_clearance = (FIST_SURFACE_CLEARANCE + socket_radius * 0.15).clamp(0.075, 0.14);
+        let surface_push = if allow_penetration {
+            base_clearance * 0.25
+        } else {
+            base_clearance
+        };
+        let mut contact_target_world = socket_world
+            + socket_normal * surface_push
+            + active_gk.frame.local_dir_to_world(phase_offset_local);
+
+        // Anti-clipping ellipsoid pushout so hands wrap around torso/head instead of phasing inside
+        if !allow_penetration {
+            contact_target_world = push_out_of_ellipsoid(
+                contact_target_world,
+                ellipsoid_center_world,
+                env.ellipsoid_radii,
+                0.04,
+            );
+        }
+
+        // Convert contact target into view_root local space (same coordinate space as `shoulder_L/R`)
+        let contact_in_cam = cam_inv.transform_point3(contact_target_world);
+        // Clamp Z so hand never pulls behind camera near plane
+        let contact_in_cam_clamped = Vec3::new(
+            contact_in_cam.x.clamp(-0.95, 0.95),
+            contact_in_cam.y.clamp(-0.75, 0.75),
+            contact_in_cam.z.clamp(-1.85, -0.22),
+        );
+        let contact_world_clamped = cam_world.transform_point(contact_in_cam_clamped);
+        let contact_in_vr = view_root_inv.transform_point3(contact_world_clamped);
+
+        // Wrist target sits `FIST_TIP_OFFSET` back from the fist contact point along the arm approach vector
+        let rest_shoulder_vr = chain.shoulder_rest_local.translation;
+        let reach_dir_vr = (contact_in_vr - rest_shoulder_vr).normalize_or_zero();
+        let wrist_target_vr = contact_in_vr - reach_dir_vr * FIST_TIP_OFFSET;
+
+        // Smooth shoulder protraction so arms reach enemy contact surfaces naturally with bent elbows
+        let max_reach = chain.upper_len + chain.lower_len;
+        let solved_shoulder_vr = protract_shoulder(
+            rest_shoulder_vr,
+            wrist_target_vr,
+            max_reach,
+            MAX_SHOULDER_PROTRACTION,
+        );
+
+        // Anatomical pole vector in view_root space (elbow flares outward & downward in camera space)
+        let pole_cam = Vec3::new(side_sign * 0.65, -0.58, -0.28);
+        let pole_world = cam_world.transform_point(pole_cam);
+        let pole_vr = view_root_inv.transform_point3(pole_world);
+
+        let (elbow_vr, solved_wrist_vr) = solve_two_bone_ik(
+            solved_shoulder_vr,
+            wrist_target_vr,
+            pole_vr,
+            chain.upper_len,
+            chain.lower_len,
+        );
+
+        // Compute rest-roll-preserving swing rotations along each bone's +Y axis so authored
+        // Blender gauntlet/claw/hammer/shield armor rolls stay 100% upright across all 9 viewmodels!
+        let upper_dir_vr = (elbow_vr - solved_shoulder_vr).normalize_or_zero();
+        let lower_dir_vr = (solved_wrist_vr - elbow_vr).normalize_or_zero();
+        let grip_dir_world = (contact_world_clamped - view_root_world.transform_point(solved_wrist_vr))
+            .normalize_or_zero();
+        let grip_dir_vr = (view_root_rot.inverse() * grip_dir_world).normalize_or_zero();
+        let wrist_dir_vr = if grip_dir_vr.length_squared() > 0.5 {
+            grip_dir_vr
+        } else {
+            lower_dir_vr
+        };
+
+        let (shoulder_rot_vr, elbow_local_rot, wrist_local_rot) = solve_arm_chain_rotations(
+            chain.shoulder_rest_local.rotation,
+            chain.elbow_rest_local.rotation,
+            chain.wrist_rest_local.rotation,
+            upper_dir_vr,
+            lower_dir_vr,
+            wrist_dir_vr,
+            side_sign,
+        );
+
+        // Blend IK cleanly over the animated clip transforms!
+        if let Ok(mut s_tf) = tf_q.get_mut(chain.shoulder) {
+            s_tf.translation = s_tf.translation.lerp(solved_shoulder_vr, blend);
+            s_tf.rotation = s_tf.rotation.slerp(shoulder_rot_vr, blend);
+        }
+        if let Ok(mut e_tf) = tf_q.get_mut(chain.elbow) {
+            e_tf.rotation = e_tf.rotation.slerp(elbow_local_rot, blend);
+        }
+        if let Ok(mut w_tf) = tf_q.get_mut(chain.wrist) {
+            w_tf.rotation = w_tf.rotation.slerp(wrist_local_rot, blend);
+        }
+
+        // Record world-space IK telemetry & exact hand-to-target contact error!
+        let shoulder_w = view_root_world.transform_point(solved_shoulder_vr);
+        let elbow_w = view_root_world.transform_point(elbow_vr);
+        let wrist_w = view_root_world.transform_point(solved_wrist_vr);
+        let fist_tip_w = wrist_w + (view_root_rot * lower_dir_vr) * FIST_TIP_OFFSET;
+        let err = fist_tip_w.distance(contact_target_world);
+
+        if is_left {
+            telemetry.left_target_world = Some(contact_target_world);
+            telemetry.left_shoulder_world = Some(shoulder_w);
+            telemetry.left_elbow_world = Some(elbow_w);
+            telemetry.left_wrist_world = Some(wrist_w);
+            telemetry.left_hand_error = err;
+        } else {
+            telemetry.right_target_world = Some(contact_target_world);
+            telemetry.right_shoulder_world = Some(shoulder_w);
+            telemetry.right_elbow_world = Some(elbow_w);
+            telemetry.right_wrist_world = Some(wrist_w);
+            telemetry.right_hand_error = err;
+        }
+    }
+}
+
+// ============================================================================
+// Ragdoll Corpse Transition & Physics Cleanup System
+// ============================================================================
+
+fn update_glory_kill_ragdolls(
+    time: Res<Time>,
+    assets: Option<Res<GameAssets>>,
+    mut ragdoll_q: Query<(
+        &mut GloryKillRagdoll,
+        &Position,
+        &LinearVelocity,
+        Option<&mut BoundAnimationPlayer>,
+    ), Without<crate::roadmap::parasite::ReservedBody>>,
+    mut anim_q: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
+    mut sparks: MessageWriter<SpawnSparks>,
+    mut sfx: MessageWriter<PlaySfx>,
+) {
+    let Some(assets) = assets else {
+        return;
+    };
+    let dt = time.delta_secs();
+
+    for (mut rag, pos, vel, bound_opt) in &mut ragdoll_q {
+        rag.age += dt;
+        let speed = vel.0.length();
+        let delta_v = (rag.prev_speed - speed).max(0.0);
+        rag.prev_speed = speed;
+
+        let Some(mut bound) = bound_opt else {
+            continue;
+        };
+
+        // Pick ragdoll tumble or wall-splat clip on high-velocity impact with floor/walls
+        let hit_hard = !rag.splat_played && rag.age > 0.08 && delta_v > 6.5;
+        if hit_hard {
+            rag.splat_played = true;
+            sparks.write(SpawnSparks::blood(pos.0, Vec3::Y * 4.5, 8));
+            sfx.write(PlaySfx::pitched(SfxKind::HeavyStrike, 0.60, 0.42));
+        }
+
+        let target_clip = if rag.splat_played {
+            match rag.kind {
+                EnemyKind::Swarmer => assets.swarmer_clips.ragdoll_wall_splat,
+                EnemyKind::Brute => assets.brute_clips.ragdoll_wall_splat,
+                EnemyKind::VolatileOrb => assets.orb_clips.ragdoll_wall_splat,
+                EnemyKind::Stalker => assets.stalker_clips.ragdoll_wall_splat,
+                EnemyKind::Shieldbearer => assets.shieldbearer_clips.ragdoll_wall_splat,
+                EnemyKind::Bombardier => assets.mortar_clips.ragdoll_wall_splat,
+                EnemyKind::SiphonWeaver => assets.siphon_clips.ragdoll_wall_splat,
+                EnemyKind::Splitter => assets.splitter_clips.ragdoll_wall_splat,
+                EnemyKind::Phaser => assets.phaser_clips.ragdoll_wall_splat,
+                EnemyKind::IronWarden => assets.boss_warden_clips.death,
+                EnemyKind::RicochetOverlord => assets.boss_overlord_clips.death,
+                EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.death,
+                EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.death,
+            }
+        } else {
+            match rag.kind {
+                EnemyKind::Swarmer => assets.swarmer_clips.ragdoll_tumble,
+                EnemyKind::Brute => assets.brute_clips.ragdoll_tumble,
+                EnemyKind::VolatileOrb => assets.orb_clips.ragdoll_tumble,
+                EnemyKind::Stalker => assets.stalker_clips.ragdoll_tumble,
+                EnemyKind::Shieldbearer => assets.shieldbearer_clips.ragdoll_tumble,
+                EnemyKind::Bombardier => assets.mortar_clips.ragdoll_tumble,
+                EnemyKind::SiphonWeaver => assets.siphon_clips.ragdoll_tumble,
+                EnemyKind::Splitter => assets.splitter_clips.ragdoll_tumble,
+                EnemyKind::Phaser => assets.phaser_clips.ragdoll_tumble,
+                EnemyKind::IronWarden => assets.boss_warden_clips.death,
+                EnemyKind::RicochetOverlord => assets.boss_overlord_clips.death,
+                EnemyKind::CryoArchon => assets.boss_cryo_archon_clips.death,
+                EnemyKind::ApexColossus => assets.boss_apex_colossus_clips.death,
+            }
+        };
+
+        if bound.current_clip != Some(target_clip)
+            && let Ok((mut ap, mut tr)) = anim_q.get_mut(bound.player_entity)
+        {
+            ap.resume_all();
+            let active = tr.play(&mut ap, target_clip, Duration::from_millis(60));
+            if !rag.splat_played && !rag.kind.is_boss() {
+                active.repeat();
+            }
+            bound.current_clip = Some(target_clip);
+        }
+    }
+}
+
+// ============================================================================
+// Debug Visualization (Toggle via F4 or GloryKillDebugConfig Resource)
+// ============================================================================
+
+fn toggle_glory_kill_debug(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut debug_cfg: ResMut<GloryKillDebugConfig>,
+) {
+    if keys.just_pressed(KeyCode::F4) {
+        debug_cfg.enabled = !debug_cfg.enabled;
+        info!(
+            "Glory Kill debug visualization: {}",
+            if debug_cfg.enabled { "ENABLED (F4)" } else { "DISABLED" }
+        );
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_glory_kill_debug_gizmos(
+    debug_cfg: Res<GloryKillDebugConfig>,
+    active_gk: Res<ActiveGloryKill>,
+    telemetry: Res<GloryKillRuntimeTelemetry>,
+    mut gizmos: Gizmos,
+    player_q: Query<&GlobalTransform, With<Player>>,
+    enemy_q: Query<(Entity, &Enemy, Option<&EnemyBoneCache>)>,
+    tf_q: Query<&Transform>,
+    parent_q: Query<&ChildOf>,
+) {
+    if !debug_cfg.enabled {
+        return;
+    }
+
+    // 1. Draw attachment sockets on active victim & nearby Glory-Ready enemies
+    if debug_cfg.draw_sockets {
+        const ALL_DEBUG_SOCKETS: [EnemySocketKind; 9] = [
+            EnemySocketKind::HeadCrown,
+            EnemySocketKind::HeadLeftTemple,
+            EnemySocketKind::HeadRightTemple,
+            EnemySocketKind::JawFront,
+            EnemySocketKind::NeckBack,
+            EnemySocketKind::CoreFront,
+            EnemySocketKind::SpineMid,
+            EnemySocketKind::ShoulderLeft,
+            EnemySocketKind::ShoulderRight,
+        ];
+        for (ent, enemy, cache) in &enemy_q {
+            let is_victim = active_gk.victim == Some(ent);
+            if !is_victim && enemy.glory_ready_timer <= 0.0 {
+                continue;
+            }
+            for &sock in &ALL_DEBUG_SOCKETS {
+                if let Some((pos, normal)) =
+                    resolve_enemy_socket_world(ent, enemy.kind, sock, cache, &tf_q, &parent_q)
+                {
+                    let col = if is_victim {
+                        Color::srgb(1.0, 0.85, 0.15)
+                    } else {
+                        Color::srgba(0.95, 0.55, 0.15, 0.7)
+                    };
+                    gizmos.sphere(Isometry3d::from_translation(pos), 0.04, col);
+                    gizmos.line(pos, pos + normal * 0.16, col);
+                }
+            }
+        }
+    }
+
+    // 2. Draw tested spatial alignment candidates (Green = valid, Red = blocked wall/ledge)
+    if debug_cfg.draw_candidates {
+        for cand in &telemetry.tested_candidates {
+            let col = if cand.accepted {
+                Color::srgb(0.2, 0.95, 0.35)
+            } else {
+                Color::srgb(0.95, 0.2, 0.2)
+            };
+            gizmos.sphere(Isometry3d::from_translation(cand.pos), 0.07, col);
+        }
+    }
+
+    if !active_gk.active {
+        return;
+    }
+
+    // 3. Draw Shared Execution Coordinate Frame, resolved positions & alignment error vector
+    if debug_cfg.draw_alignment_frame {
+        let f = &active_gk.frame;
+        gizmos.line(f.origin, f.origin + f.right * 0.65, Color::srgb(1.0, 0.2, 0.2));
+        gizmos.line(f.origin, f.origin + f.up * 0.65, Color::srgb(0.2, 1.0, 0.2));
+        gizmos.line(f.origin, f.origin + f.forward * 0.65, Color::srgb(0.2, 0.55, 1.0));
+
+        // Player resolved execution position & footprint
+        let p_foot = Vec3::new(f.player_target_pos.x, f.ground_y + 0.04, f.player_target_pos.z);
+        gizmos.circle(
+            Isometry3d::new(p_foot, Quat::from_rotation_arc(Vec3::Z, f.up)),
+            PLAYER_CAPSULE_RADIUS,
+            Color::srgb(0.15, 1.0, 0.55),
+        );
+        gizmos.sphere(
+            Isometry3d::from_translation(f.player_target_pos),
+            0.09,
+            Color::srgb(0.15, 1.0, 0.55),
+        );
+
+        // Alignment error vector from live player position to target execution position
+        if let Ok(p_tf) = player_q.single() {
+            let err_col = if telemetry.position_error < 0.08 {
+                Color::srgb(0.2, 1.0, 0.4)
+            } else {
+                Color::srgb(1.0, 0.45, 0.1)
+            };
+            gizmos.line(p_tf.translation(), f.player_target_pos, err_col);
+        }
+    }
+
+    // 4. Draw live 2-bone IK arm chains + hand-to-target contact error lines
+    if debug_cfg.draw_ik_chains {
+        let draw_arm = |s: Option<Vec3>,
+                        e: Option<Vec3>,
+                        w: Option<Vec3>,
+                        t: Option<Vec3>,
+                        col: Color,
+                        giz: &mut Gizmos| {
+            if let (Some(sp), Some(ep), Some(wp)) = (s, e, w) {
+                giz.line(sp, ep, col);
+                giz.line(ep, wp, col);
+                giz.sphere(Isometry3d::from_translation(ep), 0.035, col);
+                giz.sphere(Isometry3d::from_translation(wp), 0.045, col);
+                if let Some(tp) = t {
+                    giz.sphere(Isometry3d::from_translation(tp), 0.055, Color::WHITE);
+                    giz.line(wp, tp, Color::srgb(1.0, 0.9, 0.1));
+                }
+            }
+        };
+
+        draw_arm(
+            telemetry.left_shoulder_world,
+            telemetry.left_elbow_world,
+            telemetry.left_wrist_world,
+            telemetry.left_target_world,
+            Color::srgb(0.15, 0.95, 1.0),
+            &mut gizmos,
+        );
+        draw_arm(
+            telemetry.right_shoulder_world,
+            telemetry.right_elbow_world,
+            telemetry.right_wrist_world,
+            telemetry.right_target_world,
+            Color::srgb(1.0, 0.25, 0.85),
+            &mut gizmos,
+        );
+
+        if let Some(imp) = telemetry.last_impact_world {
+            gizmos.sphere(
+                Isometry3d::from_translation(imp),
+                0.11,
+                Color::srgb(1.0, 0.15, 0.15),
+            );
+        }
+    }
+}
+
+// ============================================================================
+// Unit Tests (IK Accuracy, Anti-Clipping, Variant Selection, Approach Math)
+// ============================================================================
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_bone_ik_reaches_exact_interior_target_and_preserves_bone_lengths() {
+        let shoulder = Vec3::new(-0.245, -0.29, -0.045);
+        let l1 = 0.2055;
+        let l2 = 0.2285;
+        let target = shoulder + Vec3::new(0.06, 0.10, -0.34);
+        let pole = Vec3::new(-0.65, -0.58, -0.28);
+
+        let (elbow, wrist) = solve_two_bone_ik(shoulder, target, pole, l1, l2);
+        assert!(elbow.is_finite() && wrist.is_finite());
+        assert!((wrist - target).length() < 1e-4, "wrist missed reachable target");
+        assert!(
+            ((elbow - shoulder).length() - l1).abs() < 1e-4,
+            "upper arm length changed"
+        );
+        assert!(
+            ((wrist - elbow).length() - l2).abs() < 1e-4,
+            "forearm length changed"
+        );
+        // Elbow should bend toward the pole vector side
+        let dir = (target - shoulder).normalize();
+        let pole_side = (pole - shoulder) - dir * (pole - shoulder).dot(dir);
+        let elbow_side = (elbow - shoulder) - dir * (elbow - shoulder).dot(dir);
+        assert!(elbow_side.dot(pole_side) > 0.0, "elbow bent opposite to pole");
+    }
+
+    #[test]
+    fn two_bone_ik_clamps_unreachable_and_degenerate_targets_without_nan() {
+        let shoulder = Vec3::ZERO;
+        let (e_far, w_far) = solve_two_bone_ik(shoulder, Vec3::new(0.0, 0.0, -5.0), Vec3::NEG_Y, 0.20, 0.22);
+        assert!(e_far.is_finite() && w_far.is_finite());
+        assert!((w_far.length() - 0.42 * 0.988).abs() < 1e-3);
+
+        let (e_zero, w_zero) = solve_two_bone_ik(shoulder, Vec3::ZERO, Vec3::ZERO, 0.20, 0.22);
+        assert!(e_zero.is_finite() && w_zero.is_finite());
+    }
+
+    #[test]
+    fn shoulder_protraction_enables_close_range_contact_without_stretching() {
+        let rest = Vec3::new(-0.245, -0.29, -0.045);
+        let target = Vec3::new(-0.12, -0.04, -0.68);
+        let l1 = 0.2055;
+        let l2 = 0.2285;
+        let protracted = protract_shoulder(rest, target, l1 + l2, MAX_SHOULDER_PROTRACTION);
+        let (elbow, wrist) = solve_two_bone_ik(protracted, target, Vec3::new(-0.6, -0.5, -0.3), l1, l2);
+        assert!((wrist - target).length() < 1e-3, "hand should reach exact target after protraction");
+        assert!(((elbow - protracted).length() - l1).abs() < 1e-4);
+        assert!(((wrist - elbow).length() - l2).abs() < 1e-4);
+        assert!((protracted - rest).length() <= MAX_SHOULDER_PROTRACTION + 1e-4);
+    }
+
+    #[test]
+    fn ellipsoid_pushout_prevents_hand_clipping_inside_enemy_body() {
+        let center = Vec3::new(0.0, 1.0, 0.0);
+        let radii = Vec3::new(0.4, 0.6, 0.3);
+        let inside = Vec3::new(0.1, 1.05, -0.05);
+        let pushed = push_out_of_ellipsoid(inside, center, radii, 0.05);
+        let rel = pushed - center;
+        let norm_sq = (rel.x / 0.45).powi(2) + (rel.y / 0.65).powi(2) + (rel.z / 0.35).powi(2);
+        assert!(norm_sq >= 0.999, "pushed point must lie on/outside ellipsoid");
+
+        let outside = Vec3::new(1.5, 1.0, 0.0);
+        assert_eq!(push_out_of_ellipsoid(outside, center, radii, 0.05), outside);
+    }
+
+    #[test]
+    fn approach_sector_detects_front_rear_sides_and_above() {
+        let victim_pos = Vec3::ZERO;
+        // Enemy facing -Z (identity rotation)
+        let rot = Quat::IDENTITY;
+        assert_eq!(
+            compute_approach_sector(Vec3::new(0.0, 0.0, -2.0), victim_pos, rot, 1.0),
+            ApproachSector::Front
+        );
+        assert_eq!(
+            compute_approach_sector(Vec3::new(0.0, 0.0, 2.0), victim_pos, rot, 1.0),
+            ApproachSector::Rear
+        );
+        assert_eq!(
+            compute_approach_sector(Vec3::new(-2.0, 0.0, 0.0), victim_pos, rot, 1.0),
+            ApproachSector::LeftSide
+        );
+        assert_eq!(
+            compute_approach_sector(Vec3::new(2.0, 0.0, 0.0), victim_pos, rot, 1.0),
+            ApproachSector::RightSide
+        );
+        assert_eq!(
+            compute_approach_sector(Vec3::new(0.0, 2.5, -1.0), victim_pos, rot, 1.0),
+            ApproachSector::Above
+        );
+    }
+
+    #[test]
+    fn variant_selection_respects_sector_domain_and_avoids_repetition() {
+        let mut recent = VecDeque::new();
+        // Rear approach on grounded Swarmer picks RearSpineSnap
+        let v_rear = select_execution_variant(
+            EnemyKind::Swarmer,
+            ApproachSector::Rear,
+            ExecutionDomain::Grounded,
+            PlayerMoveContext::Standing,
+            &recent,
+            0,
+        );
+        assert_eq!(v_rear, ExecutionVariantId::RearSpineSnap);
+
+        // Airborne Swarmer NEVER selects a grounded-only variant!
+        let v_air = select_execution_variant(
+            EnemyKind::Swarmer,
+            ApproachSector::Front,
+            ExecutionDomain::Airborne,
+            PlayerMoveContext::Airborne,
+            &recent,
+            0,
+        );
+        assert_ne!(choreography_for_variant(v_air).domain, ExecutionDomain::Grounded);
+
+        // Front approach on Brute avoids repeating the just-played variant
+        let first = select_execution_variant(
+            EnemyKind::Brute,
+            ApproachSector::Front,
+            ExecutionDomain::Grounded,
+            PlayerMoveContext::Standing,
+            &recent,
+            0,
+        );
+        recent.push_back((EnemyKind::Brute, first));
+        let second = select_execution_variant(
+            EnemyKind::Brute,
+            ApproachSector::Front,
+            ExecutionDomain::Grounded,
+            PlayerMoveContext::Standing,
+            &recent,
+            1,
+        );
+        assert_ne!(first, second, "anti-repetition should pick an alternative Brute front finisher");
+    }
+
+    #[test]
+    fn hermite_approach_endpoints_and_continuity() {
+        let p0 = Vec3::new(0.0, 1.0, 4.0);
+        let p1 = Vec3::new(0.0, 1.0, 1.0);
+        let v0 = Vec3::new(0.0, 0.0, -18.0);
+        assert!((hermite_approach(p0, v0, p1, 0.15, 0.0) - p0).length() < 1e-5);
+        assert!((hermite_approach(p0, v0, p1, 0.15, 1.0) - p1).length() < 1e-5);
+        let mid = hermite_approach(p0, v0, p1, 0.15, 0.5);
+        assert!(mid.is_finite());
+        assert!(mid.z < p0.z && mid.z > p1.z - 0.5);
+    }
+
+    #[test]
+    fn all_enemies_have_valid_candidates_and_choreography() {
+        let all_kinds = [
+            EnemyKind::Swarmer,
+            EnemyKind::Brute,
+            EnemyKind::VolatileOrb,
+            EnemyKind::Stalker,
+            EnemyKind::Shieldbearer,
+            EnemyKind::Bombardier,
+            EnemyKind::SiphonWeaver,
+            EnemyKind::Splitter,
+            EnemyKind::Phaser,
+            EnemyKind::IronWarden,
+            EnemyKind::RicochetOverlord,
+            EnemyKind::CryoArchon,
+            EnemyKind::ApexColossus,
+        ];
+        for kind in all_kinds {
+            let cands = candidate_variants_for_enemy(kind);
+            assert!(!cands.is_empty(), "{kind:?} has no execution variants");
+            for &v in cands {
+                let ch = choreography_for_variant(v);
+                assert_eq!(ch.variant, v);
+                assert!(!ch.events.is_empty(), "{v:?} has no animation events");
+                assert!(
+                    ch.events.iter().any(|e| e.kind == ExecutionEventKind::LethalImpact),
+                    "{v:?} missing LethalImpact event"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn arm_chain_rotations_align_bone_y_axes_to_solved_ik_segments() {
+        let s_rest = Quat::from_xyzw(0.0, 0.5264, 0.1155, 0.8423).normalize();
+        let e_rest = Quat::from_xyzw(0.0073, 0.8251, 0.1694, 0.5389).normalize();
+        let w_rest = Quat::from_xyzw(0.1168, 0.0, 0.0, 0.9932).normalize();
+
+        let upper_dir = Vec3::new(0.25, 0.72, -0.64).normalize();
+        let lower_dir = Vec3::new(-0.15, 0.94, -0.30).normalize();
+        let wrist_dir = Vec3::new(-0.05, 0.98, -0.18).normalize();
+
+        let (s_rot, e_local, w_local) =
+            solve_arm_chain_rotations(s_rest, e_rest, w_rest, upper_dir, lower_dir, wrist_dir, -1.0);
+        let e_rot = s_rot * e_local;
+        let w_rot = e_rot * w_local;
+
+        assert!(((s_rot * Vec3::Y) - upper_dir).length() < 1e-4);
+        assert!(((e_rot * Vec3::Y) - lower_dir).length() < 1e-4);
+        assert!(((w_rot * Vec3::Y) - wrist_dir).length() < 1e-4);
+    }
+
+    #[test]
+    fn right_flank_context_mirrors_side_takedown_cleanly() {
+        let left_ch = choreography_for_context(
+            ExecutionVariantId::BruteSideArmBreaker,
+            ApproachSector::LeftSide,
+        );
+        let right_ch = choreography_for_context(
+            ExecutionVariantId::BruteSideArmBreaker,
+            ApproachSector::RightSide,
+        );
+        assert!((left_ch.victim_yaw_offset + right_ch.victim_yaw_offset).abs() < 1e-5);
+        assert_eq!(left_ch.left_hand.socket, EnemySocketKind::ShoulderLeft);
+        assert_eq!(right_ch.left_hand.socket, EnemySocketKind::ShoulderRight);
+        assert_eq!(left_ch.right_hand.socket, EnemySocketKind::ElbowLeft);
+        assert_eq!(right_ch.right_hand.socket, EnemySocketKind::ElbowRight);
+        assert_eq!(left_ch.enemy_reaction.wrench_bone, Some("shoulder_L"));
+        assert_eq!(right_ch.enemy_reaction.wrench_bone, Some("shoulder_R"));
+    }
+
+    #[test]
+    fn socket_anchors_exist_and_have_valid_unit_normals_for_all_enemies() {
+        let all_kinds = [
+            EnemyKind::Swarmer,
+            EnemyKind::Brute,
+            EnemyKind::VolatileOrb,
+            EnemyKind::Stalker,
+            EnemyKind::Shieldbearer,
+            EnemyKind::Bombardier,
+            EnemyKind::SiphonWeaver,
+            EnemyKind::Splitter,
+            EnemyKind::Phaser,
+            EnemyKind::IronWarden,
+            EnemyKind::RicochetOverlord,
+            EnemyKind::CryoArchon,
+            EnemyKind::ApexColossus,
+        ];
+        let all_sockets = [
+            EnemySocketKind::HeadCrown,
+            EnemySocketKind::HeadLeftTemple,
+            EnemySocketKind::HeadRightTemple,
+            EnemySocketKind::JawFront,
+            EnemySocketKind::NeckBack,
+            EnemySocketKind::TorsoChest,
+            EnemySocketKind::TorsoBack,
+            EnemySocketKind::CoreFront,
+            EnemySocketKind::ShoulderLeft,
+            EnemySocketKind::ShoulderRight,
+            EnemySocketKind::ElbowLeft,
+            EnemySocketKind::ElbowRight,
+            EnemySocketKind::SpineMid,
+            EnemySocketKind::WeaponArm,
+        ];
+        for kind in all_kinds {
+            for sock in all_sockets {
+                let a = enemy_socket_anchor(kind, sock);
+                assert!(!a.bone_name.is_empty());
+                assert!(a.outward_normal.is_finite());
+                assert!((a.outward_normal.length() - 1.0).abs() < 1e-3);
+                assert!(a.surface_radius > 0.0);
+                assert!(sock.node_name().starts_with("SOCKET_"));
+            }
+        }
+    }
+
+    #[test]
+    fn staged_execution_slots_cover_all_14_manifest_pairs() {
+        let pairs = [
+            (EnemyKind::Swarmer, ExecutionVariantId::FrontJawRip, 0usize, 0u8),
+            (EnemyKind::Swarmer, ExecutionVariantId::RearSpineSnap, 1, 1),
+            (EnemyKind::Brute, ExecutionVariantId::BruteFrontCoreExcision, 2, 0),
+            (EnemyKind::VolatileOrb, ExecutionVariantId::OrbCoreShove, 3, 0),
+            (EnemyKind::Stalker, ExecutionVariantId::StalkerFrontRip, 4, 0),
+            (EnemyKind::Shieldbearer, ExecutionVariantId::ShieldbearerFrontBreach, 5, 0),
+            (EnemyKind::Bombardier, ExecutionVariantId::MortarFrontTurretCrush, 6, 0),
+            (EnemyKind::SiphonWeaver, ExecutionVariantId::SiphonAirborneCoreRip, 7, 0),
+            (EnemyKind::Splitter, ExecutionVariantId::SplitterFrontShellCrack, 8, 0),
+            (EnemyKind::Phaser, ExecutionVariantId::PhaserFrontVisorShatter, 9, 0),
+            (EnemyKind::IronWarden, ExecutionVariantId::BossFrontCoreExecution, 10, 0),
+            (EnemyKind::RicochetOverlord, ExecutionVariantId::BossAirborneExecution, 11, 0),
+            (EnemyKind::CryoArchon, ExecutionVariantId::BossAirborneExecution, 12, 0),
+            (EnemyKind::ApexColossus, ExecutionVariantId::BossFrontCoreExecution, 13, 0),
+        ];
+        for (kind, variant, expected_idx, expected_slot) in pairs {
+            let (idx, slot, name) = staged_execution_slot(kind, variant)
+                .unwrap_or_else(|| panic!("Missing staged slot for {kind:?}/{variant:?}"));
+            assert_eq!(idx, expected_idx);
+            assert_eq!(slot, expected_slot);
+            assert!(!name.is_empty());
+        }
+    }
+
+    #[test]
+    fn all_glory_kill_ecs_systems_initialize_without_b0001_conflicts() {
+        let mut world = World::new();
+        bevy::ecs::system::IntoSystem::into_system(drive_glory_kill_execution).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(cache_enemy_skeletons).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(cache_viewmodel_arm_rig).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(sync_glory_kill_animations_and_hitstop).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(sync_viewmodel_camera_fov).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(update_glory_kill_ragdolls).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(apply_glory_kill_enemy_bone_reactions).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(apply_glory_kill_hand_ik).initialize(&mut world);
+        bevy::ecs::system::IntoSystem::into_system(draw_glory_kill_debug_gizmos).initialize(&mut world);
+    }
+}
