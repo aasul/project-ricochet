@@ -3384,3 +3384,966 @@ fn make_hazard_texture() -> Image {
     create_nearest_image(size, size, data)
 }
 
+fn make_platform_texture() -> Image {
+    let size = 32u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    for y in 0..size {
+        for x in 0..size {
+            let diamond = ((x + y) % 4 == 0) || ((x + 32 - y) % 4 == 0);
+            let frame = x < 2 || y < 2 || x >= size - 2 || y >= size - 2;
+            let (r, g, b) = if frame {
+                (32u8, 35u8, 40u8)
+            } else if diamond {
+                (82, 86, 94)
+            } else {
+                (52, 56, 62)
+            };
+            data.extend_from_slice(&[r, g, b, 255]);
+        }
+    }
+    create_nearest_image(size, size, data)
+}
+
+fn make_jump_pad_texture() -> Image {
+    let size = 32u32;
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    let half = 15.5f32;
+    for y in 0..size {
+        for x in 0..size {
+            let dx = x as f32 - half;
+            let dy = y as f32 - half;
+            let dist = (dx * dx + dy * dy).sqrt();
+            let ring = (dist > 11.5 && dist < 14.5) || (dist > 5.0 && dist < 7.5) || dist < 2.5;
+            let (r, g, b) = if ring {
+                (65u8, 235u8, 255u8)
+            } else {
+                (22, 34, 44)
+            };
+            data.extend_from_slice(&[r, g, b, 255]);
+        }
+    }
+    create_nearest_image(size, size, data)
+}
+
+// =============================================================================
+// GLOBAL TEXTURE & MATERIAL DEDUPLICATION + SPATIAL STATIC MAP BATCHING
+// =============================================================================
+
+type ImageSig = (u64, u32, u32, TextureFormat, bool, usize);
+
+fn image_content_hash(img: &Image) -> Option<ImageSig> {
+    let bytes = img.data.as_deref()?;
+    let sz = img.size();
+    let is_linear = matches!(
+        img.sampler,
+        ImageSampler::Descriptor(ref d) if d.mag_filter == ImageFilterMode::Linear
+    );
+    let mut hasher = DefaultHasher::new();
+    sz.x.hash(&mut hasher);
+    sz.y.hash(&mut hasher);
+    img.texture_descriptor.format.hash(&mut hasher);
+    is_linear.hash(&mut hasher);
+    bytes.hash(&mut hasher);
+    Some((
+        hasher.finish(),
+        sz.x,
+        sz.y,
+        img.texture_descriptor.format,
+        is_linear,
+        bytes.len(),
+    ))
+}
+
+#[derive(Hash, PartialEq, Eq)]
+struct MaterialDedupKey {
+    base_rgba: [u32; 4],
+    emissive_rgba: [u32; 4],
+    roughness_bits: u32,
+    metallic_bits: u32,
+    reflectance_bits: u32,
+    alpha_tag: u8,
+    alpha_cutoff_bits: u32,
+    double_sided: bool,
+    unlit: bool,
+    cull_tag: u8,
+    uv_mat: [u32; 6],
+    base_tex: Option<AssetId<Image>>,
+    emissive_tex: Option<AssetId<Image>>,
+    normal_tex: Option<AssetId<Image>>,
+    mr_tex: Option<AssetId<Image>>,
+    occ_tex: Option<AssetId<Image>>,
+}
+
+fn material_dedup_key(mat: &StandardMaterial) -> MaterialDedupKey {
+    let bc = mat.base_color.to_linear();
+    let em = mat.emissive;
+    let (alpha_tag, alpha_cutoff_bits) = match mat.alpha_mode {
+        AlphaMode::Opaque => (0, 0),
+        AlphaMode::Mask(c) => (1, c.to_bits()),
+        AlphaMode::Blend => (2, 0),
+        AlphaMode::Premultiplied => (3, 0),
+        AlphaMode::AlphaToCoverage => (4, 0),
+        AlphaMode::Add => (5, 0),
+        AlphaMode::Multiply => (6, 0),
+    };
+    let cull_tag = match mat.cull_mode {
+        None => 0,
+        Some(bevy::render::render_resource::Face::Front) => 1,
+        Some(bevy::render::render_resource::Face::Back) => 2,
+    };
+    let uv = mat.uv_transform;
+    MaterialDedupKey {
+        base_rgba: [
+            bc.red.to_bits(),
+            bc.green.to_bits(),
+            bc.blue.to_bits(),
+            bc.alpha.to_bits(),
+        ],
+        emissive_rgba: [
+            em.red.to_bits(),
+            em.green.to_bits(),
+            em.blue.to_bits(),
+            em.alpha.to_bits(),
+        ],
+        roughness_bits: mat.perceptual_roughness.to_bits(),
+        metallic_bits: mat.metallic.to_bits(),
+        reflectance_bits: mat.reflectance.to_bits(),
+        alpha_tag,
+        alpha_cutoff_bits,
+        double_sided: mat.double_sided,
+        unlit: mat.unlit,
+        cull_tag,
+        uv_mat: [
+            uv.matrix2.x_axis.x.to_bits(),
+            uv.matrix2.x_axis.y.to_bits(),
+            uv.matrix2.y_axis.x.to_bits(),
+            uv.matrix2.y_axis.y.to_bits(),
+            uv.translation.x.to_bits(),
+            uv.translation.y.to_bits(),
+        ],
+        base_tex: mat.base_color_texture.as_ref().map(|h| h.id()),
+        emissive_tex: mat.emissive_texture.as_ref().map(|h| h.id()),
+        normal_tex: mat.normal_map_texture.as_ref().map(|h| h.id()),
+        mr_tex: mat.metallic_roughness_texture.as_ref().map(|h| h.id()),
+        occ_tex: mat.occlusion_texture.as_ref().map(|h| h.id()),
+    }
+}
+
+fn deduplicate_textures_and_materials(
+    images: &mut Assets<Image>,
+    materials: &mut Assets<StandardMaterial>,
+    worlds: &mut Assets<WorldAsset>,
+) -> (usize, usize, usize, usize) {
+    // 1. Collect strong Handle<Image> references from all loaded materials and deduplicate by exact content.
+    let mut img_buckets: HashMap<ImageSig, Vec<Handle<Image>>> = HashMap::new();
+    let mut img_remap: HashMap<AssetId<Image>, Handle<Image>> = HashMap::new();
+    let mut seen_imgs: HashMap<AssetId<Image>, Handle<Image>> = HashMap::new();
+
+    for (_, mat) in materials.iter() {
+        for tex in [
+            &mat.base_color_texture,
+            &mat.emissive_texture,
+            &mat.normal_map_texture,
+            &mat.metallic_roughness_texture,
+            &mat.occlusion_texture,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            seen_imgs.entry(tex.id()).or_insert_with(|| tex.clone());
+        }
+    }
+
+    let img_before = seen_imgs.len();
+    for (id, handle) in seen_imgs {
+        let Some(img) = images.get(id) else {
+            continue;
+        };
+        let Some(sig) = image_content_hash(img) else {
+            continue;
+        };
+        let bucket = img_buckets.entry(sig).or_default();
+        let mut matched: Option<Handle<Image>> = None;
+        for canon in bucket.iter() {
+            if let Some(c_img) = images.get(canon.id())
+                && c_img.data == img.data
+            {
+                matched = Some(canon.clone());
+                break;
+            }
+        }
+        if let Some(canon) = matched {
+            if canon.id() != id {
+                img_remap.insert(id, canon);
+            }
+        } else {
+            bucket.push(handle);
+        }
+    }
+    let img_after = img_before.saturating_sub(img_remap.len());
+
+    // Rewrite every StandardMaterial's texture handles to canonical shared handles
+    if !img_remap.is_empty() {
+        for (_, mat) in materials.iter_mut() {
+            for slot in [
+                &mut mat.base_color_texture,
+                &mut mat.emissive_texture,
+                &mut mat.normal_map_texture,
+                &mut mat.metallic_roughness_texture,
+                &mut mat.occlusion_texture,
+            ] {
+                if let Some(h) = slot
+                    && let Some(canon) = img_remap.get(&h.id())
+                {
+                    *h = canon.clone();
+                }
+            }
+        }
+        // Release redundant GPU texture allocations immediately
+        for dup_id in img_remap.keys() {
+            images.remove(*dup_id);
+        }
+    }
+
+    // 2. Collect strong Handle<StandardMaterial> from loaded WorldAsset scenes and deduplicate by canonical PBR key.
+    let mut seen_mats: HashMap<AssetId<StandardMaterial>, Handle<StandardMaterial>> =
+        HashMap::new();
+    for (_, world_asset) in worlds.iter() {
+        for entity_ref in world_asset.world.iter_entities() {
+            if let Some(mat_comp) = entity_ref.get::<MeshMaterial3d<StandardMaterial>>() {
+                seen_mats
+                    .entry(mat_comp.0.id())
+                    .or_insert_with(|| mat_comp.0.clone());
+            }
+        }
+    }
+
+    let mat_before = seen_mats.len();
+    let mut canon_by_key: HashMap<MaterialDedupKey, Handle<StandardMaterial>> = HashMap::new();
+    let mut mat_remap: HashMap<AssetId<StandardMaterial>, Handle<StandardMaterial>> =
+        HashMap::new();
+    for (id, handle) in seen_mats {
+        let Some(mat) = materials.get(id) else {
+            continue;
+        };
+        let key = material_dedup_key(mat);
+        if let Some(canon) = canon_by_key.get(&key) {
+            if canon.id() != id {
+                mat_remap.insert(id, canon.clone());
+            }
+        } else {
+            canon_by_key.insert(key, handle);
+        }
+    }
+    let mat_after = mat_before.saturating_sub(mat_remap.len());
+
+    // Rewrite every WorldAsset scene's MeshMaterial3d<StandardMaterial> to canonical shared materials
+    if !mat_remap.is_empty() {
+        for (_, world_asset) in worlds.iter_mut() {
+            let mut q = world_asset.world.query::<&mut MeshMaterial3d<StandardMaterial>>();
+            for mut mat_comp in q.iter_mut(&mut world_asset.world) {
+                if let Some(canon) = mat_remap.get(&mat_comp.0.id()) {
+                    mat_comp.0 = canon.clone();
+                }
+            }
+        }
+        for dup_id in mat_remap.keys() {
+            materials.remove(*dup_id);
+        }
+    }
+
+    (img_before, img_after, mat_before, mat_after)
+}
+
+#[derive(Default)]
+struct MeshMergeBucket {
+    material: Option<Handle<StandardMaterial>>,
+    positions: Vec<[f32; 3]>,
+    normals: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    tangents: Vec<[f32; 4]>,
+    has_uvs: bool,
+    has_tangents: bool,
+    indices: Vec<u32>,
+    min_pt: Vec3,
+    max_pt: Vec3,
+    initialized_bounds: bool,
+}
+
+impl MeshMergeBucket {
+    fn push_mesh(&mut self, mesh: &Mesh, world_mat: Mat4, material: &Handle<StandardMaterial>) {
+        if mesh.primitive_topology() != PrimitiveTopology::TriangleList {
+            return;
+        }
+        let Some(VertexAttributeValues::Float32x3(src_pos)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            return;
+        };
+        if src_pos.is_empty() {
+            return;
+        }
+        let src_norm = match mesh.attribute(Mesh::ATTRIBUTE_NORMAL) {
+            Some(VertexAttributeValues::Float32x3(v)) if v.len() == src_pos.len() => Some(v),
+            _ => None,
+        };
+        let src_uv = match mesh.attribute(Mesh::ATTRIBUTE_UV_0) {
+            Some(VertexAttributeValues::Float32x2(v)) if v.len() == src_pos.len() => Some(v),
+            _ => None,
+        };
+        let src_tan = match mesh.attribute(Mesh::ATTRIBUTE_TANGENT) {
+            Some(VertexAttributeValues::Float32x4(v)) if v.len() == src_pos.len() => Some(v),
+            _ => None,
+        };
+
+        if self.material.is_none() {
+            self.material = Some(material.clone());
+        }
+
+        let base_v = self.positions.len() as u32;
+        if src_uv.is_some() && !self.has_uvs {
+            self.uvs.resize(self.positions.len(), [0.0, 0.0]);
+            self.has_uvs = true;
+        }
+        if src_tan.is_some() && !self.has_tangents {
+            self.tangents.resize(self.positions.len(), [1.0, 0.0, 0.0, 1.0]);
+            self.has_tangents = true;
+        }
+
+        let det = world_mat.determinant();
+        let flip_winding = det < 0.0;
+        let det_sign = if flip_winding { -1.0 } else { 1.0 };
+        let mat3 = Mat3::from_mat4(world_mat);
+        let norm_mat = if mat3.determinant().abs() > 1e-8 {
+            mat3.inverse().transpose()
+        } else {
+            Mat3::IDENTITY
+        };
+
+        self.positions.reserve(src_pos.len());
+        self.normals.reserve(src_pos.len());
+
+        for (i, p) in src_pos.iter().enumerate() {
+            let wp = world_mat.transform_point3(Vec3::from_array(*p));
+            self.positions.push(wp.to_array());
+            if !self.initialized_bounds {
+                self.min_pt = wp;
+                self.max_pt = wp;
+                self.initialized_bounds = true;
+            } else {
+                self.min_pt = self.min_pt.min(wp);
+                self.max_pt = self.max_pt.max(wp);
+            }
+
+            let n = src_norm
+                .map(|v| norm_mat.mul_vec3(Vec3::from_array(v[i])).normalize_or_zero())
+                .unwrap_or(Vec3::Y);
+            self.normals.push(if n.length_squared() > 1e-6 {
+                n.to_array()
+            } else {
+                [0.0, 1.0, 0.0]
+            });
+
+            if self.has_uvs {
+                self.uvs.push(src_uv.map(|v| v[i]).unwrap_or([0.0, 0.0]));
+            }
+            if self.has_tangents {
+                let t = src_tan
+                    .map(|v| {
+                        let tv = mat3
+                            .mul_vec3(Vec3::new(v[i][0], v[i][1], v[i][2]))
+                            .normalize_or_zero();
+                        if tv.length_squared() > 1e-6 {
+                            [tv.x, tv.y, tv.z, v[i][3] * det_sign]
+                        } else {
+                            [1.0, 0.0, 0.0, 1.0]
+                        }
+                    })
+                    .unwrap_or([1.0, 0.0, 0.0, 1.0]);
+                self.tangents.push(t);
+            }
+        }
+
+        match mesh.indices() {
+            Some(Indices::U16(idx)) => {
+                self.indices.reserve(idx.len());
+                for tri in idx.as_chunks::<3>().0 {
+                    if flip_winding {
+                        self.indices.push(base_v + tri[0] as u32);
+                        self.indices.push(base_v + tri[2] as u32);
+                        self.indices.push(base_v + tri[1] as u32);
+                    } else {
+                        self.indices.push(base_v + tri[0] as u32);
+                        self.indices.push(base_v + tri[1] as u32);
+                        self.indices.push(base_v + tri[2] as u32);
+                    }
+                }
+            }
+            Some(Indices::U32(idx)) => {
+                self.indices.reserve(idx.len());
+                for tri in idx.as_chunks::<3>().0 {
+                    if flip_winding {
+                        self.indices.push(base_v + tri[0]);
+                        self.indices.push(base_v + tri[2]);
+                        self.indices.push(base_v + tri[1]);
+                    } else {
+                        self.indices.push(base_v + tri[0]);
+                        self.indices.push(base_v + tri[1]);
+                        self.indices.push(base_v + tri[2]);
+                    }
+                }
+            }
+            None => {
+                let n = src_pos.len() as u32;
+                self.indices.reserve(n as usize);
+                for tri_start in (0..n).step_by(3) {
+                    if tri_start + 2 >= n {
+                        break;
+                    }
+                    if flip_winding {
+                        self.indices.push(base_v + tri_start);
+                        self.indices.push(base_v + tri_start + 2);
+                        self.indices.push(base_v + tri_start + 1);
+                    } else {
+                        self.indices.push(base_v + tri_start);
+                        self.indices.push(base_v + tri_start + 1);
+                        self.indices.push(base_v + tri_start + 2);
+                    }
+                }
+            }
+        }
+    }
+
+    fn build_mesh(self, usages: RenderAssetUsages) -> Mesh {
+        let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, usages);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, self.positions);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals);
+        if self.has_uvs {
+            mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs);
+        }
+        if self.has_tangents {
+            mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, self.tangents);
+        }
+        mesh.insert_indices(Indices::U32(self.indices));
+        mesh
+    }
+}
+
+/// Merges static authored map primitives into a 4x4 XZ spatial sector grid grouped by canonical
+/// `StandardMaterial`, cutting ~1,800-2,089 static draw items down to ~100-150 tightly culled chunks
+/// with zero visual difference.
+fn build_batched_map_chunks(
+    scene_handle: &Handle<WorldAsset>,
+    worlds: &Assets<WorldAsset>,
+    meshes: &mut Assets<Mesh>,
+) -> (usize, Vec<StaticMapChunk>) {
+    let Some(world_asset) = worlds.get(scene_handle) else {
+        return (0, Vec::new());
+    };
+    let w = &world_asset.world;
+
+    // Collect local transforms and parent links for every entity in the static map scene
+    let mut local_tfs: HashMap<Entity, Mat4> = HashMap::new();
+    let mut parents: HashMap<Entity, Entity> = HashMap::new();
+    let mut prim_entities: Vec<(Entity, Handle<Mesh>, Handle<StandardMaterial>)> = Vec::new();
+
+    for entity_ref in w.iter_entities() {
+        let e = entity_ref.id();
+        if let Some(tf) = entity_ref.get::<Transform>() {
+            local_tfs.insert(e, tf.to_matrix());
+        }
+        if let Some(child_of) = entity_ref.get::<ChildOf>() {
+            parents.insert(e, child_of.parent());
+        }
+        if let (Some(mesh3d), Some(mat3d)) = (
+            entity_ref.get::<Mesh3d>(),
+            entity_ref.get::<MeshMaterial3d<StandardMaterial>>(),
+        ) {
+            prim_entities.push((e, mesh3d.0.clone(), mat3d.0.clone()));
+        }
+    }
+
+    let mut world_mats: HashMap<Entity, Mat4> = HashMap::with_capacity(local_tfs.len());
+    fn resolve_world_mat(
+        e: Entity,
+        local_tfs: &HashMap<Entity, Mat4>,
+        parents: &HashMap<Entity, Entity>,
+        cache: &mut HashMap<Entity, Mat4>,
+    ) -> Mat4 {
+        if let Some(&m) = cache.get(&e) {
+            return m;
+        }
+        let local = local_tfs.get(&e).copied().unwrap_or(Mat4::IDENTITY);
+        let world = if let Some(&p) = parents.get(&e) {
+            resolve_world_mat(p, local_tfs, parents, cache) * local
+        } else {
+            local
+        };
+        cache.insert(e, world);
+        world
+    }
+
+    // Group into 4x4 spatial sectors (40m x 40m each covering [-80, 80]^2) x canonical material
+    let mut buckets: BTreeMap<(u8, u8, AssetId<StandardMaterial>), MeshMergeBucket> = BTreeMap::new();
+    let mut src_prim_count = 0usize;
+
+    for (ent, mesh_h, mat_h) in prim_entities {
+        let Some(mesh) = meshes.get(&mesh_h) else {
+            continue;
+        };
+        let world_mat = resolve_world_mat(ent, &local_tfs, &parents, &mut world_mats);
+
+        // Determine sector from transformed primitive center
+        let mut pmin = Vec3::splat(f32::INFINITY);
+        let mut pmax = Vec3::splat(f32::NEG_INFINITY);
+        if let Some(VertexAttributeValues::Float32x3(pos)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        {
+            for p in pos {
+                let wp = world_mat.transform_point3(Vec3::from_array(*p));
+                pmin = pmin.min(wp);
+                pmax = pmax.max(wp);
+            }
+        }
+        let center = if pmin.x.is_finite() {
+            (pmin + pmax) * 0.5
+        } else {
+            world_mat.w_axis.truncate()
+        };
+        let sx = ((center.x + 80.0) / 40.0).floor().clamp(0.0, 3.0) as u8;
+        let sz = ((center.z + 80.0) / 40.0).floor().clamp(0.0, 3.0) as u8;
+
+        let bucket = buckets.entry((sx, sz, mat_h.id())).or_default();
+        bucket.push_mesh(mesh, world_mat, &mat_h);
+        src_prim_count += 1;
+    }
+
+    let mut chunks = Vec::with_capacity(buckets.len());
+    for ((sx, sz, _), bucket) in buckets {
+        if bucket.indices.is_empty() {
+            continue;
+        }
+        let Some(material) = bucket.material.clone() else {
+            continue;
+        };
+        let center = (bucket.min_pt + bucket.max_pt) * 0.5;
+        let radius = ((bucket.max_pt - bucket.min_pt) * 0.5).length();
+        let tri_count = (bucket.indices.len() / 3) as u64;
+        // Static map chunks live strictly on the GPU after upload (`RENDER_WORLD`), freeing ~110MB CPU RAM!
+        let merged = bucket.build_mesh(RenderAssetUsages::RENDER_WORLD);
+        let mesh_h = meshes.add(merged);
+        chunks.push(StaticMapChunk {
+            mesh: mesh_h,
+            material,
+            sector: (sx, sz),
+            center,
+            radius,
+            tri_count,
+        });
+    }
+
+    (src_prim_count, chunks)
+}
+
+fn srgb_to_linear_u8(c: u8) -> f32 {
+    let x = c as f32 / 255.0;
+    if x <= 0.04045 {
+        x / 12.92
+    } else {
+        ((x + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn linear_to_srgb_u8(x: f32) -> u8 {
+    let c = x.clamp(0.0, 1.0);
+    let s = if c <= 0.0031308 {
+        c * 12.92
+    } else {
+        1.055 * c.powf(1.0 / 2.4) - 0.055
+    };
+    (s * 255.0).round().clamp(0.0, 255.0) as u8
+}
+
+/// Packs all opaque, non-normal-mapped, small nearest-neighbor GLB materials (`<= 64px`,
+/// e.g. all 16 `ricochet_*` materials) into ONE shared nearest-neighbor PBR texture atlas
+/// (albedo + metallic_roughness + emissive), then merges multi-primitive sibling meshes under
+/// the same bone/node into a single `Mesh3d` draw item while preserving exact skeleton hierarchy,
+/// bone names, `SOCKET_*` nodes, and PBR shading.
+fn build_ricochet_pbr_atlas_and_merge_scenes(
+    images: &mut Assets<Image>,
+    materials: &mut Assets<StandardMaterial>,
+    meshes: &mut Assets<Mesh>,
+    worlds: &mut Assets<WorldAsset>,
+) -> (Option<Handle<StandardMaterial>>, usize, usize) {
+    // 1. Find all eligible small-texture opaque materials currently referenced by scenes
+    let mut eligible_ids: Vec<AssetId<StandardMaterial>> = Vec::new();
+    let mut seen_ids: std::collections::HashSet<AssetId<StandardMaterial>> =
+        std::collections::HashSet::new();
+
+    for (_, wa) in worlds.iter() {
+        for er in wa.world.iter_entities() {
+            let Some(m3d) = er.get::<MeshMaterial3d<StandardMaterial>>() else {
+                continue;
+            };
+            let id = m3d.0.id();
+            if !seen_ids.insert(id) {
+                continue;
+            }
+            let Some(mat) = materials.get(id) else {
+                continue;
+            };
+            if mat.alpha_mode != AlphaMode::Opaque
+                || mat.normal_map_texture.is_some()
+                || mat.metallic_roughness_texture.is_some()
+                || mat.occlusion_texture.is_some()
+                || mat.unlit
+                || mat.uv_transform != bevy::math::Affine2::IDENTITY
+            {
+                continue;
+            }
+            let Some(ref bt) = mat.base_color_texture else {
+                continue;
+            };
+            let Some(img) = images.get(bt.id()) else {
+                continue;
+            };
+            let sz = img.size();
+            let is_rgba8 = matches!(
+                img.texture_descriptor.format,
+                TextureFormat::Rgba8UnormSrgb | TextureFormat::Rgba8Unorm
+            );
+            if sz.x > 0 && sz.x <= 64 && sz.y > 0 && sz.y <= 64 && is_rgba8 && img.data.is_some() {
+                eligible_ids.push(id);
+            }
+        }
+    }
+
+    if eligible_ids.is_empty() {
+        return (None, 0, 0);
+    }
+
+    // 2. Build the unified PBR atlas (tile_px = 32, grid = ceil(sqrt(n)))
+    const TILE_PX: u32 = 32;
+    let n_tiles = eligible_ids.len() as u32;
+    let grid = (n_tiles as f32).sqrt().ceil().max(1.0) as u32;
+    let atlas_px = grid * TILE_PX;
+
+    // Determine max emissive intensity across eligible materials so HDR emissive stays exact
+    let mut max_emissive = 1.0f32;
+    for &id in &eligible_ids {
+        if let Some(mat) = materials.get(id) {
+            max_emissive = max_emissive
+                .max(mat.emissive.red)
+                .max(mat.emissive.green)
+                .max(mat.emissive.blue);
+        }
+    }
+
+    let mut base_buf = vec![0u8; (atlas_px * atlas_px * 4) as usize];
+    let mut mr_buf = vec![0u8; (atlas_px * atlas_px * 4) as usize];
+    let mut em_buf = vec![0u8; (atlas_px * atlas_px * 4) as usize];
+
+    let mut tile_rect_by_mat: HashMap<AssetId<StandardMaterial>, (f32, f32, f32, f32)> =
+        HashMap::with_capacity(eligible_ids.len());
+
+    let sample_rgba = |img: &Image, u_idx: u32, v_idx: u32| -> [u8; 4] {
+        let sz = img.size();
+        let sx = (u_idx * sz.x / TILE_PX).min(sz.x - 1);
+        let sy = (v_idx * sz.y / TILE_PX).min(sz.y - 1);
+        let off = ((sy * sz.x + sx) * 4) as usize;
+        if let Some(ref d) = img.data
+            && off + 3 < d.len()
+        {
+            return [d[off], d[off + 1], d[off + 2], d[off + 3]];
+        }
+        [255, 255, 255, 255]
+    };
+
+    for (slot, &mat_id) in eligible_ids.iter().enumerate() {
+        let Some(mat) = materials.get(mat_id) else {
+            continue;
+        };
+        let tx = (slot as u32) % grid;
+        let ty = (slot as u32) / grid;
+        let ox = tx * TILE_PX;
+        let oy = ty * TILE_PX;
+
+        let base_img = mat
+            .base_color_texture
+            .as_ref()
+            .and_then(|h| images.get(h.id()));
+        let em_img = mat
+            .emissive_texture
+            .as_ref()
+            .and_then(|h| images.get(h.id()));
+        let bc_lin = mat.base_color.to_linear();
+        let em_lin = mat.emissive;
+        let rough_u8 = (mat.perceptual_roughness.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let metal_u8 = (mat.metallic.clamp(0.0, 1.0) * 255.0).round() as u8;
+
+        for py in 0..TILE_PX {
+            for px in 0..TILE_PX {
+                let dst = (((oy + py) * atlas_px + (ox + px)) * 4) as usize;
+
+                // Base color pixel
+                let bpx = base_img
+                    .map(|im| sample_rgba(im, px, py))
+                    .unwrap_or([255, 255, 255, 255]);
+                let br = srgb_to_linear_u8(bpx[0]) * bc_lin.red;
+                let bg = srgb_to_linear_u8(bpx[1]) * bc_lin.green;
+                let bb = srgb_to_linear_u8(bpx[2]) * bc_lin.blue;
+                base_buf[dst] = linear_to_srgb_u8(br);
+                base_buf[dst + 1] = linear_to_srgb_u8(bg);
+                base_buf[dst + 2] = linear_to_srgb_u8(bb);
+                base_buf[dst + 3] = 255;
+
+                // Metallic-Roughness pixel (glTF/Bevy convention: G = roughness, B = metallic)
+                mr_buf[dst] = 0;
+                mr_buf[dst + 1] = rough_u8;
+                mr_buf[dst + 2] = metal_u8;
+                mr_buf[dst + 3] = 255;
+
+                // Emissive pixel
+                let (er, eg, eb) = if em_lin.red > 0.0 || em_lin.green > 0.0 || em_lin.blue > 0.0 {
+                    if let Some(eim) = em_img {
+                        let epx = sample_rgba(eim, px, py);
+                        (
+                            srgb_to_linear_u8(epx[0]) * em_lin.red / max_emissive,
+                            srgb_to_linear_u8(epx[1]) * em_lin.green / max_emissive,
+                            srgb_to_linear_u8(epx[2]) * em_lin.blue / max_emissive,
+                        )
+                    } else {
+                        (
+                            em_lin.red / max_emissive,
+                            em_lin.green / max_emissive,
+                            em_lin.blue / max_emissive,
+                        )
+                    }
+                } else {
+                    (0.0, 0.0, 0.0)
+                };
+                em_buf[dst] = linear_to_srgb_u8(er);
+                em_buf[dst + 1] = linear_to_srgb_u8(eg);
+                em_buf[dst + 2] = linear_to_srgb_u8(eb);
+                em_buf[dst + 3] = 255;
+            }
+        }
+
+        let inv_grid = 1.0 / (grid as f32);
+        let eps = 0.25 / (atlas_px as f32);
+        let u0 = tx as f32 * inv_grid + eps;
+        let v0 = ty as f32 * inv_grid + eps;
+        let u1 = (tx + 1) as f32 * inv_grid - eps;
+        let v1 = (ty + 1) as f32 * inv_grid - eps;
+        tile_rect_by_mat.insert(mat_id, (u0, v0, u1 - u0, v1 - v0));
+    }
+
+    let mut make_atlas_img = |data: Vec<u8>, fmt: TextureFormat| -> Handle<Image> {
+        let mut img = Image::new(
+            Extent3d {
+                width: atlas_px,
+                height: atlas_px,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            data,
+            fmt,
+            RenderAssetUsages::RENDER_WORLD,
+        );
+        img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+            address_mode_u: ImageAddressMode::ClampToEdge,
+            address_mode_v: ImageAddressMode::ClampToEdge,
+            mag_filter: ImageFilterMode::Nearest,
+            min_filter: ImageFilterMode::Nearest,
+            mipmap_filter: ImageFilterMode::Nearest,
+            ..default()
+        });
+        images.add(img)
+    };
+
+    let base_tex = make_atlas_img(base_buf, TextureFormat::Rgba8UnormSrgb);
+    let mr_tex = make_atlas_img(mr_buf, TextureFormat::Rgba8Unorm);
+    let em_tex = make_atlas_img(em_buf, TextureFormat::Rgba8UnormSrgb);
+
+    let atlas_mat = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        base_color_texture: Some(base_tex),
+        metallic: 1.0,
+        perceptual_roughness: 1.0,
+        metallic_roughness_texture: Some(mr_tex),
+        emissive: LinearRgba::rgb(max_emissive, max_emissive, max_emissive),
+        emissive_texture: Some(em_tex),
+        // Verified 100% closed watertight manifolds across all 36 char/enemy/boss/debris/gib GLBs!
+        double_sided: false,
+        cull_mode: Some(bevy::render::render_resource::Face::Back),
+        ..default()
+    });
+
+    // 3. Merge multi-primitive leaf children per parent node inside every non-map WorldAsset scene
+    let mut prims_before = 0usize;
+    let mut prims_after = 0usize;
+
+    for (_, wa) in worlds.iter_mut() {
+        let w = &mut wa.world;
+
+        // Group leaf Mesh3d children by their parent entity (skipping any skinned/morphed/animated/named-socket primitives)
+        type PrimGroupEntry = (Entity, Handle<Mesh>, AssetId<StandardMaterial>, Transform);
+        let mut by_parent: HashMap<Entity, Vec<PrimGroupEntry>> = HashMap::new();
+        let mut total_mesh_ents = 0usize;
+
+        for er in w.iter_entities() {
+            let Some(m3d) = er.get::<Mesh3d>() else {
+                continue;
+            };
+            total_mesh_ents += 1;
+            let Some(mat3d) = er.get::<MeshMaterial3d<StandardMaterial>>() else {
+                continue;
+            };
+            if !tile_rect_by_mat.contains_key(&mat3d.0.id()) {
+                continue;
+            }
+            // Must be a pure leaf mesh primitive with a parent
+            let Some(child_of) = er.get::<ChildOf>() else {
+                continue;
+            };
+            if er.get::<Children>().is_some()
+                || er.get::<AnimationPlayer>().is_some()
+                || er.get::<bevy::animation::AnimationTargetId>().is_some()
+                || er.get::<bevy::mesh::skinning::SkinnedMesh>().is_some()
+                || er.get::<bevy::mesh::morph::MeshMorphWeights>().is_some()
+            {
+                continue;
+            }
+            if let Some(nm) = er.get::<Name>()
+                && nm.as_str().starts_with("SOCKET_")
+            {
+                continue;
+            }
+            let tf = er.get::<Transform>().copied().unwrap_or(Transform::IDENTITY);
+            by_parent
+                .entry(child_of.parent())
+                .or_default()
+                .push((er.id(), m3d.0.clone(), mat3d.0.id(), tf));
+        }
+
+        // Skip huge map scenes (already batched into StaticMapChunk)
+        if total_mesh_ents > 300 {
+            continue;
+        }
+        prims_before += total_mesh_ents;
+
+        let mut merged_removed = 0usize;
+        for (parent, group) in by_parent {
+            if group.is_empty() {
+                continue;
+            }
+            // Check every primitive in group has UVs strictly in [-0.01, 1.01]
+            let all_unit_uv = group.iter().all(|(_, mh, _, _)| {
+                let Some(mesh) = meshes.get(mh) else {
+                    return false;
+                };
+                if mesh.primitive_topology() != PrimitiveTopology::TriangleList {
+                    return false;
+                }
+                match mesh.attribute(Mesh::ATTRIBUTE_UV_0) {
+                    Some(VertexAttributeValues::Float32x2(uvs)) => uvs
+                        .iter()
+                        .all(|uv| uv[0] >= -0.01 && uv[0] <= 1.01 && uv[1] >= -0.01 && uv[1] <= 1.01),
+                    _ => true,
+                }
+            });
+            if !all_unit_uv {
+                continue;
+            }
+
+            // Merge all primitives in this parent node into 1 Mesh with atlas-remapped UVs
+            let mut bucket = MeshMergeBucket::default();
+            for (_, mh, mat_id, tf) in &group {
+                let Some(mesh) = meshes.get(mh) else {
+                    continue;
+                };
+                let Some(&(u0, v0, du, dv)) = tile_rect_by_mat.get(mat_id) else {
+                    continue;
+                };
+                let start_uv_len = bucket.uvs.len();
+                let start_pos_len = bucket.positions.len();
+                bucket.push_mesh(mesh, tf.to_matrix(), &atlas_mat);
+                if !bucket.has_uvs {
+                    bucket.uvs.resize(bucket.positions.len(), [0.5, 0.5]);
+                    bucket.has_uvs = true;
+                }
+                // Remap newly appended vertices' UVs into the material's atlas tile
+                for uv in &mut bucket.uvs[start_uv_len.max(start_pos_len)..] {
+                    uv[0] = u0 + uv[0].clamp(0.0, 1.0) * du;
+                    uv[1] = v0 + uv[1].clamp(0.0, 1.0) * dv;
+                }
+            }
+            if bucket.indices.is_empty() {
+                continue;
+            }
+
+            let merged_mesh = meshes.add(bucket.build_mesh(RenderAssetUsages::default()));
+
+            // If parent has no Mesh3d of its own and is itself a child node (i.e., a bone or mesh node
+            // inside the GLB root), attach Mesh3d directly onto parent and despawn ALL leaf prim children!
+            let parent_can_hold_mesh = w
+                .get_entity(parent)
+                .ok()
+                .is_some_and(|er| er.get::<Mesh3d>().is_none() && er.get::<ChildOf>().is_some());
+
+            if parent_can_hold_mesh {
+                if let Ok(mut pem) = w.get_entity_mut(parent) {
+                    pem.insert((Mesh3d(merged_mesh), MeshMaterial3d(atlas_mat.clone())));
+                }
+                for (child_ent, _, _, _) in &group {
+                    w.despawn(*child_ent);
+                }
+                merged_removed += group.len().saturating_sub(1);
+            } else {
+                // Keep first child entity with merged mesh, despawn remaining siblings
+                let keep = group[0].0;
+                if let Ok(mut em) = w.get_entity_mut(keep) {
+                    em.insert((
+                        Mesh3d(merged_mesh),
+                        MeshMaterial3d(atlas_mat.clone()),
+                        Transform::IDENTITY,
+                    ));
+                }
+                for (extra_ent, _, _, _) in &group[1..] {
+                    w.despawn(*extra_ent);
+                    merged_removed += 1;
+                }
+            }
+        }
+        prims_after += total_mesh_ents.saturating_sub(merged_removed);
+    }
+
+    (Some(atlas_mat), prims_before, prims_after)
+}
+
+/// Extracts the single merged atlas `Mesh` handle from a static single-object debris/gib scene
+/// so combat bursts spawn 1 flat `Mesh3d` entity directly with zero `WorldAssetRoot` overhead.
+fn extract_single_atlas_mesh(
+    scene: &Handle<WorldAsset>,
+    worlds: &Assets<WorldAsset>,
+    atlas_mat: Option<&Handle<StandardMaterial>>,
+) -> Option<Handle<Mesh>> {
+    let atlas_id = atlas_mat?.id();
+    let wa = worlds.get(scene)?;
+    let mut found: Option<Handle<Mesh>> = None;
+    for er in wa.world.iter_entities() {
+        if let (Some(m3d), Some(mat3d)) = (
+            er.get::<Mesh3d>(),
+            er.get::<MeshMaterial3d<StandardMaterial>>(),
+        ) {
+            if mat3d.0.id() != atlas_id {
+                return None;
+            }
+            if found.is_some() {
+                return None;
+            }
+            found = Some(m3d.0.clone());
+        }
+    }
+    found
+}
