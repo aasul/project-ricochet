@@ -6140,3 +6140,1048 @@ fn update_hud_vitals_texts(
         director.remaining_to_spawn as usize + enemy_q.iter().count() + telegraph_q.iter().count();
     let timer_secs = stats.elapsed_secs.max(0.0) as u32;
 
+    if force || cache.hp_ceil != hp_ceil {
+        if let Ok((mut txt, mut col)) = hud_texts.p0().single_mut() {
+            let s = format!("{hp_ceil}");
+            set_text_str(&mut txt, &s);
+            let hp_col = if hp.current <= hp.max * 0.30 {
+                ACCENT_CRIMSON
+            } else {
+                TEXT_PRIMARY
+            };
+            set_text_color(&mut col, hp_col);
+        }
+        cache.hp_ceil = hp_ceil;
+    }
+    if let Ok(mut txt) = hud_texts.p1().single_mut() {
+        let s = if armor_ceil > 0 {
+            format!("/ {hp_max}  +{armor_ceil}A")
+        } else {
+            format!("/ {hp_max}")
+        };
+        set_text_str(&mut txt, &s);
+        cache.hp_max = hp_max;
+    }
+    if force || cache.od_ready != combat.overdrive_ready || cache.od_kills != combat.overdrive_kills
+    {
+        if let Ok((mut txt, mut col)) = hud_texts.p2().single_mut() {
+            if combat.overdrive_ready {
+                set_text_str(&mut txt, "OVERDRIVE READY");
+                set_text_color(&mut col, ACCENT_GOLD);
+            } else {
+                let s = format!(
+                    "OVERDRIVE {}/{}",
+                    combat.overdrive_kills, combat.overdrive_required
+                );
+                set_text_str(&mut txt, &s);
+                set_text_color(&mut col, TEXT_MUTED);
+            }
+        }
+        cache.od_ready = combat.overdrive_ready;
+        cache.od_kills = combat.overdrive_kills;
+    }
+    if force
+        || cache.wave != stats.wave
+        || cache.total_waves != director.total_waves
+        || cache.endless != stats.endless_mode
+    {
+        if let Ok(mut txt) = hud_texts.p3().single_mut() {
+            let s = if stats.endless_mode {
+                format!("ENDLESS {:02}", stats.wave)
+            } else {
+                format!("WAVE {:02}", stats.wave)
+            };
+            set_text_str(&mut txt, &s);
+        }
+        cache.wave = stats.wave;
+        cache.total_waves = director.total_waves;
+        cache.endless = stats.endless_mode;
+    }
+    if force || cache.remaining != remaining {
+        if let Ok(mut txt) = hud_texts.p4().single_mut() {
+            let s = format!("{remaining:02}");
+            set_text_str(&mut txt, &s);
+        }
+        cache.remaining = remaining;
+    }
+    if force
+        && let Ok((mut txt, mut col)) = hud_texts.p5().single_mut()
+    {
+        let tag = if stats.overclock_tier > 0 {
+            format!("{}  OC-{}", stats.difficulty.label(), stats.overclock_tier)
+        } else {
+            stats.difficulty.label().to_string()
+        };
+        set_text_str(&mut txt, &tag);
+        set_text_color(&mut col, difficulty_color(stats.difficulty));
+    }
+    if force || cache.timer_secs != timer_secs {
+        if let Ok(mut txt) = hud_texts.p6().single_mut() {
+            let s = format!("TIME {}", format_time(stats.elapsed_secs));
+            set_text_str(&mut txt, &s);
+        }
+        cache.timer_secs = timer_secs;
+    }
+    if force || cache.scrap != stats.scrap_cells {
+        if let Ok(mut txt) = scrap_q.single_mut() {
+            let s = format!("SCRAP {}", stats.scrap_cells);
+            set_text_str(&mut txt, &s);
+        }
+        cache.scrap = stats.scrap_cells;
+    }
+    if force || cache.score != stats.score {
+        if let Ok(mut txt) = hud_texts.p7().single_mut() {
+            let s = format!("SCORE {}", stats.score);
+            set_text_str(&mut txt, &s);
+        }
+        cache.score = stats.score;
+    }
+
+    cache.run_id = stats.run_id;
+    cache.initialized = true;
+}
+
+#[derive(Default)]
+struct HudAbilityCache {
+    seed: u64,
+    character: Option<CharacterId>,
+    cd_tenths: i32,
+}
+
+fn update_hud_ability_text(
+    map_seed: Res<MapSeed>,
+    layout: Res<ArenaLayout>,
+    stats: Res<RunStats>,
+    player_q: Query<&Player>,
+    mut ability_q: Query<(&mut Text, &mut TextColor), With<HudAbilityText>>,
+    mut seed_q: Query<&mut Text, (With<HudMapSeedText>, Without<HudAbilityText>)>,
+    mut cache: Local<HudAbilityCache>,
+) {
+    if cache.seed != map_seed.0 || map_seed.is_changed() {
+        if let Ok(mut txt) = seed_q.single_mut() {
+            let desired = format!(
+                "{}  ·  {}  ·  #{}",
+                stats.act.label(),
+                layout.archetype.label(),
+                map_seed.short_hex()
+            );
+            set_text_str(&mut txt, &desired);
+        }
+        cache.seed = map_seed.0;
+    }
+    let Ok(player) = player_q.single() else {
+        return;
+    };
+    let cd_tenths = if player.ability_cooldown <= 0.0 {
+        0
+    } else {
+        (player.ability_cooldown * 10.0).ceil() as i32
+    };
+    if cache.character != Some(player.character) || cache.cd_tenths != cd_tenths {
+        if let Ok((mut txt, mut col)) = ability_q.single_mut() {
+            if cd_tenths == 0 {
+                let s = player.character.ability_name();
+                set_text_str(&mut txt, s);
+                set_text_color(&mut col, ACCENT_AMBER);
+            } else {
+                let s = format!("{:.1}s", cd_tenths as f32 * 0.1);
+                set_text_str(&mut txt, &s);
+                set_text_color(&mut col, TEXT_MUTED);
+            }
+        }
+        cache.character = Some(player.character);
+        cache.cd_tenths = cd_tenths;
+    }
+}
+
+#[derive(Default)]
+struct HudCalloutScratch {
+    primary_buf: String,
+    sub_buf: String,
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn update_hud_callouts(
+    stats: Res<RunStats>,
+    director: Res<WaveDirector>,
+    showcase: Res<ShowcaseState>,
+    wave_event: Res<ActiveWaveEvent>,
+    quests: Res<QuestTracker>,
+    feedback: Res<HudFeedbackState>,
+    mut last_chain_timer: Local<f32>,
+    mut scratch: Local<HudCalloutScratch>,
+    mut callouts: ParamSet<(
+        Query<(&mut Text, &mut TextColor, &mut UiScalePop), With<HudCalloutPrimary>>,
+        Query<(&mut Text, &mut TextColor), With<HudCalloutSub>>,
+        Query<&mut Node, With<HudChainTrack>>,
+    )>,
+) {
+    use std::fmt::Write as _;
+    // Unified Center-Top Prioritized Callout Hierarchy (zero per-frame heap allocations via Local scratch buffers)
+    scratch.primary_buf.clear();
+    scratch.sub_buf.clear();
+    let mut show_chain_track = false;
+    let mut primary_col: Option<Color> = None;
+    let mut sub_col: Option<Color> = None;
+
+    if feedback.glory_callout_timer > 0.0 {
+        scratch.primary_buf.push_str("GLORY KILL");
+        primary_col = Some(ACCENT_CRIMSON);
+    } else if feedback.pin_callout_timer > 0.0 && !feedback.pin_callout_text.is_empty() {
+        let col = if feedback.pin_callout_text.contains("EXECUTION") {
+            ACCENT_CRIMSON
+        } else {
+            ACCENT_AMBER
+        };
+        scratch.primary_buf.push_str(&feedback.pin_callout_text);
+        primary_col = Some(col);
+    } else if feedback.chain_callout_timer > 0.0 && feedback.chain_callout_tier > 0 {
+        let (label, col) = match feedback.chain_callout_tier {
+            1 => ("OVERKILL", ACCENT_AMBER),
+            2 => ("KINETIC GOD", ACCENT_GOLD),
+            3 => ("UNSTOPPABLE", ACCENT_AMBER),
+            4 => ("SUPERNOVA CHAIN", ACCENT_GOLD),
+            _ => ("REALITY SHATTERED", ACCENT_GOLD),
+        };
+        let _ = write!(scratch.primary_buf, "x{}  {label}", stats.chain_kills.max(2));
+        primary_col = Some(col);
+        show_chain_track = stats.chain_kills >= 2;
+    } else if stats.chain_kills >= 2 {
+        let col = match stats.chain_kills {
+            2..=4 => ACCENT_AMBER,
+            5..=9 => ACCENT_CRIMSON,
+            _ => ACCENT_GOLD,
+        };
+        let _ = write!(
+            scratch.primary_buf,
+            "x{}  {}",
+            stats.chain_kills,
+            stats.style_callout()
+        );
+        primary_col = Some(col);
+        show_chain_track = true;
+    } else if director.banner_timer > 0.0 {
+        let _ = write!(scratch.primary_buf, "WAVE {:02} ENGAGED", director.wave);
+        primary_col = Some(TEXT_PRIMARY);
+    } else if !showcase.recording_active && showcase.post_banner_timer > 0.0 {
+        scratch.primary_buf.push_str(&showcase.post_banner_text);
+        primary_col = Some(ACCENT_AMBER);
+    } else if quests.completion_banner_timer > 0.0 {
+        let _ = write!(
+            scratch.primary_buf,
+            "CONTRACT COMPLETE  ·  {}",
+            quests.last_completed_title
+        );
+        primary_col = Some(ACCENT_GOLD);
+        scratch.sub_buf.push_str("SUPPLY CACHE INBOUND");
+        sub_col = Some(TEXT_MUTED);
+    } else if feedback.lootbox_banner_timer > 0.0 && !feedback.lootbox_banner_text.is_empty() {
+        scratch.primary_buf.push_str(&feedback.lootbox_banner_text);
+        primary_col = Some(ACCENT_GOLD);
+    } else if let Some(ev) = wave_event.current {
+        let _ = write!(scratch.primary_buf, "EVENT  ·  {}", ev.label());
+        primary_col = Some(ACCENT_AMBER);
+        if wave_event.announce_timer > 0.0 {
+            scratch.sub_buf.push_str(ev.description());
+            sub_col = Some(TEXT_MUTED);
+        }
+    }
+
+    if sub_col.is_none()
+        && let Some(ev) = wave_event.current
+        && primary_col.is_some()
+        && !scratch.primary_buf.starts_with("EVENT")
+    {
+        let _ = write!(scratch.sub_buf, "ACTIVE EVENT  ·  {}", ev.label());
+        sub_col = Some(TEXT_MUTED);
+    }
+
+    if let Ok((mut txt, mut col, mut pop)) = callouts.p0().single_mut() {
+        if let Some(c) = primary_col {
+            if show_chain_track
+                && (txt.0 != scratch.primary_buf || feedback.chain_callout_timer > *last_chain_timer)
+            {
+                pop.scale = 1.38;
+            }
+            set_text_str(&mut txt, &scratch.primary_buf);
+            set_text_color(&mut col, c);
+        } else {
+            clear_text_if_nonempty(&mut txt);
+        }
+    }
+    *last_chain_timer = feedback.chain_callout_timer;
+    if let Ok((mut txt, mut col)) = callouts.p1().single_mut() {
+        if let Some(c) = sub_col {
+            set_text_str(&mut txt, &scratch.sub_buf);
+            set_text_color(&mut col, c);
+        } else {
+            clear_text_if_nonempty(&mut txt);
+        }
+    }
+    if let Ok(mut node) = callouts.p2().single_mut() {
+        let target = if show_chain_track {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != target {
+            node.display = target;
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_screen_feedback(
+    time: Res<Time>,
+    feedback: Res<HudFeedbackState>,
+    pin: Res<ActivePinStruggle>,
+    health: Query<&PlayerHealth, With<Player>>,
+    mut vignettes: Query<(&HudVignette, &mut ImageNode)>,
+    mut arc: Query<(&mut ImageNode, &mut UiTransform), (With<HudDamageArc>, Without<HudVignette>)>,
+) {
+    let hp = health.single().ok();
+    let t = time.elapsed_secs();
+    let low_hp = if hp.is_some_and(|hp| hp.current <= hp.max * 0.28) {
+        0.10 + (t * 6.5).sin().mul_add(0.5, 0.5) * 0.45
+    } else {
+        0.0
+    };
+    let pin_tension = if pin.active && pin.phase == PinPhase::Struggling {
+        0.22 + (t * 14.0).sin().mul_add(0.5, 0.5) * 0.46
+    } else {
+        0.0
+    };
+    for (kind, mut image) in &mut vignettes {
+        let tint = match kind {
+            HudVignette::Tension => ACCENT_CRIMSON.with_alpha(f32::max(low_hp, pin_tension)),
+            HudVignette::Speed => {
+                ACCENT_AMBER.with_alpha(feedback.speed_lines_alpha.clamp(0.0, 1.0) * 0.13)
+            }
+            HudVignette::Glory => {
+                let ratio = (feedback.glory_splatter_timer / 0.58).clamp(0.0, 1.0);
+                ACCENT_CRIMSON.with_alpha(ratio * ratio * 0.8)
+            }
+        };
+        if image.color != tint {
+            image.color = tint;
+        }
+    }
+
+    if let Ok((mut image, mut transform)) = arc.single_mut() {
+        let strength = hp.map_or(0.0, |hp| hp.damage_flash.clamp(0.0, 1.0));
+        if let Some(hp) = hp.filter(|_| strength > 0.0) {
+            let target = Rot2::radians(hp.damage_dir_rad);
+            let k = 1.0 - (-24.0 * time.delta_secs()).exp();
+            let angle = if image.color.alpha() == 0.0 {
+                target
+            } else {
+                transform.rotation.slerp(target, k)
+            };
+            let offset = angle * Vec2::new(0.0, -30.0);
+            transform.set_if_neq(UiTransform {
+                rotation: angle,
+                translation: Val2::new(Val::Px(offset.x), Val::Px(offset.y)),
+                ..default()
+            });
+        }
+        let tint = ACCENT_CRIMSON.with_alpha(strength * 0.94);
+        if image.color != tint {
+            image.color = tint;
+        }
+    }
+}
+
+fn update_reticle_meters(
+    player: Query<&Player>,
+    mut meters: Query<(&ReticleMeter, &mut BackgroundColor)>,
+) {
+    let player = player.single().ok();
+    for (meter, mut color) in &mut meters {
+        let tint = match *meter {
+            ReticleMeter::Dash(slot) if player.is_some_and(|p| slot < p.dash_charges as usize) => {
+                TEXT_PRIMARY.with_alpha(0.44)
+            }
+            ReticleMeter::Dash(slot)
+                if player.is_some_and(|p| slot < p.max_dash_charges as usize) =>
+            {
+                TEXT_PRIMARY.with_alpha(0.12)
+            }
+            ReticleMeter::Ability if player.is_some_and(|p| p.ability_cooldown <= 0.0) => {
+                ACCENT_AMBER.with_alpha(0.56)
+            }
+            _ => Color::NONE,
+        };
+        set_bg(&mut color, tint);
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_boss_bar(
+    time: Res<Time>,
+    boss_q: Query<(Entity, &BossHealth, &Enemy)>,
+    mut last_boss: Local<Option<Entity>>,
+    mut boss_ui: ParamSet<(
+        Query<&mut Node, With<HudBossBarRoot>>,
+        Query<&mut Text, With<HudBossName>>,
+        Query<&mut Text, With<HudBossPhaseText>>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudBossHpFill>>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudBossStaggerFill>>,
+        Query<(&mut Text, &mut TextColor), With<HudBossStatusText>>,
+        Query<&mut Node, With<HudBossGloryKeys>>,
+        Query<(&mut HudGhostBar, &mut Node), With<HudBossGhost>>,
+    )>,
+) {
+    let active_boss = boss_q.iter().find(|(_, b, _)| !b.dying);
+    let Some((entity, boss, enemy)) = active_boss else {
+        if let Ok(mut root) = boss_ui.p0().single_mut()
+            && root.display != Display::None
+        {
+            root.display = Display::None;
+        }
+        *last_boss = None;
+        return;
+    };
+
+    if let Ok(mut root) = boss_ui.p0().single_mut()
+        && root.display != Display::Flex
+    {
+        root.display = Display::Flex;
+    }
+    if let Ok(mut txt) = boss_ui.p1().single_mut() {
+        set_text_str(&mut txt, &boss.name);
+    }
+    if let Ok(mut txt) = boss_ui.p2().single_mut() {
+        set_text_str(
+            &mut txt,
+            if boss.phase >= 3 {
+                "PHASE III • ENRAGED"
+            } else if boss.phase == 2 {
+                "PHASE II"
+            } else {
+                "PHASE I"
+            },
+        );
+    }
+    if let Ok((mut ghost, mut node)) = boss_ui.p7().single_mut() {
+        if *last_boss != Some(entity) {
+            ghost.set_if_neq(HudGhostBar::default());
+        }
+        update_ghost_fill(
+            &mut ghost,
+            &mut node,
+            boss.ratio() * 100.0,
+            time.delta_secs(),
+        );
+    }
+    *last_boss = Some(entity);
+    if let Ok((mut node, mut bg)) = boss_ui.p3().single_mut() {
+        set_width_pct(&mut node, boss.ratio() * 100.0);
+        let target_bg = if enemy.glory_ready_timer > 0.0 {
+            let pulse = (time.elapsed_secs() * 12.0).sin() * 0.5 + 0.5;
+            if pulse > 0.5 { ACCENT_GOLD } else { ACCENT_AMBER }
+        } else {
+            ACCENT_CRIMSON
+        };
+        set_bg(&mut bg, target_bg);
+    }
+    if let Ok((mut node, mut bg)) = boss_ui.p4().single_mut() {
+        let stag_pct = if enemy.glory_ready_timer > 0.0 {
+            100.0
+        } else {
+            boss.stagger_ratio() * 100.0
+        };
+        set_width_pct(&mut node, stag_pct);
+        set_bg(
+            &mut bg,
+            if enemy.glory_ready_timer > 0.0 || stag_pct >= 99.0 {
+                ACCENT_GOLD
+            } else {
+                ACCENT_AMBER
+            },
+        );
+    }
+    if let Ok(mut keys) = boss_ui.p6().single_mut() {
+        let display = if enemy.glory_ready_timer > 0.0 {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if keys.display != display {
+            keys.display = display;
+        }
+    }
+    if let Ok((mut txt, mut col)) = boss_ui.p5().single_mut() {
+        if enemy.glory_ready_timer > 0.0 {
+            set_text_str(&mut txt, "Execute with");
+            set_text_color(&mut col, ACCENT_GOLD);
+        } else if boss.phase_transition_timer > 0.0 {
+            set_text_str(&mut txt, "PHASE II OVERLOAD  ·  BRACE FOR SHOCKWAVE");
+            set_text_color(&mut col, ACCENT_CRIMSON);
+        } else {
+            let s = format!(
+                "{:.0} / {:.0} HP   ·   STAGGER {:.0}%",
+                boss.current.ceil(),
+                boss.max,
+                boss.stagger_ratio() * 100.0
+            );
+            set_text_str(&mut txt, &s);
+            set_text_color(&mut col, TEXT_MUTED);
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_style(
+    stats: Res<RunStats>,
+    mut previous_rank: Local<Option<StyleRank>>,
+    mut style_q: ParamSet<(
+        Query<(&mut Text, &mut TextColor, &mut UiScalePop), With<HudStyleBadge>>,
+        Query<&mut Text, With<HudStyleTitle>>,
+        Query<&mut Text, With<HudStyleMult>>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudStyleBarFill>>,
+        Query<&mut BorderColor, With<HudStyleAccentBar>>,
+    )>,
+) {
+    let rank = stats.style_rank();
+    let rank_col = style_rank_color(rank);
+
+    if let Ok((mut txt, mut col, mut pop)) = style_q.p0().single_mut() {
+        if previous_rank.is_some_and(|previous| rank > previous) {
+            pop.scale = 1.38;
+        }
+        *previous_rank = Some(rank);
+        set_text_str(&mut txt, rank.badge());
+        set_text_color(&mut col, rank_col);
+    }
+    if let Ok(mut txt) = style_q.p1().single_mut() {
+        set_text_str(&mut txt, rank.title());
+    }
+    if let Ok(mut txt) = style_q.p2().single_mut() {
+        let mult_str = match rank {
+            StyleRank::D => "1.00x",
+            StyleRank::C => "1.25x",
+            StyleRank::B => "1.50x",
+            StyleRank::A => "2.00x",
+            StyleRank::S => "2.50x",
+            StyleRank::SS => "3.25x",
+            StyleRank::Ricochet => "4.50x",
+        };
+        set_text_str(&mut txt, mult_str);
+    }
+    if let Ok((mut node, mut bg)) = style_q.p3().single_mut() {
+        set_width_pct(&mut node, stats.style_rank_progress() * 100.0);
+        set_bg(&mut bg, rank_col);
+    }
+    if let Ok(mut border) = style_q.p4().single_mut()
+        && border.right != rank_col
+    {
+        border.right = rank_col;
+    }
+}
+
+fn update_hud_style_feed(
+    feedback: Res<HudFeedbackState>,
+    mut feed_q: Query<(&HudStyleFeedLine, &mut Text, &mut TextColor)>,
+) {
+    for (slot, mut txt, mut col) in &mut feed_q {
+        if let Some(entry) = feedback.style_feed.get(slot.0) {
+            set_text_str(&mut txt, &entry.label);
+            let alpha = (entry.timer / 0.75).clamp(0.0, 1.0);
+            set_text_color(&mut col, style_feed_color(entry.accent, alpha));
+        } else {
+            clear_text_if_nonempty(&mut txt);
+            set_text_color(&mut col, Color::NONE);
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct ThreatCue {
+    direction: Vec2,
+    distance: f32,
+    range: f32,
+    color: Color,
+}
+
+fn offscreen_direction(clip: Vec4, viewport: Vec2) -> Option<Vec2> {
+    if clip.w > 0.0 && clip.x.abs() <= clip.w && clip.y.abs() <= clip.w {
+        return None;
+    }
+    // For a target behind the camera, keep its camera-relative side instead of dividing by negative w.
+    let direction = Vec2::new(clip.x, -clip.y) * viewport;
+    Some(direction.try_normalize().unwrap_or(Vec2::Y))
+}
+
+fn update_hud_threat_indicators(
+    time: Res<Time>,
+    cameras: Query<(&Camera, &GlobalTransform), With<PlayerCamera>>,
+    enemies: Query<(&GlobalTransform, &Enemy)>,
+    shells: Query<(&GlobalTransform, &MortarShell)>,
+    mut chevrons: Query<(&HudThreatChevron, &mut UiTransform, &mut ImageNode)>,
+) {
+    let mut nearest = [None::<ThreatCue>; MAX_THREAT_CUES];
+    if let Ok((camera, transform)) = cameras.single()
+        && let Some(viewport) = camera.logical_viewport_size()
+    {
+        let view = transform.affine().inverse();
+        let projection = camera.clip_from_view();
+        let mut register = |target: Vec3, range: f32, color: Color| {
+            let position = view.transform_point3(target);
+            let distance = position.length();
+            if distance < 1.0 || distance > range {
+                return;
+            }
+            let Some(direction) = offscreen_direction(projection * position.extend(1.0), viewport)
+            else {
+                return;
+            };
+            let index =
+                nearest.partition_point(|cue| cue.is_some_and(|cue| cue.distance <= distance));
+            if index < nearest.len() {
+                nearest[index..].rotate_right(1);
+                nearest[index] = Some(ThreatCue {
+                    direction,
+                    distance,
+                    range,
+                    color,
+                });
+            }
+        };
+
+        for (transform, enemy) in &enemies {
+            if enemy.being_glory_killed || enemy.pinning_player || enemy.launched {
+                continue;
+            }
+            let priority = enemy.kind.is_boss()
+                || (enemy.kind == EnemyKind::Stalker
+                    && (enemy.lunge_windup_timer > 0.0 || enemy.lunge_timer > 0.0));
+            let (range, color) = if priority {
+                (90.0, ACCENT_CRIMSON)
+            } else {
+                (220.0, TEXT_PRIMARY)
+            };
+            register(transform.translation(), range, color);
+        }
+        for (transform, shell) in &shells {
+            if !shell.reflected {
+                register(transform.translation(), 36.0, ACCENT_AMBER);
+            }
+        }
+    }
+
+    let pulse = 0.85 + (time.elapsed_secs() * 11.0).sin() * 0.15;
+    for (slot, mut transform, mut image) in &mut chevrons {
+        let tint = if let Some(cue) = nearest[slot.0] {
+            let offset = cue.direction * THREAT_RADIUS;
+            transform.set_if_neq(UiTransform {
+                translation: Val2::new(Val::Px(offset.x), Val::Px(offset.y)),
+                rotation: Rot2::radians(cue.direction.x.atan2(-cue.direction.y)),
+                ..default()
+            });
+            let urgency = (1.0 - cue.distance / cue.range).clamp(0.2, 1.0);
+            let intensity = if cue.color == TEXT_PRIMARY {
+                0.68
+            } else {
+                0.95 * pulse
+            };
+            cue.color.with_alpha(0.15 + intensity * urgency * 0.85)
+        } else {
+            Color::NONE
+        };
+        if image.color != tint {
+            image.color = tint;
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_quests(
+    quests: Res<QuestTracker>,
+    mut quest_q: ParamSet<(
+        Query<&mut Text, With<HudQuestTitle>>,
+        Query<&mut Text, With<HudQuestObjective>>,
+        Query<&mut Text, With<HudQuestCounter>>,
+        Query<&mut Node, With<HudQuestBarFill>>,
+    )>,
+    mut synced_once: Local<bool>,
+) {
+    if *synced_once && !quests.is_changed() {
+        return;
+    }
+    *synced_once = true;
+    if let Ok(mut txt) = quest_q.p0().single_mut() {
+        set_text_str(&mut txt, quests.active.title());
+    }
+    if let Ok(mut txt) = quest_q.p1().single_mut() {
+        set_text_str(&mut txt, quests.active.objective());
+    }
+    if let Ok(mut txt) = quest_q.p2().single_mut() {
+        let s = format!("{} / {}", quests.progress, quests.target());
+        set_text_str(&mut txt, &s);
+    }
+    if let Ok(mut node) = quest_q.p3().single_mut() {
+        set_width_pct(&mut node, quests.ratio() * 100.0);
+    }
+}
+
+#[derive(Default)]
+struct HudProgCache {
+    run_id: u32,
+    level: u32,
+    xp: u32,
+    xp_to_next: u32,
+    initialized: bool,
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_progression_and_markers(
+    stats: Res<RunStats>,
+    upgrades: Res<ActiveUpgrades>,
+    feedback: Res<HudFeedbackState>,
+    mut extra: ParamSet<(
+        Query<&mut Text, With<HudLevelText>>,
+        Query<&mut Text, With<HudUpgradesStripText>>,
+        Query<&mut BackgroundColor, With<HudHitMarkerTick>>,
+        Query<(&mut TextColor, &mut Node), With<HudParryFlash>>,
+        Query<&mut BorderColor, With<HudGrappleBracket>>,
+        Query<&mut Node, With<HudInteractPill>>,
+        Query<&mut Text, With<HudInteractText>>,
+        Query<&mut Node, With<HudAltInteract>>,
+    )>,
+    mut cache: Local<HudProgCache>,
+    mut kill_pop: Query<&mut UiScalePop, With<HudHitMarkerGroup>>,
+    mut last_kill_timer: Local<f32>,
+) {
+    let force = !cache.initialized || cache.run_id != stats.run_id;
+    if force
+        || cache.level != stats.level
+        || cache.xp != stats.xp
+        || cache.xp_to_next != stats.xp_to_next
+    {
+        if let Ok(mut txt) = extra.p0().single_mut() {
+            let s = format!("LVL {}  ({}/{})", stats.level, stats.xp, stats.xp_to_next);
+            set_text_str(&mut txt, &s);
+        }
+        cache.level = stats.level;
+        cache.xp = stats.xp;
+        cache.xp_to_next = stats.xp_to_next;
+    }
+    if (force || upgrades.is_changed())
+        && let Ok(mut txt) = extra.p1().single_mut()
+    {
+        let active = upgrades.active_list();
+        if active.is_empty() {
+            clear_text_if_nonempty(&mut txt);
+        } else {
+            let line: Vec<String> = active
+                .iter()
+                .map(|(id, c)| format!("{} x{}", id.short_tag(), c))
+                .collect();
+            let joined = line.join("  ·  ");
+            set_text_str(&mut txt, &joined);
+        }
+    }
+    cache.run_id = stats.run_id;
+    cache.initialized = true;
+
+    // Geometric Hitmarker
+    let kill_timer = if feedback.hit_marker_kill {
+        feedback.hit_marker_timer
+    } else {
+        0.0
+    };
+    if kill_timer > *last_kill_timer
+        && let Ok(mut pop) = kill_pop.single_mut()
+    {
+        pop.scale = 1.38;
+    }
+    *last_kill_timer = kill_timer;
+    let hm_col = if feedback.hit_marker_timer > 0.0 {
+        if feedback.hit_marker_kill {
+            ACCENT_CRIMSON
+        } else {
+            ACCENT_AMBER
+        }
+    } else {
+        Color::NONE
+    };
+    for mut bg in &mut extra.p2() {
+        set_bg(&mut bg, hm_col);
+    }
+
+    // Parry Flash
+    if let Ok((mut color, mut node)) = extra.p3().single_mut() {
+        let display = if feedback.parry_flash_timer > 0.0 {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        set_text_color(&mut color, ACCENT_GOLD);
+    }
+
+    // Geometric Grapple Lock Brackets
+    let grp_col = if feedback.grapple_locked {
+        ACCENT_AMBER
+    } else {
+        Color::NONE
+    };
+    for mut border in &mut extra.p4() {
+        set_border(&mut border, BorderColor::all(grp_col));
+    }
+
+    let (prompt, alt) = if feedback.glory_target_in_sight {
+        (Some("Glory kill"), false)
+    } else if feedback.nearby_relic {
+        (Some("Claim relic"), false)
+    } else if feedback.nearby_forge {
+        (Some("Open Kinetic Forge"), false)
+    } else if feedback.nearby_portal {
+        (Some("Enter biome portal"), false)
+    } else if feedback.nearby_cursed_shrine {
+        (Some("Accept cursed contract (25 scrap or HP)"), false)
+    } else if feedback.nearby_shrine {
+        (Some("Blood sacrifice"), true)
+    } else if feedback.nearby_lootbox {
+        (Some("Open supply cache"), false)
+    } else {
+        (None, false)
+    };
+    if let Ok(mut node) = extra.p5().single_mut() {
+        let display = if prompt.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    if let (Some(label), Ok(mut text)) = (prompt, extra.p6().single_mut()) {
+        set_text_str(&mut text, label);
+    }
+    if let Ok(mut node) = extra.p7().single_mut() {
+        let display = if alt { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_hud_pin_struggle(
+    time: Res<Time>,
+    active_pin: Res<ActivePinStruggle>,
+    mut pin_ui: ParamSet<(
+        Query<(&mut Node, &mut BorderColor), With<HudPinStruggleRoot>>,
+        Query<&mut TextColor, With<HudPinStruggleTitle>>,
+        Query<(&mut Node, &mut BackgroundColor), With<HudPinStruggleFill>>,
+        Query<(&mut Text, &mut TextColor), With<HudPinStrugglePercent>>,
+    )>,
+) {
+    let show = active_pin.active && active_pin.phase == PinPhase::Struggling;
+    let t = time.elapsed_secs();
+
+    if let Ok((mut node, mut border)) = pin_ui.p0().single_mut() {
+        if !show {
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
+            return;
+        }
+        if node.display != Display::Flex {
+            node.display = Display::Flex;
+        }
+        let pulse = (t * 16.0).sin() * 0.5 + 0.5;
+        let top_col = if pulse > 0.5 {
+            ACCENT_CRIMSON
+        } else {
+            ACCENT_AMBER
+        };
+        set_border(
+            &mut border,
+            BorderColor {
+                top: top_col,
+                left: Color::NONE,
+                right: Color::NONE,
+                bottom: Color::NONE,
+            },
+        );
+    }
+
+    let pct = (active_pin.struggle_progress * 100.0).clamp(0.0, 100.0);
+    let pulse = (t * 18.0).sin() * 0.5 + 0.5;
+
+    if let Ok(mut col) = pin_ui.p1().single_mut() {
+        set_text_color(
+            &mut col,
+            if pulse > 0.5 {
+                TEXT_PRIMARY
+            } else {
+                ACCENT_CRIMSON
+            },
+        );
+    }
+    if let Ok((mut node, mut bg)) = pin_ui.p2().single_mut() {
+        set_width_pct(&mut node, pct);
+        let target = if pct >= 75.0 {
+            ACCENT_GOLD
+        } else if pct >= 40.0 {
+            ACCENT_AMBER
+        } else {
+            ACCENT_CRIMSON
+        };
+        set_bg(&mut bg, target);
+    }
+    if let Ok((mut txt, mut col)) = pin_ui.p3().single_mut() {
+        let s = format!("ESCAPE {:.0}%", pct.round());
+        set_text_str(&mut txt, &s);
+        set_text_color(&mut col, if pct >= 75.0 { ACCENT_GOLD } else { TEXT_PRIMARY });
+    }
+}
+
+fn sync_showcase_hud_visibility(
+    showcase: Res<ShowcaseState>,
+    mut root_q: Query<&mut Visibility, (With<HudRoot>, Without<HudTrailerHide>)>,
+    mut hide_q: Query<&mut Visibility, (With<HudTrailerHide>, Without<HudRoot>)>,
+) {
+    let root_vis = if showcase.is_no_hud() {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut vis in &mut root_q {
+        if *vis != root_vis {
+            *vis = root_vis;
+        }
+    }
+
+    let non_essential_vis = if showcase.is_clean_hud() {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    for mut vis in &mut hide_q {
+        if *vis != non_essential_vis {
+            *vis = non_essential_vis;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::{
+        camera::NormalizedRenderTarget,
+        picking::{
+            backend::HitData,
+            events::Pointer,
+            pointer::{Location, PointerId},
+        },
+    };
+
+    #[test]
+    fn offscreen_cues_preserve_projected_bearing() {
+        let viewport = Vec2::new(1280.0, 720.0);
+        assert!(offscreen_direction(Vec4::new(0.9, -0.7, 0.1, 1.0), viewport).is_none());
+        let expected = viewport.normalize();
+        for clip in [
+            Vec4::new(2.0, -2.0, 0.1, 1.0),
+            Vec4::new(2.0, -2.0, 0.1, -1.0),
+        ] {
+            let actual = offscreen_direction(clip, viewport).unwrap();
+            assert!(actual.abs_diff_eq(expected, 0.0001));
+        }
+        assert_eq!(
+            offscreen_direction(Vec4::new(0.0, 0.0, 0.1, -1.0), viewport),
+            Some(Vec2::Y),
+        );
+    }
+
+    #[test]
+    fn ghost_health_holds_damage_and_snaps_on_heal() {
+        let mut ghost = HudGhostBar::default();
+        ghost.update(100.0, 0.0);
+        ghost.update(40.0, 0.10);
+        ghost.update(40.0, 0.10);
+        assert_eq!(ghost.current_pct, 100.0);
+
+        ghost.update(40.0, 0.10);
+        assert!((ghost.current_pct - 80.5).abs() < 0.001);
+        ghost.update(55.0, 0.0);
+        assert_eq!(ghost.current_pct, 55.0);
+        assert_eq!(ghost.hold_timer, 0.0);
+    }
+
+    #[test]
+    fn pointer_out_restores_spawn_colors() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<UiMenuFocus>()
+            .add_systems(Update, animate_buttons)
+            .add_message::<PlaySfx>()
+            .add_observer(on_ui_button_over)
+            .add_observer(on_ui_button_out);
+        let world = app.world_mut();
+        let palette = UiButtonColors::primary(ACCENT_AMBER);
+        let button = world
+            .spawn((UiAction::CloseForge, palette.components()))
+            .id();
+        let pointer = Pointer::new(
+            PointerId::Mouse,
+            Location {
+                target: NormalizedRenderTarget::None {
+                    width: 1280,
+                    height: 720,
+                },
+                position: Vec2::ZERO,
+            },
+        );
+        let hit = HitData::new(Entity::PLACEHOLDER, 0.0, None, None);
+
+        world.trigger(PointerOver {
+            entity: button,
+            pointer: pointer.clone(),
+            hit: hit.clone(),
+        });
+        assert_eq!(
+            world.get::<BackgroundColor>(button).unwrap().0,
+            palette.rest_bg
+        );
+        world
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_millis(40));
+        app.update();
+        let world = app.world_mut();
+        let hover = world.get::<UiHoverMotion>(button).unwrap().t;
+        assert!((0.0..1.0).contains(&hover));
+
+        world.trigger(PointerOut {
+            entity: button,
+            pointer,
+            hit,
+        });
+        world
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_millis(20));
+        app.update();
+        let world = app.world_mut();
+        let fade = world.get::<UiHoverMotion>(button).unwrap().t;
+        assert!(fade > 0.0 && fade < hover);
+        world
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_millis(100));
+        app.update();
+        let world = app.world();
+        assert_eq!(
+            world.get::<BackgroundColor>(button).unwrap().0,
+            palette.rest_bg
+        );
+        assert_eq!(
+            *world.get::<BorderColor>(button).unwrap(),
+            palette.rest_border
+        );
+    }
+}
