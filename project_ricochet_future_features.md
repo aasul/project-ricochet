@@ -81,3 +81,74 @@ Expand interactions between existing abilities rather than adding unnecessary in
 
 Use the existing damage and physics pipelines. Define clear activation conditions, momentum limits, damage attribution and chain termination rules. Prevent repeated contact events from duplicating damage. Preserve responsiveness and ensure combinations reward execution rather than uncontrolled multiplier stacking.
 
+## 6. Mechanically distinct bosses
+
+Design bosses around specific combat and traversal mechanics instead of merely increasing enemy size or health.
+
+| Boss | Encounter concept |
+|---|---|
+| The Leviathan | Climb parts of a massive moving enemy to reach vulnerable areas. |
+| The Collective | An enemy formation that continuously rebuilds itself until its support mechanics are disrupted. |
+| The Hunter | Pursues the player through vertical environments. |
+| The Reactor | Manipulates gravity and activates industrial hazards. |
+| The Reflection | Uses selected player movement and combat abilities. |
+| The Architect | Alters arena geometry throughout the encounter. |
+
+Prioritize The Collective as a direct extension of enemy stacking, followed by The Leviathan if moving-surface traversal is sufficiently reliable. Provide readable attack patterns, meaningful counterplay and distinct encounter phases. Avoid routine three-hit boss defeats, permanent stun-locks, excessive invulnerability and arbitrary damage gates. Strong builds should still defeat bosses faster.
+
+## 7. Procedural run variation
+
+Retain handcrafted arenas and vary their gameplay conditions between runs.
+
+- Randomized enemy compositions and spawn sequences.
+- Alternative traversal routes and optional rooms.
+- Challenge chambers and secret areas.
+- Environmental events and hazard configurations.
+- Rare enemy encounters.
+- Different boss sequences.
+
+Use seeded generation for reproducibility. Validate route connectivity, spawn clearance, traversal accessibility and encounter budgets. Avoid fully procedural geometry until there is evidence that handcrafted arenas are insufficient. Ensure randomization changes tactical decisions rather than merely rearranging decorations.
+
+## 8. Replay and cinematic systems
+
+Capture the most distinctive moments of physics-driven combat and support player-created promotional clips.
+
+- Instant replay.
+- Free-camera replay mode.
+- Slow-motion playback.
+- Photo mode.
+- Automatic highlight detection.
+- End-of-run combat highlights.
+- Personal records for the largest enemy formation collapse, longest ricochet chain and highest impact velocity.
+
+Investigate a bounded rolling buffer of transforms, animation states and gameplay events. Do not assume input-only deterministic replay will reproduce physics accurately across hardware or builds. Keep replay playback isolated from live gameplay and measure CPU, memory and storage overhead. Start with short local replays and highlight markers before expanding to full-run recording.
+
+## Recommended implementation order
+
+| Priority | Feature | Estimated effort |
+|---|---|---|
+| 1 | Interactive environments | High |
+| 2 | Enemy evolution | Medium–high |
+| 3 | Risk-versus-reward contracts | Medium |
+| 4 | Physics-based ability combinations | Medium |
+| 5 | Mechanically distinct bosses | High |
+| 6 | Procedural run variation | Medium–high |
+| 7 | Rival enemy system | High |
+| 8 | Replay and cinematic systems | High |
+
+These priorities and effort estimates are provisional, not measurements from the current codebase. The first milestone should combine interactive environments, enemy evolution and optional contracts. Prototype one representative arena before extending the systems across all maps.
+
+## Production workflow and acceptance criteria
+
+- Audit existing systems before implementation; reuse working assets, skeletons and gameplay architecture.
+- Use Codex and Blender for new models, animation clips, destructible variants, collision proxies and contact metadata where needed. Use Antigravity for runtime integration, physics, AI, progression and testing.
+- Validate fresh and fully upgraded profiles across early and late endless rounds. Preserve meaningful power growth without trivializing encounters.
+- Test interactions with climbing, grappling, glory kills, enemy stacking and formation collapse.
+- Profile large encounters, debris, animation and replay overhead against the existing performance baseline.
+- Preserve save compatibility and existing audio systems.
+- Document measured results, known limitations and regressions; do not treat simulated results as human playtesting.
+- Conduct an independent public playtest after the first milestone before committing to every remaining feature.
+
+## Scope exclusions
+
+Defer multiplayer, open-world environments, extensive crafting, large skill trees, additional basic movement abilities and wholesale engine or animation rewrites. These would increase scope without directly addressing the current gameplay objectives.
