@@ -4683,3 +4683,1193 @@ fn check_kinetic_shatter_and_explosions(
                         enemy.bounces_taken = enemy.bounces_taken.saturating_add(1);
                         enemy.chain_depth = enemy.chain_depth.saturating_add(1);
 
+                        out.sfx.write(PlaySfx::pitched(SfxKind::Parry, 1.50, 0.80));
+                        out.sparks.write(SpawnSparks::metal(b_tf.translation, out_dir * 16.0, 12));
+                        out.shockwaves.write(SpawnShockwave {
+                            origin: b_tf.translation + Vec3::Y * 0.2,
+                            max_radius: 5.2 * pinball_radius_mult,
+                            duration: 0.26,
+                            style: ShockwaveStyle::Parry,
+                        });
+                        if excess_bounces > 0
+                            || upgrades.has(UpgradeId::PinballNova)
+                            || upgrades.has(UpgradeId::HyperRicochet)
+                        {
+                            out.blasts.write(RadialBlastMessage {
+                                origin: b_tf.translation + Vec3::Y * 0.3,
+                                radius: 7.5 * pinball_radius_mult,
+                                speed: 46.0 * upgrades.bounce_damage_mult(),
+                                launches_brutes: true,
+                                style: ShockwaveStyle::GoldRelic,
+                                play_explosion_sfx: false,
+                                chain_depth: enemy.chain_depth,
+                                source: BlastSource::Aftershock,
+                                is_overdrive: enemy.launched_by_overdrive,
+                            });
+                        }
+                        stats.add_style(95.0);
+                        stats.award_bonus_score(180);
+                        hud_feedback.push_style_event("+PINBALL", StyleFeedAccent::Cyan);
+                        break;
+                    }
+                }
+                if bumper_supernova {
+                    let supernova_r = 10.5 * pinball_radius_mult;
+                    out.blasts.write(RadialBlastMessage {
+                        origin: pos,
+                        radius: supernova_r,
+                        speed: 56.0 * upgrades.bounce_damage_mult(),
+                        launches_brutes: true,
+                        style: ShockwaveStyle::GoldRelic,
+                        play_explosion_sfx: true,
+                        chain_depth: enemy.chain_depth.saturating_add(1),
+                        source: BlastSource::Aftershock,
+                        is_overdrive: enemy.launched_by_overdrive,
+                    });
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: pos,
+                        max_radius: supernova_r * 1.15,
+                        duration: 0.34,
+                        style: ShockwaveStyle::Explosion,
+                    });
+                    out.sparks.write(SpawnSparks::metal(pos, -enemy.prev_velocity * 0.35, 16));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.032,
+                        recoil_roll: (fastrand::f32() - 0.5) * 0.04,
+                        landing_dip: -0.05,
+                        trauma: 0.34,
+                    });
+                    hud_feedback.push_style_event("+SUPERNOVA!", StyleFeedAccent::Gold);
+                    let impact_vel = enemy.prev_velocity;
+                    let player_ctx = p_opt
+                        .as_mut()
+                        .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                    shatter_enemy(
+                        &mut commands,
+                        assets,
+                        upgrades,
+                        stats,
+                        combat,
+                        debris_pool,
+                        hud_feedback,
+                        player_ctx,
+                        &mut out.sfx,
+                        &mut out.sparks,
+                        &mut out.shockwaves,
+                        &mut out.blasts,
+                        &mut out.cam_impulses,
+                        &mut out.quest_events,
+                        &mut out.hit_stop,
+                        &mut out.physics_time,
+                        entity,
+                        pos,
+                        impact_vel,
+                        &enemy,
+                    );
+                    continue;
+                }
+                if hit_bumper {
+                    continue;
+                }
+            }
+
+            let delta_v = (enemy.prev_velocity - vel.0).length();
+            let near_wall = pos.x.abs() >= ARENA_HALF_SIZE - 1.1
+                || pos.z.abs() >= ARENA_HALF_SIZE - 1.1;
+
+            if enemy.launch_grace <= 0.0
+                && (delta_v >= LETHAL_DELTA_V || (near_wall && enemy.prev_velocity.length() >= 22.0))
+            {
+                // Boss wall slam deals controlled chunk damage & stagger (with ICD to prevent bounce loops!)
+                if let Some(mut boss) = boss_opt {
+                    let cfg = crate::balance::BalanceConfig::default();
+                    if boss.wall_slam_icd <= 0.0 {
+                        boss.wall_slam_icd = cfg.bosses.wall_slam_icd_secs;
+                        let dmg = cfg.bosses.wall_slam_base_dmg
+                            * upgrades.boss_damage_mult()
+                            * upgrades.bounce_damage_mult();
+                        let (p2, gk) = boss.apply_damage(dmg);
+                        let staggered = boss.add_stagger(cfg.bosses.wall_slam_stagger);
+                        if p2 {
+                            out.sfx.write(PlaySfx::simple(SfxKind::BossRoar));
+                        }
+                        if gk && enemy.enter_glory_ready(8.0) {
+                            out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        } else if staggered
+                            && enemy.enter_glory_ready(cfg.bosses.stagger_expose_secs)
+                        {
+                            out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        }
+                    }
+                    enemy.launched = false;
+                    enemy.launched_timer = 0.0;
+                    enemy.airborne_launch_timer = 0.0;
+                    enemy.bounces_taken = 0;
+                    enemy.stagger_timer = 0.85;
+                    gravity.0 = enemy.kind.default_gravity_scale();
+                    vel.0 = Vec3::ZERO;
+                    out.sparks.write(SpawnSparks::blood(pos, Vec3::Y * 12.0, 14));
+                    out.sfx.write(PlaySfx::simple(SfxKind::OverdriveSlam));
+                    continue;
+                }
+
+                // Kinetic Armor Plate resilience on heavies & elites:
+                // First wall slam cracks a plate instead of 1-tapping elites; Parries, Overdrive,
+                // Air Dunks, and x3+ ricochet chains crack 2 plates at once!
+                let b_cfg = crate::balance::BalanceConfig::default();
+                let required_dv = if enemy.affix == EliteAffix::Armored {
+                    b_cfg.enemies.armored_plate_delta_v
+                } else {
+                    b_cfg.enemies.lethal_delta_v
+                };
+                if enemy.armor_plates > 0 && (delta_v >= required_dv || near_wall) {
+                    let plate_break: u8 = if enemy.parried
+                        || enemy.launched_by_overdrive
+                        || enemy.airborne_dunked
+                        || enemy.chain_depth >= 3
+                    {
+                        2
+                    } else {
+                        1
+                    };
+                    enemy.armor_plates = enemy.armor_plates.saturating_sub(plate_break);
+                    enemy.plate_regen_timer = 0.0;
+                    if enemy.armor_plates > 0 {
+                        // Plate cracked but enemy survives: rebound gently & stagger briefly
+                        enemy.launched = false;
+                        enemy.launched_timer = 0.0;
+                        enemy.airborne_launch_timer = 0.0;
+                        enemy.bounces_taken = 0;
+                        enemy.stagger_timer = 0.65;
+                        enemy.wall_splat_timer = 0.22;
+                        gravity.0 = enemy.kind.default_gravity_scale();
+                        let rebound_dir =
+                            -Vec3::new(enemy.prev_velocity.x, 0.0, enemy.prev_velocity.z)
+                                .normalize_or_zero();
+                        vel.0 = rebound_dir * 8.5 + Vec3::Y * 3.0;
+                        out.sparks.write(SpawnSparks::metal(pos, rebound_dir * 14.0, 14));
+                        out.sfx.write(PlaySfx::simple(SfxKind::ShieldBlock));
+                        out.flashes.write(TriggerHitFlash {
+                            entity,
+                            duration: 0.14,
+                        });
+                        stats.add_style(55.0);
+                        hud_feedback.push_style_event("+ARMOR CRACK", StyleFeedAccent::Amber);
+                        continue;
+                    } else {
+                        // Final plate shattered! Put elite/heavy into Glory-Ready if normal hit (or shatter immediately on parry/overdrive!)
+                        let instant_shatter = enemy.parried
+                            || enemy.launched_by_overdrive
+                            || enemy.airborne_dunked
+                            || enemy.chain_depth >= 3;
+                        if !instant_shatter {
+                            enemy.launched = false;
+                            enemy.launched_timer = 0.0;
+                            enemy.airborne_launch_timer = 0.0;
+                            enemy.bounces_taken = 0;
+                            enemy.wall_splat_timer = 0.25;
+                            gravity.0 = enemy.kind.default_gravity_scale();
+                            let rebound_dir =
+                                -Vec3::new(enemy.prev_velocity.x, 0.0, enemy.prev_velocity.z)
+                                    .normalize_or_zero();
+                            vel.0 = rebound_dir * 7.5 + Vec3::Y * 2.5;
+                            if enemy.enter_glory_ready(
+                                GLORY_READY_BRUTE_SECS + records.bonus_glory_window_secs(),
+                            ) {
+                                out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                            }
+                            out.sparks.write(SpawnSparks::metal(pos, rebound_dir * 16.0, 16));
+                            out.sfx.write(PlaySfx::simple(SfxKind::ShieldBlock));
+                            stats.add_style(75.0);
+                            hud_feedback
+                                .push_style_event("+ARMOR SHATTERED!", StyleFeedAccent::Gold);
+                            continue;
+                        }
+                    }
+                }
+
+                let force_supernova = enemy.bounces_taken >= ActiveUpgrades::MAX_EFFECTIVE_WALL_BOUNCES
+                    || enemy.launched_timer >= MAX_LAUNCH_PING_PONG_SECS
+                    || (enemy.bounces_taken >= 2 && enemy.bounces_remaining == 0);
+
+                if !force_supernova
+                    && enemy.bounces_remaining > 0
+                    && enemy.bounce_cooldown <= 0.0
+                    && enemy.kind != EnemyKind::VolatileOrb
+                {
+                    enemy.bounces_remaining -= 1;
+                    enemy.bounces_taken = enemy.bounces_taken.saturating_add(1);
+                    enemy.bounce_cooldown = 0.12;
+                    enemy.wall_splat_timer = 0.22;
+                    if enemy.kind == EnemyKind::Brute
+                        && enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS)
+                    {
+                        out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                    }
+
+                    // Use perimeter wall normal ONLY when actually colliding near outer walls;
+                    // for interior pillars, presses, partitions, and balconies, reflect along the
+                    // real physics impulse delta normal so ricochets bounce accurately off all geometry!
+                    let impulse_normal = {
+                        let d = vel.0 - enemy.prev_velocity;
+                        Vec3::new(d.x, 0.0, d.z).normalize_or_zero()
+                    };
+                    let normal = if near_wall && pos.x.abs() >= ARENA_HALF_SIZE - 1.1 {
+                        Vec3::new(-pos.x.signum(), 0.0, 0.0)
+                    } else if near_wall && pos.z.abs() >= ARENA_HALF_SIZE - 1.1 {
+                        Vec3::new(0.0, 0.0, -pos.z.signum())
+                    } else if impulse_normal.length_squared() > 0.25 {
+                        impulse_normal
+                    } else {
+                        -Vec3::new(enemy.prev_velocity.x, 0.0, enemy.prev_velocity.z)
+                            .normalize_or_zero()
+                    };
+                    let incoming = enemy.prev_velocity;
+                    let reflected = incoming - 2.0 * incoming.dot(normal) * normal;
+                    let base_reflected_dir = reflected.normalize_or_zero();
+                    let homed_dir = steer_toward_nearest_enemy(
+                        pos,
+                        base_reflected_dir,
+                        entity,
+                        &scratch.live_enemies,
+                        RICOCHET_HOMING_RANGE,
+                        homing_blend,
+                    );
+                    let new_speed = (incoming.length() * 1.15 * upgrades.bounce_damage_mult())
+                        .clamp(32.0, 76.0);
+                    // Stop adding upward +3.0 lift once airborne_launch_timer >= 2.5s
+                    let lift = if enemy.airborne_launch_timer < 2.5 {
+                        3.0
+                    } else {
+                        0.0
+                    };
+                    vel.0 = homed_dir * new_speed + Vec3::Y * lift;
+                    if enemy.airborne_launch_timer >= 2.5 && vel.y > 0.0 {
+                        vel.y = 0.0;
+                    }
+                    enemy.prev_velocity = vel.0;
+                    enemy.chain_depth = enemy.chain_depth.saturating_add(1);
+
+                    out.sparks.write(SpawnSparks::metal(
+                        pos,
+                        normal * 12.0,
+                        12,
+                    ));
+                    out.sfx.write(PlaySfx::pitched(SfxKind::HeavyStrike, 1.45, 0.72));
+
+                    // Pinball Nova / Hyper Ricochet / excess bounce stacks (>3): unleash a screen-clearing shockwave!
+                    if upgrades.has(UpgradeId::PinballNova)
+                        || upgrades.has(UpgradeId::HyperRicochet)
+                        || excess_bounces > 0
+                    {
+                        let base_r = if upgrades.has(UpgradeId::HyperRicochet) {
+                            9.5
+                        } else if upgrades.has(UpgradeId::PinballNova) {
+                            7.5
+                        } else {
+                            6.5
+                        };
+                        let r = base_r * pinball_radius_mult;
+                        out.blasts.write(RadialBlastMessage {
+                            origin: pos,
+                            radius: r,
+                            speed: 44.0 * upgrades.bounce_damage_mult(),
+                            launches_brutes: true,
+                            style: ShockwaveStyle::GoldRelic,
+                            play_explosion_sfx: excess_bounces > 0,
+                            chain_depth: enemy.chain_depth,
+                            source: BlastSource::Aftershock,
+                            is_overdrive: enemy.launched_by_overdrive,
+                        });
+                    }
+                    continue;
+                }
+
+                // Instant Supernova Shatter when bounce cap (3), ping-pong cap (2.5s), terminal speed (>68m/s),
+                // or high-chain final bounce (chain_depth >= 4) hits a wall!
+                if force_supernova {
+                    let supernova_r = 10.5 * pinball_radius_mult;
+                    out.blasts.write(RadialBlastMessage {
+                        origin: pos,
+                        radius: supernova_r,
+                        speed: 56.0 * upgrades.bounce_damage_mult(),
+                        launches_brutes: true,
+                        style: ShockwaveStyle::GoldRelic,
+                        play_explosion_sfx: true,
+                        chain_depth: enemy.chain_depth.saturating_add(1),
+                        source: BlastSource::Aftershock,
+                        is_overdrive: enemy.launched_by_overdrive,
+                    });
+                    out.shockwaves.write(SpawnShockwave {
+                        origin: pos,
+                        max_radius: supernova_r * 1.15,
+                        duration: 0.34,
+                        style: ShockwaveStyle::Explosion,
+                    });
+                    out.sparks.write(SpawnSparks::metal(
+                        pos,
+                        -enemy.prev_velocity * 0.35,
+                        16,
+                    ));
+                    out.cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.032,
+                        recoil_roll: (fastrand::f32() - 0.5) * 0.04,
+                        landing_dip: -0.05,
+                        trauma: 0.34,
+                    });
+                    hud_feedback.push_style_event("+SUPERNOVA!", StyleFeedAccent::Gold);
+                    let impact_vel = enemy.prev_velocity;
+                    let player_ctx = p_opt
+                        .as_mut()
+                        .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                    shatter_enemy(
+                        &mut commands,
+                        assets,
+                        upgrades,
+                        stats,
+                        combat,
+                        debris_pool,
+                        hud_feedback,
+                        player_ctx,
+                        &mut out.sfx,
+                        &mut out.sparks,
+                        &mut out.shockwaves,
+                        &mut out.blasts,
+                        &mut out.cam_impulses,
+                        &mut out.quest_events,
+                        &mut out.hit_stop,
+                        &mut out.physics_time,
+                        entity,
+                        pos,
+                        impact_vel,
+                        &enemy,
+                    );
+                } else if enemy.kind == EnemyKind::VolatileOrb {
+                    let impact_vel = enemy.prev_velocity;
+                    let player_ctx = p_opt
+                        .as_mut()
+                        .map(|(ppos, p, php)| (ppos.0, &mut **p, &mut **php));
+                    shatter_enemy(
+                        &mut commands,
+                        assets,
+                        upgrades,
+                        stats,
+                        combat,
+                        debris_pool,
+                        hud_feedback,
+                        player_ctx,
+                        &mut out.sfx,
+                        &mut out.sparks,
+                        &mut out.shockwaves,
+                        &mut out.blasts,
+                        &mut out.cam_impulses,
+                        &mut out.quest_events,
+                        &mut out.hit_stop,
+                        &mut out.physics_time,
+                        entity,
+                        pos,
+                        impact_vel,
+                        &enemy,
+                    );
+                } else {
+                    enemy.pending_wall_shatter = 0.055;
+                    enemy.pending_wall_vel = enemy.prev_velocity;
+                    enemy.launched = false;
+                    enemy.launched_timer = 0.0;
+                    enemy.airborne_launch_timer = 0.0;
+                    enemy.bounces_taken = 0;
+                    enemy.anim_state = EnemyAnimState::RagdollWallSplat;
+                    vel.0 = Vec3::ZERO;
+                    out.sparks.write(SpawnSparks::blood(
+                        pos,
+                        -enemy.pending_wall_vel * 0.25,
+                        8,
+                    ));
+                }
+                continue;
+            }
+
+            // Non-lethal wall bump puts heavy enemies into Glory-Ready stagger
+            if enemy.launch_grace <= 0.0 && (8.0..LETHAL_DELTA_V).contains(&delta_v) {
+                enemy.wall_splat_timer = 0.20;
+                if matches!(enemy.kind, EnemyKind::Brute | EnemyKind::Shieldbearer)
+                    && enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS)
+                {
+                    out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                }
+            }
+
+            let stop_thresh = if upgrades.has(UpgradeId::ZeroFriction) {
+                2.2
+            } else {
+                4.5
+            };
+            if enemy.launch_grace <= 0.0 && vel.0.length() < stop_thresh {
+                enemy.launched = false;
+                enemy.launched_by_overdrive = false;
+                enemy.launched_timer = 0.0;
+                enemy.airborne_launch_timer = 0.0;
+                enemy.airborne_dunked = false;
+                enemy.bounces_taken = 0;
+                enemy.chain_depth = 0;
+                gravity.0 = enemy.kind.default_gravity_scale();
+                match enemy.kind {
+                    EnemyKind::Swarmer
+                    | EnemyKind::Stalker
+                    | EnemyKind::Bombardier
+                    | EnemyKind::SiphonWeaver
+                    | EnemyKind::Splitter
+                    | EnemyKind::Phaser => {
+                        if enemy.enter_glory_ready(GLORY_READY_SWARMER_SECS) {
+                            out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        }
+                    }
+                    EnemyKind::Brute | EnemyKind::Shieldbearer => {
+                        if enemy.enter_glory_ready(GLORY_READY_BRUTE_SECS) {
+                            out.sfx.write(PlaySfx::simple(SfxKind::GloryReadyPing));
+                        }
+                    }
+                    EnemyKind::VolatileOrb
+                    | EnemyKind::IronWarden
+                    | EnemyKind::RicochetOverlord
+                    | EnemyKind::CryoArchon
+                    | EnemyKind::ApexColossus => {}
+                }
+            }
+        }
+
+        enemy.prev_velocity = vel.0;
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn shatter_enemy(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    upgrades: &ActiveUpgrades,
+    stats: &mut RunStats,
+    combat: &mut CombatState,
+    debris_pool: &mut DebrisPool,
+    hud_feedback: &mut HudFeedbackState,
+    player_ctx: Option<(Vec3, &mut Player, &mut PlayerHealth)>,
+    sfx: &mut MessageWriter<PlaySfx>,
+    sparks: &mut MessageWriter<SpawnSparks>,
+    shockwaves: &mut MessageWriter<SpawnShockwave>,
+    blasts: &mut MessageWriter<RadialBlastMessage>,
+    cam_impulses: &mut MessageWriter<CameraImpulse>,
+    quest_events: &mut MessageWriter<QuestEvent>,
+    hit_stop: &mut HitStopState,
+    physics_time: &mut Time<Physics>,
+    entity: Entity,
+    pos: Vec3,
+    impact_vel: Vec3,
+    enemy: &Enemy,
+) {
+    commands.entity(entity).try_despawn();
+
+    let run_id = stats.run_id;
+    let chain_depth = enemy.chain_depth.max(1);
+    let score_boosted = ((enemy.score_value as f32) * upgrades.score_mult()).round() as u64;
+    let prev_chain = stats.chain_kills;
+    stats.register_kill(score_boosted, chain_depth);
+    let new_chain = stats.chain_kills;
+    let crossed_milestone = new_chain >= 5 && (new_chain / 5 > prev_chain / 5);
+
+    if enemy.elite {
+        stats.elites_slain += 1;
+    }
+    if enemy.kind == EnemyKind::Splitter {
+        stats.splitters_slain += 1;
+    } else if enemy.kind == EnemyKind::Phaser {
+        stats.phasers_slain += 1;
+    }
+    let cfg = crate::balance::BalanceConfig::default();
+    combat.add_kill(new_chain);
+    if upgrades.has(UpgradeId::VampiricOverclock) {
+        combat.add_overdrive_charge(1);
+    }
+    if upgrades.has(UpgradeId::OverclockedCore) && new_chain.is_multiple_of(2) {
+        combat.add_overdrive_charge(1);
+    }
+
+    // Splitter enemy (or Elite Splitter affix) splits into 2 fast Swarmers on non-Glory-Kill shatter!
+    if enemy.kind == EnemyKind::Splitter || enemy.affix == EliteAffix::Splitter {
+        let lim = ARENA_HALF_SIZE - 4.0;
+        for sign in [-1.4f32, 1.4] {
+            let sp = Vec3::new(
+                (pos.x + sign).clamp(-lim, lim),
+                (pos.y - 0.5).max(0.0),
+                (pos.z + sign * 0.5).clamp(-lim, lim),
+            );
+            spawn_enemy(commands, assets, EnemyKind::Swarmer, false, sp, run_id);
+        }
+        hud_feedback.push_style_event("SPLITTER MITOSIS!", StyleFeedAccent::Amber);
+    }
+
+    quest_events.write(QuestEvent::ChainReached(new_chain));
+
+    hud_feedback.hit_marker_timer = 0.22;
+    hud_feedback.hit_marker_kill = true;
+
+    // Airborne kill quest, throttled Surge Refund (every 5 chain kills), ReaperHarvest, + Volatile splash damage
+    let mut player_hp_ratio = 1.0f32;
+    if let Some((player_pos, player, hp)) = player_ctx {
+        let player_fwd = player.horizontal_forward();
+        let player_right = player.horizontal_right();
+        let grounded = player.grounded;
+        let dashing = player.is_dashing();
+        player_hp_ratio = (hp.current / hp.max.max(1.0)).clamp(0.0, 1.0);
+
+        // ReaperHarvest: every 5th shatter heals +10 HP, +8 Armor, and bursts bonus Scrap Cells!
+        if upgrades.has(UpgradeId::ReaperHarvest) {
+            stats.shatters_since_harvest = stats.shatters_since_harvest.saturating_add(1);
+            if stats.shatters_since_harvest >= 5 {
+                stats.shatters_since_harvest = 0;
+                hp.heal_with_source(10.0, false);
+                hp.add_armor(8.0);
+                spawn_pickup_shard(commands, assets, pos, PickupKind::Scrap(6), run_id);
+                hud_feedback.push_style_event("+REAPER HARVEST", StyleFeedAccent::Crimson);
+            }
+        }
+
+        // Controlled Surge Refund: triggers ONCE per 5 chain kills (x5, x10, x15...) with 1.25s ICD
+        let surge_tier = new_chain / cfg.player.surge_refund_chain_step.max(1);
+        if surge_tier > stats.last_surge_chain_tier && stats.surge_refund_cd <= 0.0 {
+            stats.last_surge_chain_tier = surge_tier;
+            stats.surge_refund_cd = cfg.player.surge_refund_icd_secs;
+            if player.dash_charges < player.max_dash_charges {
+                player.dash_charges = (player.dash_charges + 1).min(player.max_dash_charges);
+                if player.dash_charges >= player.max_dash_charges {
+                    player.dash_recharge_timer = 0.0;
+                }
+            }
+            if player.ability_cooldown > 0.0 {
+                player.ability_cooldown =
+                    (player.ability_cooldown - cfg.player.surge_refund_ability_cd_secs).max(0.0);
+            }
+            hud_feedback.crosshair_bloom = (hud_feedback.crosshair_bloom + 0.35).min(1.0);
+            hud_feedback.push_style_event("+SURGE REFUND", StyleFeedAccent::Cyan);
+        }
+
+        if !grounded {
+            stats.add_style(30.0);
+            quest_events.write(QuestEvent::AirborneKill);
+        }
+
+        let volatile_hazard =
+            enemy.kind == EnemyKind::VolatileOrb || enemy.affix == EliteAffix::Volatile;
+        if volatile_hazard && !dashing {
+            let to_orb = pos - player_pos;
+            let dist = to_orb.length();
+            let blast_r = if enemy.kind == EnemyKind::VolatileOrb {
+                6.2
+            } else {
+                5.2
+            };
+            if dist <= blast_r {
+                let rel = compute_damage_angle(
+                    to_orb.normalize_or_zero(),
+                    player_fwd,
+                    player_right,
+                );
+                let base_splash = if enemy.kind == EnemyKind::VolatileOrb {
+                    cfg.enemies.volatile_orb_splash_dmg
+                } else {
+                    18.0
+                };
+                let splash_dmg = base_splash
+                    * stats.difficulty.damage_mult()
+                    * SelectedOverclock::damage_mult(stats.overclock_tier)
+                    * cfg.wave_damage_mult(stats.wave)
+                    * upgrades.incoming_damage_mult();
+                if hp.apply_damage(splash_dmg, rel) {
+                    stats.penalize_style_on_hit();
+                    sfx.write(PlaySfx::simple(SfxKind::PlayerHurt));
+                    cam_impulses.write(CameraImpulse {
+                        recoil_pitch: 0.085,
+                        recoil_roll: 0.075,
+                        landing_dip: -0.14,
+                        trauma: 0.60,
+                    });
+                }
+            }
+        }
+    }
+
+    // Chain-combo pitch-escalated shatter audio (additional ±8% jitter applied inside audio.rs)
+    let pitch = (1.0 + (new_chain.saturating_sub(1) as f32) * 0.05).min(1.95);
+    sfx.write(PlaySfx::pitched(SfxKind::Shatter, pitch, 0.85));
+
+    // Escalating Chain-Kill Frenzy: every 5th chain kill (x5, x10, x15, x20, x25+) triggers
+    // crisp micro-hitstop, harmonic Parry+Shatter layer, camera punch, shockwave, and escalating HUD callout!
+    if crossed_milestone {
+        let tier_u32 = (new_chain / 5).min(6);
+        let tier = tier_u32 as f32;
+        hit_stop.trigger(HIT_STOP_CHAIN_MILESTONE, physics_time);
+        sfx.write(PlaySfx::pitched(
+            SfxKind::Parry,
+            (1.15 + tier * 0.14).min(2.1),
+            0.92,
+        ));
+        sfx.write(PlaySfx::pitched(
+            SfxKind::Shatter,
+            (1.28 + tier * 0.14).min(2.15),
+            0.95,
+        ));
+        let punch = (1.0 + tier * 0.18).min(1.85);
+        cam_impulses.write(CameraImpulse {
+            recoil_pitch: 0.030 * punch,
+            recoil_roll: (if tier_u32.is_multiple_of(2) {
+                0.032
+            } else {
+                -0.032
+            }) * punch,
+            landing_dip: -0.055 * punch,
+            trauma: (0.26 * punch).min(0.55),
+        });
+        let burst_style = if tier_u32 % 2 == 1 {
+            ShockwaveStyle::GoldRelic
+        } else {
+            ShockwaveStyle::Explosion
+        };
+        shockwaves.write(SpawnShockwave {
+            origin: pos,
+            max_radius: (7.5 + tier * 1.4).min(15.0),
+            duration: 0.32,
+            style: burst_style,
+        });
+        hud_feedback.crosshair_bloom = 1.0;
+        hud_feedback.chain_callout_timer = 1.15;
+        hud_feedback.chain_callout_tier = tier_u32.min(5) as u8;
+        let (callout_label, callout_accent) = match tier_u32 {
+            1 => ("OVERKILL!", StyleFeedAccent::Amber),
+            2 => ("KINETIC GOD!", StyleFeedAccent::Gold),
+            3 => ("UNSTOPPABLE!", StyleFeedAccent::Cyan),
+            4 => ("DOPAMINE OVERLOAD!", StyleFeedAccent::Crimson),
+            _ => ("REALITY SHATTERED!", StyleFeedAccent::Gold),
+        };
+        hud_feedback.push_style_event(callout_label, callout_accent);
+    }
+
+    spawn_debris_burst_for_act(
+        commands,
+        assets,
+        debris_pool,
+        pos,
+        impact_vel,
+        stats.act,
+        run_id,
+    );
+    // Mix in 2-3 visceral gore gibs + arterial blood droplets on lethal shatters (capped in DebrisPool)
+    spawn_gore_gib_burst_count(
+        commands,
+        assets,
+        debris_pool,
+        pos,
+        impact_vel,
+        &[0, 4, 1],
+        3,
+        run_id,
+    );
+
+    // Intensified SpawnSparks bursts & shockwave intensity on x4+ domino shatters (strictly capped in VfxParticlePool)
+    let domino_frenzy = new_chain >= 4 || chain_depth >= 4;
+    let metal_sparks = if domino_frenzy {
+        (10 + (new_chain as usize / 3)).min(18)
+    } else {
+        6
+    };
+    let blood_sparks = if domino_frenzy {
+        (12 + (new_chain as usize / 3)).min(20)
+    } else {
+        8
+    };
+    sparks.write(SpawnSparks::metal(pos, -impact_vel * 0.35, metal_sparks));
+    sparks.write(SpawnSparks::blood(pos, -impact_vel * 0.30, blood_sparks));
+    if domino_frenzy && !crossed_milestone {
+        let ring_style = if new_chain >= 10 {
+            ShockwaveStyle::GoldRelic
+        } else if new_chain >= 7 {
+            ShockwaveStyle::Overdrive
+        } else {
+            ShockwaveStyle::Parry
+        };
+        shockwaves.write(SpawnShockwave {
+            origin: pos,
+            max_radius: 4.6 + (new_chain.min(20) as f32) * 0.28,
+            duration: 0.24,
+            style: ring_style,
+        });
+    }
+
+    // Drop magnetized XP shard always
+    spawn_pickup_shard(commands, assets, pos, PickupKind::Xp(enemy.xp_value), run_id);
+
+    // Drop Scrap Cells for the Between-Act Mid-Run Forge economy!
+    let drop_scrap_amt: u32 = if enemy.elite {
+        12
+    } else if matches!(
+        enemy.kind,
+        EnemyKind::Brute
+            | EnemyKind::Shieldbearer
+            | EnemyKind::Splitter
+            | EnemyKind::Phaser
+            | EnemyKind::Bombardier
+            | EnemyKind::SiphonWeaver
+    ) {
+        6
+    } else if fastrand::f32() < 0.38 {
+        4
+    } else {
+        0
+    };
+    if drop_scrap_amt > 0 {
+        let scrap_mult = if upgrades.has(UpgradeId::BloodContract) {
+            1.45
+        } else {
+            1.0
+        };
+        let amt = (drop_scrap_amt as f32 * scrap_mult).round() as u32;
+        spawn_pickup_shard(commands, assets, pos, PickupKind::Scrap(amt.max(1)), run_id);
+    }
+
+    // Push-forward healing economy:
+    // Glory Kills are the primary sustain engine. Shatters only drop throttled Health Shards
+    // on Brute/Elite shatters or low-HP Overdrive/x5+ chain shatters (never flooding the arena!).
+    let heavy_or_elite = enemy.kind == EnemyKind::Brute || enemy.elite;
+    let low_hp_chain = player_hp_ratio < cfg.healing.low_hp_shatter_drop_threshold
+        && (stats.chain_kills >= 5 || enemy.launched_by_overdrive);
+    if stats.shatter_health_drop_cd <= 0.0 && (heavy_or_elite || low_hp_chain) {
+        stats.shatter_health_drop_cd = cfg.healing.shatter_health_drop_icd_secs;
+        let heal_mult = SelectedOverclock::heal_mult(stats.overclock_tier);
+        let heal_amt = cfg.healing.heavy_shatter_shard_hp * heal_mult;
+        spawn_pickup_shard(commands, assets, pos, PickupKind::Health(heal_amt), run_id);
+    }
+
+    // Controlled recursive chain blasts: strictly capped at `max_aftershock_chain_depth` (depth 3)
+    // with smooth decay per recursion step so chain explosions feel great without infinite screen clears!
+    let can_chain_blast = chain_depth < cfg.scaling.max_aftershock_chain_depth;
+    let depth_decay = cfg
+        .scaling
+        .aftershock_depth_decay
+        .powi(chain_depth.saturating_sub(1) as i32);
+    let innate_volatile =
+        enemy.kind == EnemyKind::VolatileOrb || enemy.affix == EliteAffix::Volatile;
+    let relic_volatile = can_chain_blast
+        && ((upgrades.has(UpgradeId::ShatterCurse) && chain_depth <= 2)
+            || (upgrades.has(UpgradeId::VolatileBlood)
+                && chain_depth <= 2
+                && fastrand::f32() < 0.30));
+    let aftershock_stacks = upgrades.count(UpgradeId::KineticAftershock);
+    if innate_volatile || relic_volatile {
+        let base_r = if innate_volatile { 9.5 } else { 7.2 };
+        let base_s = if innate_volatile { 50.0 } else { 42.0 };
+        blasts.write(RadialBlastMessage {
+            origin: pos,
+            radius: base_r * depth_decay.max(0.55),
+            speed: base_s * depth_decay.max(0.60),
+            launches_brutes: innate_volatile || chain_depth <= 1,
+            style: ShockwaveStyle::Explosion,
+            play_explosion_sfx: true,
+            chain_depth: chain_depth.saturating_add(1),
+            source: if innate_volatile {
+                BlastSource::VolatileOrb
+            } else {
+                BlastSource::Aftershock
+            },
+            is_overdrive: enemy.launched_by_overdrive,
+        });
+    } else if aftershock_stacks > 0 && can_chain_blast {
+        let stack_r = crate::balance::diminishing_stack_sum(aftershock_stacks, 1.2, 0.72);
+        let stack_s = crate::balance::diminishing_stack_sum(aftershock_stacks, 4.5, 0.72);
+        blasts.write(RadialBlastMessage {
+            origin: pos,
+            radius: (4.6 + stack_r) * depth_decay.max(0.55),
+            speed: (34.0 + stack_s) * depth_decay.max(0.60),
+            launches_brutes: aftershock_stacks >= 2 && chain_depth <= 1,
+            style: ShockwaveStyle::Normal,
+            play_explosion_sfx: false,
+            chain_depth: chain_depth.saturating_add(1),
+            source: BlastSource::Aftershock,
+            is_overdrive: enemy.launched_by_overdrive,
+        });
+    }
+}
+
+pub fn spawn_debris_burst(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    debris_pool: &mut DebrisPool,
+    origin: Vec3,
+    impact_vel: Vec3,
+    run_id: u32,
+) {
+    spawn_debris_burst_for_act(
+        commands,
+        assets,
+        debris_pool,
+        origin,
+        impact_vel,
+        BiomeAct::Act1Foundry,
+        run_id,
+    );
+}
+
+pub fn spawn_debris_burst_for_act(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    debris_pool: &mut DebrisPool,
+    origin: Vec3,
+    impact_vel: Vec3,
+    act: BiomeAct,
+    run_id: u32,
+) {
+    let count = 6 + fastrand::usize(0..3);
+    for i in 0..count {
+        while debris_pool.entities.len() >= MAX_DEBRIS {
+            if let Some(oldest) = debris_pool.entities.pop_front() {
+                commands.entity(oldest).try_despawn();
+            }
+        }
+
+        let direct_mesh = if act == BiomeAct::Act2CryoVault && i % 2 == 0 {
+            assets.cryo_debris_mesh.clone()
+        } else if act == BiomeAct::Act3ReactorCore && i % 2 == 0 {
+            assets.reactor_debris_mesh.clone()
+        } else {
+            assets.debris_meshes[i % assets.debris_meshes.len()].clone()
+        };
+        let offset = Vec3::new(
+            (fastrand::f32() - 0.5) * 0.85,
+            (fastrand::f32() - 0.25) * 0.85,
+            (fastrand::f32() - 0.5) * 0.85,
+        );
+        let scatter = offset.normalize_or_zero() * (7.0 + fastrand::f32() * 7.0)
+            - impact_vel * 0.22
+            + Vec3::Y * (3.5 + fastrand::f32() * 4.0);
+        let ang = Vec3::new(
+            (fastrand::f32() - 0.5) * 20.0,
+            (fastrand::f32() - 0.5) * 20.0,
+            (fastrand::f32() - 0.5) * 20.0,
+        );
+
+        let id = if let (Some(mesh), Some(mat)) = (direct_mesh, assets.atlas_material.clone()) {
+            commands
+                .spawn((
+                    (
+                        Name::new("Debris"),
+                        ArenaEntity { run_id },
+                        Debris { lifetime: 7.5 },
+                        Mesh3d(mesh),
+                        MeshMaterial3d(mat),
+                        bevy::light::NotShadowCaster,
+                        Transform::from_translation(origin + offset),
+                        TransformInterpolation,
+                    ),
+                    (
+                        RigidBody::Dynamic,
+                        Collider::cuboid(0.24, 0.20, 0.24),
+                        LinearVelocity(scatter),
+                        AngularVelocity(ang),
+                        MaxLinearSpeed(45.0),
+                        MaxAngularSpeed(24.0),
+                        Restitution::new(0.45),
+                        Friction::new(0.45),
+                        CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+                    ),
+                ))
+                .id()
+        } else {
+            let scene = if act == BiomeAct::Act2CryoVault && i % 2 == 0 {
+                assets.cryo_debris_scene.clone()
+            } else if act == BiomeAct::Act3ReactorCore && i % 2 == 0 {
+                assets.reactor_debris_scene.clone()
+            } else {
+                assets.debris_scenes[i % assets.debris_scenes.len()].clone()
+            };
+            commands
+                .spawn((
+                    (
+                        Name::new("Debris"),
+                        ArenaEntity { run_id },
+                        Debris { lifetime: 7.5 },
+                        WorldAssetRoot(scene),
+                        RigAnimationBinding {
+                            graph: None,
+                            initial_clip: None,
+                            loop_initial: false,
+                            render_layer: None,
+                            disable_shadows: true,
+                            owner_entity: None,
+                        },
+                        Transform::from_translation(origin + offset),
+                        TransformInterpolation,
+                    ),
+                    (
+                        RigidBody::Dynamic,
+                        Collider::cuboid(0.24, 0.20, 0.24),
+                        LinearVelocity(scatter),
+                        AngularVelocity(ang),
+                        MaxLinearSpeed(45.0),
+                        MaxAngularSpeed(24.0),
+                        Restitution::new(0.45),
+                        Friction::new(0.45),
+                        CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+                    ),
+                ))
+                .id()
+        };
+
+        debris_pool.entities.push_back(id);
+    }
+}
+
+/// Bursts 6–10 gore gibs (`gib_*.glb`) into the capped `DebrisPool` (`MAX_DEBRIS`).
+pub fn spawn_gore_gib_burst(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    debris_pool: &mut DebrisPool,
+    origin: Vec3,
+    impact_vel: Vec3,
+    preferred_indices: &[usize],
+    run_id: u32,
+) {
+    let count = 6 + fastrand::usize(0..5); // 6..=10 gore gibs
+    spawn_gore_gib_burst_count(
+        commands,
+        assets,
+        debris_pool,
+        origin,
+        impact_vel,
+        preferred_indices,
+        count,
+        run_id,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn spawn_gore_gib_burst_count(
+    commands: &mut Commands,
+    assets: &GameAssets,
+    debris_pool: &mut DebrisPool,
+    origin: Vec3,
+    impact_vel: Vec3,
+    preferred_indices: &[usize],
+    count: usize,
+    run_id: u32,
+) {
+    for i in 0..count {
+        while debris_pool.entities.len() >= MAX_DEBRIS {
+            if let Some(oldest) = debris_pool.entities.pop_front() {
+                commands.entity(oldest).try_despawn();
+            }
+        }
+
+        let gib_idx = if i < preferred_indices.len() {
+            preferred_indices[i] % assets.gib_scenes.len()
+        } else {
+            fastrand::usize(0..assets.gib_scenes.len())
+        };
+        let offset = Vec3::new(
+            (fastrand::f32() - 0.5) * 0.75,
+            (fastrand::f32() - 0.2) * 0.75,
+            (fastrand::f32() - 0.5) * 0.75,
+        );
+        let scatter = offset.normalize_or_zero() * (8.5 + fastrand::f32() * 8.5)
+            + impact_vel * 0.28
+            + Vec3::Y * (4.5 + fastrand::f32() * 5.0);
+        let ang = Vec3::new(
+            (fastrand::f32() - 0.5) * 22.0,
+            (fastrand::f32() - 0.5) * 22.0,
+            (fastrand::f32() - 0.5) * 22.0,
+        );
+
+        let id = if let (Some(mesh), Some(mat)) = (
+            assets.gib_meshes[gib_idx].clone(),
+            assets.atlas_material.clone(),
+        ) {
+            commands
+                .spawn((
+                    (
+                        Name::new("GoreGib"),
+                        ArenaEntity { run_id },
+                        Debris { lifetime: 9.0 },
+                        Mesh3d(mesh),
+                        MeshMaterial3d(mat),
+                        bevy::light::NotShadowCaster,
+                        Transform::from_translation(origin + offset),
+                        TransformInterpolation,
+                    ),
+                    (
+                        RigidBody::Dynamic,
+                        Collider::cuboid(0.18, 0.16, 0.18),
+                        LinearVelocity(scatter),
+                        AngularVelocity(ang),
+                        MaxLinearSpeed(45.0),
+                        MaxAngularSpeed(24.0),
+                        Restitution::new(0.38),
+                        Friction::new(0.55),
+                        CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+                    ),
+                ))
+                .id()
+        } else {
+            let scene = assets.gib_scenes[gib_idx].clone();
+            commands
+                .spawn((
+                    (
+                        Name::new("GoreGib"),
+                        ArenaEntity { run_id },
+                        Debris { lifetime: 9.0 },
+                        WorldAssetRoot(scene),
+                        RigAnimationBinding {
+                            graph: None,
+                            initial_clip: None,
+                            loop_initial: false,
+                            render_layer: None,
+                            disable_shadows: true,
+                            owner_entity: None,
+                        },
+                        Transform::from_translation(origin + offset),
+                        TransformInterpolation,
+                    ),
+                    (
+                        RigidBody::Dynamic,
+                        Collider::cuboid(0.18, 0.16, 0.18),
+                        LinearVelocity(scatter),
+                        AngularVelocity(ang),
+                        MaxLinearSpeed(45.0),
+                        MaxAngularSpeed(24.0),
+                        Restitution::new(0.38),
+                        Friction::new(0.55),
+                        CollisionLayers::new(GameLayer::Debris, [GameLayer::Arena]),
+                    ),
+                ))
+                .id()
+        };
+
+        debris_pool.entities.push_back(id);
+    }
+}
+
+#[derive(Component)]
+pub(crate) struct SettledDebris;
+
+/// Selectively enables `SweptCcd` in-place via `CcdFilter` (zero archetype moves!) ONLY for
+/// launched or high-velocity enemies (> 16 m/s), using `SweepMode::Linear` since enemy rotation
+/// is locked. Preserves 100% anti-tunneling with zero CCD cost on walking crowds.
+fn sync_enemy_swept_ccd(mut q: Query<(&Enemy, &LinearVelocity, &mut SweptCcd)>) {
+    for (enemy, vel, mut ccd) in &mut q {
+        let speed_sq = vel.0.length_squared();
+        let needs_ccd = enemy.launched || speed_sq > 256.0;
+        if needs_ccd {
+            if ccd.filter != CcdFilter::DEFAULT {
+                ccd.filter = CcdFilter::DEFAULT;
+            }
+        } else if speed_sq < 144.0 && ccd.filter != CcdFilter::NONE {
+            ccd.filter = CcdFilter::NONE;
+        }
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn tick_debris_lifetime(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut debris_pool: ResMut<DebrisPool>,
+    mut q: Query<(
+        Entity,
+        &mut Debris,
+        Option<&mut LinearVelocity>,
+        Option<&mut AngularVelocity>,
+        Has<SettledDebris>,
+        Option<&crate::glory_kill::GloryKillRagdoll>,
+        Option<&crate::assets::BoundAnimationPlayer>,
+        Has<crate::roadmap::parasite::ReservedBody>,
+    )>,
+    anim_graph_q: Query<&AnimationGraphHandle>,
+) {
+    let dt = time.delta_secs();
+    let mut removed = false;
+    for (entity, mut d, lin_opt, ang_opt, settled, rag_opt, bound_opt, reserved) in &mut q {
+        if reserved {
+            continue;
+        }
+        d.lifetime -= dt;
+        if d.lifetime <= 0.0 {
+            commands.entity(entity).try_despawn();
+            removed = true;
+            continue;
+        }
+        // Put settled debris, gore gibs, and ragdoll corpses to sleep so Avian skips solver
+        // work and detach AnimationGraphHandle on settled corpses so Bevy skips bone evaluation
+        // AND Transform propagation while preserving exact settled poses!
+        if !settled
+            && let (Some(mut lin), Some(mut ang)) = (lin_opt, ang_opt)
+        {
+            let ready_to_sleep = rag_opt
+                .map(|r| r.age > 1.35)
+                .unwrap_or(d.lifetime < 6.5);
+            if ready_to_sleep
+                && lin.0.length_squared() < 0.25
+                && ang.0.length_squared() < 0.50
+            {
+                lin.0 = Vec3::ZERO;
+                ang.0 = Vec3::ZERO;
+                commands.entity(entity).try_insert((Sleeping, SettledDebris));
+                if rag_opt.is_some()
+                    && let Some(bound) = bound_opt
+                    && anim_graph_q.contains(bound.player_entity)
+                {
+                    commands
+                        .entity(bound.player_entity)
+                        .try_remove::<AnimationGraphHandle>();
+                }
+            }
+        }
+    }
+    if removed {
+        debris_pool.entities.retain(|e| q.contains(*e));
+    }
+}
+
+/// Guarantees zero NaN physics positions/velocities and zero out-of-bounds tunneling across all dynamic entities.
+/// Operates strictly on Avian `Position` and `LinearVelocity` — never writes `Transform` in `FixedUpdate`!
+fn enforce_arena_bounds_and_nan_guard(
+    layout: Res<ArenaLayout>,
+    mut q: Query<(&mut Position, &mut LinearVelocity), With<RigidBody>>,
+) {
+    let max_coord = ARENA_HALF_SIZE + 0.2;
+    let floor_min = layout.min_floor_y();
+    let min_y = floor_min - 1.5;
+    for (mut pos, mut vel) in &mut q {
+        if !vel.0.is_finite() {
+            vel.0 = Vec3::ZERO;
+        }
+        let p = pos.0;
+        if !p.is_finite() {
+            pos.0 = Vec3::new(0.0, layout.ground_y_at(0.0, 0.0) + 2.0, 0.0);
+            vel.0 = Vec3::ZERO;
+            continue;
+        }
+        let out_x = p.x.abs() > max_coord;
+        let out_z = p.z.abs() > max_coord;
+        let out_y = p.y < min_y || p.y > 52.0;
+        if out_x || out_z || out_y {
+            let mut fixed = p;
+            if out_x {
+                fixed.x = fixed.x.clamp(-max_coord, max_coord);
+                vel.x = -vel.x * 0.4;
+            }
+            if out_z {
+                fixed.z = fixed.z.clamp(-max_coord, max_coord);
+                vel.z = -vel.z * 0.4;
+            }
+            if out_y {
+                fixed.y = fixed.y.clamp(floor_min + 1.0, 48.0);
+                vel.y = 0.0;
+            }
+            pos.0 = fixed;
+        }
+    }
+}
