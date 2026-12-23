@@ -889,3 +889,161 @@ fn handle_spawn_combat_lights(
     }
 }
 
+fn update_combat_lights(
+    time: Res<Time>,
+    mut pool: ResMut<CombatLightPool>,
+    mut q: Query<(
+        Entity,
+        &mut TransientCombatLight,
+        &mut PointLight,
+        &mut Visibility,
+    )>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut cl, mut light, mut vis) in &mut q {
+        if !cl.active {
+            continue;
+        }
+        cl.timer -= dt;
+        if cl.timer <= 0.0 {
+            cl.active = false;
+            light.intensity = 0.0;
+            *vis = Visibility::Hidden;
+            pool.free.push(entity);
+            continue;
+        }
+        let u = (cl.timer / cl.max_timer).clamp(0.0, 1.0);
+        light.intensity = cl.base_intensity * u * u;
+    }
+}
+
+/// Distance-culled ambient industrial sparks, cryo frost motes, and reactor plasma embers
+/// orbiting near the player within a strict quality-based recycled entity pool.
+#[allow(clippy::too_many_arguments)]
+fn update_environmental_motes(
+    time: Res<Time>,
+    mut commands: Commands,
+    assets: Option<Res<GameAssets>>,
+    settings: Res<UserSettings>,
+    stats: Res<crate::state::RunStats>,
+    layout: Res<ArenaLayout>,
+    mut pool: ResMut<MotePool>,
+    player_q: Query<&Position, With<Player>>,
+    mut mote_q: Query<(
+        Entity,
+        &mut EnvironmentalMote,
+        &mut Transform,
+        &mut MeshMaterial3d<StandardMaterial>,
+        &mut Visibility,
+    )>,
+    mut spawn_accum: Local<f32>,
+) {
+    let dt = time.delta_secs();
+    let mut count = 0usize;
+    for (entity, mut mote, mut tf, _, mut vis) in &mut mote_q {
+        if !mote.active {
+            continue;
+        }
+        mote.timer -= dt;
+        if mote.timer <= 0.0 {
+            mote.active = false;
+            *vis = Visibility::Hidden;
+            pool.free.push(entity);
+            continue;
+        }
+        count += 1;
+        tf.translation += mote.velocity * dt;
+        let life = (mote.timer / mote.max_timer).clamp(0.0, 1.0);
+        let pulse = (life * std::f32::consts::PI).sin().max(0.1);
+        tf.scale = Vec3::splat(pulse * 0.95);
+    }
+
+    let max_motes = settings.effective_max_ambient_motes();
+    if max_motes == 0 || count >= max_motes {
+        return;
+    }
+    let Some(assets) = assets else {
+        return;
+    };
+    let Ok(ppos) = player_q.single() else {
+        return;
+    };
+
+    *spawn_accum += dt;
+    let spawn_interval = 0.09;
+    while *spawn_accum >= spawn_interval && count < max_motes {
+        *spawn_accum -= spawn_interval;
+        count += 1;
+        let angle = fastrand::f32() * std::f32::consts::TAU;
+        let dist = 4.0 + fastrand::f32() * 30.0;
+        let x = ppos.0.x + angle.cos() * dist;
+        let z = ppos.0.z + angle.sin() * dist;
+        let base_y = layout.ground_y_at(x, z);
+        let (y, vel, mat, dur) = match layout.act {
+            BiomeAct::Act1Foundry => (
+                base_y + 0.5 + fastrand::f32() * 6.0,
+                Vec3::new(
+                    (fastrand::f32() - 0.5) * 1.4,
+                    1.6 + fastrand::f32() * 2.2,
+                    (fastrand::f32() - 0.5) * 1.4,
+                ),
+                assets.steam_mote_mat.clone(),
+                2.2 + fastrand::f32() * 1.8,
+            ),
+            BiomeAct::Act2CryoVault => (
+                base_y + 2.0 + fastrand::f32() * 8.0,
+                Vec3::new(
+                    (fastrand::f32() - 0.5) * 1.8,
+                    -0.7 - fastrand::f32() * 0.9,
+                    (fastrand::f32() - 0.5) * 1.8,
+                ),
+                assets.cryo_mote_mat.clone(),
+                2.6 + fastrand::f32() * 2.0,
+            ),
+            BiomeAct::Act3ReactorCore => (
+                base_y + 0.4 + fastrand::f32() * 7.5,
+                Vec3::new(
+                    (fastrand::f32() - 0.5) * 1.6,
+                    1.9 + fastrand::f32() * 2.6,
+                    (fastrand::f32() - 0.5) * 1.6,
+                ),
+                assets.reactor_mote_mat.clone(),
+                2.0 + fastrand::f32() * 1.6,
+            ),
+        };
+        let tf_new = Transform::from_xyz(x, y, z).with_scale(Vec3::splat(0.2));
+        let mut reused = false;
+        while let Some(free_ent) = pool.free.pop() {
+            if let Ok((_, mut mote, mut tf, mut mat_c, mut vis)) = mote_q.get_mut(free_ent) {
+                mote.velocity = vel;
+                mote.timer = dur;
+                mote.max_timer = dur;
+                mote.active = true;
+                *tf = tf_new;
+                mat_c.0 = mat.clone();
+                *vis = Visibility::Visible;
+                reused = true;
+                break;
+            }
+        }
+        if !reused {
+            commands.spawn((
+                Name::new("EnvMote"),
+                ArenaEntity {
+                    run_id: stats.run_id,
+                },
+                EnvironmentalMote {
+                    velocity: vel,
+                    timer: dur,
+                    max_timer: dur,
+                    active: true,
+                },
+                Mesh3d(assets.ambient_mote_mesh.clone()),
+                MeshMaterial3d(mat),
+                NotShadowCaster,
+                tf_new,
+                Visibility::Visible,
+            ));
+        }
+    }
+}
