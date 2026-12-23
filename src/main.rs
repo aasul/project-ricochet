@@ -118,3 +118,86 @@ fn main() -> AppExit {
     app.insert_resource(milestone_registry);
     app.insert_resource(vertical_registry);
 
+    app.add_plugins((
+        DefaultPlugins
+            .set(ImagePlugin::default_nearest())
+            .set(AssetPlugin {
+                file_path: assets_dir,
+                ..default()
+            })
+            .set(WindowPlugin {
+                primary_window: Some(Window {
+                    title: "PROJECT RICOCHET".into(),
+                    resolution: WindowResolution::new(win_w, win_h),
+                    mode: if fullscreen {
+                        WindowMode::BorderlessFullscreen(MonitorSelection::Current)
+                    } else {
+                        WindowMode::Windowed
+                    },
+                    ..default()
+                }),
+                ..default()
+            }),
+        PhysicsPlugins::default(),
+        roadmap::RoadmapPlugin {
+            manifest: roadmap_manifest,
+        },
+    ));
+    app.add_plugins(roadmap::collapse::CollapsePlugin::from_args(&args));
+    app.add_plugins(roadmap_modules);
+
+    #[cfg(feature = "dev")]
+    app.add_plugins((
+        RemotePlugin::default(),
+        RemoteHttpPlugin::default(),
+        debug_tools::DevDebugToolsPlugin,
+        balance_sim::BalanceTelemetryPlugin,
+        balance_sim::BalancePlaytestPlugin {
+            enabled: playtest_balance_mode,
+        },
+        verify::VerifyPlugin {
+            auto_run: verify_mode,
+        },
+    ));
+    #[cfg(feature = "dev")]
+    if args.iter().any(|arg| arg == "--verify-symbiote") {
+        app.add_plugins(roadmap::symbiote::verify::SymbioteVerification);
+    }
+    #[cfg(feature = "dev")]
+    if args.iter().any(|arg| arg == "--verify-parasite") {
+        app.add_plugins(roadmap::parasite::verify::ParasiteVerification);
+    }
+
+    app.add_plugins((
+        balance::BalancePlugin,
+        state::StatePlugin,
+        save::SavePlugin,
+        assets::GameAssetsPlugin,
+        audio::GameAudioPlugin,
+        arena::ArenaPlugin,
+        player::PlayerPlugin,
+        vertical_player::VerticalPlayerPlugin,
+        upgrades::UpgradesPlugin,
+        quests::QuestsPlugin,
+        vfx::VfxPlugin,
+    ));
+    app.add_plugins((
+        enemies::EnemiesPlugin,
+        vertical_enemies::VerticalEnemiesPlugin,
+        glory_kill::GloryKillPlugin,
+        combat::CombatPlugin,
+        ui::UiPlugin,
+        showcase::ShowcasePlugin {
+            launch: showcase_cfg,
+        },
+    ));
+
+    #[cfg(feature = "dev_stage")]
+    app.add_plugins(dev_stage::DevStagePlugin);
+
+    if bench_cfg.enabled {
+        app.add_plugins(bench::BenchPlugin { config: bench_cfg });
+    }
+
+    app.run()
+}
